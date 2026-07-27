@@ -1,0 +1,50 @@
+package com.mesbesn.anchor.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * One lesson, paired with the quote that captures it. Entries are permanent:
+ * there is no edit and no delete, like a real journal.
+ */
+@Entity(
+    tableName = "entries",
+    indices = [Index("retired", "dueAtCount"), Index("createdAt")],
+)
+data class Entry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+
+    /** Required. The lesson in your own words. */
+    val lesson: String,
+
+    /** Required. The quote that captures it. */
+    val quote: String,
+
+    /** Optional context, shown on reveal but never required. */
+    val quoteAuthor: String? = null,
+    val whatHappened: String? = null,
+    val whatIFelt: String? = null,
+
+    val createdAt: Long,
+
+    /** How many times this has been shown and rated. 0..20 */
+    @ColumnInfo(defaultValue = "0") val appearances: Int = 0,
+
+    /**
+     * The value of the global review counter at which this becomes due.
+     * A brand new entry is due immediately (set to the counter at creation),
+     * so new and repeating entries compete in one single ordered queue.
+     */
+    val dueAtCount: Long,
+
+    /** Sum of every 1/2/3 rating given so far. 1 = hit hard, 3 = internalized. */
+    @ColumnInfo(defaultValue = "0") val scoreSum: Int = 0,
+
+    @ColumnInfo(defaultValue = "0") val retired: Boolean = false,
+    val retiredAt: Long? = null,
+
+    /** The closing reflection written when the entry retired. */
+    val retirementNote: String? = null,
+)

@@ -1,0 +1,188 @@
+package com.mesbesn.anchor.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.review.Schedule
+import com.mesbesn.anchor.ui.AnchorUiState
+import com.mesbesn.anchor.ui.SectionLabel
+import com.mesbesn.anchor.ui.theme.Ember
+import com.mesbesn.anchor.ui.theme.Gold
+
+/**
+ * The dashboard. Entries are ranked by their average rating, so the ones still
+ * cutting deepest sit at the top and the settled ones sink.
+ */
+@Composable
+fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
+    val rated = ui.entries.filter { it.appearances > 0 }
+        .sortedBy { it.scoreSum.toFloat() / it.appearances }
+
+    LazyColumn(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) {
+                    Text("← Back", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Where things stand",
+                fontFamily = FontFamily.Serif,
+                fontSize = 30.sp,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Spacer(Modifier.height(20.dp))
+        }
+
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat("Kept", ui.entries.size.toString(), Modifier.weight(1f))
+                Stat("Reviews", ui.state.globalCount.toString(), Modifier.weight(1f))
+                Stat("Part of you", ui.retired.size.toString(), Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(28.dp))
+        }
+
+        item {
+            SectionLabel("Still cutting deepest")
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "1 means it still hits hard, 3 means it has become part of you.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+
+        if (rated.isEmpty()) {
+            item {
+                Text(
+                    "Nothing rated yet. The chart fills in as lessons come back to you.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        items(rated, key = { it.id }) { entry -> ScoreRow(entry) }
+
+        item {
+            Spacer(Modifier.height(32.dp))
+            SectionLabel("How the schedule works")
+            Spacer(Modifier.height(10.dp))
+            Text(
+                buildScheduleExplainer(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}
+
+private fun buildScheduleExplainer(): String {
+    val ladder = Schedule.ladder().take(8).joinToString(", ")
+    return "One lesson arrives at a time, never more than one per hour, and the " +
+        "next one only unlocks once you have rated the last. Reappearances are " +
+        "counted in reviews rather than in days: $ladder, and so on, growing by " +
+        "half again each round until the twentieth, when the lesson retires."
+}
+
+@Composable
+private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+            .padding(vertical = 16.dp, horizontal = 12.dp),
+    ) {
+        Text(
+            value,
+            fontFamily = FontFamily.Serif,
+            fontSize = 26.sp,
+            color = Gold,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A horizontal bar: shorter and warmer means the lesson still stings. */
+@Composable
+private fun ScoreRow(entry: Entry) {
+    val average = entry.scoreSum.toFloat() / entry.appearances
+    val fraction = ((average - 1f) / 2f).coerceIn(0f, 1f)
+
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            entry.lesson,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(0.08f + 0.92f * fraction)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(if (fraction < 0.5f) Ember else Gold),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                String.format("%.1f", average),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+    }
+}
