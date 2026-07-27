@@ -1,9 +1,9 @@
 package com.mesbesn.anchor.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,11 +21,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
@@ -41,23 +46,27 @@ private val dayFormat = DateTimeFormatter.ofPattern("d MMM yyyy")
 fun formatDay(millis: Long): String =
     Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).format(dayFormat)
 
-/** A slim 20-segment bar showing how far an entry has walked its ladder. */
+/**
+ * A 20-segment bar showing how far an entry has walked its ladder.
+ *
+ * Drawn in a single canvas rather than as twenty layout nodes — these appear
+ * once per card, so the difference shows up while scrolling.
+ */
 @Composable
 fun ProgressBar(appearances: Int, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.height(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        repeat(Schedule.MAX_APPEARANCES) { index ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(
-                        if (index < appearances) Gold
-                        else MaterialTheme.colorScheme.outlineVariant,
-                    ),
+    val filled = Gold
+    val empty = MaterialTheme.colorScheme.outlineVariant
+    Canvas(modifier.fillMaxWidth().height(3.dp)) {
+        val total = Schedule.MAX_APPEARANCES
+        val gap = 2.dp.toPx()
+        val segment = (size.width - gap * (total - 1)) / total
+        val radius = CornerRadius(1.5.dp.toPx())
+        for (index in 0 until total) {
+            drawRoundRect(
+                color = if (index < appearances) filled else empty,
+                topLeft = Offset(index * (segment + gap), 0f),
+                size = Size(segment, size.height),
+                cornerRadius = radius,
             )
         }
     }
@@ -74,13 +83,12 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * One entry in a list. [showQuote] picks which face of the pair leads — the
- * Quotes tab leads with the quote, the Lessons tab with the lesson.
+ * One entry: the quote leads, the lesson sits beneath it. Both live on the same
+ * card now that there is only one list.
  */
 @Composable
 fun EntryCard(
     entry: Entry,
-    showQuote: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -98,7 +106,7 @@ fun EntryCard(
             .padding(18.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(if (showQuote) "Quote" else "Lesson")
+            SectionLabel(formatDay(entry.createdAt))
             Spacer(Modifier.weight(1f))
             if (entry.retired) {
                 Icon(
@@ -116,38 +124,41 @@ fun EntryCard(
             )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
 
-        if (showQuote) {
+        Text(
+            text = "“${entry.quote}”",
+            style = QuoteStyleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        entry.quoteAuthor?.let {
+            Spacer(Modifier.height(6.dp))
             Text(
-                text = "“${entry.quote}”",
-                style = QuoteStyleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            entry.quoteAuthor?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "— $it",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            Text(
-                text = entry.lesson,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
+                text = "— $it",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
         Spacer(Modifier.height(14.dp))
-        ProgressBar(entry.appearances, Modifier.fillMaxWidth())
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = formatDay(entry.createdAt),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outlineVariant),
         )
+        Spacer(Modifier.height(14.dp))
+
+        Text(
+            text = entry.lesson,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+
+        Spacer(Modifier.height(16.dp))
+        ProgressBar(entry.appearances)
     }
 }
 

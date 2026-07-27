@@ -2,7 +2,18 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!--
+      The hourly gap is the whole promise of the app, so the alarm has to be
+      exact. On API 33+ SCHEDULE_EXACT_ALARM is denied until the user grants it
+      by hand, and without it the OS batches the alarm into a ~45 minute window.
+      USE_EXACT_ALARM is granted at install instead. Play restricts it to
+      alarm and calendar apps, which is irrelevant here: this is sideloaded for
+      one person and is never going to the store.
+    -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application

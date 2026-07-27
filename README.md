@@ -44,9 +44,13 @@ ones still cutting deepest rise to the top.
 
 ## Structure
 
-Two tabs over the same set of linked entries — **Quotes** leads with the quote,
-**Lessons** leads with the lesson — a **+** between them to write a new one, and
-the profile icon for the dashboard.
+One list of entries, each card carrying the quote with its lesson beneath it.
+There is no navigation bar: a floating **+** to write a new one, and the profile
+icon for the dashboard.
+
+The dashboard is where the app reports back — totals, the state of the queue and
+when the next review unlocks, the lesson carried heaviest, how often you have
+reached for 1, 2 and 3, every lesson ranked by points, and the full ladder.
 
 Entries cannot be edited or deleted, the same way the past cannot.
 
@@ -67,11 +71,18 @@ anything else.
 To put it on a phone: enable Developer Options and USB debugging, plug it in,
 and `adb install -r app-release.apk`. Or copy the APK across and open it.
 
-### One thing to grant
+### About the alarm
 
-Android will otherwise batch the hourly alarm to save battery and reviews will
-drift late. On the phone: Settings → Apps → Anchor → Alarms & reminders → allow.
-The app still works without it; the timing just gets loose.
+Nothing to grant by hand. The hourly gap is the whole promise of the app, so it
+needs an exact alarm, and on Android 13+ the usual `SCHEDULE_EXACT_ALARM` is
+denied until the user digs into settings — without it the OS batches the alarm
+into a window of up to 45 minutes. The app declares `USE_EXACT_ALARM` instead,
+which is granted at install. Play Store policy limits that permission to alarm
+and calendar apps; that does not apply here, since this is sideloaded for one
+person and never published.
+
+You can confirm it is exact with `adb shell dumpsys alarm | grep -A3 anchor` —
+`window=0` means no slack.
 
 ## Layout
 

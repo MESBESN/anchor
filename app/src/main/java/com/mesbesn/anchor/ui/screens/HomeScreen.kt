@@ -16,28 +16,22 @@ import com.mesbesn.anchor.ui.EntryCard
 import com.mesbesn.anchor.ui.ReviewBanner
 import com.mesbesn.anchor.ui.SectionLabel
 
-/**
- * Both tabs are the same list of linked entries; [showQuote] only decides which
- * face of the pair leads.
- */
+/** The only list in the app: every entry, quote leading, lesson beneath it. */
 @Composable
-fun LessonsScreen(
+fun HomeScreen(
     ui: AnchorUiState,
-    showQuote: Boolean,
     contentPadding: PaddingValues,
     onReview: () -> Unit,
     onOpen: (Long) -> Unit,
 ) {
-    val active = ui.active
-    val retired = ui.retired
-
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = 20.dp,
             end = 20.dp,
             top = contentPadding.calculateTopPadding() + 8.dp,
-            bottom = contentPadding.calculateBottomPadding() + 24.dp,
+            // Clear of the floating add button.
+            bottom = contentPadding.calculateBottomPadding() + 96.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -51,25 +45,25 @@ fun LessonsScreen(
         if (ui.entries.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
-                    title = if (showQuote) "No quotes yet" else "No lessons yet",
+                    title = "Nothing kept yet",
                     body = "Tap the plus to write the first one. " +
                         "It will find its way back to you when you need it.",
                 )
             }
         }
 
-        items(active, key = { it.id }) { entry ->
-            EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) })
+        items(ui.active, key = { it.id }) { entry ->
+            EntryCard(entry = entry, onClick = { onOpen(entry.id) })
         }
 
-        if (retired.isNotEmpty()) {
+        if (ui.retired.isNotEmpty()) {
             item(key = "retired-label") {
                 Spacer(Modifier.height(12.dp))
                 SectionLabel("Part of you")
                 Spacer(Modifier.height(4.dp))
             }
-            items(retired, key = { it.id }) { entry ->
-                EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) })
+            items(ui.retired, key = { it.id }) { entry ->
+                EntryCard(entry = entry, onClick = { onOpen(entry.id) })
             }
         }
     }

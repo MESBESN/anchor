@@ -51,6 +51,9 @@ interface AnchorDao {
     @Query("SELECT * FROM reviews WHERE entryId = :entryId ORDER BY appearanceIndex ASC")
     fun reviewsFor(entryId: Long): Flow<List<Review>>
 
+    @Query("SELECT * FROM reviews ORDER BY ratedAt ASC")
+    fun allReviews(): Flow<List<Review>>
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

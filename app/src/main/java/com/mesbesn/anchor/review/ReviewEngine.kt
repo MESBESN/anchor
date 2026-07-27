@@ -31,6 +31,7 @@ class ReviewEngine private constructor(private val context: Context) {
 
     val state: Flow<AppState> = dao.stateFlow().map { it ?: AppState() }
     val entries: Flow<List<Entry>> = dao.allEntries()
+    val reviews: Flow<List<Review>> = dao.allReviews()
 
     fun entry(id: Long): Flow<Entry?> = dao.entryFlow(id)
     fun reviewsFor(id: Long): Flow<List<Review>> = dao.reviewsFor(id)

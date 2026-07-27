@@ -21,12 +21,16 @@ object ReviewAlarm {
         val pending = pendingIntent(context)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
         if (exact) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
-        } else {
-            // Without the exact-alarm permission the review may arrive late,
-            // but it will still arrive.
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+            try {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
+                return
+            } catch (_: SecurityException) {
+                // Permission revoked between the check and the call.
+            }
         }
+        // Inexact is the last resort: the OS batches it into a window of up to
+        // an hour, so the review arrives late rather than not at all.
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pending)
     }
 
     private fun pendingIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
