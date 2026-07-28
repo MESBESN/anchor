@@ -57,8 +57,7 @@ data class AnchorUiState(
     val nextUnlockAt: Long?
         get() = when {
             state.pendingEntryId != null -> null
-            state.lastRatedAt == null -> 0L
-            else -> state.lastRatedAt + Schedule.MIN_INTERVAL_MILLIS
+            else -> Schedule.nextAllowedAfter(state.lastRatedAt, state.lastNotifiedAt) ?: 0L
         }
 
     /** Total appearances still owed across everything not yet retired. */

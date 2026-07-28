@@ -23,6 +23,13 @@ data class AppState(
     /** When the last rating was given; the next review unlocks one hour later. */
     val lastRatedAt: Long? = null,
 
+    /**
+     * When the last review notification was pushed. The next one is held until
+     * an hour after this, independently of when the rating came in, so two
+     * reviews can never land back to back.
+     */
+    val lastNotifiedAt: Long? = null,
+
     /** An entry that just retired and is awaiting its closing reflection. */
     val pendingRetirementId: Long? = null,
 ) {

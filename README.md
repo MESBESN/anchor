@@ -19,7 +19,9 @@ So Anchor counts in **reviews**, not in days.
 - Exactly one lesson is in front of you at a time.
 - Nothing new arrives until you have rated the one that is waiting. If you
   ignore it for four hours, you come back to one lesson, not four.
-- After a rating, the next one unlocks an hour later. Never more than one an hour.
+- Two reviews are never less than an hour apart, and the hour is measured from
+  the moment the last notification was *pushed*, not only from when you rated
+  it. Clearing one the second it arrives does not pull the next one forward.
 - An entry's next appearance is scheduled as *"three reviews from now"*, then
   five, then eight, growing by half again each round:
 

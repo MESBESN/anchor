@@ -18,7 +18,10 @@ import kotlinx.coroutines.sync.withLock
  * Rules, in full:
  *  - At most one entry is pending at any time. Until it is rated, nothing else
  *    is ever shown, so notifications can never stack up.
- *  - After a rating, the next entry unlocks one hour later.
+ *  - Two review notifications are never less than an hour apart. The gate is
+ *    the later of "an hour since the last rating" and "an hour since the last
+ *    notification was pushed", so rating one the instant it arrives does not
+ *    pull the next one forward.
  *  - Which entry is next is decided purely by due position, which is counted in
  *    reviews completed rather than in time.
  */
@@ -112,7 +115,12 @@ class ReviewEngine private constructor(private val context: Context) {
             )
             Notifier.cancelReview(context)
             if (retiring) Notifier.retirement(context, updated)
-            ReviewAlarm.scheduleAt(context, now + Schedule.MIN_INTERVAL_MILLIS)
+            // Via the helper rather than now + an hour, so this can never drift
+            // out of step with the gate that advanceLocked applies.
+            ReviewAlarm.scheduleAt(
+                context,
+                Schedule.nextAllowedAfter(now, state.lastNotifiedAt) ?: now,
+            )
 
             if (retiring) updated else null
         }
@@ -141,14 +149,20 @@ class ReviewEngine private constructor(private val context: Context) {
         val state = state()
         if (state.pendingEntryId != null) return
 
-        val unlocksAt = state.lastRatedAt?.plus(Schedule.MIN_INTERVAL_MILLIS)
+        val unlocksAt = Schedule.nextAllowedAfter(state.lastRatedAt, state.lastNotifiedAt)
         if (unlocksAt != null && now < unlocksAt) {
             ReviewAlarm.scheduleAt(context, unlocksAt)
             return
         }
 
         val next = dao.nextDue(state.globalCount) ?: return
-        dao.put(state.copy(pendingEntryId = next.id, pendingShownAt = now))
+        dao.put(
+            state.copy(
+                pendingEntryId = next.id,
+                pendingShownAt = now,
+                lastNotifiedAt = now,
+            ),
+        )
         Notifier.review(context, next)
     }
 
