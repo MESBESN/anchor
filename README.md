@@ -44,11 +44,41 @@ Then one tap: **1** it still hits hard, **2** settling, **3** part of me. Those
 numbers accumulate, and the dashboard ranks every lesson by its average, so the
 ones still cutting deepest rise to the top.
 
+## From paper
+
+You can write an entry by hand and photograph it. The page carries labels, in
+any order, and you leave out whichever you do not want:
+
+```
+QUOTE:    A soft answer turneth away wrath
+AUTHOR:   Proverbs
+LESSON:   Do not answer anger with anger
+HAPPENED: Argued with dad about the car
+FELT:     Ashamed an hour later
+```
+
+Everything under a label belongs to it until the next one, so values can run
+over as many lines as they like. Labels are matched approximately — `LESSQN:`
+still lands as the lesson — which is why they are words and not single letters:
+there has to be enough of the word left to be sure which one it was. Anything
+belonging to no label is shown as leftovers rather than dropped.
+
+Reading happens entirely on the phone. The recogniser is bundled into the app
+rather than fetched from Play Services, so it works offline from the moment it
+is installed. Capture goes out to the phone's own camera, which is why the app
+asks for no camera permission at all.
+
+A scan is a **draft**, never an entry. It arrives on the normal writing screen
+with every field filled in and editable, because recognition makes mistakes and
+an entry can never be corrected once kept. The photo is discarded as soon as it
+has been read — the text is the entry. Block capitals are read far better than
+joined-up writing.
+
 ## Structure
 
 One list of entries, each card carrying the quote with its lesson beneath it.
-There is no navigation bar: a floating **+** to write a new one, and the profile
-icon for the dashboard.
+There is no navigation bar: a floating **+** — which asks whether you are
+writing or scanning — and the profile icon for the dashboard.
 
 The dashboard is where the app reports back — totals, the state of the queue and
 when the next review unlocks, the lesson carried heaviest, how often you have
@@ -66,12 +96,22 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 ./gradlew :app:assembleRelease
 ```
 
-The APK lands in `app/build/outputs/apk/release/`. It is signed with the debug
-key, which is fine for sideloading onto your own device and not fine for
+The APKs land in `app/build/outputs/apk/release/`, one per processor type —
+**`app-arm64-v8a-release.apk` is the one for the phone**. They are split
+because the bundled recogniser carries native code for four architectures, and
+shipping all of them makes a 43 MB install out of a 14 MB one. Signed with the
+debug key, which is fine for sideloading onto your own device and not fine for
 anything else.
 
 To put it on a phone: enable Developer Options and USB debugging, plug it in,
-and `adb install -r app-release.apk`. Or copy the APK across and open it.
+and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open
+it.
+
+Tests for the page splitting:
+
+```sh
+./gradlew :app:testDebugUnitTest
+```
 
 ### About the alarm
 
@@ -91,6 +131,7 @@ You can confirm it is exact with `adb shell dumpsys alarm | grep -A3 anchor` —
 | Path | What lives there |
 | --- | --- |
 | `review/Schedule.kt` | The gap ladder and the numbers behind it |
+| `scan/` | Reading a photographed page, and splitting it on its labels |
 | `review/ReviewEngine.kt` | The queue: promotion, rating, retirement |
 | `data/` | Room entities, DAO, database |
 | `notify/` | Notifications, the hourly alarm, boot re-arming |

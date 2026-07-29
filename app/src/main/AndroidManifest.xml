@@ -36,6 +36,22 @@
             </intent-filter>
         </activity>
 
+        <!--
+          Hands a cache file to the phone's own camera app to write into. There
+          is no CAMERA permission anywhere in this app: capture goes through the
+          system camera, which needs none, and takes a better photo than
+          anything hand-rolled would.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <receiver
             android:name=".notify.ReviewAlarmReceiver"
             android:exported="false" />

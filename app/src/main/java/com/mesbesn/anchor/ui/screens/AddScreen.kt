@@ -1,8 +1,11 @@
 package com.mesbesn.anchor.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,23 +35,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mesbesn.anchor.scan.ParsedPage
 import com.mesbesn.anchor.ui.SectionLabel
+import com.mesbesn.anchor.ui.theme.Ember
 import com.mesbesn.anchor.ui.theme.Gold
 
 /**
  * The guided template. Lesson and quote are required because those are what
  * come back to you; the context fields are there only if you want them.
+ *
+ * A [draft] means this came from a photographed page. Everything is still
+ * ordinary editable text: the scan only saves the typing, it decides nothing.
+ * Correcting it here is the only chance there will ever be, since the photo is
+ * discarded and an entry can never be edited once kept.
  */
 @Composable
 fun AddScreen(
     onSave: (lesson: String, quote: String, author: String?, happened: String?, felt: String?) -> Unit,
     onCancel: () -> Unit,
+    draft: ParsedPage? = null,
+    onRescan: (() -> Unit)? = null,
 ) {
-    var lesson by remember { mutableStateOf("") }
-    var quote by remember { mutableStateOf("") }
-    var author by remember { mutableStateOf("") }
-    var happened by remember { mutableStateOf("") }
-    var felt by remember { mutableStateOf("") }
+    var lesson by remember(draft) { mutableStateOf(draft?.lesson.orEmpty()) }
+    var quote by remember(draft) { mutableStateOf(draft?.quote.orEmpty()) }
+    var author by remember(draft) { mutableStateOf(draft?.author.orEmpty()) }
+    var happened by remember(draft) { mutableStateOf(draft?.happened.orEmpty()) }
+    var felt by remember(draft) { mutableStateOf(draft?.felt.orEmpty()) }
 
     val canSave = lesson.isNotBlank() && quote.isNotBlank()
 
@@ -70,20 +82,39 @@ fun AddScreen(
                 Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.weight(1f))
+            if (onRescan != null) {
+                TextButton(onClick = onRescan) {
+                    Text("Scan again", color = Gold)
+                }
+            }
         }
 
         Text(
-            "A new lesson",
+            if (draft != null) "From your page" else "A new lesson",
             fontFamily = FontFamily.Serif,
             fontSize = 30.sp,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "Write what you learned, and the quote that holds it.",
+            if (draft != null) {
+                "Check every word before you keep it. The photo is not saved, and this cannot be changed later."
+            } else {
+                "Write what you learned, and the quote that holds it."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        if (draft != null && draft.foundNoLabels) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "No labels were found on the page, so everything landed in the leftovers below. " +
+                    "Move it where it belongs, or scan again.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Ember,
+            )
+        }
 
         Spacer(Modifier.height(28.dp))
 
@@ -129,6 +160,28 @@ fun AddScreen(
             placeholder = "Optional",
             minLines = 2,
         )
+
+        if (draft != null && draft.leftovers.isNotBlank()) {
+            Spacer(Modifier.height(28.dp))
+            SectionLabel("Left over from the page")
+            Spacer(Modifier.height(8.dp))
+            // Never silently dropped: whatever belonged to no label is shown
+            // here, selectable, so it can be moved into a field by hand.
+            SelectionContainer {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+                        .padding(14.dp),
+                ) {
+                    Text(
+                        draft.leftovers,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
 
         Spacer(Modifier.height(32.dp))
 

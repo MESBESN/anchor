@@ -1,8 +1,12 @@
 package com.mesbesn.anchor.ui
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.mesbesn.anchor.scan.ParsedPage
 import com.mesbesn.anchor.data.AppState
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.Review
@@ -68,6 +72,18 @@ data class AnchorUiState(
 class AnchorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val engine = ReviewEngine.get(app)
+
+    /**
+     * The page most recently read from a photo, waiting to be checked and kept.
+     * Held here rather than passed through navigation because it is free text
+     * of any length, and because it must survive a rotation on the way.
+     */
+    var draft by mutableStateOf<ParsedPage?>(null)
+        private set
+
+    fun draft(page: ParsedPage?) {
+        draft = page
+    }
 
     val ui: StateFlow<AnchorUiState> =
         combine(engine.entries, engine.reviews, engine.state) { entries, reviews, state ->
