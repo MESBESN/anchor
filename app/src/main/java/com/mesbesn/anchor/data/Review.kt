@@ -1,10 +1,12 @@
 package com.mesbesn.anchor.data
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** One completed appearance of an entry: shown, recalled, rated. */
+@Immutable
 @Entity(
     tableName = "reviews",
     indices = [Index("entryId")],

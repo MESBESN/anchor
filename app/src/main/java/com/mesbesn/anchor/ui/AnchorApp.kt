@@ -163,9 +163,13 @@ fun AnchorApp(
             }
             composable(Routes.DETAIL) { backEntry ->
                 val id = backEntry.arguments?.getString("id")?.toLongOrNull()
+                // Remembered: without this, every review in the database is
+                // walked again on each recomposition of this screen.
+                val entry = remember(ui.entries, id) { ui.entries.firstOrNull { it.id == id } }
+                val reviews = remember(ui.reviews, id) { ui.reviews.filter { it.entryId == id } }
                 EntryDetailScreen(
-                    entry = ui.entries.firstOrNull { it.id == id },
-                    reviews = ui.reviews.filter { it.entryId == id },
+                    entry = entry,
+                    reviews = reviews,
                     onBack = { nav.popBackStack() },
                 )
             }

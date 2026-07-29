@@ -1,5 +1,6 @@
 package com.mesbesn.anchor.data
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -9,6 +10,7 @@ import androidx.room.PrimaryKey
  * The queue is strictly serialised: at most one entry is pending at a time and
  * nothing new is shown until the pending one has been rated.
  */
+@Immutable
 @Entity(tableName = "app_state")
 data class AppState(
     @PrimaryKey val id: Int = SINGLETON_ID,

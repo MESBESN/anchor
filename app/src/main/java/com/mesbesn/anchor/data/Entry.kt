@@ -1,6 +1,7 @@
 package com.mesbesn.anchor.data
 
 import androidx.room.ColumnInfo
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -9,6 +10,7 @@ import androidx.room.PrimaryKey
  * One lesson, paired with the quote that captures it. Entries are permanent:
  * there is no edit and no delete, like a real journal.
  */
+@Immutable
 @Entity(
     tableName = "entries",
     indices = [Index("retired", "dueAtCount"), Index("createdAt")],

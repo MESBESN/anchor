@@ -334,7 +334,7 @@ private fun HeaviestCard(entry: Entry, onClick: () -> Unit) {
 
 /** Three stacked bars: how often you reached for 1, 2 and 3. */
 @Composable
-private fun DistributionRow(counts: IntArray) {
+private fun DistributionRow(counts: List<Int>) {
     val total = counts.sum().coerceAtLeast(1)
     val labels = listOf("1  still hits hard", "2  settling", "3  part of me")
     val colors = listOf(Ember, Gold.copy(alpha = 0.75f), Gold)

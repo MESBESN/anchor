@@ -35,8 +35,13 @@ object Schedule {
         return gap
     }
 
-    /** The full ladder of gaps an entry walks through before retiring. */
-    fun ladder(): List<Int> = (1 until MAX_APPEARANCES).map { gapAfter(it) }
+    /**
+     * The full ladder of gaps an entry walks through before retiring.
+     * Fixed for the life of the app, so it is worked out once.
+     */
+    private val ladder: List<Int> by lazy { (1 until MAX_APPEARANCES).map { gapAfter(it) } }
+
+    fun ladder(): List<Int> = ladder
 
     /**
      * The earliest moment the next review may be shown.
