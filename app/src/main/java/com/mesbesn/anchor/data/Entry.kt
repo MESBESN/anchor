@@ -47,4 +47,11 @@ data class Entry(
 
     /** The closing reflection written when the entry retired. */
     val retirementNote: String? = null,
+
+    /**
+     * Stable identity used by the optional website sync (null for entries
+     * created before sync existed, or while sync is unconfigured). Generated
+     * once, locally, and shared as-is with the server — never reassigned.
+     */
+    val syncId: String? = null,
 )

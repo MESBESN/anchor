@@ -1,0 +1,41 @@
+import webpush from "web-push";
+import { allPushSubscriptions, removePushSubscriptionById } from "@/lib/db";
+
+function configure() {
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT ?? "mailto:anchor@example.com";
+  if (!publicKey || !privateKey) {
+    throw new Error("VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY are not set");
+  }
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+}
+
+/** Mirrors the phone app's review notification: no quote, just the date it was written. */
+export async function notifyReviewReady(writtenOn: string) {
+  configure();
+  const payload = JSON.stringify({
+    title: "A lesson is ready",
+    body: `Written ${writtenOn}. Open Anchor when you're ready to sit with it.`,
+  });
+
+  const subs = await allPushSubscriptions();
+  await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webpush.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
+          payload,
+        );
+      } catch (err: any) {
+        // 404/410 means the browser subscription is gone — clean it up.
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          await removePushSubscriptionById(sub.id);
+        }
+      }
+    }),
+  );
+}

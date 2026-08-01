@@ -73,6 +73,10 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // Bundled model — ships inside the APK, so recognition never touches the
+    // network. Keeps the scan feature consistent with the app's offline design.
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.ui:ui-tooling-preview")
 }

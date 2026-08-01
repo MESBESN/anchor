@@ -18,22 +18,38 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.review.Schedule
+import com.mesbesn.anchor.sync.SyncManager
+import com.mesbesn.anchor.sync.SyncSettings
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Ember
 import com.mesbesn.anchor.ui.theme.Gold
+import kotlinx.coroutines.launch
 
 /**
  * The dashboard. Entries are ranked by their average rating, so the ones still
@@ -102,6 +118,11 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
 
         item {
             Spacer(Modifier.height(32.dp))
+            SyncSection()
+        }
+
+        item {
+            Spacer(Modifier.height(32.dp))
             SectionLabel("How the schedule works")
             Spacer(Modifier.height(10.dp))
             Text(
@@ -111,6 +132,93 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
             )
             Spacer(Modifier.height(40.dp))
         }
+    }
+}
+
+/**
+ * Entirely optional: the app works fully offline with these fields blank.
+ * Filling them in points the phone at the companion website so entries and
+ * review reminders sync there too.
+ */
+@Composable
+private fun SyncSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val settings = remember { SyncSettings(context) }
+
+    var serverUrl by remember { mutableStateOf("") }
+    var passcode by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val config = settings.snapshot()
+        serverUrl = config.serverUrl
+        passcode = config.passcode
+    }
+
+    SectionLabel("Website sync")
+    Spacer(Modifier.height(4.dp))
+    Text(
+        "Optional. Point this at your companion website to add entries from " +
+            "a browser and get review reminders there too. Leave blank to keep " +
+            "the app fully offline.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(16.dp))
+
+    OutlinedTextField(
+        value = serverUrl,
+        onValueChange = { serverUrl = it },
+        label = { Text("Website URL") },
+        placeholder = { Text("https://your-app.vercel.app") },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth(),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Gold,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            cursorColor = Gold,
+        ),
+    )
+    Spacer(Modifier.height(12.dp))
+    OutlinedTextField(
+        value = passcode,
+        onValueChange = { passcode = it },
+        label = { Text("Passcode") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth(),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Gold,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+            cursorColor = Gold,
+        ),
+    )
+    Spacer(Modifier.height(12.dp))
+
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Button(
+            onClick = {
+                scope.launch {
+                    settings.setServer(serverUrl, passcode)
+                    status = "Saved."
+                    SyncManager.get(context).syncNowAsync()
+                }
+            },
+            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
+        ) { Text("Save") }
+
+        TextButton(onClick = {
+            scope.launch {
+                SyncManager.get(context).syncNowAsync()
+                status = "Syncing…"
+            }
+        }) { Text("Sync now") }
+    }
+
+    status?.let {
+        Spacer(Modifier.height(8.dp))
+        Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

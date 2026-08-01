@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mesbesn.anchor.data.AppState
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.sync.SyncManager
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -50,5 +51,8 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Called when the app comes to the foreground, in case an alarm was missed. */
-    fun refresh() = viewModelScope.launch { engine.advance() }
+    fun refresh() = viewModelScope.launch {
+        engine.advance()
+        SyncManager.get(getApplication()).syncNowAsync()
+    }
 }

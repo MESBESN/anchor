@@ -17,4 +17,7 @@ data class Review(
     /** 1 = still hits hard, 2 = settling, 3 = fully internalized. */
     val rating: Int,
     val ratedAt: Long,
+
+    /** Same role as [Entry.syncId]: stable identity for the optional website sync. */
+    val syncId: String? = null,
 )

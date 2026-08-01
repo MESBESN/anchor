@@ -50,10 +50,29 @@ the profile icon for the dashboard.
 
 Entries cannot be edited or deleted, the same way the past cannot.
 
+On the add screen, **Scan handwriting** runs on-device OCR (ML Kit's bundled
+model, no network call) over a photo and lets you drop the extracted text into
+either field. It reads clear print well; true cursive is a known weak spot with
+no good free on-device alternative.
+
+## The website (optional)
+
+The `web/` directory is a companion site — same design, add entries from a
+browser, get the same review reminder as a desktop/browser notification. See
+`web/README.md` to deploy it (free, on Vercel).
+
+The phone stays fully offline-first and is the sole authority on the review
+schedule; the website only adds entries and displays a synced copy. Point the
+phone at it from **Profile → Website sync** (server URL + a shared passcode).
+Leave those blank and the app behaves exactly as before — local only, no
+account, database never leaves the phone.
+
 ## Building
 
-Everything is local: no account, no server, no network permission. The database
-never leaves the phone.
+By default everything is local: no account, no server. The handwriting scanner
+never touches the network (the OCR model ships in the APK). The only thing
+that uses the network at all is website sync, and it's off until you turn it
+on in Profile.
 
 ```sh
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
@@ -81,4 +100,7 @@ The app still works without it; the timing just gets loose.
 | `review/ReviewEngine.kt` | The queue: promotion, rating, retirement |
 | `data/` | Room entities, DAO, database |
 | `notify/` | Notifications, the hourly alarm, boot re-arming |
+| `ocr/` | On-device handwriting scan (ML Kit, bundled model) |
+| `sync/` | Optional website sync: push/pull, settings, due-review ping |
 | `ui/` | Compose screens and the theme |
+| `web/` | The companion website (Next.js on Vercel, optional) |

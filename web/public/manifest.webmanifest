@@ -1,0 +1,9 @@
+{
+  "name": "Anchor",
+  "short_name": "Anchor",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121110",
+  "theme_color": "#121110",
+  "icons": []
+}
