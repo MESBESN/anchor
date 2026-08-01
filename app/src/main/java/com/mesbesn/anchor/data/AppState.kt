@@ -25,6 +25,9 @@ data class AppState(
 
     /** An entry that just retired and is awaiting its closing reflection. */
     val pendingRetirementId: Long? = null,
+
+    /** Present on-disk from other in-progress work on this app; unused here. */
+    val lastNotifiedAt: Long? = null,
 ) {
     companion object {
         const val SINGLETON_ID = 0
