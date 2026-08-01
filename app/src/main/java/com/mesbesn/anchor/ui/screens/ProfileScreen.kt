@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.sync.SyncManager
+import com.mesbesn.anchor.sync.SyncOutcome
 import com.mesbesn.anchor.sync.SyncSettings
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.SectionLabel
@@ -149,6 +150,26 @@ private fun SyncSection() {
     var serverUrl by remember { mutableStateOf("") }
     var passcode by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<String?>(null) }
+    var syncing by remember { mutableStateOf(false) }
+
+    suspend fun runSync() {
+        syncing = true
+        status = null
+        status = when (val outcome = SyncManager.get(context).syncNow()) {
+            is SyncOutcome.NotConfigured ->
+                "Enter a website URL and passcode, then Save."
+            is SyncOutcome.Success ->
+                if (outcome.pushedEntries == 0 && outcome.pushedReviews == 0 && outcome.pulledEntries == 0) {
+                    "Already up to date."
+                } else {
+                    "Synced: sent ${outcome.pushedEntries} entr" +
+                        (if (outcome.pushedEntries == 1) "y" else "ies") +
+                        ", received ${outcome.pulledEntries}."
+                }
+            is SyncOutcome.Failed -> outcome.reason
+        }
+        syncing = false
+    }
 
     LaunchedEffect(Unit) {
         val config = settings.snapshot()
@@ -201,19 +222,17 @@ private fun SyncSection() {
             onClick = {
                 scope.launch {
                     settings.setServer(serverUrl, passcode)
-                    status = "Saved."
-                    SyncManager.get(context).syncNowAsync()
+                    runSync()
                 }
             },
+            enabled = !syncing,
             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
         ) { Text("Save") }
 
-        TextButton(onClick = {
-            scope.launch {
-                SyncManager.get(context).syncNowAsync()
-                status = "Syncing…"
-            }
-        }) { Text("Sync now") }
+        TextButton(
+            onClick = { scope.launch { runSync() } },
+            enabled = !syncing,
+        ) { Text(if (syncing) "Syncing…" else "Sync now") }
     }
 
     status?.let {

@@ -1,6 +1,5 @@
 package com.mesbesn.anchor.sync
 
-import android.util.Log
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -8,6 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+
+/** A network or server-side failure worth a human-readable message in the UI. */
+class SyncApiException(message: String) : Exception(message)
 
 /**
  * Deliberately dependency-free: the Java standard library's HttpURLConnection
@@ -17,63 +19,65 @@ import org.json.JSONObject
  */
 class SyncApi(private val baseUrl: String, private val passcode: String) {
 
-    suspend fun push(entries: List<JSONObject>, reviews: List<JSONObject>): Boolean =
-        withContext(Dispatchers.IO) {
-            if (entries.isEmpty() && reviews.isEmpty()) return@withContext true
-            val body = JSONObject().apply {
-                put("entries", JSONArray(entries))
-                put("reviews", JSONArray(reviews))
-            }
-            post("$baseUrl/api/sync/push", body) != null
+    /** @throws SyncApiException on any failure. */
+    suspend fun push(entries: List<JSONObject>, reviews: List<JSONObject>) {
+        if (entries.isEmpty() && reviews.isEmpty()) return
+        val body = JSONObject().apply {
+            put("entries", JSONArray(entries))
+            put("reviews", JSONArray(reviews))
         }
-
-    suspend fun pull(since: String): JSONObject? = withContext(Dispatchers.IO) {
-        get("$baseUrl/api/sync/pull?since=${java.net.URLEncoder.encode(since, "UTF-8")}")
+        request("$baseUrl/api/sync/push", "POST", body)
     }
 
-    suspend fun notifyDue(writtenOn: String): Boolean = withContext(Dispatchers.IO) {
+    /** @throws SyncApiException on any failure. */
+    suspend fun pull(since: String): JSONObject =
+        request("${baseUrl}/api/sync/pull?since=${java.net.URLEncoder.encode(since, "UTF-8")}", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /** @throws SyncApiException on any failure. */
+    suspend fun notifyDue(writtenOn: String) {
         val body = JSONObject().apply { put("writtenOn", writtenOn) }
-        post("$baseUrl/api/sync/due", body) != null
+        request("$baseUrl/api/sync/due", "POST", body)
     }
 
-    private fun post(url: String, body: JSONObject): JSONObject? = try {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("Authorization", "Bearer $passcode")
-            connectTimeout = 10_000
-            readTimeout = 10_000
-        }
-        OutputStreamWriter(connection.outputStream).use { it.write(body.toString()) }
-        readResponse(connection)
-    } catch (e: Exception) {
-        Log.w("SyncApi", "POST $url failed", e)
-        null
-    }
+    private suspend fun request(url: String, method: String, body: JSONObject?): JSONObject? =
+        withContext(Dispatchers.IO) {
+            val connection = try {
+                (URL(url).openConnection() as HttpURLConnection).apply {
+                    requestMethod = method
+                    setRequestProperty("Authorization", "Bearer $passcode")
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                    if (body != null) {
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json")
+                    }
+                }
+            } catch (e: Exception) {
+                throw SyncApiException("Couldn't reach ${hostOf(url)}. Check the URL and your connection.")
+            }
 
-    private fun get(url: String): JSONObject? = try {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            setRequestProperty("Authorization", "Bearer $passcode")
-            connectTimeout = 10_000
-            readTimeout = 10_000
+            try {
+                if (body != null) {
+                    OutputStreamWriter(connection.outputStream).use { it.write(body.toString()) }
+                }
+                val code = connection.responseCode
+                val text = (if (code in 200..299) connection.inputStream else connection.errorStream)
+                    ?.bufferedReader()?.use { it.readText() }
+                when {
+                    code == 401 -> throw SyncApiException("The passcode was rejected. Check it matches the website.")
+                    code !in 200..299 -> throw SyncApiException("Server error ($code). Try again shortly.")
+                    text.isNullOrBlank() -> null
+                    else -> JSONObject(text)
+                }
+            } catch (e: SyncApiException) {
+                throw e
+            } catch (e: Exception) {
+                throw SyncApiException("Couldn't reach ${hostOf(url)}. Check the URL and your connection.")
+            } finally {
+                connection.disconnect()
+            }
         }
-        readResponse(connection)
-    } catch (e: Exception) {
-        Log.w("SyncApi", "GET $url failed", e)
-        null
-    }
 
-    private fun readResponse(connection: HttpURLConnection): JSONObject? {
-        val code = connection.responseCode
-        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-        val text = stream?.bufferedReader()?.use { it.readText() }
-        connection.disconnect()
-        if (code !in 200..299) {
-            Log.w("SyncApi", "HTTP $code: $text")
-            return null
-        }
-        return text?.let { JSONObject(it) }
-    }
+    private fun hostOf(url: String): String = runCatching { URL(url).host }.getOrDefault(baseUrl)
 }

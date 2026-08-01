@@ -16,6 +16,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
+sealed interface SyncOutcome {
+    data object NotConfigured : SyncOutcome
+    data class Success(val pushedEntries: Int, val pushedReviews: Int, val pulledEntries: Int) : SyncOutcome
+    data class Failed(val reason: String) : SyncOutcome
+}
+
 /**
  * Best-effort sync with the optional companion website. Entries and reviews
  * are immutable once written, so this never has to resolve a conflict — it
@@ -23,9 +29,10 @@ import org.json.JSONObject
  * (tracked by a local-id watermark), and pull whatever the server has that
  * the phone doesn't (entries written on the website).
  *
- * Nothing here blocks the UI or the review queue: every call is fire-and-
- * forget on its own scope, and any failure (no network, bad passcode, server
- * down) is swallowed — the next opportunistic sync will catch up.
+ * [syncNowAsync] and [notifyDueAsync] are fire-and-forget for call sites that
+ * can't wait on it (the review queue, the hourly alarm) — failures there are
+ * only logged, the next opportunistic sync will catch up. [syncNow] is the
+ * awaitable version, for a UI that wants to show a real result.
  */
 class SyncManager private constructor(private val context: Context) {
 
@@ -34,10 +41,10 @@ class SyncManager private constructor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
 
-    /** Push local changes, then pull remote ones. Safe to call often; no-ops if unconfigured. */
     fun syncNowAsync() {
         scope.launch {
-            runCatching { syncNow() }.onFailure { Log.w(TAG, "sync failed", it) }
+            val outcome = syncNow()
+            if (outcome is SyncOutcome.Failed) Log.w(TAG, "sync failed: ${outcome.reason}")
         }
     }
 
@@ -51,33 +58,38 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
-    private suspend fun syncNow() = lock.withLock {
+    suspend fun syncNow(): SyncOutcome = lock.withLock {
         val config = settings.snapshot()
-        if (!config.isUsable) return@withLock
+        if (!config.isUsable) return@withLock SyncOutcome.NotConfigured
         val api = SyncApi(config.serverUrl, config.passcode)
-        push(api, config)
-        pull(api, config)
-    }
-
-    private suspend fun push(api: SyncApi, config: SyncSettings.Config) {
-        val entries = dao.entriesAfter(config.lastPushedEntryId).map { ensureSyncId(it) }
-        val reviews = dao.reviewsAfter(config.lastPushedReviewId).map { ensureSyncId(it) }
-        if (entries.isEmpty() && reviews.isEmpty()) return
-
-        val ok = api.push(entries.map { it.toJson() }, reviews.map { it.toJson() })
-        if (ok) {
-            settings.recordPush(
-                entryWatermark = entries.maxOfOrNull { it.id },
-                reviewWatermark = reviews.maxOfOrNull { it.id },
-            )
+        try {
+            val (pushedEntries, pushedReviews) = push(api, config)
+            val pulledEntries = pull(api, config)
+            SyncOutcome.Success(pushedEntries, pushedReviews, pulledEntries)
+        } catch (e: SyncApiException) {
+            SyncOutcome.Failed(e.message ?: "Sync failed.")
         }
     }
 
-    private suspend fun pull(api: SyncApi, config: SyncSettings.Config) {
-        val response = api.pull(config.lastPulledAt) ?: return
+    private suspend fun push(api: SyncApi, config: SyncSettings.Config): Pair<Int, Int> {
+        val entries = dao.entriesAfter(config.lastPushedEntryId).map { ensureSyncId(it) }
+        val reviews = dao.reviewsAfter(config.lastPushedReviewId).map { ensureSyncId(it) }
+        if (entries.isEmpty() && reviews.isEmpty()) return 0 to 0
+
+        api.push(entries.map { it.toJson() }, reviews.map { it.toJson() })
+        settings.recordPush(
+            entryWatermark = entries.maxOfOrNull { it.id },
+            reviewWatermark = reviews.maxOfOrNull { it.id },
+        )
+        return entries.size to reviews.size
+    }
+
+    private suspend fun pull(api: SyncApi, config: SyncSettings.Config): Int {
+        val response = api.pull(config.lastPulledAt)
         val engine = ReviewEngine.get(context)
 
         val remoteEntries = response.optJSONArray("entries") ?: org.json.JSONArray()
+        var added = 0
         for (i in 0 until remoteEntries.length()) {
             val obj = remoteEntries.getJSONObject(i)
             val syncId = obj.optStringOrNull("client_id") ?: continue
@@ -91,10 +103,12 @@ class SyncManager private constructor(private val context: Context) {
                 felt = obj.optStringOrNull("felt"),
                 createdAt = parseInstant(obj.optString("created_at")),
             )
+            added++
         }
 
         val syncedAt = response.optStringOrNull("syncedAt")
         if (syncedAt != null) settings.recordPull(syncedAt)
+        return added
     }
 
     private suspend fun ensureSyncId(entry: Entry): Entry {

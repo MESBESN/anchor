@@ -7,7 +7,11 @@ if (!connectionString) {
   throw new Error("DATABASE_URL (or POSTGRES_URL) is not set");
 }
 
-const sql = neon(connectionString);
+// Next.js patches the global `fetch` in Server Components and caches it by
+// default; the Neon driver is HTTP-based under the hood, so without this it
+// silently served stale (sometimes empty) results on the browse page while
+// route handlers happened to stay fresh. Force every query to bypass that.
+const sql = neon(connectionString, { fetchOptions: { cache: "no-store" } });
 
 export type EntryRow = {
   id: number;
