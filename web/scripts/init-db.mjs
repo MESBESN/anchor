@@ -29,7 +29,7 @@ const statements = schema
   .filter(Boolean);
 
 for (const statement of statements) {
-  await sql.query(statement);
+  await sql(statement);
 }
 
 console.log(`Applied ${statements.length} schema statements.`);
