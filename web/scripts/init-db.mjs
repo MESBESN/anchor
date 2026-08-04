@@ -23,7 +23,15 @@ const schemaPath = path.join(
 );
 const schema = readFileSync(schemaPath, "utf8");
 
-const statements = schema
+// Strip full-line "--" comments before splitting on ";" — otherwise a
+// semicolon inside a comment (even just describing this exact behavior)
+// silently breaks a statement in two.
+const withoutComments = schema
+  .split("\n")
+  .filter((line) => !line.trim().startsWith("--"))
+  .join("\n");
+
+const statements = withoutComments
   .split(";")
   .map((s) => s.trim())
   .filter(Boolean);

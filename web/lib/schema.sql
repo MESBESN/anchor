@@ -2,8 +2,9 @@
 -- never edited or deleted), so sync is just "insert if the client_id isn't
 -- already here" — no conflict resolution needed.
 --
--- This file is applied with `npm run init-db`, which splits it on `;` and
--- runs each statement in order. Every statement must be safe to re-run
+-- This file is applied with "npm run init-db", which splits it on the
+-- semicolon character and runs each statement in order. Every statement
+-- must be safe to re-run
 -- against a database that already has data in it (CREATE ... IF NOT EXISTS,
 -- ALTER ... ADD COLUMN IF NOT EXISTS), since it's also how existing
 -- deployments pick up new columns/tables.
