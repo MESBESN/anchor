@@ -1,22 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isValidSessionCookieValue, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { resolveUserId } from "@/lib/currentUser";
 import { insertEntry, listEntries } from "@/lib/db";
 
-async function requireSession(request: NextRequest) {
-  const session = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  return isValidSessionCookieValue(session);
-}
-
 export async function GET(request: NextRequest) {
-  if (!(await requireSession(request))) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const entries = await listEntries();
+  const entries = await listEntries(userId);
   return NextResponse.json({ entries });
 }
 
 export async function POST(request: NextRequest) {
-  if (!(await requireSession(request))) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -28,6 +25,7 @@ export async function POST(request: NextRequest) {
   }
 
   const entry = await insertEntry({
+    userId,
     clientId: crypto.randomUUID(),
     lesson,
     quote,

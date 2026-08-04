@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,21 +17,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,21 +44,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import coil.compose.AsyncImage
+import com.mesbesn.anchor.auth.AuthApi
+import com.mesbesn.anchor.auth.AuthApiException
+import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.notify.NotificationStatus
 import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.sync.SyncOutcome
-import com.mesbesn.anchor.sync.SyncSettings
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Ember
@@ -102,6 +111,11 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(20.dp))
+        }
+
+        item {
+            AccountSection()
+            Spacer(Modifier.height(28.dp))
         }
 
         item {
@@ -166,11 +180,6 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
 
         item {
             Spacer(Modifier.height(32.dp))
-            SyncSection()
-        }
-
-        item {
-            Spacer(Modifier.height(32.dp))
             SectionLabel("How the schedule works")
             Spacer(Modifier.height(10.dp))
             Text(
@@ -184,27 +193,49 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
 }
 
 /**
- * Entirely optional: the app works fully offline with these fields blank.
- * Filling them in points the phone at the companion website so entries and
- * review reminders sync there too.
+ * Identity: the picture and email tied to the account signed in on
+ * [com.mesbesn.anchor.auth.LoginScreen], plus manual sync/sign-out controls.
+ * Nothing here is optional the way sync used to be — signing in already
+ * happened before this screen is reachable at all.
  */
 @Composable
-private fun SyncSection() {
+private fun AccountSection() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings = remember { SyncSettings(context) }
+    val authSettings = remember { AuthSettings(context) }
 
-    var serverUrl by remember { mutableStateOf("") }
-    var passcode by remember { mutableStateOf("") }
+    val email by authSettings.email.collectAsState(initial = "")
+    val storedPictureUrl by authSettings.pictureUrl.collectAsState(initial = null)
+    var pictureUrl by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(storedPictureUrl) { pictureUrl = storedPictureUrl }
+    var uploading by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     var syncing by remember { mutableStateOf(false) }
 
+    val pickImage = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            uploading = true
+            status = null
+            try {
+                val auth = authSettings.snapshot()
+                val url = AuthApi(auth.serverUrl).uploadProfilePicture(auth.token, context.contentResolver, uri)
+                pictureUrl = url
+                authSettings.setPictureUrl(url)
+            } catch (e: AuthApiException) {
+                status = e.message
+            } finally {
+                uploading = false
+            }
+        }
+    }
+
     suspend fun runSync() {
         syncing = true
-        status = null
         status = when (val outcome = SyncManager.get(context).syncNow()) {
-            is SyncOutcome.NotConfigured ->
-                "Enter a website URL and passcode, then Save."
+            is SyncOutcome.NotConfigured -> "Not signed in."
             is SyncOutcome.Success ->
                 if (outcome.pushedEntries == 0 && outcome.pushedReviews == 0 && outcome.pulledEntries == 0) {
                     "Already up to date."
@@ -218,68 +249,63 @@ private fun SyncSection() {
         syncing = false
     }
 
-    LaunchedEffect(Unit) {
-        val config = settings.snapshot()
-        serverUrl = config.serverUrl
-        passcode = config.passcode
+    SectionLabel("Account")
+    Spacer(Modifier.height(12.dp))
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .clickable(enabled = !uploading) {
+                    pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                uploading -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                pictureUrl != null -> AsyncImage(
+                    model = pictureUrl,
+                    contentDescription = "Profile picture",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape),
+                )
+                else -> Icon(
+                    Icons.Outlined.Person,
+                    contentDescription = "Add a profile picture",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(
+                email.ifBlank { "Signed in" },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "Tap the picture to change it",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
-    SectionLabel("Website sync")
-    Spacer(Modifier.height(4.dp))
-    Text(
-        "Optional. Point this at your companion website to add entries from " +
-            "a browser and get review reminders there too. Leave blank to keep " +
-            "the app fully offline.",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     Spacer(Modifier.height(16.dp))
 
-    OutlinedTextField(
-        value = serverUrl,
-        onValueChange = { serverUrl = it },
-        label = { Text("Website URL") },
-        placeholder = { Text("https://your-app.vercel.app") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Gold,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            cursorColor = Gold,
-        ),
-    )
-    Spacer(Modifier.height(12.dp))
-    OutlinedTextField(
-        value = passcode,
-        onValueChange = { passcode = it },
-        label = { Text("Passcode") },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        modifier = Modifier.fillMaxWidth(),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Gold,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-            cursorColor = Gold,
-        ),
-    )
-    Spacer(Modifier.height(12.dp))
-
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Button(
-            onClick = {
-                scope.launch {
-                    settings.setServer(serverUrl, passcode)
-                    runSync()
-                }
-            },
-            enabled = !syncing,
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
-        ) { Text("Save") }
-
-        TextButton(
-            onClick = { scope.launch { runSync() } },
-            enabled = !syncing,
-        ) { Text(if (syncing) "Syncing…" else "Sync now") }
+        TextButton(onClick = { scope.launch { runSync() } }, enabled = !syncing) {
+            Text(if (syncing) "Syncing…" else "Sync now")
+        }
+        TextButton(onClick = { scope.launch { authSettings.signOut() } }) {
+            Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Sign out")
+        }
     }
 
     status?.let {

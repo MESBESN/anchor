@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkBearerPasscode } from "@/lib/auth";
+import { resolveUserId } from "@/lib/currentUser";
 import { insertEntry, insertReview } from "@/lib/db";
 
 // Called by the phone app with entries/reviews it created locally.
 // Append-only + upsert-by-client_id, so pushing the same record twice is safe.
 export async function POST(request: NextRequest) {
-  if (!checkBearerPasscode(request.headers.get("authorization"))) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -16,6 +17,7 @@ export async function POST(request: NextRequest) {
   for (const e of entries) {
     if (!e.clientId || !e.lesson || !e.quote) continue;
     await insertEntry({
+      userId,
       clientId: e.clientId,
       lesson: e.lesson,
       quote: e.quote,
@@ -30,6 +32,7 @@ export async function POST(request: NextRequest) {
   for (const r of reviews) {
     if (!r.clientId || !r.entryClientId) continue;
     await insertReview({
+      userId,
       clientId: r.clientId,
       entryClientId: r.entryClientId,
       appearanceIndex: r.appearanceIndex,

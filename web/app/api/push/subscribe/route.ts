@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isValidSessionCookieValue, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { resolveUserId } from "@/lib/currentUser";
 import { savePushSubscription } from "@/lib/db";
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!(await isValidSessionCookieValue(session))) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -16,6 +16,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid subscription" }, { status: 400 });
   }
 
-  await savePushSubscription({ endpoint, p256dh, auth });
+  await savePushSubscription({ userId, endpoint, p256dh, auth });
   return NextResponse.json({ ok: true });
 }

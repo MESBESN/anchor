@@ -2,6 +2,7 @@ package com.mesbesn.anchor.sync
 
 import android.content.Context
 import android.util.Log
+import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.Review
@@ -38,6 +39,7 @@ class SyncManager private constructor(private val context: Context) {
 
     private val dao = AnchorDatabase.get(context).dao()
     private val settings = SyncSettings(context)
+    private val authSettings = AuthSettings(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
 
@@ -52,16 +54,17 @@ class SyncManager private constructor(private val context: Context) {
     fun notifyDueAsync(writtenOn: String) {
         scope.launch {
             runCatching {
-                val config = settings.snapshot()
-                if (config.isUsable) SyncApi(config.serverUrl, config.passcode).notifyDue(writtenOn)
+                val auth = authSettings.snapshot()
+                if (auth.isUsable) SyncApi(auth.serverUrl, auth.token).notifyDue(writtenOn)
             }.onFailure { Log.w(TAG, "notifyDue failed", it) }
         }
     }
 
     suspend fun syncNow(): SyncOutcome = lock.withLock {
+        val auth = authSettings.snapshot()
+        if (!auth.isUsable) return@withLock SyncOutcome.NotConfigured
         val config = settings.snapshot()
-        if (!config.isUsable) return@withLock SyncOutcome.NotConfigured
-        val api = SyncApi(config.serverUrl, config.passcode)
+        val api = SyncApi(auth.serverUrl, auth.token)
         try {
             val (pushedEntries, pushedReviews) = push(api, config)
             val pulledEntries = pull(api, config)

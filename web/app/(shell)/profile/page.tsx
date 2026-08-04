@@ -1,12 +1,22 @@
-import { listEntries, listReviews } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { getUserById, listEntries, listReviews } from "@/lib/db";
+import { getCurrentUserId } from "@/lib/currentUser";
 import { PageHeader } from "@/components/PageHeader";
+import { ProfileIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
 const LADDER = [3, 5, 8, 12, 18, 27, 41, 62];
 
 export default async function ProfilePage() {
-  const [entries, reviews] = await Promise.all([listEntries(), listReviews()]);
+  const userId = await getCurrentUserId();
+  if (!userId) redirect("/login");
+
+  const [user, entries, reviews] = await Promise.all([
+    getUserById(userId),
+    listEntries(userId),
+    listReviews(userId),
+  ]);
 
   const byEntry = new Map<string, number[]>();
   for (const r of reviews) {
@@ -30,6 +40,22 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader title="Where things stand" description="A quiet summary of what you've kept and rated." />
+
+      <div className="settings-row" style={{ padding: 0, marginBottom: "var(--space-8)" }}>
+        <div className="avatar">
+          {user?.profile_picture_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.profile_picture_url} alt="" className="avatar-image" />
+          ) : (
+            <ProfileIcon size={18} />
+          )}
+        </div>
+        <div className="settings-row-text">
+          <div className="text-body" style={{ fontWeight: 600 }}>
+            {user?.email}
+          </div>
+        </div>
+      </div>
 
       <div className="stat-row">
         <Stat label="Kept" value={entries.length} />

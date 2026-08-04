@@ -1,12 +1,28 @@
+import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationSetting } from "@/components/NotificationSetting";
 import { LogoutButton } from "@/components/LogoutButton";
-import { ProfileIcon } from "@/components/icons";
+import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
+import { getCurrentUserId } from "@/lib/currentUser";
+import { getUserById } from "@/lib/db";
 
-export default function SettingsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SettingsPage() {
+  const userId = await getCurrentUserId();
+  if (!userId) redirect("/login");
+  const user = await getUserById(userId);
+
   return (
     <>
-      <PageHeader title="Settings" description="Notifications and account access." />
+      <PageHeader title="Settings" description="Your account, picture, and notifications." />
+
+      <section className="settings-section">
+        <div className="text-section-heading">Profile</div>
+        <div className="settings-section-body">
+          <ProfilePictureUpload initialUrl={user?.profile_picture_url ?? null} />
+        </div>
+      </section>
 
       <section className="settings-section">
         <div className="text-section-heading">Notifications</div>
@@ -19,16 +35,12 @@ export default function SettingsPage() {
         <div className="text-section-heading">Account</div>
         <div className="settings-section-body">
           <div className="settings-row">
-            <div className="settings-row-icon">
-              <ProfileIcon />
-            </div>
             <div className="settings-row-text">
               <div className="text-body" style={{ fontWeight: 600 }}>
-                Shared passcode
+                {user?.email}
               </div>
               <p className="text-description">
-                Anchor uses a single passcode shared with the phone app — there are no separate
-                user accounts.
+                Signed in by email — the phone app signs in with the same email and code.
               </p>
             </div>
           </div>

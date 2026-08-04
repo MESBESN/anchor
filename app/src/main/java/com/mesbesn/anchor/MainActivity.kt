@@ -9,11 +9,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.mesbesn.anchor.auth.AuthSettings
+import com.mesbesn.anchor.auth.LoginScreen
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.ui.AnchorApp
@@ -47,8 +51,18 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AnchorTheme {
-                val viewModel: AnchorViewModel = viewModel()
-                AnchorApp(viewModel = viewModel, startDestination = startDestination)
+                val authSettings = remember { AuthSettings(applicationContext) }
+                // Signing in only obtains the credential the website/sync features need —
+                // it never gates the local review data itself, which lives in Room either way.
+                val loggedIn by authSettings.isLoggedIn.collectAsState(initial = false)
+                val serverUrl by authSettings.serverUrl.collectAsState(initial = "")
+
+                if (loggedIn) {
+                    val viewModel: AnchorViewModel = viewModel()
+                    AnchorApp(viewModel = viewModel, startDestination = startDestination)
+                } else {
+                    LoginScreen(authSettings = authSettings, initialServerUrl = serverUrl)
+                }
             }
         }
     }

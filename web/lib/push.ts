@@ -1,5 +1,5 @@
 import webpush from "web-push";
-import { allPushSubscriptions, removePushSubscriptionById } from "@/lib/db";
+import { pushSubscriptionsForUser, removePushSubscriptionById } from "@/lib/db";
 
 function configure() {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
@@ -12,14 +12,14 @@ function configure() {
 }
 
 /** Mirrors the phone app's review notification: no quote, just the date it was written. */
-export async function notifyReviewReady(writtenOn: string) {
+export async function notifyReviewReady(userId: number, writtenOn: string) {
   configure();
   const payload = JSON.stringify({
     title: "A lesson is ready",
     body: `Written ${writtenOn}. Open Anchor when you're ready to sit with it.`,
   });
 
-  const subs = await allPushSubscriptions();
+  const subs = await pushSubscriptionsForUser(userId);
   await Promise.all(
     subs.map(async (sub) => {
       try {

@@ -43,11 +43,30 @@ export function NotificationSetting({ vapidPublicKey }: { vapidPublicKey: string
       if (Notification.permission === "denied") {
         throw new Error("Notifications are blocked for this site in your browser settings.");
       }
+
+      const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
+      // A valid P-256 VAPID public key decodes to exactly 65 bytes (0x04 prefix + 64-byte
+      // point). If it doesn't, the key in VAPID_PUBLIC_KEY is truncated, re-wrapped, or
+      // otherwise not the raw output of `npm run generate-vapid` — subscribe() will fail
+      // with a generic browser-level "push service error" that gives no clue why.
+      if (applicationServerKey.length !== 65) {
+        throw new Error(
+          "The site's VAPID public key looks malformed (wrong length) — check VAPID_PUBLIC_KEY in the deployment's environment variables.",
+        );
+      }
+
       const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
-      });
+      let sub;
+      try {
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+      } catch (subscribeError) {
+        throw new Error(
+          `The browser's push service rejected the request (${
+            subscribeError instanceof Error ? subscribeError.message : "unknown error"
+          }). This usually means VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY aren't a matching pair from "npm run generate-vapid", or aren't set at all in this deployment.`,
+        );
+      }
+
       const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

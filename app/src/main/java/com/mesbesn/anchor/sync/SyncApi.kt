@@ -15,9 +15,11 @@ class SyncApiException(message: String) : Exception(message)
  * Deliberately dependency-free: the Java standard library's HttpURLConnection
  * plus org.json (bundled in Android) is enough for a few small JSON calls a
  * few times an hour, and it keeps the app from pulling in OkHttp/Retrofit for
- * a feature that stays off unless you opt in on the Profile screen.
+ * a feature that stays off until you sign in. [token] is the long-lived
+ * credential issued by /api/auth/verify-code (see auth/AuthApi.kt) — not a
+ * password, and not something the user ever types in here.
  */
-class SyncApi(private val baseUrl: String, private val passcode: String) {
+class SyncApi(private val baseUrl: String, private val token: String) {
 
     /** @throws SyncApiException on any failure. */
     suspend fun push(entries: List<JSONObject>, reviews: List<JSONObject>) {
@@ -45,7 +47,7 @@ class SyncApi(private val baseUrl: String, private val passcode: String) {
             val connection = try {
                 (URL(url).openConnection() as HttpURLConnection).apply {
                     requestMethod = method
-                    setRequestProperty("Authorization", "Bearer $passcode")
+                    setRequestProperty("Authorization", "Bearer $token")
                     connectTimeout = 10_000
                     readTimeout = 10_000
                     if (body != null) {
@@ -65,7 +67,7 @@ class SyncApi(private val baseUrl: String, private val passcode: String) {
                 val text = (if (code in 200..299) connection.inputStream else connection.errorStream)
                     ?.bufferedReader()?.use { it.readText() }
                 when {
-                    code == 401 -> throw SyncApiException("The passcode was rejected. Check it matches the website.")
+                    code == 401 -> throw SyncApiException("Your session isn't valid anymore. Sign in again.")
                     code !in 200..299 -> throw SyncApiException("Server error ($code). Try again shortly.")
                     text.isNullOrBlank() -> null
                     else -> JSONObject(text)

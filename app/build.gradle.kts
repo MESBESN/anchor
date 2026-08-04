@@ -73,6 +73,10 @@ dependencies {
 
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // Only used to display the profile picture uploaded via the companion
+    // website (a remote URL) — everything else in the app stays local.
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // Bundled model — ships inside the APK, so recognition never touches the
     // network. Keeps the scan feature consistent with the app's offline design.
     implementation("com.google.mlkit:text-recognition:16.0.1")

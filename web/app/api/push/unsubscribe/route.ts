@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isValidSessionCookieValue, SESSION_COOKIE_NAME } from "@/lib/auth";
+import { resolveUserId } from "@/lib/currentUser";
 import { deletePushSubscription } from "@/lib/db";
 
 export async function POST(request: NextRequest) {
-  const session = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!(await isValidSessionCookieValue(session))) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -14,6 +14,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "endpoint is required" }, { status: 400 });
   }
 
-  await deletePushSubscription(endpoint);
+  await deletePushSubscription(userId, endpoint);
   return NextResponse.json({ ok: true });
 }
