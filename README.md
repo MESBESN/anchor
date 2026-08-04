@@ -67,11 +67,19 @@ anything else.
 To put it on a phone: enable Developer Options and USB debugging, plug it in,
 and `adb install -r app-release.apk`. Or copy the APK across and open it.
 
-### One thing to grant
+### Two things to grant
 
-Android will otherwise batch the hourly alarm to save battery and reviews will
-drift late. On the phone: Settings → Apps → Anchor → Alarms & reminders → allow.
-The app still works without it; the timing just gets loose.
+- **Notifications.** The app asks once on first launch. If you tap "Don't
+  allow" (or a system update reset it), reviews will queue up forever and you
+  will never be told — Android drops the notification silently, with no error
+  anywhere. There is no way to re-ask in-app; you have to fix it in Settings →
+  Apps → Anchor → Notifications → allow. The app now watches for this and
+  shows a banner on the Quotes/Lessons screen whenever it detects
+  notifications are off, with a tap-through to that settings screen.
+- **Alarms & reminders.** Android will otherwise batch the hourly alarm to
+  save battery and reviews will drift late (this one degrades gracefully,
+  it does not go silent). Settings → Apps → Anchor → Alarms & reminders →
+  allow. The dashboard (profile screen) surfaces this one too when it's off.
 
 ## Layout
 

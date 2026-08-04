@@ -8,11 +8,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.mesbesn.anchor.notify.NotificationStatus
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.EmptyState
 import com.mesbesn.anchor.ui.EntryCard
+import com.mesbesn.anchor.ui.NotificationsBlockedBanner
 import com.mesbesn.anchor.ui.ReviewBanner
 import com.mesbesn.anchor.ui.SectionLabel
 
@@ -31,6 +42,19 @@ fun LessonsScreen(
     val active = ui.active
     val retired = ui.retired
 
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var notificationsBlocked by remember { mutableStateOf(NotificationStatus.notificationsBlocked(context)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                notificationsBlocked = NotificationStatus.notificationsBlocked(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -41,6 +65,15 @@ fun LessonsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (notificationsBlocked) {
+            item(key = "notifications-blocked") {
+                NotificationsBlockedBanner(
+                    onClick = { NotificationStatus.openNotificationSettings(context) },
+                )
+                Spacer(Modifier.height(4.dp))
+            }
+        }
+
         if (ui.pending != null) {
             item(key = "banner") {
                 ReviewBanner(onClick = onReview)

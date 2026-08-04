@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter
  */
 object Notifier {
 
-    private const val CHANNEL_REVIEW = "review"
+    const val CHANNEL_REVIEW = "review"
     private const val CHANNEL_RETIREMENT = "retirement"
 
     private const val ID_REVIEW = 1

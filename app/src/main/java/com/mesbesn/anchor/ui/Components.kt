@@ -189,6 +189,35 @@ fun ReviewBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
+/** Warns that a review notification would not actually reach the user right now. */
+@Composable
+fun NotificationsBlockedBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                "Notifications are off",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                "Reviews are queuing up but nothing will ping you. Tap to fix it in Settings.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+        }
+    }
+}
+
 @Composable
 fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
     Column(

@@ -2,6 +2,7 @@ package com.mesbesn.anchor.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +23,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.notify.NotificationStatus
 import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.SectionLabel
@@ -43,6 +54,19 @@ import com.mesbesn.anchor.ui.theme.Gold
 fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
     val rated = ui.entries.filter { it.appearances > 0 }
         .sortedBy { it.scoreSum.toFloat() / it.appearances }
+
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var exactAlarmsBlocked by remember { mutableStateOf(NotificationStatus.exactAlarmsBlocked(context)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                exactAlarmsBlocked = NotificationStatus.exactAlarmsBlocked(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LazyColumn(
         Modifier
@@ -99,6 +123,34 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
         }
 
         items(rated, key = { it.id }) { entry -> ScoreRow(entry) }
+
+        if (exactAlarmsBlocked) {
+            item {
+                Spacer(Modifier.height(4.dp))
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
+                        .clickable { NotificationStatus.openExactAlarmSettings(context) }
+                        .padding(16.dp),
+                ) {
+                    Text(
+                        "Reviews may arrive late",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Android is allowed to batch the hourly alarm to save battery. " +
+                            "Tap to allow Alarms & reminders so timing stays tight.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
 
         item {
             Spacer(Modifier.height(32.dp))
