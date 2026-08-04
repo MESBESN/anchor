@@ -41,11 +41,15 @@ import kotlinx.coroutines.launch
 
 private enum class Step { ServerAndEmail, Code }
 
+/** The one deployment this app talks to. Change here (and rebuild) if you ever move domains. */
+const val DEFAULT_SERVER_URL = "https://anchor-two-topaz.vercel.app"
+
 /**
- * Shown before the rest of the app when no session is stored. Two steps:
- * where the companion website lives + which email, then the code it emails.
- * Nothing here touches the local review data — signing in only obtains the
- * credential the sync/push features need.
+ * Shown before the rest of the app when no session is stored. Just email,
+ * then the code it emails — the website URL defaults to [DEFAULT_SERVER_URL]
+ * and stays out of the way unless you tap "Change server". Nothing here
+ * touches the local review data — signing in only obtains the credential
+ * the sync/push features need.
  */
 @Composable
 fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
@@ -53,7 +57,8 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
     val context = LocalContext.current
 
     var step by remember { mutableStateOf(Step.ServerAndEmail) }
-    var serverUrl by remember { mutableStateOf(initialServerUrl) }
+    var serverUrl by remember { mutableStateOf(initialServerUrl.ifBlank { DEFAULT_SERVER_URL }) }
+    var editingServer by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -109,7 +114,7 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
         Spacer(Modifier.height(8.dp))
         Text(
             if (step == Step.ServerAndEmail) {
-                "Sign in with your companion website and email."
+                "Sign in with your email."
             } else {
                 "Enter the 6-digit code sent to $email."
             },
@@ -119,14 +124,16 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
         Spacer(Modifier.height(32.dp))
 
         if (step == Step.ServerAndEmail) {
-            LabeledField(
-                label = "Website URL",
-                value = serverUrl,
-                onValueChange = { serverUrl = it },
-                placeholder = "https://your-app.vercel.app",
-                keyboardType = KeyboardType.Uri,
-            )
-            Spacer(Modifier.height(16.dp))
+            if (editingServer) {
+                LabeledField(
+                    label = "Website URL",
+                    value = serverUrl,
+                    onValueChange = { serverUrl = it },
+                    placeholder = "https://your-app.vercel.app",
+                    keyboardType = KeyboardType.Uri,
+                )
+                Spacer(Modifier.height(16.dp))
+            }
             LabeledField(
                 label = "Email",
                 value = email,
@@ -134,6 +141,14 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
                 placeholder = "you@example.com",
                 keyboardType = KeyboardType.Email,
             )
+            Spacer(Modifier.height(4.dp))
+            TextButton(onClick = { editingServer = !editingServer }) {
+                Text(
+                    if (editingServer) "Use the default server" else "Not signing into $serverUrl? Change server",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         } else {
             LabeledField(
                 label = "Code",
