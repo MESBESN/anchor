@@ -7,6 +7,7 @@ import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.Review
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.notify.ReviewAlarm
+import com.mesbesn.anchor.sync.SyncManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -61,6 +62,39 @@ class ReviewEngine private constructor(private val context: Context) {
             ),
         )
         advanceLocked(now)
+        SyncManager.get(context).syncNowAsync()
+        id
+    }
+
+    /**
+     * Same as [addEntry] but for an entry that arrived from the website sync:
+     * carries the server's syncId (so it's never re-pulled) and its original
+     * createdAt, but otherwise joins the queue exactly like a local entry —
+     * the phone stays the sole authority on scheduling either way.
+     */
+    internal suspend fun addSyncedEntry(
+        syncId: String,
+        lesson: String,
+        quote: String,
+        author: String?,
+        happened: String?,
+        felt: String?,
+        createdAt: Long,
+    ): Long = lock.withLock {
+        val state = state()
+        val id = dao.insert(
+            Entry(
+                lesson = lesson,
+                quote = quote,
+                quoteAuthor = author,
+                whatHappened = happened,
+                whatIFelt = felt,
+                createdAt = createdAt,
+                dueAtCount = state.globalCount,
+                syncId = syncId,
+            ),
+        )
+        advanceLocked(System.currentTimeMillis())
         id
     }
 
@@ -112,6 +146,7 @@ class ReviewEngine private constructor(private val context: Context) {
             Notifier.cancelReview(context)
             if (retiring) Notifier.retirement(context, updated)
             ReviewAlarm.scheduleAt(context, now + Schedule.MIN_INTERVAL_MILLIS)
+            SyncManager.get(context).syncNowAsync()
 
             if (retiring) updated else null
         }
@@ -149,6 +184,7 @@ class ReviewEngine private constructor(private val context: Context) {
         val next = dao.nextDue(state.globalCount) ?: return
         dao.put(state.copy(pendingEntryId = next.id, pendingShownAt = now))
         Notifier.review(context, next)
+        SyncManager.get(context).notifyDueAsync(Notifier.writtenOnLabel(next))
     }
 
     companion object {

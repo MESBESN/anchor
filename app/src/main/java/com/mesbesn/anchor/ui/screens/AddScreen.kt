@@ -1,22 +1,36 @@
 package com.mesbesn.anchor.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DocumentScanner
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -25,15 +39,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mesbesn.anchor.ocr.TextScanner
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Gold
+import kotlinx.coroutines.launch
 
 /**
  * The guided template. Lesson and quote are required because those are what
@@ -51,6 +69,45 @@ fun AddScreen(
     var felt by remember { mutableStateOf("") }
 
     val canSave = lesson.isNotBlank() && quote.isNotBlank()
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var scanning by remember { mutableStateOf(false) }
+    var scannedText by remember { mutableStateOf<String?>(null) }
+    var scanFailed by remember { mutableStateOf(false) }
+    var showScanChooser by remember { mutableStateOf(false) }
+    var pendingCaptureUri by remember { mutableStateOf<Uri?>(null) }
+
+    fun runScan(uri: Uri) {
+        scanning = true
+        scope.launch {
+            val text = try {
+                TextScanner.recognize(context, uri).takeIf { it.isNotBlank() }
+            } catch (e: Exception) {
+                null
+            }
+            scanning = false
+            if (text != null) scannedText = text else scanFailed = true
+        }
+    }
+
+    val pickImage = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> if (uri != null) runScan(uri) }
+
+    val takePhoto = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture(),
+    ) { success -> if (success) pendingCaptureUri?.let(::runScan) }
+
+    val requestCamera = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            val uri = TextScanner.newCaptureUri(context)
+            pendingCaptureUri = uri
+            takePhoto.launch(uri)
+        }
+    }
 
     Column(
         Modifier
@@ -84,6 +141,24 @@ fun AddScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedButton(
+            onClick = { showScanChooser = true },
+            enabled = !scanning,
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            if (scanning) {
+                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("Reading…")
+            } else {
+                Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Scan handwriting")
+            }
+        }
 
         Spacer(Modifier.height(28.dp))
 
@@ -162,6 +237,70 @@ fun AddScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(32.dp))
+    }
+
+    if (showScanChooser) {
+        AlertDialog(
+            onDismissRequest = { showScanChooser = false },
+            title = { Text("Scan handwriting") },
+            text = {
+                Text(
+                    "Reads best on clear print. Extracted text stays on this device.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showScanChooser = false
+                    requestCamera.launch(android.Manifest.permission.CAMERA)
+                }) { Text("Take a photo") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showScanChooser = false
+                    pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text("Choose from gallery") }
+            },
+        )
+    }
+
+    scannedText?.let { text ->
+        AlertDialog(
+            onDismissRequest = { scannedText = null },
+            title = { Text("Here's what it read") },
+            text = {
+                Box(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
+                    Text(text, style = MaterialTheme.typography.bodyMedium)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    lesson = if (lesson.isBlank()) text else "$lesson\n$text"
+                    scannedText = null
+                }) { Text("Into the lesson") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = {
+                        quote = if (quote.isBlank()) text else "$quote\n$text"
+                        scannedText = null
+                    }) { Text("Into the quote") }
+                    TextButton(onClick = { scannedText = null }) { Text("Discard") }
+                }
+            },
+        )
+    }
+
+    if (scanFailed) {
+        AlertDialog(
+            onDismissRequest = { scanFailed = false },
+            title = { Text("Couldn't read that") },
+            text = { Text("No text was found in the photo. Try again with better light or a straighter angle.") },
+            confirmButton = {
+                TextButton(onClick = { scanFailed = false }) { Text("OK") }
+            },
+        )
     }
 }
 

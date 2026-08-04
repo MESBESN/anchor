@@ -53,10 +53,13 @@ object Notifier {
         )
     }
 
-    fun review(context: Context, entry: Entry) {
-        val written = Instant.ofEpochMilli(entry.createdAt)
+    fun writtenOnLabel(entry: Entry): String =
+        Instant.ofEpochMilli(entry.createdAt)
             .atZone(ZoneId.systemDefault())
             .format(dayFormat)
+
+    fun review(context: Context, entry: Entry) {
+        val written = writtenOnLabel(entry)
 
         notify(
             context,

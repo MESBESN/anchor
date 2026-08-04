@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.sync.SyncManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,6 +45,7 @@ class ReviewAlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 ReviewEngine.get(app).advance()
+                SyncManager.get(app).syncNowAsync()
             } finally {
                 pending.finish()
             }
