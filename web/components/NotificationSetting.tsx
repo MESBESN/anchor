@@ -11,6 +11,20 @@ function urlBase64ToUint8Array(base64String: string) {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
+declare global {
+  interface Navigator {
+    brave?: { isBrave: () => Promise<boolean> };
+  }
+}
+
+async function isBraveBrowser(): Promise<boolean> {
+  try {
+    return (await navigator.brave?.isBrave()) ?? false;
+  } catch {
+    return false;
+  }
+}
+
 type Status = "unknown" | "unsupported" | "unconfigured" | "off" | "busy" | "on" | "error";
 
 export function NotificationSetting({ vapidPublicKey }: { vapidPublicKey: string | undefined }) {
@@ -60,6 +74,12 @@ export function NotificationSetting({ vapidPublicKey }: { vapidPublicKey: string
       try {
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
       } catch (subscribeError) {
+        if (await isBraveBrowser()) {
+          throw new Error(
+            "Brave blocks Google's push service by default. Go to brave://settings/privacy, " +
+              'enable "Use Google services for push messaging", restart Brave, then try again.',
+          );
+        }
         throw new Error(
           `The browser's push service rejected the request (${
             subscribeError instanceof Error ? subscribeError.message : "unknown error"
