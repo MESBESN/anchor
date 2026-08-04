@@ -98,6 +98,11 @@ export async function reviewsSince(since: string): Promise<ReviewRow[]> {
   return rows as ReviewRow[];
 }
 
+export async function listReviews(): Promise<ReviewRow[]> {
+  const rows = await sql`SELECT * FROM reviews ORDER BY created_at ASC`;
+  return rows as ReviewRow[];
+}
+
 export type PushSubscriptionRow = {
   id: number;
   endpoint: string;

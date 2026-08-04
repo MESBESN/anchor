@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isValidSessionCookieValue, SESSION_COOKIE_NAME } from "@/lib/auth";
 
 export const config = {
-  matcher: ["/", "/add"],
+  matcher: ["/", "/add", "/profile"],
 };
 
 export async function middleware(request: NextRequest) {
