@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { listEntries, listReviews } from "@/lib/db";
+import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -22,57 +22,49 @@ export default async function ProfilePage() {
       const ratings = byEntry.get(e.client_id) ?? [];
       if (ratings.length === 0) return null;
       const average = ratings.reduce((a, b) => a + b, 0) / ratings.length;
-      return { entry: e, average, count: ratings.length };
+      return { entry: e, average };
     })
-    .filter((x): x is { entry: (typeof entries)[number]; average: number; count: number } => x !== null)
+    .filter((x): x is { entry: (typeof entries)[number]; average: number } => x !== null)
     .sort((a, b) => a.average - b.average);
 
   return (
-    <div className="page">
-      <div className="topbar">
-        <Link href="/" className="btn btn-ghost">
-          ← Back
-        </Link>
-      </div>
-
-      <div className="serif" style={{ fontSize: 30, margin: "8px 0 24px" }}>
-        Where things stand
-      </div>
+    <>
+      <PageHeader title="Where things stand" description="A quiet summary of what you've kept and rated." />
 
       <div className="stat-row">
         <Stat label="Kept" value={entries.length} />
         <Stat label="Reviews" value={reviews.length} />
-        <Stat label="Part of you" value={retired.length} />
+        <Stat label="Retired" value={retired.length} />
       </div>
 
-      <div className="section-label">Still cutting deepest</div>
-      <div className="hint" style={{ marginBottom: 16 }}>
+      <div className="text-section-heading">Still cutting deepest</div>
+      <p className="text-description" style={{ marginTop: 4, marginBottom: "var(--space-4)" }}>
         1 means it still hits hard, 3 means it has become part of you.
-      </div>
+      </p>
 
       {rated.length === 0 ? (
-        <div className="hint">Nothing rated yet. The chart fills in as lessons come back to you.</div>
+        <p className="text-description">Nothing rated yet. This fills in as lessons come back to you on the phone.</p>
       ) : (
         rated.map(({ entry, average }) => <ScoreRow key={entry.client_id} lesson={entry.lesson} average={average} />)
       )}
 
-      <div className="section-label" style={{ marginTop: 32 }}>
+      <div className="text-section-heading" style={{ marginTop: "var(--space-8)" }}>
         How the schedule works
       </div>
-      <div className="hint" style={{ marginTop: 8, marginBottom: 40 }}>
+      <p className="text-description" style={{ marginTop: "var(--space-2)" }}>
         One lesson arrives at a time, never more than one per hour, and the next one only
         unlocks once you have rated the last. Reappearances are counted in reviews rather than
         in days: {LADDER.join(", ")}, and so on, growing by half again each round until the
         twentieth, when the lesson retires.
-      </div>
-    </div>
+      </p>
+    </>
   );
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="stat-tile">
-      <div className="stat-value serif">{value}</div>
+      <div className="stat-value">{value}</div>
       <div className="stat-label">{label}</div>
     </div>
   );
@@ -80,18 +72,11 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 function ScoreRow({ lesson, average }: { lesson: string; average: number }) {
   const fraction = Math.min(1, Math.max(0, (average - 1) / 2));
-  const warm = fraction < 0.5;
   return (
     <div className="score-row">
       <div className="score-lesson">{lesson}</div>
       <div className="score-bar-track">
-        <div
-          className="score-bar-fill"
-          style={{
-            width: `${8 + 92 * fraction}%`,
-            background: warm ? "var(--ember)" : "var(--gold)",
-          }}
-        />
+        <div className="score-bar-fill" style={{ width: `${8 + 92 * fraction}%` }} />
       </div>
       <div className="score-value">{average.toFixed(1)}</div>
     </div>

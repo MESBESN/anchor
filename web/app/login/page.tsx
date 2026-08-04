@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Button } from "@/components/Button";
 
 export default function LoginPage() {
   return (
@@ -18,7 +19,7 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -29,18 +30,22 @@ function LoginForm() {
     });
     setLoading(false);
     if (res.ok) {
-      router.push(params.get("next") || "/");
+      router.push(params.get("next") || "/quotes");
     } else {
       setError("Wrong passcode");
     }
   }
 
   return (
-    <div className="page" style={{ justifyContent: "center" }}>
-      <form onSubmit={submit}>
-        <div className="brand" style={{ marginBottom: 24, textAlign: "center" }}>
+    <div className="login-page">
+      <form className="login-card" onSubmit={submit}>
+        <div className="sidebar-brand-mark" aria-hidden="true" style={{ margin: "0 auto var(--space-3)" }}>
+          A
+        </div>
+        <div className="text-brand" style={{ textAlign: "center", marginBottom: "var(--space-6)" }}>
           Anchor
         </div>
+
         <div className="field">
           <label htmlFor="passcode">Passcode</label>
           <input
@@ -51,10 +56,16 @@ function LoginForm() {
             onChange={(e) => setPasscode(e.target.value)}
           />
         </div>
-        {error && <div className="error">{error}</div>}
-        <button className="btn btn-primary" type="submit" disabled={loading || !passcode}>
+
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" variant="primary" block disabled={loading || !passcode}>
           {loading ? "Checking…" : "Enter"}
-        </button>
+        </Button>
       </form>
     </div>
   );
