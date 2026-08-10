@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUserId } from "@/lib/currentUser";
 import { listEntries, listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
-import { buildHabitViews } from "@/lib/habits";
+import { buildHabitViews, toIsoDay } from "@/lib/habits";
 import { PageHeader } from "@/components/PageHeader";
 import { HabitDetail } from "@/components/HabitDetail";
 
@@ -36,7 +36,7 @@ export default async function HabitDetailPage({ params }: { params: { clientId: 
 
   const days = completions
     .filter((c) => c.habit_client_id === habit.clientId && c.deleted_at === null)
-    .map((c) => String(c.local_date).slice(0, 10));
+    .map((c) => toIsoDay(c.local_date));
 
   const source = habit.entryClientId
     ? entries.find((e) => e.client_id === habit.entryClientId)

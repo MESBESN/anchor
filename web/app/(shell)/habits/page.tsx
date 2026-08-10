@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/currentUser";
 import { listEntries, listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
-import { buildHabitViews, byTimeThenCreated } from "@/lib/habits";
+import { buildHabitViews, byTimeThenCreated, toIsoDay } from "@/lib/habits";
 import { PageHeader } from "@/components/PageHeader";
 import { HabitsBrowser } from "@/components/HabitsBrowser";
 
@@ -34,7 +34,7 @@ export default async function HabitsPage() {
   for (const completion of completions) {
     if (completion.deleted_at !== null) continue;
     const list = completionDates[completion.habit_client_id] ?? [];
-    list.push(String(completion.local_date).slice(0, 10));
+    list.push(toIsoDay(completion.local_date));
     completionDates[completion.habit_client_id] = list;
   }
 
