@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookIcon, ProfileIcon, QuoteIcon, SettingsIcon } from "./icons";
+import { BookIcon, CheckIcon, ProfileIcon, QuoteIcon, RepeatIcon, SettingsIcon } from "./icons";
 
 export type NavEntry = {
   href: string;
@@ -7,10 +7,12 @@ export type NavEntry = {
   icon: (props: { size?: number }) => ReactNode;
 };
 
-/** Real, working destinations only — see redesign notes on why Review/Schedule aren't here yet. */
+/** Real, working destinations only. */
 export const PRIMARY_NAV: NavEntry[] = [
+  { href: "/review", label: "Review", icon: (p) => <RepeatIcon {...p} /> },
   { href: "/quotes", label: "Quotes", icon: (p) => <QuoteIcon {...p} /> },
   { href: "/lessons", label: "Lessons", icon: (p) => <BookIcon {...p} /> },
+  { href: "/habits", label: "Habits", icon: (p) => <CheckIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

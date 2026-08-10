@@ -1112,3 +1112,234 @@ label {
   border-radius: var(--radius-lg);
   padding: var(--space-8) var(--space-6);
 }
+
+/* ---------------------------------------------------------------------- */
+/* Review, habits, trajectories                                            */
+/* ---------------------------------------------------------------------- */
+
+.field-label {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+}
+
+/* The review deliberately opens on the date alone. The quote stays hidden
+   until you say you are ready, because the recall is the part that works. */
+.review-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+}
+
+.review-written {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin-bottom: var(--space-4);
+}
+
+.review-prompt {
+  margin-bottom: var(--space-6);
+  max-width: 46ch;
+}
+
+.review-lesson {
+  margin-top: var(--space-6);
+}
+
+.review-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.review-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.review-rating:hover:not(:disabled) {
+  border-color: var(--color-accent-border);
+  background: var(--color-surface-hover);
+}
+
+.review-rating:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.review-rating-number {
+  color: var(--color-accent);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.habit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.habit-check {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-elevated);
+  color: var(--color-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.habit-check:hover:not(:disabled) {
+  border-color: var(--color-accent-border);
+}
+
+.habit-check-done {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.habit-check:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.habit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.habit-title {
+  color: var(--color-text-primary);
+  font-size: 15px;
+}
+
+.habit-meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.habit-editor {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.habit-editor-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* The app cannot tell a typo fix from a changed commitment by reading the
+   diff, so the author picks — and sees what the number will become. */
+.bump-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.bump-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-text-primary);
+}
+
+.bump-option-selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-muted);
+}
+
+.bump-option-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.bump-option-version {
+  color: var(--color-accent);
+  font-size: 12px;
+}
+
+.bump-option-hint {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.version-row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.version-tag {
+  flex: none;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding-top: 2px;
+  min-width: 48px;
+}
+
+.version-date {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  margin-top: var(--space-1);
+}
+
+/* The 1 to 3 journey across appearances. An average alone cannot tell a
+   lesson stuck at 1 from one that climbed there from 1. */
+.trajectory {
+  color: var(--color-accent);
+  margin: var(--space-2) 0;
+}

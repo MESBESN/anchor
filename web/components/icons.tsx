@@ -138,3 +138,22 @@ export function AlertIcon({ size = 16, className }: IconProps) {
     </svg>
   );
 }
+
+export function CheckIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function RepeatIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M4 9.5A4.5 4.5 0 0 1 8.5 5H19" />
+      <path d="M16 2.5 19.5 5 16 7.5" />
+      <path d="M20 14.5a4.5 4.5 0 0 1-4.5 4.5H5" />
+      <path d="M8 16.5 4.5 19 8 21.5" />
+    </svg>
+  );
+}
