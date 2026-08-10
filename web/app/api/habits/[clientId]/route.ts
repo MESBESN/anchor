@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { resolveUserId } from "@/lib/currentUser";
+import {
+  habitExists,
+  insertHabitVersion,
+  listHabitVersions,
+  setHabitArchived,
+} from "@/lib/db";
+import { currentVersion, INITIAL_VERSION, isBump, nextVersion } from "@/lib/habits";
+
+type Params = { params: { clientId: string } };
+
+/** An edit appends a version. Nothing is overwritten and nothing is lost. */
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { clientId } = params;
+  if (!(await habitExists(userId, clientId))) {
+    return NextResponse.json({ error: "No such habit." }, { status: 404 });
+  }
+
+  const body = await request.json().catch(() => null);
+
+  // Archiving is a separate kind of change from editing the text, so it does
+  // not mint a version — the wording did not change, only whether you are
+  // still doing it.
+  if (typeof body?.archived === "boolean") {
+    await setHabitArchived({
+      userId,
+      clientId,
+      archivedAt: body.archived ? new Date().toISOString() : null,
+    });
+    return NextResponse.json({ ok: true, archived: body.archived });
+  }
+
+  const title = typeof body?.title === "string" ? body.title.trim() : "";
+  if (!title) {
+    return NextResponse.json({ error: "A habit needs a title." }, { status: 400 });
+  }
+  if (!isBump(body?.bump)) {
+    return NextResponse.json(
+      { error: "Say whether this is a patch, minor, or major change." },
+      { status: 400 },
+    );
+  }
+
+  const versions = (await listHabitVersions(userId)).filter((v) => v.habit_client_id === clientId);
+  const current = currentVersion(versions) ?? INITIAL_VERSION;
+  const next = nextVersion(current, body.bump);
+
+  const version = await insertHabitVersion({
+    userId,
+    clientId: crypto.randomUUID(),
+    habitClientId: clientId,
+    ...next,
+    title,
+    note: typeof body?.note === "string" && body.note.trim() ? body.note.trim() : null,
+  });
+
+  return NextResponse.json({ version });
+}

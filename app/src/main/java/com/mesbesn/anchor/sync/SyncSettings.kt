@@ -1,25 +1,40 @@
 package com.mesbesn.anchor.sync
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 
 private val Context.syncDataStore by preferencesDataStore("anchor_sync")
 
 /**
- * Sync bookkeeping only — which server URL to talk to and the credential to
- * use come from [com.mesbesn.anchor.auth.AuthSettings], set once at sign-in.
- * This just tracks how far the last push/pull got.
+ * Sync bookkeeping only — which server to talk to and the credential to use
+ * come from [com.mesbesn.anchor.auth.AuthSettings], set once at sign-in. This
+ * tracks how far the last push and pull got.
+ *
+ * Pull cursors are server-assigned sequence numbers, one per table, not
+ * timestamps. The old timestamp watermark was wrong in a way that lost data
+ * silently: it compared against createdAt, which the phone supplies, so an
+ * entry authored last week and pushed today landed behind a cursor that had
+ * already moved past it and was never seen again.
  */
 class SyncSettings(private val context: Context) {
 
     private object Keys {
         val LAST_PUSHED_ENTRY_ID = longPreferencesKey("last_pushed_entry_id")
         val LAST_PUSHED_REVIEW_ID = longPreferencesKey("last_pushed_review_id")
-        val LAST_PULLED_AT = stringPreferencesKey("last_pulled_at")
+        val LAST_PUSHED_HABIT_ID = longPreferencesKey("last_pushed_habit_id")
+        val LAST_PUSHED_HABIT_VERSION_ID = longPreferencesKey("last_pushed_habit_version_id")
+
+        val ENTRIES_SEQ = longPreferencesKey("entries_seq")
+        val REVIEWS_SEQ = longPreferencesKey("reviews_seq")
+        val HABITS_SEQ = longPreferencesKey("habits_seq")
+        val HABIT_VERSIONS_SEQ = longPreferencesKey("habit_versions_seq")
+        val HABIT_COMPLETIONS_SEQ = longPreferencesKey("habit_completions_seq")
+
+        val RESTORED = booleanPreferencesKey("restored")
     }
 
     suspend fun snapshot(): Config {
@@ -27,24 +42,64 @@ class SyncSettings(private val context: Context) {
         return Config(
             lastPushedEntryId = prefs[Keys.LAST_PUSHED_ENTRY_ID] ?: 0L,
             lastPushedReviewId = prefs[Keys.LAST_PUSHED_REVIEW_ID] ?: 0L,
-            lastPulledAt = prefs[Keys.LAST_PULLED_AT] ?: "1970-01-01T00:00:00.000Z",
+            lastPushedHabitId = prefs[Keys.LAST_PUSHED_HABIT_ID] ?: 0L,
+            lastPushedHabitVersionId = prefs[Keys.LAST_PUSHED_HABIT_VERSION_ID] ?: 0L,
+            cursors = Cursors(
+                entries = prefs[Keys.ENTRIES_SEQ] ?: 0L,
+                reviews = prefs[Keys.REVIEWS_SEQ] ?: 0L,
+                habits = prefs[Keys.HABITS_SEQ] ?: 0L,
+                habitVersions = prefs[Keys.HABIT_VERSIONS_SEQ] ?: 0L,
+                habitCompletions = prefs[Keys.HABIT_COMPLETIONS_SEQ] ?: 0L,
+            ),
+            restored = prefs[Keys.RESTORED] ?: false,
         )
     }
 
-    suspend fun recordPush(entryWatermark: Long?, reviewWatermark: Long?) {
+    suspend fun recordPush(
+        entryWatermark: Long? = null,
+        reviewWatermark: Long? = null,
+        habitWatermark: Long? = null,
+        habitVersionWatermark: Long? = null,
+    ) {
         context.syncDataStore.edit {
             if (entryWatermark != null) it[Keys.LAST_PUSHED_ENTRY_ID] = entryWatermark
             if (reviewWatermark != null) it[Keys.LAST_PUSHED_REVIEW_ID] = reviewWatermark
+            if (habitWatermark != null) it[Keys.LAST_PUSHED_HABIT_ID] = habitWatermark
+            if (habitVersionWatermark != null) {
+                it[Keys.LAST_PUSHED_HABIT_VERSION_ID] = habitVersionWatermark
+            }
         }
     }
 
-    suspend fun recordPull(syncedAt: String) {
-        context.syncDataStore.edit { it[Keys.LAST_PULLED_AT] = syncedAt }
+    suspend fun recordCursors(cursors: Cursors) {
+        context.syncDataStore.edit {
+            it[Keys.ENTRIES_SEQ] = cursors.entries
+            it[Keys.REVIEWS_SEQ] = cursors.reviews
+            it[Keys.HABITS_SEQ] = cursors.habits
+            it[Keys.HABIT_VERSIONS_SEQ] = cursors.habitVersions
+            it[Keys.HABIT_COMPLETIONS_SEQ] = cursors.habitCompletions
+        }
     }
+
+    /** Restore runs once, on a fresh install. After that the cursors take over. */
+    suspend fun markRestored() {
+        context.syncDataStore.edit { it[Keys.RESTORED] = true }
+    }
+
+    data class Cursors(
+        val entries: Long = 0,
+        val reviews: Long = 0,
+        val habits: Long = 0,
+        val habitVersions: Long = 0,
+        val habitCompletions: Long = 0,
+    )
 
     data class Config(
         val lastPushedEntryId: Long,
         val lastPushedReviewId: Long,
-        val lastPulledAt: String,
+        val lastPushedHabitId: Long,
+        val lastPushedHabitVersionId: Long,
+        val cursors: Cursors,
+        val restored: Boolean,
     )
 }

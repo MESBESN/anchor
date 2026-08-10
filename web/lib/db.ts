@@ -104,6 +104,7 @@ export async function consumeCode(id: number): Promise<void> {
 
 export type EntryRow = {
   id: number;
+  seq: number;
   client_id: string;
   lesson: string;
   quote: string;
@@ -111,19 +112,23 @@ export type EntryRow = {
   happened: string | null;
   felt: string | null;
   retired: boolean;
+  retired_at: string | null;
+  retirement_note: string | null;
   origin: string;
   created_at: string;
-  user_id: number | null;
+  user_id: number;
 };
 
 export type ReviewRow = {
   id: number;
+  seq: number;
   client_id: string;
   entry_client_id: string;
   appearance_index: number;
   rating: number;
+  origin: string;
   created_at: string;
-  user_id: number | null;
+  user_id: number;
 };
 
 export async function listEntries(userId: number): Promise<EntryRow[]> {
@@ -133,6 +138,9 @@ export async function listEntries(userId: number): Promise<EntryRow[]> {
   return rows as EntryRow[];
 }
 
+// Every lookup below is scoped by user_id, and (user_id, client_id) is what
+// uniqueness means now — so a client_id guessed or reused by another account
+// can never reach across the boundary.
 export async function insertEntry(entry: {
   userId: number;
   clientId: string;
@@ -151,48 +159,91 @@ export async function insertEntry(entry: {
       ${entry.author ?? null}, ${entry.happened ?? null}, ${entry.felt ?? null},
       ${entry.origin}, ${entry.createdAt ?? new Date().toISOString()}
     )
-    ON CONFLICT (client_id) DO NOTHING
+    ON CONFLICT (user_id, client_id) DO NOTHING
     RETURNING *
   `;
   if (rows[0]) return rows[0] as EntryRow;
-  const existing = await sql`SELECT * FROM entries WHERE client_id = ${entry.clientId}`;
+  const existing = await sql`
+    SELECT * FROM entries WHERE user_id = ${entry.userId} AND client_id = ${entry.clientId}
+  `;
   return existing[0] as EntryRow;
 }
 
+/**
+ * Retirement is the one thing about an entry that changes after it is written,
+ * and it only ever moves one way: not retired, then retired, permanently. So
+ * this is written once and never revised — the guard keeps a replayed or
+ * re-pushed record from rewriting a retirement that already happened.
+ */
+export async function markEntryRetired(params: {
+  userId: number;
+  clientId: string;
+  retiredAt: string;
+  retirementNote?: string | null;
+}): Promise<void> {
+  await sql`
+    UPDATE entries
+    SET retired = TRUE,
+        retired_at = COALESCE(retired_at, ${params.retiredAt}),
+        retirement_note = COALESCE(${params.retirementNote ?? null}, retirement_note)
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+  `;
+}
+
+/**
+ * First-write-wins: (user_id, entry_client_id, appearance_index) is unique, so
+ * whichever surface rated an appearance first stands and any later attempt is
+ * dropped. Returns null when the rating lost the race, which the caller treats
+ * as success — the appearance is rated either way.
+ */
 export async function insertReview(review: {
   userId: number;
   clientId: string;
   entryClientId: string;
   appearanceIndex: number;
   rating: number;
+  origin?: string;
   createdAt?: string;
 }): Promise<ReviewRow | null> {
   const rows = await sql`
-    INSERT INTO reviews (user_id, client_id, entry_client_id, appearance_index, rating, created_at)
+    INSERT INTO reviews (user_id, client_id, entry_client_id, appearance_index, rating, origin, created_at)
     VALUES (
       ${review.userId}, ${review.clientId}, ${review.entryClientId}, ${review.appearanceIndex},
-      ${review.rating}, ${review.createdAt ?? new Date().toISOString()}
+      ${review.rating}, ${review.origin ?? "phone"}, ${review.createdAt ?? new Date().toISOString()}
     )
-    ON CONFLICT (client_id) DO NOTHING
+    ON CONFLICT DO NOTHING
     RETURNING *
   `;
   return (rows[0] as ReviewRow) ?? null;
 }
 
-export async function entriesSince(userId: number, since: string): Promise<EntryRow[]> {
+/** Does this entry belong to this account? Replaces the dropped foreign key. */
+export async function entryExists(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM entries WHERE user_id = ${userId} AND client_id = ${clientId} LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+// ---- cursor paging -------------------------------------------------------
+// "since" is a seq, not a timestamp. seq is assigned by the database at insert
+// time and never changes, so a backdated createdAt can no longer hide a row
+// behind a client's cursor.
+
+export async function entriesAfterSeq(userId: number, seq: number): Promise<EntryRow[]> {
   const rows = await sql`
     SELECT * FROM entries
-    WHERE user_id = ${userId} AND created_at > ${since}
-    ORDER BY created_at ASC
+    WHERE user_id = ${userId} AND seq > ${seq}
+    ORDER BY seq ASC
   `;
   return rows as EntryRow[];
 }
 
-export async function reviewsSince(userId: number, since: string): Promise<ReviewRow[]> {
+export async function reviewsAfterSeq(userId: number, seq: number): Promise<ReviewRow[]> {
   const rows = await sql`
     SELECT * FROM reviews
-    WHERE user_id = ${userId} AND created_at > ${since}
-    ORDER BY created_at ASC
+    WHERE user_id = ${userId} AND seq > ${seq}
+    ORDER BY seq ASC
   `;
   return rows as ReviewRow[];
 }
@@ -202,6 +253,252 @@ export async function listReviews(userId: number): Promise<ReviewRow[]> {
     SELECT * FROM reviews WHERE user_id = ${userId} ORDER BY created_at ASC
   `;
   return rows as ReviewRow[];
+}
+
+// ---- habits ---------------------------------------------------------------
+
+export type HabitRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  entry_client_id: string | null;
+  archived_at: string | null;
+  created_at: string;
+};
+
+export type HabitVersionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  habit_client_id: string;
+  major: number;
+  minor: number;
+  patch: number;
+  title: string;
+  note: string | null;
+  created_at: string;
+};
+
+export type HabitCompletionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  habit_client_id: string;
+  version_client_id: string | null;
+  local_date: string;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export async function insertHabit(habit: {
+  userId: number;
+  clientId: string;
+  entryClientId?: string | null;
+  createdAt?: string;
+}): Promise<HabitRow> {
+  const rows = await sql`
+    INSERT INTO habits (user_id, client_id, entry_client_id, created_at)
+    VALUES (
+      ${habit.userId}, ${habit.clientId}, ${habit.entryClientId ?? null},
+      ${habit.createdAt ?? new Date().toISOString()}
+    )
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as HabitRow;
+  const existing = await sql`
+    SELECT * FROM habits WHERE user_id = ${habit.userId} AND client_id = ${habit.clientId}
+  `;
+  return existing[0] as HabitRow;
+}
+
+/**
+ * Archiving is how a habit stops. It is never deleted, so the completion
+ * history and the version history it accumulated stay readable — the same
+ * principle the entries follow, applied to something you chose to end.
+ */
+export async function setHabitArchived(params: {
+  userId: number;
+  clientId: string;
+  archivedAt: string | null;
+}): Promise<void> {
+  await sql`
+    UPDATE habits SET archived_at = ${params.archivedAt}
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+  `;
+}
+
+export async function insertHabitVersion(version: {
+  userId: number;
+  clientId: string;
+  habitClientId: string;
+  major: number;
+  minor: number;
+  patch: number;
+  title: string;
+  note?: string | null;
+  createdAt?: string;
+}): Promise<HabitVersionRow> {
+  const rows = await sql`
+    INSERT INTO habit_versions
+      (user_id, client_id, habit_client_id, major, minor, patch, title, note, created_at)
+    VALUES (
+      ${version.userId}, ${version.clientId}, ${version.habitClientId},
+      ${version.major}, ${version.minor}, ${version.patch},
+      ${version.title}, ${version.note ?? null},
+      ${version.createdAt ?? new Date().toISOString()}
+    )
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as HabitVersionRow;
+  const existing = await sql`
+    SELECT * FROM habit_versions WHERE user_id = ${version.userId} AND client_id = ${version.clientId}
+  `;
+  return existing[0] as HabitVersionRow;
+}
+
+export async function listHabits(userId: number): Promise<HabitRow[]> {
+  const rows = await sql`
+    SELECT * FROM habits WHERE user_id = ${userId} ORDER BY created_at ASC
+  `;
+  return rows as HabitRow[];
+}
+
+export async function listHabitVersions(userId: number): Promise<HabitVersionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_versions WHERE user_id = ${userId}
+    ORDER BY habit_client_id, major, minor, patch
+  `;
+  return rows as HabitVersionRow[];
+}
+
+export async function habitExists(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM habits WHERE user_id = ${userId} AND client_id = ${clientId} LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+/**
+ * Checking a habit off. Re-checking a day that was undone revives the existing
+ * row by clearing its tombstone rather than inserting a second one, so
+ * (habit, day) stays a single record with a single history.
+ */
+export async function upsertHabitCompletion(completion: {
+  userId: number;
+  clientId: string;
+  habitClientId: string;
+  versionClientId?: string | null;
+  localDate: string;
+  deletedAt?: string | null;
+  createdAt?: string;
+}): Promise<HabitCompletionRow> {
+  const rows = await sql`
+    INSERT INTO habit_completions
+      (user_id, client_id, habit_client_id, version_client_id, local_date, deleted_at, created_at)
+    VALUES (
+      ${completion.userId}, ${completion.clientId}, ${completion.habitClientId},
+      ${completion.versionClientId ?? null}, ${completion.localDate},
+      ${completion.deletedAt ?? null}, ${completion.createdAt ?? new Date().toISOString()}
+    )
+    ON CONFLICT (user_id, habit_client_id, local_date) DO UPDATE SET
+      deleted_at = EXCLUDED.deleted_at,
+      version_client_id = COALESCE(EXCLUDED.version_client_id, habit_completions.version_client_id)
+    RETURNING *
+  `;
+  return rows[0] as HabitCompletionRow;
+}
+
+export async function completionsForDate(userId: number, localDate: string): Promise<HabitCompletionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_completions
+    WHERE user_id = ${userId} AND local_date = ${localDate} AND deleted_at IS NULL
+  `;
+  return rows as HabitCompletionRow[];
+}
+
+export async function listHabitCompletions(userId: number): Promise<HabitCompletionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_completions WHERE user_id = ${userId} ORDER BY local_date ASC
+  `;
+  return rows as HabitCompletionRow[];
+}
+
+export async function habitsAfterSeq(userId: number, seq: number): Promise<HabitRow[]> {
+  const rows = await sql`
+    SELECT * FROM habits WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as HabitRow[];
+}
+
+export async function habitVersionsAfterSeq(userId: number, seq: number): Promise<HabitVersionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_versions WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as HabitVersionRow[];
+}
+
+export async function habitCompletionsAfterSeq(
+  userId: number,
+  seq: number,
+): Promise<HabitCompletionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_completions WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as HabitCompletionRow[];
+}
+
+// ---- pending review ------------------------------------------------------
+// A cache of the phone's queue head, so the website can offer the same review
+// without ever recomputing the schedule. The phone is still the only thing
+// that decides what is due.
+
+export type PendingReviewRow = {
+  user_id: number;
+  entry_client_id: string | null;
+  appearance_index: number | null;
+  written_on: string | null;
+  unlocks_at: string | null;
+  updated_at: string;
+};
+
+export async function setPendingReview(params: {
+  userId: number;
+  entryClientId: string | null;
+  appearanceIndex: number | null;
+  writtenOn: string | null;
+  unlocksAt: string | null;
+}): Promise<void> {
+  await sql`
+    INSERT INTO pending_review (user_id, entry_client_id, appearance_index, written_on, unlocks_at, updated_at)
+    VALUES (
+      ${params.userId}, ${params.entryClientId}, ${params.appearanceIndex},
+      ${params.writtenOn}, ${params.unlocksAt}, now()
+    )
+    ON CONFLICT (user_id) DO UPDATE SET
+      entry_client_id = EXCLUDED.entry_client_id,
+      appearance_index = EXCLUDED.appearance_index,
+      written_on = EXCLUDED.written_on,
+      unlocks_at = EXCLUDED.unlocks_at,
+      updated_at = now()
+  `;
+}
+
+export async function getPendingReview(userId: number): Promise<PendingReviewRow | null> {
+  const rows = await sql`SELECT * FROM pending_review WHERE user_id = ${userId}`;
+  return (rows[0] as PendingReviewRow) ?? null;
+}
+
+export async function clearPendingReview(userId: number): Promise<void> {
+  await sql`
+    UPDATE pending_review
+    SET entry_client_id = NULL, appearance_index = NULL, updated_at = now()
+    WHERE user_id = ${userId}
+  `;
 }
 
 // ---- push subscriptions --------------------------------------------------

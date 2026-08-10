@@ -8,3 +8,8 @@
 /captures
 .externalNativeBuild
 .cxx
+.vercel
+.kotlin/
+.impeccable/
+.claude/
+web/backups/

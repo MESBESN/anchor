@@ -1,0 +1,111 @@
+import type { HabitCompletionRow, HabitRow, HabitVersionRow } from "@/lib/db";
+
+// A habit's text is never overwritten. Every edit appends a version, and the
+// author says what kind of edit it was — a typo fix, a refinement, or a
+// changed commitment. The app cannot tell those apart from the diff, and a
+// version number nobody trusts is worse than no version number, so the choice
+// stays with the person making it.
+
+export type Bump = "major" | "minor" | "patch";
+
+export const INITIAL_VERSION = { major: 0, minor: 0, patch: 0 };
+
+export function isBump(value: unknown): value is Bump {
+  return value === "major" || value === "minor" || value === "patch";
+}
+
+export function nextVersion(
+  current: { major: number; minor: number; patch: number },
+  bump: Bump,
+): { major: number; minor: number; patch: number } {
+  if (bump === "major") return { major: current.major + 1, minor: 0, patch: 0 };
+  if (bump === "minor") return { major: current.major, minor: current.minor + 1, patch: 0 };
+  return { major: current.major, minor: current.minor, patch: current.patch + 1 };
+}
+
+export function formatVersion(v: { major: number; minor: number; patch: number }): string {
+  return `${v.major}.${v.minor}.${v.patch}`;
+}
+
+/** Newest first: the highest version number, which is also the current text. */
+export function sortVersionsDescending(versions: HabitVersionRow[]): HabitVersionRow[] {
+  return [...versions].sort(
+    (a, b) => b.major - a.major || b.minor - a.minor || b.patch - a.patch,
+  );
+}
+
+export function currentVersion(versions: HabitVersionRow[]): HabitVersionRow | null {
+  return sortVersionsDescending(versions)[0] ?? null;
+}
+
+export type HabitView = {
+  clientId: string;
+  entryClientId: string | null;
+  archived: boolean;
+  createdAt: string;
+  version: string;
+  title: string;
+  note: string | null;
+  versionClientId: string | null;
+  done: boolean;
+  history: {
+    version: string;
+    title: string;
+    note: string | null;
+    createdAt: string;
+    clientId: string;
+  }[];
+};
+
+/** Assembles the shape the UI actually wants out of the three raw tables. */
+export function buildHabitViews(params: {
+  habits: HabitRow[];
+  versions: HabitVersionRow[];
+  completions: HabitCompletionRow[];
+}): HabitView[] {
+  const versionsByHabit = new Map<string, HabitVersionRow[]>();
+  for (const v of params.versions) {
+    const list = versionsByHabit.get(v.habit_client_id) ?? [];
+    list.push(v);
+    versionsByHabit.set(v.habit_client_id, list);
+  }
+
+  const doneHabitIds = new Set(
+    params.completions.filter((c) => c.deleted_at === null).map((c) => c.habit_client_id),
+  );
+
+  return params.habits.map((habit) => {
+    const versions = sortVersionsDescending(versionsByHabit.get(habit.client_id) ?? []);
+    const current = versions[0] ?? null;
+    return {
+      clientId: habit.client_id,
+      entryClientId: habit.entry_client_id,
+      archived: habit.archived_at !== null,
+      createdAt: habit.created_at,
+      version: current ? formatVersion(current) : formatVersion(INITIAL_VERSION),
+      title: current?.title ?? "",
+      note: current?.note ?? null,
+      versionClientId: current?.client_id ?? null,
+      done: doneHabitIds.has(habit.client_id),
+      history: versions.map((v) => ({
+        version: formatVersion(v),
+        title: v.title,
+        note: v.note,
+        createdAt: v.created_at,
+        clientId: v.client_id,
+      })),
+    };
+  });
+}
+
+/** Today, as the device reckons it — never derived from a UTC instant. */
+export function localDateString(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, "0");
+  const day = `${date.getDate()}`.padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function isValidLocalDate(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}

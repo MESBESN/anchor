@@ -1,5 +1,6 @@
 package com.mesbesn.anchor.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -20,4 +21,7 @@ data class Review(
 
     /** Same role as [Entry.syncId]: stable identity for the optional website sync. */
     val syncId: String? = null,
+
+    /** See [Entry.remote]: rated on the website, so it is already on the server. */
+    @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
 )

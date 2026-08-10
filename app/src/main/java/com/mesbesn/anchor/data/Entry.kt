@@ -54,4 +54,14 @@ data class Entry(
      * once, locally, and shared as-is with the server — never reassigned.
      */
     val syncId: String? = null,
+
+    /**
+     * True when this arrived from the website rather than being written here.
+     * The push watermark is a local-id high-water mark, and a pulled entry
+     * gets a fresh local id above it — so without this flag the phone would
+     * push every entry it just pulled straight back to the server it came
+     * from. Harmless, since the server dedupes, but pointless traffic on
+     * every single sync.
+     */
+    @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
 )

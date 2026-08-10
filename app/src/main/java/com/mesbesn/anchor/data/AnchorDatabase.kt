@@ -8,9 +8,20 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Entry::class, Review::class, AppState::class],
-    version = 3,
-    exportSchema = false,
+    entities = [
+        Entry::class,
+        Review::class,
+        AppState::class,
+        Habit::class,
+        HabitVersion::class,
+        HabitCompletion::class,
+    ],
+    version = 4,
+    // On from here. Version 3 exists only because an earlier migration was
+    // believed to have run and had not; with schema snapshots on disk, Room
+    // can verify the shape it actually finds instead of trusting a version
+    // number, and that class of bug stops being silent.
+    exportSchema = true,
 )
 abstract class AnchorDatabase : RoomDatabase() {
     abstract fun dao(): AnchorDao
@@ -46,6 +57,85 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Habits, and the two sync-bookkeeping flags the rewritten sync needs.
+         *
+         * Written in the same defensive style as [MIGRATION_2_3] on purpose:
+         * this app has already had one install whose real schema disagreed
+         * with its recorded version number, and a migration that assumes it
+         * knows what it will find is exactly how that became unrecoverable.
+         * Everything here is safe to run against any partial state.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "entries", "remote", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "reviews", "remote", "INTEGER NOT NULL DEFAULT 0")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `habits` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `syncId` TEXT NOT NULL,
+                        `entrySyncId` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `archivedAt` INTEGER DEFAULT NULL,
+                        `remote` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_habits_syncId` ON `habits` (`syncId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_habits_entrySyncId` ON `habits` (`entrySyncId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `habit_versions` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `syncId` TEXT NOT NULL,
+                        `habitSyncId` TEXT NOT NULL,
+                        `major` INTEGER NOT NULL,
+                        `minor` INTEGER NOT NULL,
+                        `patch` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `note` TEXT,
+                        `createdAt` INTEGER NOT NULL,
+                        `remote` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_versions_syncId` ON `habit_versions` (`syncId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_habit_versions_habitSyncId` ON `habit_versions` (`habitSyncId`)",
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `habit_completions` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `syncId` TEXT NOT NULL,
+                        `habitSyncId` TEXT NOT NULL,
+                        `versionSyncId` TEXT,
+                        `localDate` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `dirty` INTEGER NOT NULL DEFAULT 1
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_completions_syncId` ON `habit_completions` (`syncId`)",
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_habit_completions_habitSyncId_localDate` " +
+                        "ON `habit_completions` (`habitSyncId`, `localDate`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_habit_completions_localDate` ON `habit_completions` (`localDate`)",
+                )
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -61,7 +151,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
             }
     }
 }
