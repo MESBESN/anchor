@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import { clearPendingReview, getPendingReview, insertReview } from "@/lib/db";
+import { deriveQueue } from "@/lib/queue";
 
 // Rating from the website. The server records the rating and forgets that
 // anything was pending; it does not work out what comes next. The phone pulls
@@ -18,22 +19,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Rating must be 1, 2, or 3." }, { status: 400 });
   }
 
-  // You can only rate what the phone said was pending. That is what keeps the
-  // one-lesson-at-a-time rule true on this surface too, instead of the website
-  // quietly becoming a place to rate anything you like.
+  // You can only rate whatever is actually at the head of the queue — the
+  // phone's announcement if there is one, otherwise the same head derived from
+  // the log. That is what keeps one-lesson-at-a-time true here too, instead of
+  // the website quietly becoming a place to rate anything you like.
   const pending = await getPendingReview(userId);
-  if (!pending?.entry_client_id) {
+  let entryClientId = pending?.entry_client_id ?? null;
+  let appearanceIndex = pending?.appearance_index ?? null;
+
+  if (!entryClientId) {
+    const derived = await deriveQueue(userId);
+    if (derived.waiting) {
+      return NextResponse.json(
+        { error: "The next lesson has not unlocked yet." },
+        { status: 409 },
+      );
+    }
+    entryClientId = derived.entry?.client_id ?? null;
+    appearanceIndex = derived.appearanceIndex;
+  }
+
+  if (!entryClientId) {
     return NextResponse.json({ error: "Nothing is waiting to be rated." }, { status: 409 });
   }
-  if (body?.entryClientId && body.entryClientId !== pending.entry_client_id) {
+  if (body?.entryClientId && body.entryClientId !== entryClientId) {
     return NextResponse.json({ error: "That lesson is no longer the one waiting." }, { status: 409 });
   }
 
   const review = await insertReview({
     userId,
     clientId: crypto.randomUUID(),
-    entryClientId: pending.entry_client_id,
-    appearanceIndex: pending.appearance_index ?? 1,
+    entryClientId,
+    appearanceIndex: appearanceIndex ?? 1,
     rating,
     origin: "web",
   });

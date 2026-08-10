@@ -539,3 +539,9 @@ export async function pushSubscriptionsForUser(userId: number): Promise<PushSubs
 export async function removePushSubscriptionById(id: number): Promise<void> {
   await sql`DELETE FROM push_subscriptions WHERE id = ${id}`;
 }
+
+/** Everyone with an account, for the hourly promotion run. */
+export async function listUserIds(): Promise<number[]> {
+  const rows = await sql`SELECT id FROM users ORDER BY id`;
+  return rows.map((r) => Number((r as { id: number }).id));
+}

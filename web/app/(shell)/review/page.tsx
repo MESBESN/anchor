@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/currentUser";
 import { getPendingReview, listEntries } from "@/lib/db";
+import { deriveQueue } from "@/lib/queue";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { RepeatIcon } from "@/components/icons";
@@ -21,9 +22,17 @@ export default async function ReviewPage() {
   if (!userId) redirect("/login");
 
   const [pending, entries] = await Promise.all([getPendingReview(userId), listEntries(userId)]);
-  const entry = pending?.entry_client_id
+
+  // The phone's announcement wins when there is one: it may be holding ratings
+  // that have not reached the server yet. With no announcement the queue is
+  // derived from the log instead, so the website works on its own rather than
+  // waiting for a particular device to wake up.
+  const announced = pending?.entry_client_id
     ? entries.find((e) => e.client_id === pending.entry_client_id)
     : undefined;
+  const derived = announced ? null : await deriveQueue(userId);
+  const entry = announced ?? derived?.entry ?? undefined;
+  const waitingForHour = !entry && derived?.waiting === true;
 
   return (
     <>
@@ -37,9 +46,11 @@ export default async function ReviewPage() {
           icon={<RepeatIcon size={20} />}
           title="Nothing is waiting"
           body={
-            pending?.entry_client_id
-              ? "The lesson that was waiting isn't on this account any more."
-              : "The next lesson unlocks an hour after the last one was rated. Your phone decides when — this page follows."
+            waitingForHour
+              ? "You have just rated one. The next unlocks an hour after the last, so nothing ever stacks up while you are away."
+              : entries.length === 0
+                ? "Write an entry first — a lesson, and the quote that holds it. It joins the queue straight away."
+                : "Everything due has been reviewed. The next one comes back when its turn arrives."
           }
         />
       ) : (
