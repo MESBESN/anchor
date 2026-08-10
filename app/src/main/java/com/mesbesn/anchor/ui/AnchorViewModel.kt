@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mesbesn.anchor.data.AppState
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.habits.Bump
+import com.mesbesn.anchor.habits.HabitRepository
+import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.sync.SyncManager
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,11 +29,33 @@ data class AnchorUiState(
 class AnchorViewModel(app: Application) : AndroidViewModel(app) {
 
     private val engine = ReviewEngine.get(app)
+    private val habitRepository = HabitRepository.get(app)
 
     val ui: StateFlow<AnchorUiState> =
         combine(engine.entries, engine.state) { entries, state ->
             AnchorUiState(entries, state)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnchorUiState())
+
+    val habits: StateFlow<List<HabitView>> =
+        habitRepository.habits()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun addHabit(title: String, note: String?, entrySyncId: String?) = viewModelScope.launch {
+        habitRepository.create(title, note, entrySyncId)
+    }
+
+    fun editHabit(habitSyncId: String, title: String, note: String?, bump: Bump) =
+        viewModelScope.launch {
+            habitRepository.edit(habitSyncId, title, note, bump)
+        }
+
+    fun setHabitArchived(habitSyncId: String, archived: Boolean) = viewModelScope.launch {
+        habitRepository.setArchived(habitSyncId, archived)
+    }
+
+    fun toggleHabit(habitSyncId: String, done: Boolean) = viewModelScope.launch {
+        habitRepository.setDone(habitSyncId, done)
+    }
 
     fun add(
         lesson: String,

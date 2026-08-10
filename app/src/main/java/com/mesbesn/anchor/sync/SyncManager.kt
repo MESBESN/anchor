@@ -5,6 +5,9 @@ import android.util.Log
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.data.Habit
+import com.mesbesn.anchor.data.HabitCompletion
+import com.mesbesn.anchor.data.HabitVersion
 import com.mesbesn.anchor.data.Review
 import com.mesbesn.anchor.review.ReviewEngine
 import java.time.Instant
@@ -15,24 +18,34 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
 import org.json.JSONObject
 
 sealed interface SyncOutcome {
     data object NotConfigured : SyncOutcome
-    data class Success(val pushedEntries: Int, val pushedReviews: Int, val pulledEntries: Int) : SyncOutcome
+    data class Success(
+        val pushedEntries: Int,
+        val pushedReviews: Int,
+        val pulledEntries: Int,
+        val pulledReviews: Int = 0,
+        val restoredEntries: Int = 0,
+    ) : SyncOutcome
+
     data class Failed(val reason: String) : SyncOutcome
 }
 
 /**
- * Best-effort sync with the optional companion website. Entries and reviews
- * are immutable once written, so this never has to resolve a conflict — it
- * only ever appends: push whatever the phone has that the server doesn't
- * (tracked by a local-id watermark), and pull whatever the server has that
- * the phone doesn't (entries written on the website).
+ * Two-way sync with the companion website.
+ *
+ * Every table on both sides is append-only and deduped by client id, and
+ * removal is a tombstone rather than a delete — so there is never a conflict
+ * to resolve, only records this side has not seen yet. The phone remains the
+ * only thing that schedules: ratings made on the website are pulled in here
+ * and folded into the queue by the same code that handles a local rating.
  *
  * [syncNowAsync] and [notifyDueAsync] are fire-and-forget for call sites that
- * can't wait on it (the review queue, the hourly alarm) — failures there are
- * only logged, the next opportunistic sync will catch up. [syncNow] is the
+ * cannot wait on them (the review queue, the hourly alarm) — failures there
+ * are logged and the next opportunistic sync catches up. [syncNow] is the
  * awaitable version, for a UI that wants to show a real result.
  */
 class SyncManager private constructor(private val context: Context) {
@@ -50,13 +63,29 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
-    /** Fired when the queue promotes a new entry, so the same reminder shows up as a web push. */
-    fun notifyDueAsync(writtenOn: String) {
+    /** Fired when the queue promotes an entry, so the website can offer the same review. */
+    fun notifyDueAsync(writtenOn: String, entrySyncId: String?, appearanceIndex: Int) {
         scope.launch {
             runCatching {
                 val auth = authSettings.snapshot()
-                if (auth.isUsable) SyncApi(auth.serverUrl, auth.token).notifyDue(writtenOn)
+                if (auth.isUsable) {
+                    SyncApi(auth.serverUrl, auth.token)
+                        .notifyDue(writtenOn, entrySyncId, appearanceIndex)
+                }
             }.onFailure { Log.w(TAG, "notifyDue failed", it) }
+        }
+    }
+
+    /** Fired after a local rating, so the website stops offering one already given. */
+    fun clearPendingAsync() {
+        scope.launch {
+            runCatching {
+                val auth = authSettings.snapshot()
+                if (auth.isUsable) {
+                    SyncApi(auth.serverUrl, auth.token)
+                        .notifyDue(writtenOn = "", entryClientId = null, appearanceIndex = null, notify = false)
+                }
+            }.onFailure { Log.w(TAG, "clearPending failed", it) }
         }
     }
 
@@ -66,53 +95,262 @@ class SyncManager private constructor(private val context: Context) {
         val config = settings.snapshot()
         val api = SyncApi(auth.serverUrl, auth.token)
         try {
+            // A fresh install with an account that already has history is a
+            // restore, not a sync: there is nothing local to push, and the
+            // schedule has to be rebuilt before anything else happens.
+            if (!config.restored && dao.entryCount() == 0) {
+                val restored = restore(api)
+                if (restored != null) return@withLock restored
+            }
+
             val (pushedEntries, pushedReviews) = push(api, config)
-            val pulledEntries = pull(api, config)
-            SyncOutcome.Success(pushedEntries, pushedReviews, pulledEntries)
+            val pulled = pull(api, config)
+            SyncOutcome.Success(
+                pushedEntries = pushedEntries,
+                pushedReviews = pushedReviews,
+                pulledEntries = pulled.first,
+                pulledReviews = pulled.second,
+            )
         } catch (e: SyncApiException) {
             SyncOutcome.Failed(e.message ?: "Sync failed.")
         }
     }
 
+    // ---- restore -----------------------------------------------------------
+
+    /**
+     * Rebuilds everything from the server on a fresh install.
+     *
+     * The server keeps no schedule state, so the position in the ladder is
+     * recomputed from the ratings themselves — see [com.mesbesn.anchor.review.Replay].
+     * Runs from cursor zero, which is the one time the phone wants the whole
+     * history rather than the tail of it.
+     */
+    private suspend fun restore(api: SyncApi): SyncOutcome? {
+        val response = api.pull(SyncSettings.Cursors())
+        val entries = response.array("entries")
+        if (entries.length() == 0) {
+            // Nothing to restore. Mark it done so an empty account does not
+            // re-run this on every sync for the rest of its life.
+            settings.markRestored()
+            return null
+        }
+
+        val restoredEntries = (0 until entries.length()).mapNotNull { i ->
+            val obj = entries.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: return@mapNotNull null
+            ReviewEngine.RestoredEntry(
+                syncId = syncId,
+                lesson = obj.optString("lesson"),
+                quote = obj.optString("quote"),
+                author = obj.stringOrNull("author"),
+                happened = obj.stringOrNull("happened"),
+                felt = obj.stringOrNull("felt"),
+                createdAt = parseInstant(obj.optString("created_at")),
+                retired = obj.optBoolean("retired", false),
+                retiredAt = obj.stringOrNull("retired_at")?.let { parseInstant(it) },
+                retirementNote = obj.stringOrNull("retirement_note"),
+            )
+        }
+
+        val reviewsArray = response.array("reviews")
+        val restoredReviews = (0 until reviewsArray.length()).mapNotNull { i ->
+            val obj = reviewsArray.getJSONObject(i)
+            ReviewEngine.RestoredReview(
+                syncId = obj.stringOrNull("client_id") ?: return@mapNotNull null,
+                entrySyncId = obj.stringOrNull("entry_client_id") ?: return@mapNotNull null,
+                appearanceIndex = obj.optInt("appearance_index"),
+                rating = obj.optInt("rating"),
+                ratedAt = parseInstant(obj.optString("created_at")),
+            )
+        }
+
+        val count = ReviewEngine.get(context).restore(restoredEntries, restoredReviews)
+        applyHabits(response)
+        settings.recordCursors(response.cursors())
+        settings.markRestored()
+
+        // No watermark bookkeeping is needed here: everything just written
+        // came from the server and is flagged remote, so the push query skips
+        // it and the restored history is never uploaded back where it came
+        // from.
+        return SyncOutcome.Success(0, 0, pulledEntries = count, restoredEntries = count)
+    }
+
+    // ---- push --------------------------------------------------------------
+
     private suspend fun push(api: SyncApi, config: SyncSettings.Config): Pair<Int, Int> {
         val entries = dao.entriesAfter(config.lastPushedEntryId).map { ensureSyncId(it) }
         val reviews = dao.reviewsAfter(config.lastPushedReviewId).map { ensureSyncId(it) }
-        if (entries.isEmpty() && reviews.isEmpty()) return 0 to 0
+        val habits = dao.habitsAfter(config.lastPushedHabitId)
+        val versions = dao.habitVersionsAfter(config.lastPushedHabitVersionId)
+        val completions = dao.dirtyCompletions()
 
-        api.push(entries.map { it.toJson() }, reviews.map { it.toJson() })
+        if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
+            versions.isEmpty() && completions.isEmpty()
+        ) {
+            return 0 to 0
+        }
+
+        api.push(
+            entries = entries.map { it.toJson() },
+            reviews = reviews.map { it.toJson() },
+            habits = habits.map { it.toJson() },
+            habitVersions = versions.map { it.toJson() },
+            habitCompletions = completions.map { it.toJson() },
+        )
+
         settings.recordPush(
             entryWatermark = entries.maxOfOrNull { it.id },
             reviewWatermark = reviews.maxOfOrNull { it.id },
+            habitWatermark = habits.maxOfOrNull { it.id },
+            habitVersionWatermark = versions.maxOfOrNull { it.id },
         )
+        // Only now are these known to be on the server, so the flag clears
+        // after the call rather than before it.
+        completions.forEach { dao.update(it.copy(dirty = false)) }
+
         return entries.size to reviews.size
     }
 
-    private suspend fun pull(api: SyncApi, config: SyncSettings.Config): Int {
-        val response = api.pull(config.lastPulledAt)
+    // ---- pull --------------------------------------------------------------
+
+    private suspend fun pull(api: SyncApi, config: SyncSettings.Config): Pair<Int, Int> {
+        val response = api.pull(config.cursors)
         val engine = ReviewEngine.get(context)
 
-        val remoteEntries = response.optJSONArray("entries") ?: org.json.JSONArray()
-        var added = 0
+        val remoteEntries = response.array("entries")
+        var addedEntries = 0
         for (i in 0 until remoteEntries.length()) {
             val obj = remoteEntries.getJSONObject(i)
-            val syncId = obj.optStringOrNull("client_id") ?: continue
-            if (dao.entryBySyncId(syncId) != null) continue
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val existing = dao.entryBySyncId(syncId)
+            if (existing != null) {
+                // Retirement is the one thing about an entry that can change
+                // after it is written, and only ever in one direction.
+                if (obj.optBoolean("retired", false) && !existing.retired) {
+                    dao.update(
+                        existing.copy(
+                            retired = true,
+                            retiredAt = obj.stringOrNull("retired_at")?.let { parseInstant(it) }
+                                ?: existing.retiredAt,
+                            retirementNote = obj.stringOrNull("retirement_note")
+                                ?: existing.retirementNote,
+                        ),
+                    )
+                }
+                continue
+            }
             engine.addSyncedEntry(
                 syncId = syncId,
                 lesson = obj.optString("lesson"),
                 quote = obj.optString("quote"),
-                author = obj.optStringOrNull("author"),
-                happened = obj.optStringOrNull("happened"),
-                felt = obj.optStringOrNull("felt"),
+                author = obj.stringOrNull("author"),
+                happened = obj.stringOrNull("happened"),
+                felt = obj.stringOrNull("felt"),
                 createdAt = parseInstant(obj.optString("created_at")),
             )
-            added++
+            addedEntries++
         }
 
-        val syncedAt = response.optStringOrNull("syncedAt")
-        if (syncedAt != null) settings.recordPull(syncedAt)
-        return added
+        // Ratings given on the website. These used to be pulled and silently
+        // dropped, which is why sync only ever looked two-way.
+        val remoteReviews = response.array("reviews")
+        var addedReviews = 0
+        for (i in 0 until remoteReviews.length()) {
+            val obj = remoteReviews.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val entrySyncId = obj.stringOrNull("entry_client_id") ?: continue
+            val applied = engine.applyRemoteReview(
+                entrySyncId = entrySyncId,
+                appearanceIndex = obj.optInt("appearance_index"),
+                rating = obj.optInt("rating"),
+                ratedAt = parseInstant(obj.optString("created_at")),
+                syncId = syncId,
+            )
+            if (applied) addedReviews++
+        }
+
+        applyHabits(response)
+        settings.recordCursors(response.cursors())
+        return addedEntries to addedReviews
     }
+
+    private suspend fun applyHabits(response: JSONObject) {
+        val habits = response.array("habits")
+        for (i in 0 until habits.length()) {
+            val obj = habits.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val archivedAt = obj.stringOrNull("archived_at")?.let { parseInstant(it) }
+            val existing = dao.habitBySyncId(syncId)
+            if (existing == null) {
+                dao.insert(
+                    Habit(
+                        syncId = syncId,
+                        entrySyncId = obj.stringOrNull("entry_client_id"),
+                        createdAt = parseInstant(obj.optString("created_at")),
+                        archivedAt = archivedAt,
+                        remote = true,
+                    ),
+                )
+            } else if (existing.archivedAt != archivedAt) {
+                dao.update(existing.copy(archivedAt = archivedAt))
+            }
+        }
+
+        val versions = response.array("habitVersions")
+        for (i in 0 until versions.length()) {
+            val obj = versions.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            if (dao.habitVersionBySyncId(syncId) != null) continue
+            dao.insert(
+                HabitVersion(
+                    syncId = syncId,
+                    habitSyncId = obj.stringOrNull("habit_client_id") ?: continue,
+                    major = obj.optInt("major"),
+                    minor = obj.optInt("minor"),
+                    patch = obj.optInt("patch"),
+                    title = obj.optString("title"),
+                    note = obj.stringOrNull("note"),
+                    createdAt = parseInstant(obj.optString("created_at")),
+                    remote = true,
+                ),
+            )
+        }
+
+        val completions = response.array("habitCompletions")
+        for (i in 0 until completions.length()) {
+            val obj = completions.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val habitSyncId = obj.stringOrNull("habit_client_id") ?: continue
+            val localDate = obj.stringOrNull("local_date")?.take(10) ?: continue
+            val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
+
+            // Keyed on (habit, day) rather than on the record's own id: two
+            // devices checking the same day produce two client ids for what is
+            // conceptually one checkmark.
+            val existing = dao.completionFor(habitSyncId, localDate)
+            if (existing == null) {
+                dao.insert(
+                    HabitCompletion(
+                        syncId = syncId,
+                        habitSyncId = habitSyncId,
+                        versionSyncId = obj.stringOrNull("version_client_id"),
+                        localDate = localDate,
+                        createdAt = parseInstant(obj.optString("created_at")),
+                        deletedAt = deletedAt,
+                        dirty = false,
+                    ),
+                )
+            } else if (!existing.dirty && existing.deletedAt != deletedAt) {
+                // A local change not yet pushed wins here; it will be sent up
+                // on the next push and the server will settle it.
+                dao.update(existing.copy(deletedAt = deletedAt))
+            }
+        }
+    }
+
+    // ---- serialisation -----------------------------------------------------
 
     private suspend fun ensureSyncId(entry: Entry): Entry {
         if (entry.syncId != null) return entry
@@ -135,28 +373,77 @@ class SyncManager private constructor(private val context: Context) {
         put("author", quoteAuthor)
         put("happened", whatHappened)
         put("felt", whatIFelt)
+        put("origin", "phone")
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+        // Retirement used to stay on the phone, so the website believed every
+        // lesson was still in circulation however far it had actually gone.
+        put("retired", retired)
+        put("retiredAt", retiredAt?.let { Instant.ofEpochMilli(it).toString() })
+        put("retirementNote", retirementNote)
     }
 
     private suspend fun Review.toJson() = JSONObject().apply {
         put("clientId", syncId)
-        // The pulled-in entry's syncId, if this review is for one; entries
-        // created locally always have a syncId by the time we push, since
-        // ensureSyncId ran on them in this same push pass or an earlier one.
         put("entryClientId", entrySyncId(entryId))
         put("appearanceIndex", appearanceIndex)
         put("rating", rating)
+        put("origin", "phone")
         put("createdAt", Instant.ofEpochMilli(ratedAt).toString())
+    }
+
+    private fun Habit.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("entryClientId", entrySyncId)
+        put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+        put("archivedAt", archivedAt?.let { Instant.ofEpochMilli(it).toString() })
+    }
+
+    private fun HabitVersion.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("habitClientId", habitSyncId)
+        put("major", major)
+        put("minor", minor)
+        put("patch", patch)
+        put("title", title)
+        put("note", note)
+        put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+    }
+
+    private fun HabitCompletion.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("habitClientId", habitSyncId)
+        put("versionClientId", versionSyncId)
+        put("localDate", localDate)
+        put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+        put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
     }
 
     private suspend fun entrySyncId(entryId: Long): String? = dao.entry(entryId)?.syncId
 
     private fun parseInstant(text: String?): Long =
         text?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+            ?: text?.let {
+                // Postgres timestamps come back without the trailing Z in some
+                // driver versions; treating them as UTC is right either way.
+                runCatching { Instant.parse(it.replace(" ", "T") + "Z").toEpochMilli() }.getOrNull()
+            }
             ?: System.currentTimeMillis()
 
-    private fun JSONObject.optStringOrNull(key: String): String? =
+    private fun JSONObject.stringOrNull(key: String): String? =
         if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
+
+    private fun JSONObject.array(key: String): JSONArray = optJSONArray(key) ?: JSONArray()
+
+    private fun JSONObject.cursors(): SyncSettings.Cursors {
+        val c = optJSONObject("cursors") ?: return SyncSettings.Cursors()
+        return SyncSettings.Cursors(
+            entries = c.optLong("entriesSeq"),
+            reviews = c.optLong("reviewsSeq"),
+            habits = c.optLong("habitsSeq"),
+            habitVersions = c.optLong("habitVersionsSeq"),
+            habitCompletions = c.optLong("habitCompletionsSeq"),
+        )
+    }
 
     companion object {
         private const val TAG = "SyncManager"

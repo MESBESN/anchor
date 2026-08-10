@@ -22,23 +22,67 @@ class SyncApiException(message: String) : Exception(message)
 class SyncApi(private val baseUrl: String, private val token: String) {
 
     /** @throws SyncApiException on any failure. */
-    suspend fun push(entries: List<JSONObject>, reviews: List<JSONObject>) {
-        if (entries.isEmpty() && reviews.isEmpty()) return
+    suspend fun push(
+        entries: List<JSONObject>,
+        reviews: List<JSONObject>,
+        habits: List<JSONObject> = emptyList(),
+        habitVersions: List<JSONObject> = emptyList(),
+        habitCompletions: List<JSONObject> = emptyList(),
+    ) {
+        if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
+            habitVersions.isEmpty() && habitCompletions.isEmpty()
+        ) {
+            return
+        }
         val body = JSONObject().apply {
             put("entries", JSONArray(entries))
             put("reviews", JSONArray(reviews))
+            put("habits", JSONArray(habits))
+            put("habitVersions", JSONArray(habitVersions))
+            put("habitCompletions", JSONArray(habitCompletions))
         }
         request("$baseUrl/api/sync/push", "POST", body)
     }
 
-    /** @throws SyncApiException on any failure. */
-    suspend fun pull(since: String): JSONObject =
-        request("${baseUrl}/api/sync/pull?since=${java.net.URLEncoder.encode(since, "UTF-8")}", "GET", null)
-            ?: throw SyncApiException("Server returned an empty response.")
+    /**
+     * Cursors are server-assigned sequence numbers, one per table. Asking for
+     * "everything after seq N" cannot be fooled by a clock, a timezone, or a
+     * record whose authored date is older than the moment it was uploaded.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun pull(cursors: SyncSettings.Cursors): JSONObject {
+        val query = listOf(
+            "entriesSeq" to cursors.entries,
+            "reviewsSeq" to cursors.reviews,
+            "habitsSeq" to cursors.habits,
+            "habitVersionsSeq" to cursors.habitVersions,
+            "habitCompletionsSeq" to cursors.habitCompletions,
+        ).joinToString("&") { (key, value) -> "$key=$value" }
 
-    /** @throws SyncApiException on any failure. */
-    suspend fun notifyDue(writtenOn: String) {
-        val body = JSONObject().apply { put("writtenOn", writtenOn) }
+        return request("$baseUrl/api/sync/pull?$query", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+    }
+
+    /**
+     * Tells the server which entry the queue just promoted, so the website can
+     * offer the same review. The server records it and nothing more — it never
+     * works out for itself what is due, so there is only ever one schedule.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun notifyDue(
+        writtenOn: String,
+        entryClientId: String?,
+        appearanceIndex: Int?,
+        notify: Boolean = true,
+    ) {
+        val body = JSONObject().apply {
+            put("writtenOn", writtenOn)
+            put("entryClientId", entryClientId)
+            if (appearanceIndex != null) put("appearanceIndex", appearanceIndex)
+            put("notify", notify)
+        }
         request("$baseUrl/api/sync/due", "POST", body)
     }
 

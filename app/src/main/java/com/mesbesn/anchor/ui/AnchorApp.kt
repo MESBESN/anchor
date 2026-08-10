@@ -16,13 +16,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,6 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +49,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddScreen
+import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
+import com.mesbesn.anchor.ui.screens.HabitDetailScreen
+import com.mesbesn.anchor.ui.screens.HabitsScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
@@ -53,17 +60,26 @@ import com.mesbesn.anchor.ui.screens.ReviewScreen
 import com.mesbesn.anchor.ui.theme.Gold
 
 object Routes {
-    const val QUOTES = "quotes"
-    const val LESSONS = "lessons"
+    /**
+     * Quotes and Lessons were two tabs over one set of entries — the same
+     * records, read from either side. That is a way of looking at a list, not
+     * a separate place to be, so it has moved inside the tab as a toggle and
+     * freed the slot for Habits, which really is a different thing.
+     */
+    const val ENTRIES = "entries"
+    const val HABITS = "habits"
     const val ADD = "add"
+    const val ADD_HABIT = "add-habit"
     const val PROFILE = "profile"
     const val REVIEW = "review"
     const val RETIREMENT = "retirement"
     const val DETAIL = "detail/{id}"
+    const val HABIT_DETAIL = "habit/{syncId}"
     fun detail(id: Long) = "detail/$id"
+    fun habitDetail(syncId: String) = "habit/$syncId"
 }
 
-private val TABBED = setOf(Routes.QUOTES, Routes.LESSONS)
+private val TABBED = setOf(Routes.ENTRIES, Routes.HABITS)
 
 @Composable
 fun AnchorApp(
@@ -72,8 +88,14 @@ fun AnchorApp(
 ) {
     val nav = rememberNavController()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val habits by viewModel.habits.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
+
+    // Which face of an entry leads the list. Kept here rather than in the
+    // navigation graph because it is a way of reading the same records, not a
+    // different destination.
+    var quoteFirst by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(startDestination) {
         when (startDestination) {
@@ -87,7 +109,12 @@ fun AnchorApp(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (route in TABBED) {
-                TopBar(onProfile = { nav.navigate(Routes.PROFILE) })
+                TopBar(
+                    showToggle = route == Routes.ENTRIES,
+                    quoteFirst = quoteFirst,
+                    onToggle = { quoteFirst = !quoteFirst },
+                    onProfile = { nav.navigate(Routes.PROFILE) },
+                )
             }
         },
         bottomBar = {
@@ -96,36 +123,61 @@ fun AnchorApp(
                     current = route,
                     onSelect = { target ->
                         nav.navigate(target) {
-                            popUpTo(Routes.QUOTES) { inclusive = target == Routes.QUOTES }
+                            popUpTo(Routes.ENTRIES) { inclusive = target == Routes.ENTRIES }
                             launchSingleTop = true
                         }
                     },
-                    onAdd = { nav.navigate(Routes.ADD) },
+                    // The + adds whatever the tab you are standing on holds.
+                    onAdd = {
+                        nav.navigate(if (route == Routes.HABITS) Routes.ADD_HABIT else Routes.ADD)
+                    },
                 )
             }
         },
     ) { padding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.QUOTES,
+            startDestination = Routes.ENTRIES,
             modifier = Modifier.fillMaxSize(),
         ) {
-            composable(Routes.QUOTES) {
+            composable(Routes.ENTRIES) {
                 LessonsScreen(
                     ui = ui,
-                    showQuote = true,
+                    showQuote = quoteFirst,
                     contentPadding = padding,
                     onReview = { nav.navigate(Routes.REVIEW) },
                     onOpen = { nav.navigate(Routes.detail(it)) },
                 )
             }
-            composable(Routes.LESSONS) {
-                LessonsScreen(
-                    ui = ui,
-                    showQuote = false,
+            composable(Routes.HABITS) {
+                HabitsScreen(
+                    habits = habits,
                     contentPadding = padding,
-                    onReview = { nav.navigate(Routes.REVIEW) },
-                    onOpen = { nav.navigate(Routes.detail(it)) },
+                    onToggle = { syncId, done -> viewModel.toggleHabit(syncId, done) },
+                    onOpen = { nav.navigate(Routes.habitDetail(it)) },
+                )
+            }
+            composable(Routes.ADD_HABIT) {
+                AddHabitScreen(
+                    entries = ui.entries,
+                    onSave = { title, note, entrySyncId ->
+                        viewModel.addHabit(title, note, entrySyncId)
+                        nav.popBackStack()
+                    },
+                    onCancel = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.HABIT_DETAIL) { backStackEntry ->
+                val syncId = backStackEntry.arguments?.getString("syncId")
+                HabitDetailScreen(
+                    habit = habits.firstOrNull { it.syncId == syncId },
+                    onSave = { title, note, bump ->
+                        if (syncId != null) viewModel.editHabit(syncId, title, note, bump)
+                    },
+                    onArchive = { archived ->
+                        if (syncId != null) viewModel.setHabitArchived(syncId, archived)
+                    },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable(Routes.ADD) {
@@ -178,7 +230,12 @@ fun AnchorApp(
 }
 
 @Composable
-private fun TopBar(onProfile: () -> Unit) {
+private fun TopBar(
+    showToggle: Boolean,
+    quoteFirst: Boolean,
+    onToggle: () -> Unit,
+    onProfile: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -194,6 +251,18 @@ private fun TopBar(onProfile: () -> Unit) {
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.weight(1f))
+        if (showToggle) {
+            Text(
+                if (quoteFirst) "Quotes" else "Lessons",
+                style = MaterialTheme.typography.labelLarge,
+                color = Gold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable(onClick = onToggle)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
         Box(
             Modifier
                 .size(36.dp)
@@ -229,9 +298,9 @@ private fun BottomBar(
     ) {
         Tab(
             icon = Icons.Outlined.FormatQuote,
-            label = "Quotes",
-            selected = current == Routes.QUOTES,
-            onClick = { onSelect(Routes.QUOTES) },
+            label = "Entries",
+            selected = current == Routes.ENTRIES,
+            onClick = { onSelect(Routes.ENTRIES) },
             modifier = Modifier.weight(1f),
         )
         Box(
@@ -250,10 +319,10 @@ private fun BottomBar(
             )
         }
         Tab(
-            icon = Icons.Outlined.School,
-            label = "Lessons",
-            selected = current == Routes.LESSONS,
-            onClick = { onSelect(Routes.LESSONS) },
+            icon = Icons.Outlined.Repeat,
+            label = "Habits",
+            selected = current == Routes.HABITS,
+            onClick = { onSelect(Routes.HABITS) },
             modifier = Modifier.weight(1f),
         )
     }

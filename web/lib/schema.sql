@@ -1,13 +1,21 @@
--- Entries and reviews are append-only (mirrors the phone app: entries are
--- never edited or deleted), so sync is just "insert if the client_id isn't
--- already here" — no conflict resolution needed.
+-- One sync rule for the whole system: every table is append-only, deduped by
+-- (user_id, client_id), and removal is a tombstone rather than a DELETE. That
+-- holds for entries, reviews, habits, habit versions and habit completions
+-- alike, so there is never a conflict to resolve and never a row that
+-- disappears behind a client's cursor.
 --
--- This file is applied with "npm run init-db", which splits it on the
--- semicolon character and runs each statement in order. Every statement
--- must be safe to re-run
--- against a database that already has data in it (CREATE ... IF NOT EXISTS,
--- ALTER ... ADD COLUMN IF NOT EXISTS), since it's also how existing
--- deployments pick up new columns/tables.
+-- Clients page with the "seq" column, a monotonic per-table counter assigned
+-- by the database on insert. It replaces the old created_at watermark, which
+-- was wrong: created_at is the *authored* time supplied by the phone, so an
+-- entry written days ago but pushed today would land behind a cursor that had
+-- already moved past it and never be seen again.
+--
+-- This file is applied with "npm run init-db", which strips full-line "--"
+-- comments and splits the rest on the semicolon character, running each
+-- statement in order. So: no semicolons inside string literals, and no DO
+-- blocks. Every statement must be safe to re-run against a database that
+-- already has data, since this is also how existing deployments pick up new
+-- columns and tables.
 
 CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
@@ -27,44 +35,176 @@ CREATE TABLE IF NOT EXISTS verification_codes (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ---- entries and reviews -------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS entries (
     id SERIAL PRIMARY KEY,
-    client_id TEXT UNIQUE NOT NULL,
+    seq BIGSERIAL,
+    user_id INTEGER REFERENCES users(id),
+    client_id TEXT NOT NULL,
     lesson TEXT NOT NULL,
     quote TEXT NOT NULL,
     author TEXT,
     happened TEXT,
     felt TEXT,
     retired BOOLEAN NOT NULL DEFAULT FALSE,
+    retired_at TIMESTAMPTZ,
+    retirement_note TEXT,
     origin TEXT NOT NULL DEFAULT 'web',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
     id SERIAL PRIMARY KEY,
-    client_id TEXT UNIQUE NOT NULL,
-    entry_client_id TEXT NOT NULL REFERENCES entries(client_id),
+    seq BIGSERIAL,
+    user_id INTEGER REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    entry_client_id TEXT NOT NULL,
     appearance_index INTEGER NOT NULL,
     rating INTEGER NOT NULL,
+    origin TEXT NOT NULL DEFAULT 'phone',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---- habits ---------------------------------------------------------------
+-- A habit is an intention you can improve over time. Its text lives in
+-- habit_versions rather than on the habit itself, so an edit appends a new
+-- version instead of overwriting the old one and the whole history stays
+-- readable. Versions are numbered major.minor.patch, with the segment chosen
+-- by the author at save time -- the app cannot tell a typo fix from a changed
+-- commitment, only you can.
+
+CREATE TABLE IF NOT EXISTS habits (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    entry_client_id TEXT,
+    archived_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS habit_versions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    habit_client_id TEXT NOT NULL,
+    major INTEGER NOT NULL DEFAULT 0,
+    minor INTEGER NOT NULL DEFAULT 0,
+    patch INTEGER NOT NULL DEFAULT 0,
+    title TEXT NOT NULL,
+    note TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- local_date is a DATE computed on the device, never an instant. "Did I do it
+-- today" must not depend on which timezone the answer is read in, so a habit
+-- checked at 11pm stays on that day everywhere. version_client_id records
+-- which wording was in force, so an old streak still means what it meant.
+
+CREATE TABLE IF NOT EXISTS habit_completions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    habit_client_id TEXT NOT NULL,
+    version_client_id TEXT,
+    local_date DATE NOT NULL,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ---- migrating older deployments -----------------------------------------
+-- Everything below brings a database created by an earlier version of this
+-- file up to the shape above. All of it is a no-op on a fresh database.
+
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
+ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
+
+-- Ownership is now structural rather than a convention each query has to
+-- remember. Safe because every existing row was already backfilled to an
+-- account; it will fail loudly if that is ever untrue, which is the point.
+
+ALTER TABLE entries ALTER COLUMN user_id SET NOT NULL;
+ALTER TABLE reviews ALTER COLUMN user_id SET NOT NULL;
+
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
+
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS retirement_note TEXT;
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'phone';
+
+-- The reviews -> entries foreign key was on the globally-unique client_id and
+-- cannot survive that column losing its unique constraint. Ownership is
+-- checked in the route handlers instead, which is where the user_id is known.
+-- This has to go first: the unique index below cannot be dropped while a
+-- foreign key still depends on it.
+
+ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_entry_client_id_fkey;
+
+-- client_id used to be globally unique, which let one account read another
+-- account's row through the insert-conflict fallback. Uniqueness now belongs
+-- to the account, so a collision across users is meaningless.
+
+ALTER TABLE entries DROP CONSTRAINT IF EXISTS entries_client_id_key;
+ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_client_id_key;
+
+CREATE UNIQUE INDEX IF NOT EXISTS entries_user_client_idx ON entries (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_user_client_idx ON reviews (user_id, client_id);
+
+-- First-write-wins on a rating: an appearance can only be rated once, whether
+-- that rating arrived from the phone or the website. Whichever lands first
+-- stands, and the loser is discarded rather than merged.
+
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_appearance_idx
+    ON reviews (user_id, entry_client_id, appearance_index);
+
+CREATE UNIQUE INDEX IF NOT EXISTS habits_user_client_idx ON habits (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS habit_versions_user_client_idx
+    ON habit_versions (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS habit_completions_user_client_idx
+    ON habit_completions (user_id, client_id);
+
+-- One completion per habit per day. Re-checking after an undo reuses the row
+-- by clearing its tombstone rather than inserting a second one.
+
+CREATE UNIQUE INDEX IF NOT EXISTS habit_completions_day_idx
+    ON habit_completions (user_id, habit_client_id, local_date);
+
+CREATE INDEX IF NOT EXISTS entries_seq_idx ON entries (user_id, seq);
+CREATE INDEX IF NOT EXISTS reviews_seq_idx ON reviews (user_id, seq);
+CREATE INDEX IF NOT EXISTS habits_seq_idx ON habits (user_id, seq);
+CREATE INDEX IF NOT EXISTS habit_versions_seq_idx ON habit_versions (user_id, seq);
+CREATE INDEX IF NOT EXISTS habit_completions_seq_idx ON habit_completions (user_id, seq);
+
+CREATE INDEX IF NOT EXISTS habit_versions_habit_idx ON habit_versions (habit_client_id);
+CREATE INDEX IF NOT EXISTS habit_completions_habit_idx ON habit_completions (habit_client_id);
 
 CREATE TABLE IF NOT EXISTS push_subscriptions (
     id SERIAL PRIMARY KEY,
     endpoint TEXT UNIQUE NOT NULL,
     p256dh TEXT NOT NULL,
     auth TEXT NOT NULL,
+    user_id INTEGER REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Multi-user: every piece of content belongs to the account that created it.
--- Added as a nullable column (rather than baked into CREATE TABLE above) so
--- this is safe to run against a deployment that already has entries from
--- before accounts existed — see web/README.md for how to claim those rows
--- once you've created your account.
-ALTER TABLE entries ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
-ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
-ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
+-- The phone announces which entry is currently pending so the website can
+-- offer the same review, without ever recomputing the schedule itself. One
+-- row per user, overwritten on each announcement -- it is a cache of the
+-- phone's queue head, not a source of truth.
+
+CREATE TABLE IF NOT EXISTS pending_review (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    entry_client_id TEXT,
+    appearance_index INTEGER,
+    written_on TEXT,
+    unlocks_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 CREATE INDEX IF NOT EXISTS entries_created_at_idx ON entries (created_at);
 CREATE INDEX IF NOT EXISTS entries_user_id_idx ON entries (user_id);

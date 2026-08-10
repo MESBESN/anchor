@@ -45,16 +45,82 @@ interface AnchorDao {
 
     // ---- sync ------------------------------------------------------------
     // Local ids are assigned in insertion order, so "id > watermark" is a
-    // cheap, exact stand-in for "not pushed to the server yet".
+    // cheap, exact stand-in for "not pushed to the server yet" — as long as
+    // rows that arrived *from* the server are excluded, since those get fresh
+    // local ids above the watermark despite already being there.
 
-    @Query("SELECT * FROM entries WHERE id > :afterId ORDER BY id ASC")
+    @Query("SELECT * FROM entries WHERE id > :afterId AND remote = 0 ORDER BY id ASC")
     suspend fun entriesAfter(afterId: Long): List<Entry>
 
-    @Query("SELECT * FROM reviews WHERE id > :afterId ORDER BY id ASC")
+    @Query("SELECT * FROM reviews WHERE id > :afterId AND remote = 0 ORDER BY id ASC")
     suspend fun reviewsAfter(afterId: Long): List<Review>
 
     @Query("SELECT * FROM entries WHERE syncId = :syncId LIMIT 1")
     suspend fun entryBySyncId(syncId: String): Entry?
+
+    @Query("SELECT * FROM reviews WHERE entryId = :entryId AND appearanceIndex = :appearance LIMIT 1")
+    suspend fun reviewForAppearance(entryId: Long, appearance: Int): Review?
+
+    @Query("SELECT COUNT(*) FROM entries")
+    suspend fun entryCount(): Int
+
+    // ---- habits ------------------------------------------------------------
+
+    @Insert
+    suspend fun insert(habit: Habit): Long
+
+    @Insert
+    suspend fun insert(version: HabitVersion): Long
+
+    @Insert
+    suspend fun insert(completion: HabitCompletion): Long
+
+    @Update
+    suspend fun update(habit: Habit)
+
+    @Update
+    suspend fun update(completion: HabitCompletion)
+
+    @Query("SELECT * FROM habits ORDER BY createdAt ASC")
+    fun allHabits(): Flow<List<Habit>>
+
+    @Query("SELECT * FROM habits WHERE syncId = :syncId LIMIT 1")
+    suspend fun habitBySyncId(syncId: String): Habit?
+
+    @Query("SELECT * FROM habits WHERE id = :id")
+    suspend fun habit(id: Long): Habit?
+
+    @Query("SELECT * FROM habit_versions ORDER BY major ASC, minor ASC, patch ASC")
+    fun allHabitVersions(): Flow<List<HabitVersion>>
+
+    @Query("SELECT * FROM habit_versions WHERE habitSyncId = :habitSyncId ORDER BY major DESC, minor DESC, patch DESC")
+    suspend fun versionsFor(habitSyncId: String): List<HabitVersion>
+
+    @Query("SELECT * FROM habit_versions WHERE syncId = :syncId LIMIT 1")
+    suspend fun habitVersionBySyncId(syncId: String): HabitVersion?
+
+    /** Today's checkmarks. Tombstoned rows are excluded: an undo means not done. */
+    @Query("SELECT * FROM habit_completions WHERE localDate = :localDate AND deletedAt IS NULL")
+    fun completionsOn(localDate: String): Flow<List<HabitCompletion>>
+
+    @Query("SELECT * FROM habit_completions WHERE habitSyncId = :habitSyncId AND localDate = :localDate LIMIT 1")
+    suspend fun completionFor(habitSyncId: String, localDate: String): HabitCompletion?
+
+    @Query("SELECT * FROM habit_completions WHERE syncId = :syncId LIMIT 1")
+    suspend fun completionBySyncId(syncId: String): HabitCompletion?
+
+    @Query("SELECT * FROM habit_completions WHERE deletedAt IS NULL ORDER BY localDate ASC")
+    fun allCompletions(): Flow<List<HabitCompletion>>
+
+    @Query("SELECT * FROM habits WHERE id > :afterId AND remote = 0 ORDER BY id ASC")
+    suspend fun habitsAfter(afterId: Long): List<Habit>
+
+    @Query("SELECT * FROM habit_versions WHERE id > :afterId AND remote = 0 ORDER BY id ASC")
+    suspend fun habitVersionsAfter(afterId: Long): List<HabitVersion>
+
+    /** Completions are pushed by dirty flag rather than watermark — see [HabitCompletion.dirty]. */
+    @Query("SELECT * FROM habit_completions WHERE dirty = 1 ORDER BY id ASC")
+    suspend fun dirtyCompletions(): List<HabitCompletion>
 
     // ---- reviews -------------------------------------------------------
 

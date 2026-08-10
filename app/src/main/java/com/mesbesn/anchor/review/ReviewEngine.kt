@@ -59,6 +59,10 @@ class ReviewEngine private constructor(private val context: Context) {
                 whatIFelt = whatIFelt?.trim()?.takeIf { it.isNotEmpty() },
                 createdAt = now,
                 dueAtCount = state.globalCount,
+                // Assigned up front rather than lazily at first push: the
+                // queue announces the pending entry to the server by this id,
+                // and an entry can become pending before it has ever synced.
+                syncId = java.util.UUID.randomUUID().toString(),
             ),
         )
         advanceLocked(now)
@@ -92,6 +96,9 @@ class ReviewEngine private constructor(private val context: Context) {
                 createdAt = createdAt,
                 dueAtCount = state.globalCount,
                 syncId = syncId,
+                // Already on the server by definition — flagged so the push
+                // pass does not send it straight back.
+                remote = true,
             ),
         )
         advanceLocked(System.currentTimeMillis())
@@ -146,10 +153,175 @@ class ReviewEngine private constructor(private val context: Context) {
             Notifier.cancelReview(context)
             if (retiring) Notifier.retirement(context, updated)
             ReviewAlarm.scheduleAt(context, now + Schedule.MIN_INTERVAL_MILLIS)
+            // Tell the website the wait is over, so it stops offering a review
+            // that has already been given here.
+            SyncManager.get(context).clearPendingAsync()
             SyncManager.get(context).syncNowAsync()
 
             if (retiring) updated else null
         }
+
+    /**
+     * Folds in a rating that was given on the website.
+     *
+     * The website records ratings but never schedules: it has no idea what
+     * comes next, and deliberately so. This is where such a rating becomes
+     * part of the queue, using exactly the same arithmetic as [rate] — one
+     * implementation of the ladder, so the two surfaces cannot drift.
+     *
+     * First-write-wins: if this appearance was already rated here, the remote
+     * copy is discarded rather than counted twice, which would shift every
+     * later due position.
+     */
+    internal suspend fun applyRemoteReview(
+        entrySyncId: String,
+        appearanceIndex: Int,
+        rating: Int,
+        ratedAt: Long,
+        syncId: String,
+    ): Boolean = lock.withLock {
+        val entry = dao.entryBySyncId(entrySyncId) ?: return@withLock false
+        if (rating !in 1..3) return@withLock false
+        if (appearanceIndex <= entry.appearances) return@withLock false
+        if (dao.reviewForAppearance(entry.id, appearanceIndex) != null) return@withLock false
+
+        val state = state()
+        val appearances = entry.appearances + 1
+        val globalCount = state.globalCount + 1
+        val retiring = appearances >= Schedule.MAX_APPEARANCES
+
+        val updated = entry.copy(
+            appearances = appearances,
+            scoreSum = entry.scoreSum + rating,
+            retired = retiring,
+            retiredAt = if (retiring) ratedAt else entry.retiredAt,
+            dueAtCount = if (retiring) entry.dueAtCount else globalCount + Schedule.gapAfter(appearances),
+        )
+        dao.update(updated)
+        dao.insert(
+            Review(
+                entryId = entry.id,
+                appearanceIndex = appearances,
+                rating = rating,
+                ratedAt = ratedAt,
+                syncId = syncId,
+                remote = true,
+            ),
+        )
+
+        // If this was the entry waiting on the phone, the wait is over — the
+        // rating happened, just on another screen. The hour before the next
+        // one still applies, so the discipline holds across both surfaces.
+        val wasPending = state.pendingEntryId == entry.id
+        dao.put(
+            state.copy(
+                globalCount = globalCount,
+                pendingEntryId = if (wasPending) null else state.pendingEntryId,
+                pendingShownAt = if (wasPending) null else state.pendingShownAt,
+                lastRatedAt = if (wasPending) ratedAt else state.lastRatedAt,
+                pendingRetirementId = if (retiring) entry.id else state.pendingRetirementId,
+            ),
+        )
+        if (wasPending) {
+            Notifier.cancelReview(context)
+            if (retiring) Notifier.retirement(context, updated)
+            ReviewAlarm.scheduleAt(context, ratedAt + Schedule.MIN_INTERVAL_MILLIS)
+        }
+        true
+    }
+
+    /**
+     * Rebuilds the whole queue from a restored history, on a fresh install.
+     *
+     * The server stores no schedule state at all, so this is where a reinstall
+     * gets its position back: [Replay] recomputes it from the ratings, and the
+     * result is written in one pass. Only ever called with an empty database —
+     * it assumes it is not overwriting anything.
+     */
+    internal suspend fun restore(
+        entries: List<RestoredEntry>,
+        reviews: List<RestoredReview>,
+    ): Int = lock.withLock {
+        val replay = Replay.replay(
+            entries = entries.map { Replay.InputEntry(it.syncId, it.createdAt) },
+            reviews = reviews.map {
+                Replay.InputReview(it.entrySyncId, it.appearanceIndex, it.rating, it.ratedAt)
+            },
+        )
+
+        val idBySyncId = mutableMapOf<String, Long>()
+        for (entry in entries) {
+            val computed = replay.entries[entry.syncId] ?: Replay.EntryState()
+            val id = dao.insert(
+                Entry(
+                    lesson = entry.lesson,
+                    quote = entry.quote,
+                    quoteAuthor = entry.author,
+                    whatHappened = entry.happened,
+                    whatIFelt = entry.felt,
+                    createdAt = entry.createdAt,
+                    appearances = computed.appearances,
+                    dueAtCount = computed.dueAtCount,
+                    scoreSum = computed.scoreSum,
+                    // The server's own retirement flag wins over the replayed
+                    // one: it is the record of what actually happened, and it
+                    // carries the closing note, which cannot be derived.
+                    retired = entry.retired || computed.retired,
+                    retiredAt = entry.retiredAt ?: computed.retiredAt,
+                    retirementNote = entry.retirementNote,
+                    syncId = entry.syncId,
+                    remote = true,
+                ),
+            )
+            idBySyncId[entry.syncId] = id
+        }
+
+        for (review in reviews) {
+            val entryId = idBySyncId[review.entrySyncId] ?: continue
+            dao.insert(
+                Review(
+                    entryId = entryId,
+                    appearanceIndex = review.appearanceIndex,
+                    rating = review.rating,
+                    ratedAt = review.ratedAt,
+                    syncId = review.syncId,
+                    remote = true,
+                ),
+            )
+        }
+
+        dao.put(
+            AppState(
+                globalCount = replay.globalCount,
+                pendingEntryId = null,
+                pendingShownAt = null,
+                lastRatedAt = replay.lastRatedAt,
+            ),
+        )
+        advanceLocked(System.currentTimeMillis())
+        entries.size
+    }
+
+    data class RestoredEntry(
+        val syncId: String,
+        val lesson: String,
+        val quote: String,
+        val author: String?,
+        val happened: String?,
+        val felt: String?,
+        val createdAt: Long,
+        val retired: Boolean,
+        val retiredAt: Long?,
+        val retirementNote: String?,
+    )
+
+    data class RestoredReview(
+        val syncId: String,
+        val entrySyncId: String,
+        val appearanceIndex: Int,
+        val rating: Int,
+        val ratedAt: Long,
+    )
 
     /** Writes the closing reflection for a retired entry and clears the prompt. */
     suspend fun completeRetirement(entryId: Long, note: String) = lock.withLock {
@@ -184,7 +356,11 @@ class ReviewEngine private constructor(private val context: Context) {
         val next = dao.nextDue(state.globalCount) ?: return
         dao.put(state.copy(pendingEntryId = next.id, pendingShownAt = now))
         Notifier.review(context, next)
-        SyncManager.get(context).notifyDueAsync(Notifier.writtenOnLabel(next))
+        SyncManager.get(context).notifyDueAsync(
+            writtenOn = Notifier.writtenOnLabel(next),
+            entrySyncId = next.syncId,
+            appearanceIndex = next.appearances + 1,
+        )
     }
 
     companion object {

@@ -1,0 +1,119 @@
+package com.mesbesn.anchor.data
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * A daily practice. Unlike an entry, a habit points forward — so it can be
+ * improved. Its text does not live here: it lives in [HabitVersion], one row
+ * per revision, so an edit appends rather than overwrites and the whole
+ * history of what you meant stays readable.
+ *
+ * A habit is never deleted. Stopping one archives it, which keeps its
+ * completion record and its versions intact — the same principle the entries
+ * follow, applied to something you chose to end.
+ */
+@Entity(
+    tableName = "habits",
+    indices = [Index("syncId", unique = true), Index("entrySyncId")],
+)
+data class Habit(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+
+    /** Stable identity shared with the website. Generated once, never reassigned. */
+    val syncId: String,
+
+    /**
+     * The lesson this practice came from, if it came from one. Optional: not
+     * every habit needs a lesson behind it, and requiring one would add
+     * friction to the feature whose whole value is having none.
+     */
+    val entrySyncId: String? = null,
+
+    val createdAt: Long,
+
+    @ColumnInfo(defaultValue = "NULL") val archivedAt: Long? = null,
+
+    /** See [Entry.remote]: arrived from the website, so it is already there. */
+    @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
+)
+
+/**
+ * One revision of a habit's wording, numbered major.minor.patch.
+ *
+ * The segment is chosen by the author when saving, not inferred: the app
+ * cannot tell a typo fix from a changed commitment by looking at the diff, and
+ * a version number nobody trusts is worse than a plain edit counter.
+ */
+@Entity(
+    tableName = "habit_versions",
+    indices = [Index("syncId", unique = true), Index("habitSyncId")],
+)
+data class HabitVersion(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val syncId: String,
+    val habitSyncId: String,
+
+    val major: Int = 0,
+    val minor: Int = 0,
+    val patch: Int = 0,
+
+    val title: String,
+    val note: String? = null,
+
+    val createdAt: Long,
+
+    /** See [Entry.remote]: arrived from the website, so it is already there. */
+    @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
+) {
+    val version: String get() = "$major.$minor.$patch"
+}
+
+/**
+ * A habit done on a given day.
+ *
+ * [localDate] is an ISO date computed on the device, never an instant. "Did I
+ * do it today" must not depend on which timezone the answer is read in, so a
+ * habit checked at 11pm stays on that day wherever it is next opened.
+ *
+ * Nothing resets at midnight. The daily reset is an illusion produced by the
+ * date changing: today's list is a query, and yesterday's checkmarks are still
+ * there, which is what makes streaks and history possible at all.
+ *
+ * Unchecking sets [deletedAt] rather than removing the row, so a device that
+ * was offline learns the completion was undone instead of re-pushing it and
+ * bringing it back from the dead.
+ */
+@Entity(
+    tableName = "habit_completions",
+    indices = [
+        Index("syncId", unique = true),
+        Index("habitSyncId", "localDate", unique = true),
+        Index("localDate"),
+    ],
+)
+data class HabitCompletion(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val syncId: String,
+    val habitSyncId: String,
+
+    /** Which wording was in force, so an old streak still means what it meant. */
+    val versionSyncId: String? = null,
+
+    /** ISO yyyy-MM-dd, as the device reckoned the day. */
+    val localDate: String,
+
+    val createdAt: Long,
+    @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
+
+    /**
+     * Set when this device changes the checkmark, cleared once the change has
+     * been pushed. A completion is the one row that can legitimately be
+     * toggled twice, so an id watermark is not enough: a sync pushes before it
+     * pulls, and without this a stale local row would be sent up and overwrite
+     * an undo made on the website moments earlier.
+     */
+    @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
+)

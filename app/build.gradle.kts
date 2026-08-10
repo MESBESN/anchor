@@ -13,8 +13,15 @@ android {
         applicationId = "com.mesbesn.anchor"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
+
+        // Room writes a JSON snapshot of each schema version here, so future
+        // migrations are checked against the shape that actually shipped
+        // rather than against what the version number claims.
+        ksp {
+            arg("room.schemaLocation", "$projectDir/schemas")
+        }
     }
 
     buildTypes {
@@ -83,4 +90,9 @@ dependencies {
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.ui:ui-tooling-preview")
+
+    // Plain JVM tests: the schedule ladder and the restore-by-replay logic are
+    // pure functions of the review log, so they need no device and no Room.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
 }

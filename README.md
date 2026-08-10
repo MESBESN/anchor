@@ -44,11 +44,41 @@ ones still cutting deepest rise to the top.
 
 ## Structure
 
-Two tabs over the same set of linked entries — **Quotes** leads with the quote,
-**Lessons** leads with the lesson — a **+** between them to write a new one, and
-the profile icon for the dashboard.
+Two tabs — **Entries** and **Habits** — with a **+** between them that adds
+whichever the tab you are standing on holds, and the profile icon for the
+dashboard.
+
+Inside Entries, a toggle switches which face of the pair leads: quote first or
+lesson first. That used to be two separate tabs, which was a way of reading one
+list dressed up as two places to be.
 
 Entries cannot be edited or deleted, the same way the past cannot.
+
+## Habits
+
+The lessons look backward. Habits look forward: a daily practice, often the
+thing a lesson turned into once you stopped needing to be reminded of it.
+
+- Every habit, every day. No schedules, no weekday pickers, no exceptions.
+- No notifications, ever. The review queue pushes exactly one thing at you and
+  never stacks a second on top; a daily list that nagged would be precisely the
+  pile-up this app was built to avoid.
+- Nothing actually resets at midnight. A checkmark is a row keyed to a local
+  date, so "today" is a query and yesterday's answer is still on disk — which
+  is what makes a streak possible at all. Unchecking writes a tombstone rather
+  than deleting, so a phone that was offline learns the completion was undone
+  instead of resurrecting it.
+- The date is the device's own. A habit checked at 11pm stays on that day
+  wherever you next open it.
+
+A habit's wording is versioned, `major.minor.patch`. Editing appends a new
+version instead of overwriting the old one, and **you** say which segment moves
+— a wording fix, a refinement, or a rethink. The app cannot tell those apart by
+reading the diff, and a version number nobody trusts is worse than none. Every
+completion records which version was in force, so an old streak still means
+what it meant at the time.
+
+A habit is never deleted. Stopping one archives it, and its history stays.
 
 On the add screen, **Scan handwriting** runs on-device OCR (ML Kit's bundled
 model, no network call) over a photo and lets you drop the extracted text into
@@ -69,6 +99,29 @@ database — signing in only obtains the credential the sync and push-reminder
 features use to talk to your account on the website, and lets you set a
 profile picture (Profile → tap the picture). The handwriting scanner still
 never touches the network (the OCR model ships in the APK).
+
+### How sync works
+
+Every table on both sides is append-only, deduped by client id, and removes
+things with a tombstone rather than a delete. Nothing is ever rewritten, so
+there is no conflict to resolve — only records one side has not seen yet.
+
+- **The phone is the only scheduler.** The website can rate the lesson that is
+  waiting, but it never works out what comes next: it records the rating, the
+  phone pulls it and folds it into the queue using the same code that handles a
+  local one. Two implementations of the ladder would be two things to drift.
+- **First-write-wins on an appearance.** `(entry, appearance)` is unique, so if
+  a rating is given in both places the first one stands and the second is
+  dropped rather than counted twice — counting twice would shift every later
+  due position.
+- **Cursors are sequence numbers, not timestamps.** The server assigns a `seq`
+  on insert. Paging on `created_at` was wrong in a way that lost data silently:
+  that column holds the *authored* time the phone supplies, so an entry written
+  last week and pushed today landed behind a cursor that had already moved past
+  it and was never seen again.
+- **No schedule state is stored on the server at all.** A reinstall rebuilds
+  its position by replaying the review log — the ladder is deterministic, so
+  the replay is exact. It happens automatically on first sign-in.
 
 ## Building
 
@@ -103,7 +156,9 @@ and `adb install -r app-release.apk`. Or copy the APK across and open it.
 | Path | What lives there |
 | --- | --- |
 | `review/Schedule.kt` | The gap ladder and the numbers behind it |
-| `review/ReviewEngine.kt` | The queue: promotion, rating, retirement |
+| `review/ReviewEngine.kt` | The queue: promotion, rating, retirement, restore |
+| `review/Replay.kt` | Rebuilding the schedule from the review log |
+| `habits/` | Daily practices, their versions, and the completion log |
 | `data/` | Room entities, DAO, database |
 | `notify/` | Notifications, the hourly alarm, boot re-arming |
 | `ocr/` | On-device handwriting scan (ML Kit, bundled model) |
