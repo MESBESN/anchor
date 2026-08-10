@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.habits.isValidTime
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Gold
 
@@ -46,12 +47,13 @@ import com.mesbesn.anchor.ui.theme.Gold
 @Composable
 fun AddHabitScreen(
     entries: List<Entry>,
-    onSave: (title: String, note: String?, entrySyncId: String?) -> Unit,
+    onSave: (title: String, note: String?, entrySyncId: String?, atTime: String?) -> Unit,
     onCancel: () -> Unit,
 ) {
     var title by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var linkedEntryId by remember { mutableStateOf<String?>(null) }
+    var atTime by remember { mutableStateOf("") }
 
     val linkable = remember(entries) { entries.filter { it.syncId != null }.take(30) }
 
@@ -77,7 +79,12 @@ fun AddHabitScreen(
                 style = MaterialTheme.typography.labelLarge,
                 color = if (title.isBlank()) MaterialTheme.colorScheme.outline else Gold,
                 modifier = Modifier.clickable(enabled = title.isNotBlank()) {
-                    onSave(title.trim(), note.trim().takeIf { it.isNotEmpty() }, linkedEntryId)
+                    onSave(
+                        title.trim(),
+                        note.trim().takeIf { it.isNotEmpty() },
+                        linkedEntryId,
+                        atTime.takeIf { isValidTime(it) },
+                    )
                 },
             )
         }
@@ -105,6 +112,20 @@ fun AddHabitScreen(
         SectionLabel("Why, if it needs saying")
         Spacer(Modifier.height(8.dp))
         Field(value = note, onValueChange = { note = it })
+
+        Spacer(Modifier.height(18.dp))
+        SectionLabel("Time of day")
+        Spacer(Modifier.height(4.dp))
+        Text(
+            // Habits send no notifications at all, by design: the review queue
+            // pushes exactly one thing at you and a daily nag would be the
+            // pile-up this app exists to avoid.
+            "Optional, 24-hour like 07:30. Nothing fires at it \u2014 it orders your list.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Field(value = atTime, onValueChange = { atTime = it })
 
         if (linkable.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))

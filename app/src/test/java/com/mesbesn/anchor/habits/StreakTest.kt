@@ -1,6 +1,7 @@
 package com.mesbesn.anchor.habits
 
 import com.mesbesn.anchor.habits.HabitRepository.Companion.streakLength
+import com.mesbesn.anchor.habits.isValidTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,5 +46,24 @@ class StreakTest {
     fun `streaks cross a month boundary`() {
         val dates = setOf("2026-08-01", "2026-07-31", "2026-07-30")
         assertEquals(3, streakLength(dates, "2026-08-01"))
+    }
+}
+
+class TimeTest {
+
+    @Test
+    fun `accepts a 24-hour wall clock`() {
+        assertEquals(true, isValidTime("07:30"))
+        assertEquals(true, isValidTime("00:00"))
+        assertEquals(true, isValidTime("23:59"))
+    }
+
+    @Test
+    fun `rejects anything that is not one`() {
+        assertEquals(false, isValidTime("7:30"))
+        assertEquals(false, isValidTime("24:00"))
+        assertEquals(false, isValidTime("12:60"))
+        assertEquals(false, isValidTime("noon"))
+        assertEquals(false, isValidTime(""))
     }
 }

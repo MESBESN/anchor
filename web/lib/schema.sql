@@ -95,6 +95,7 @@ CREATE TABLE IF NOT EXISTS habit_versions (
     patch INTEGER NOT NULL DEFAULT 0,
     title TEXT NOT NULL,
     note TEXT,
+    at_time TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -132,6 +133,13 @@ ALTER TABLE reviews ALTER COLUMN user_id SET NOT NULL;
 
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
+
+-- The time of day lives on the version, not on the habit: moving a habit from
+-- 7am to 6am changes the promise, so it should leave a trace like any other
+-- edit. Stored as plain "HH:MM" local wall-clock text, for the same reason
+-- local_date is a date -- 7am means 7am wherever you are standing.
+
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS at_time TEXT;
 
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retirement_note TEXT;

@@ -24,10 +24,19 @@ const BUMPS: { value: Bump; label: string; hint: string }[] = [
  * allowed to improve — what is not allowed is for the older intention to
  * disappear as if you had always meant this.
  */
-export function HabitDetail({ habit, days }: { habit: HabitView; days: string[] }) {
+export function HabitDetail({
+  habit,
+  days,
+  linkedEntry,
+}: {
+  habit: HabitView;
+  days: string[];
+  linkedEntry: { quote: string; author: string | null; lesson: string } | null;
+}) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(habit.title);
   const [note, setNote] = useState(habit.note ?? "");
+  const [atTime, setAtTime] = useState(habit.atTime ?? "");
   const [bump, setBump] = useState<Bump>("patch");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +50,7 @@ export function HabitDetail({ habit, days }: { habit: HabitView; days: string[] 
       const res = await fetch(`/api/habits/${habit.clientId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, note, bump }),
+        body: JSON.stringify({ title, note, bump, atTime: atTime || null }),
       });
       if (!res.ok) throw new Error("Couldn't save that change.");
       setEditing(false);
@@ -75,10 +84,21 @@ export function HabitDetail({ habit, days }: { habit: HabitView; days: string[] 
 
       <PageHeader
         title={habit.title}
-        description={`v${habit.version} · ${days.length} day${days.length === 1 ? "" : "s"} recorded`}
+        description={`${habit.atTime ? `${habit.atTime} · ` : ""}v${habit.version} · ${days.length} day${
+          days.length === 1 ? "" : "s"
+        } recorded`}
       />
 
       {habit.note && !editing && <p className="text-body">{habit.note}</p>}
+
+      {linkedEntry && (
+        <div className="habit-source">
+          <div className="entry-card-disclosure-field-label">The lesson behind it</div>
+          <p className="entry-card-quote">&ldquo;{linkedEntry.quote}&rdquo;</p>
+          {linkedEntry.author && <p className="entry-card-author">— {linkedEntry.author}</p>}
+          <p className="entry-card-disclosure-field-body">{linkedEntry.lesson}</p>
+        </div>
+      )}
 
       {editing ? (
         <div className="habit-editor">
@@ -89,6 +109,14 @@ export function HabitDetail({ habit, days }: { habit: HabitView; days: string[] 
           <label className="field">
             <span className="field-label">Why, if it needs saying</span>
             <input value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <label className="field">
+            <span className="field-label">Time of day</span>
+            <input type="time" value={atTime} onChange={(e) => setAtTime(e.target.value)} />
+            <span className="field-hint">
+              Never sends a notification. Changing it counts as a change to the promise, so it
+              is recorded in the version history like anything else.
+            </span>
           </label>
 
           <div className="field-label" style={{ marginTop: "var(--space-4)" }}>
@@ -153,6 +181,7 @@ export function HabitDetail({ habit, days }: { habit: HabitView; days: string[] 
                 <div className="version-tag">v{version.version}</div>
                 <div>
                   <p className="text-body">{version.title}</p>
+                  {version.atTime && <p className="entry-card-disclosure-field-body">at {version.atTime}</p>}
                   {version.note && <p className="entry-card-disclosure-field-body">{version.note}</p>}
                   <p className="version-date">{formatDate(version.createdAt)}</p>
                 </div>

@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.habits.Bump
 import com.mesbesn.anchor.habits.HabitView
+import com.mesbesn.anchor.habits.isValidTime
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.formatDay
 import com.mesbesn.anchor.ui.theme.Gold
@@ -48,7 +49,7 @@ import com.mesbesn.anchor.ui.theme.Gold
 @Composable
 fun HabitDetailScreen(
     habit: HabitView?,
-    onSave: (String, String?, Bump) -> Unit,
+    onSave: (String, String?, Bump, String?) -> Unit,
     onArchive: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -63,6 +64,7 @@ fun HabitDetailScreen(
     var title by remember(habit.syncId, habit.version) { mutableStateOf(habit.title) }
     var note by remember(habit.syncId, habit.version) { mutableStateOf(habit.note.orEmpty()) }
     var bump by remember(habit.syncId) { mutableStateOf(Bump.PATCH) }
+    var atTime by remember(habit.syncId, habit.version) { mutableStateOf(habit.atTime.orEmpty()) }
 
     Column(
         Modifier
@@ -109,6 +111,21 @@ fun HabitDetailScreen(
                 )
             }
 
+            Spacer(Modifier.height(14.dp))
+            SectionLabel("Time of day")
+            Spacer(Modifier.height(8.dp))
+            FieldBox {
+                BasicTextField(
+                    value = atTime,
+                    onValueChange = { atTime = it },
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(Gold),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
             Spacer(Modifier.height(20.dp))
             SectionLabel("What kind of change is this")
             Spacer(Modifier.height(4.dp))
@@ -136,7 +153,12 @@ fun HabitDetailScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PrimaryAction("Save as v${nextVersion(habit.version, bump)}") {
                     if (title.isNotBlank()) {
-                        onSave(title, note.takeIf { it.isNotBlank() }, bump)
+                        onSave(
+                            title,
+                            note.takeIf { it.isNotBlank() },
+                            bump,
+                            atTime.takeIf { isValidTime(it) },
+                        )
                         editing = false
                     }
                 }
@@ -164,6 +186,7 @@ fun HabitDetailScreen(
             Spacer(Modifier.height(14.dp))
             Text(
                 buildString {
+                    habit.atTime?.let { append("$it  \u00b7  ") }
                     append("v${habit.version}")
                     if (habit.streak > 0) {
                         append("  ·  ${habit.streak} day${if (habit.streak == 1) "" else "s"} running")
@@ -195,7 +218,7 @@ fun HabitDetailScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        version.title,
+                        version.atTime?.let { "${version.title}  \u00b7  $it" } ?: version.title,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )

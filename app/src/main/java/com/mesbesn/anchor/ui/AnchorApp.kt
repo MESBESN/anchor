@@ -160,8 +160,8 @@ fun AnchorApp(
             composable(Routes.ADD_HABIT) {
                 AddHabitScreen(
                     entries = ui.entries,
-                    onSave = { title, note, entrySyncId ->
-                        viewModel.addHabit(title, note, entrySyncId)
+                    onSave = { title, note, entrySyncId, atTime ->
+                        viewModel.addHabit(title, note, entrySyncId, atTime)
                         nav.popBackStack()
                     },
                     onCancel = { nav.popBackStack() },
@@ -171,8 +171,8 @@ fun AnchorApp(
                 val syncId = backStackEntry.arguments?.getString("syncId")
                 HabitDetailScreen(
                     habit = habits.firstOrNull { it.syncId == syncId },
-                    onSave = { title, note, bump ->
-                        if (syncId != null) viewModel.editHabit(syncId, title, note, bump)
+                    onSave = { title, note, bump, atTime ->
+                        if (syncId != null) viewModel.editHabit(syncId, title, note, bump, atTime)
                     },
                     onArchive = { archived ->
                         if (syncId != null) viewModel.setHabitArchived(syncId, archived)

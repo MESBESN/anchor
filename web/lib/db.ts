@@ -278,6 +278,7 @@ export type HabitVersionRow = {
   patch: number;
   title: string;
   note: string | null;
+  at_time: string | null;
   created_at: string;
 };
 
@@ -340,15 +341,16 @@ export async function insertHabitVersion(version: {
   patch: number;
   title: string;
   note?: string | null;
+  atTime?: string | null;
   createdAt?: string;
 }): Promise<HabitVersionRow> {
   const rows = await sql`
     INSERT INTO habit_versions
-      (user_id, client_id, habit_client_id, major, minor, patch, title, note, created_at)
+      (user_id, client_id, habit_client_id, major, minor, patch, title, note, at_time, created_at)
     VALUES (
       ${version.userId}, ${version.clientId}, ${version.habitClientId},
       ${version.major}, ${version.minor}, ${version.patch},
-      ${version.title}, ${version.note ?? null},
+      ${version.title}, ${version.note ?? null}, ${version.atTime ?? null},
       ${version.createdAt ?? new Date().toISOString()}
     )
     ON CONFLICT (user_id, client_id) DO NOTHING

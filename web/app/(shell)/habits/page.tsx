@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/currentUser";
-import { listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
-import { buildHabitViews } from "@/lib/habits";
+import { listEntries, listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
+import { buildHabitViews, byTimeThenCreated } from "@/lib/habits";
 import { PageHeader } from "@/components/PageHeader";
 import { HabitsBrowser } from "@/components/HabitsBrowser";
 
@@ -19,13 +19,14 @@ export default async function HabitsPage() {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
-  const [habits, versions, completions] = await Promise.all([
+  const [habits, versions, completions, entries] = await Promise.all([
     listHabits(userId),
     listHabitVersions(userId),
     listHabitCompletions(userId),
+    listEntries(userId),
   ]);
 
-  const views = buildHabitViews({ habits, versions, completions: [] });
+  const views = buildHabitViews({ habits, versions, completions: [] }).sort(byTimeThenCreated);
 
   // Every date each habit was done, so streaks can be computed against the
   // browser's own idea of today without another round trip.
@@ -43,7 +44,11 @@ export default async function HabitsPage() {
         title="Habits"
         description="Every day, no exceptions. What a lesson turns into once you stop needing the reminder."
       />
-      <HabitsBrowser habits={views} completionDates={completionDates} />
+      <HabitsBrowser
+        habits={views}
+        completionDates={completionDates}
+        entries={entries.map((e) => ({ clientId: e.client_id, lesson: e.lesson }))}
+      />
     </>
   );
 }

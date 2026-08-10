@@ -6,7 +6,7 @@ import {
   listHabitVersions,
   setHabitArchived,
 } from "@/lib/db";
-import { currentVersion, INITIAL_VERSION, isBump, nextVersion } from "@/lib/habits";
+import { currentVersion, INITIAL_VERSION, isBump, isValidTime, nextVersion } from "@/lib/habits";
 
 type Params = { params: { clientId: string } };
 
@@ -58,6 +58,13 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     ...next,
     title,
     note: typeof body?.note === "string" && body.note.trim() ? body.note.trim() : null,
+    // Carried forward when the edit does not mention it, so changing only the
+    // wording does not silently drop the time you had set.
+    atTime: isValidTime(body?.atTime)
+      ? body.atTime
+      : body?.atTime === null
+        ? null
+        : ((current as { at_time?: string | null }).at_time ?? null),
   });
 
   return NextResponse.json({ version });

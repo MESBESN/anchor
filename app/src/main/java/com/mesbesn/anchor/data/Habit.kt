@@ -63,6 +63,15 @@ data class HabitVersion(
     val title: String,
     val note: String? = null,
 
+    /**
+     * Local wall-clock "HH:MM", or null. It lives on the version rather than
+     * the habit because moving something from 7am to 6am changes the promise,
+     * and that should leave a trace like any other edit. Nothing fires at it:
+     * habits deliberately send no notifications, so this orders the list and
+     * tells you what you meant.
+     */
+    val atTime: String? = null,
+
     val createdAt: Long,
 
     /** See [Entry.remote]: arrived from the website, so it is already there. */

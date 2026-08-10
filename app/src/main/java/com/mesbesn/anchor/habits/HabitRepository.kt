@@ -11,6 +11,9 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
+/** "HH:MM" on a 24-hour clock. Deliberately a wall-clock string, not an instant. */
+fun isValidTime(value: String): Boolean = Regex("^([01]\\d|2[0-3]):[0-5]\\d$").matches(value)
+
 /** Which part of a habit's version number an edit moves. */
 enum class Bump { MAJOR, MINOR, PATCH }
 
@@ -23,6 +26,7 @@ data class HabitView(
     val syncId: String,
     val title: String,
     val note: String?,
+    val atTime: String?,
     val version: String,
     val versionSyncId: String?,
     val entrySyncId: String?,
@@ -71,6 +75,7 @@ class HabitRepository private constructor(private val context: Context) {
                     syncId = habit.syncId,
                     title = current?.title.orEmpty(),
                     note = current?.note,
+                    atTime = current?.atTime,
                     version = current?.version ?: "0.0.0",
                     versionSyncId = current?.syncId,
                     entrySyncId = habit.entrySyncId,
@@ -80,10 +85,21 @@ class HabitRepository private constructor(private val context: Context) {
                     streak = streakLength(datesByHabit[habit.syncId].orEmpty().toSet(), today),
                 )
             }
+                // Timed habits first, in clock order, then the untimed ones. A
+                // list that put "before bed" above "on waking" is one you would
+                // have to re-sort in your head every morning.
+                .sortedWith(
+                    compareBy(nullsLast()) { it.atTime },
+                )
         }
 
     /** A habit and its first version are written together — text is not optional. */
-    suspend fun create(title: String, note: String? = null, entrySyncId: String? = null): String {
+    suspend fun create(
+        title: String,
+        note: String? = null,
+        entrySyncId: String? = null,
+        atTime: String? = null,
+    ): String {
         val now = System.currentTimeMillis()
         val habitSyncId = UUID.randomUUID().toString()
         dao.insert(
@@ -99,6 +115,7 @@ class HabitRepository private constructor(private val context: Context) {
                 habitSyncId = habitSyncId,
                 title = title.trim(),
                 note = note?.trim()?.takeIf { it.isNotEmpty() },
+                atTime = atTime,
                 createdAt = now,
             ),
         )
@@ -111,7 +128,13 @@ class HabitRepository private constructor(private val context: Context) {
      * stays readable and the habit gains a history the way an entry has a
      * review history.
      */
-    suspend fun edit(habitSyncId: String, title: String, note: String?, bump: Bump) {
+    suspend fun edit(
+        habitSyncId: String,
+        title: String,
+        note: String?,
+        bump: Bump,
+        atTime: String? = null,
+    ) {
         val current = dao.versionsFor(habitSyncId).firstOrNull()
         val next = when (bump) {
             Bump.MAJOR -> Triple((current?.major ?: 0) + 1, 0, 0)
@@ -127,6 +150,7 @@ class HabitRepository private constructor(private val context: Context) {
                 patch = next.third,
                 title = title.trim(),
                 note = note?.trim()?.takeIf { it.isNotEmpty() },
+                atTime = atTime,
                 createdAt = System.currentTimeMillis(),
             ),
         )

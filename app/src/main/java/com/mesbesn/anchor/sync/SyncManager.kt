@@ -312,6 +312,7 @@ class SyncManager private constructor(private val context: Context) {
                     patch = obj.optInt("patch"),
                     title = obj.optString("title"),
                     note = obj.stringOrNull("note"),
+                    atTime = obj.stringOrNull("at_time"),
                     createdAt = parseInstant(obj.optString("created_at")),
                     remote = true,
                 ),
@@ -406,6 +407,7 @@ class SyncManager private constructor(private val context: Context) {
         put("patch", patch)
         put("title", title)
         put("note", note)
+        put("atTime", atTime)
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
     }
 

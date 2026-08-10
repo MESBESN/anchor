@@ -46,12 +46,14 @@ export type HabitView = {
   version: string;
   title: string;
   note: string | null;
+  atTime: string | null;
   versionClientId: string | null;
   done: boolean;
   history: {
     version: string;
     title: string;
     note: string | null;
+    atTime: string | null;
     createdAt: string;
     clientId: string;
   }[];
@@ -85,12 +87,14 @@ export function buildHabitViews(params: {
       version: current ? formatVersion(current) : formatVersion(INITIAL_VERSION),
       title: current?.title ?? "",
       note: current?.note ?? null,
+      atTime: current?.at_time ?? null,
       versionClientId: current?.client_id ?? null,
       done: doneHabitIds.has(habit.client_id),
       history: versions.map((v) => ({
         version: formatVersion(v),
         title: v.title,
         note: v.note,
+        atTime: v.at_time,
         createdAt: v.created_at,
         clientId: v.client_id,
       })),
@@ -108,4 +112,21 @@ export function localDateString(date: Date = new Date()): string {
 
 export function isValidLocalDate(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+/** "HH:MM" on a 24-hour clock, or nothing. Deliberately not an instant. */
+export function isValidTime(value: unknown): value is string {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+/**
+ * Timed habits first, in clock order, then the untimed ones. A list that put
+ * "before bed" above "on waking" would be a list you have to re-sort in your
+ * head every morning.
+ */
+export function byTimeThenCreated(a: HabitView, b: HabitView): number {
+  if (a.atTime && b.atTime) return a.atTime.localeCompare(b.atTime);
+  if (a.atTime) return -1;
+  if (b.atTime) return 1;
+  return a.createdAt.localeCompare(b.createdAt);
 }

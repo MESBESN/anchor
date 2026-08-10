@@ -149,6 +149,13 @@ private fun HabitRow(
             )
             Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
+                habit.atTime?.let { time ->
+                    Text(
+                        "$time  ",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Gold,
+                    )
+                }
                 Text(
                     "v${habit.version}",
                     style = MaterialTheme.typography.labelSmall,

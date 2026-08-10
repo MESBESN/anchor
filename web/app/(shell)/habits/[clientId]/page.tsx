@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUserId } from "@/lib/currentUser";
-import { listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
+import { listEntries, listHabitCompletions, listHabitVersions, listHabits } from "@/lib/db";
 import { buildHabitViews } from "@/lib/habits";
 import { PageHeader } from "@/components/PageHeader";
 import { HabitDetail } from "@/components/HabitDetail";
@@ -12,10 +12,11 @@ export default async function HabitDetailPage({ params }: { params: { clientId: 
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
-  const [habits, versions, completions] = await Promise.all([
+  const [habits, versions, completions, entries] = await Promise.all([
     listHabits(userId),
     listHabitVersions(userId),
     listHabitCompletions(userId),
+    listEntries(userId),
   ]);
 
   const habit = buildHabitViews({ habits, versions, completions: [] }).find(
@@ -37,5 +38,15 @@ export default async function HabitDetailPage({ params }: { params: { clientId: 
     .filter((c) => c.habit_client_id === habit.clientId && c.deleted_at === null)
     .map((c) => String(c.local_date).slice(0, 10));
 
-  return <HabitDetail habit={habit} days={days} />;
+  const source = habit.entryClientId
+    ? entries.find((e) => e.client_id === habit.entryClientId)
+    : undefined;
+
+  return (
+    <HabitDetail
+      habit={habit}
+      days={days}
+      linkedEntry={source ? { quote: source.quote, author: source.author, lesson: source.lesson } : null}
+    />
+  );
 }

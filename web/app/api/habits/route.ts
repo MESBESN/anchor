@@ -7,7 +7,14 @@ import {
   listHabitVersions,
   listHabits,
 } from "@/lib/db";
-import { buildHabitViews, INITIAL_VERSION, isValidLocalDate, localDateString } from "@/lib/habits";
+import {
+  buildHabitViews,
+  byTimeThenCreated,
+  INITIAL_VERSION,
+  isValidLocalDate,
+  isValidTime,
+  localDateString,
+} from "@/lib/habits";
 
 export async function GET(request: NextRequest) {
   const userId = await resolveUserId(request);
@@ -28,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({
     date: localDate,
-    habits: buildHabitViews({ habits, versions, completions }),
+    habits: buildHabitViews({ habits, versions, completions }).sort(byTimeThenCreated),
   });
 }
 
@@ -59,6 +66,7 @@ export async function POST(request: NextRequest) {
     ...INITIAL_VERSION,
     title,
     note: typeof body?.note === "string" && body.note.trim() ? body.note.trim() : null,
+    atTime: isValidTime(body?.atTime) ? body.atTime : null,
   });
 
   return NextResponse.json({ habit, version }, { status: 201 });

@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         HabitVersion::class,
         HabitCompletion::class,
     ],
-    version = 4,
+    version = 5,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -97,6 +97,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                         `patch` INTEGER NOT NULL,
                         `title` TEXT NOT NULL,
                         `note` TEXT,
+                        `atTime` TEXT,
                         `createdAt` INTEGER NOT NULL,
                         `remote` INTEGER NOT NULL DEFAULT 0
                     )
@@ -136,6 +137,13 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /** A time of day on each habit version. See [HabitVersion.atTime]. */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "habit_versions", "atTime", "TEXT")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -151,7 +159,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
             }
     }
 }
