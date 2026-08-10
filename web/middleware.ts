@@ -2,7 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifyToken } from "@/lib/auth";
 
 export const config = {
-  matcher: ["/", "/quotes", "/lessons", "/add", "/profile", "/settings"],
+  matcher: [
+    "/",
+    "/quotes",
+    "/lessons",
+    "/add",
+    "/profile",
+    "/settings",
+    "/review",
+    "/habits",
+    "/habits/:path*",
+  ],
 };
 
 export async function middleware(request: NextRequest) {
