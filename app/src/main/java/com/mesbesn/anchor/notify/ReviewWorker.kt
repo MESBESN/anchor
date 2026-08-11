@@ -33,8 +33,12 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        ReviewEngine.get(applicationContext).advance()
-        ReviewEngine.get(applicationContext).announcePending()
+        val engine = ReviewEngine.get(applicationContext)
+        engine.advance()
+        // If a lesson is still waiting but its reminder has gone from the
+        // shade, put it back — otherwise it waits unseen indefinitely.
+        engine.repostPendingIfMissing()
+        engine.announcePending()
         SyncManager.get(applicationContext).syncNowAsync()
         return Result.success()
     }

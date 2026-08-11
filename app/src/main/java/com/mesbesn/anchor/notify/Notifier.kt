@@ -88,6 +88,21 @@ object Notifier {
         )
     }
 
+    /**
+     * Is the review reminder currently on screen?
+     *
+     * A notification can leave without being acted on — swiped away, cleared
+     * with everything else, or dropped by the system when the app is
+     * reinstalled. The queue does not know that happened: it sees an entry
+     * still pending and, quite correctly, refuses to promote another. Without
+     * this check that lesson waits in silence until the app is next opened by
+     * chance.
+     */
+    fun reviewShowing(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return manager.activeNotifications.any { it.id == ID_REVIEW }
+    }
+
     fun cancelReview(context: Context) {
         NotificationManagerCompat.from(context).cancel(ID_REVIEW)
     }

@@ -45,6 +45,10 @@ class ReviewAlarmReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 ReviewEngine.get(app).advance()
+                // The alarm firing means "check the queue", which is exactly
+                // when a reminder that has gone missing from the shade should
+                // be put back — a lesson still waiting should not wait unseen.
+                ReviewEngine.get(app).repostPendingIfMissing()
                 SyncManager.get(app).syncNowAsync()
             } finally {
                 pending.finish()

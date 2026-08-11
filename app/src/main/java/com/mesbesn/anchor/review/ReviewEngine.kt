@@ -342,6 +342,34 @@ class ReviewEngine private constructor(private val context: Context) {
     // ---- the queue -----------------------------------------------------
 
     /**
+     * Puts a missing reminder back for a lesson that is still waiting.
+     *
+     * A notification can leave without being acted on — swiped away, cleared
+     * along with everything else, or dropped by the system when the app is
+     * reinstalled. The queue cannot tell: it sees an entry pending and quite
+     * correctly refuses to promote another, so that lesson would wait in
+     * silence until the app happened to be opened. Reposting uses the same
+     * notification id, so it replaces rather than stacks; there is still only
+     * ever one.
+     *
+     * Deliberately not called from [advance]. Advance runs whenever the app
+     * comes to the foreground, and tapping a notification dismisses it — so
+     * reposting there would recreate the reminder the instant you acted on it.
+     * This belongs on the hourly heartbeat, where "still waiting, still
+     * unseen" is the only thing it can mean.
+     */
+    suspend fun repostPendingIfMissing() = lock.withLock {
+        val state = state()
+        val pending = state.pendingEntryId?.let { dao.entry(it) }
+        val showing = Notifier.reviewShowing(context)
+        android.util.Log.i(
+            "AnchorQueue",
+            "repost check: pendingId=${state.pendingEntryId} resolved=${pending != null} showing=$showing",
+        )
+        if (pending != null && !showing) Notifier.review(context, pending)
+    }
+
+    /**
      * Restates what is already waiting, so the website can offer the same
      * review. Announcements are made at the moment of promotion, which leaves
      * an entry promoted before that existed — or while offline — invisible to
