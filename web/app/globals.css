@@ -102,6 +102,83 @@
 }
 
 /* ---------------------------------------------------------------------- */
+/* Dark theme                                                             */
+/*                                                                        */
+/* Same token names, same components — only the values move. Three states  */
+/* exist and all three are handled here:                                   */
+/*                                                                        */
+/* There is only one selector because the inline script in layout.tsx always */
+/* resolves the user's setting — including "system" — to an explicit          */
+/* data-theme on <html>. That keeps the dark values in exactly one place      */
+/* instead of duplicating the whole block inside a prefers-color-scheme       */
+/* media query, which is the usual way this drifts out of sync.               */
+/*                                                                        */
+/* The dark values are NOT the light ones inverted. The palette is warm    */
+/* brown at both ends, so the canvas is a dark brown rather than a neutral */
+/* black, and the pale accents stay pale — the azure still reads as a      */
+/* wash you put dark glyphs on, exactly as it does in light.               */
+/* ---------------------------------------------------------------------- */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-canvas: #16100d;
+  --color-sidebar: #120d0a;
+  --color-surface: #1e1713;
+  --color-surface-elevated: #291f19;
+  --color-surface-hover: #33271f;
+
+  --color-text-primary: #f2e7d8;
+  --color-text-secondary: #cbb9a6;
+  --color-text-muted: #a4907e;
+  /* Inverse means "on top of --color-ink", and ink is the yellow here. */
+  --color-text-inverse: #2a1d15;
+
+  --color-border-subtle: #241c17;
+  --color-border-default: #362a22;
+  --color-border-strong: #4d3d32;
+
+  /* The strong fill flips from brown to the brand yellow: on a dark canvas
+     the ink colour would disappear, and yellow is the palette's only value
+     bright enough to carry a primary button without inventing a new hue. */
+  --color-ink: #fef0b6;
+  --color-ink-hover: #f7e49c;
+
+  /* The azure stays pale, so every rule about it still holds: it is a shape,
+     and glyphs on it stay dark (#472f26 on #bbd3e0 is 7.93:1). Only the
+     readable variant has to move, lightening to clear the dark canvas. */
+  --color-accent: #bbd3e0;
+  --color-accent-hover: #cfe1eb;
+  --color-accent-ink: #9cc3da;
+  --color-accent-muted: rgba(187, 211, 224, 0.16);
+  --color-accent-border: rgba(187, 211, 224, 0.4);
+  --color-on-accent: #472f26;
+
+  --color-cream: #fef0b6;
+  --color-cream-tint: #291f19;
+
+  --color-secondary: var(--color-surface-elevated);
+  --color-secondary-hover: var(--color-surface-hover);
+
+  --color-success: #8fbf72;
+  --color-warning: #e2b268;
+  --color-error: #e08a72;
+  --color-info: #9cc3da;
+
+  --color-focus-ring: var(--color-accent-ink);
+  --color-selection: rgba(254, 240, 182, 0.25);
+
+  --shadow-elevated: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+  /* Dimmed from the full #fef0b6: at 16.5:1 against this canvas the pure
+     brand yellow glares. #e9d79a still reads as the same highlighter and
+     still takes dark text at 11.4:1. */
+  --color-highlight: #e9d79a;
+  --color-on-highlight: #2a1d15;
+}
+
+/* ---------------------------------------------------------------------- */
 /* Reset & base                                                           */
 /* ---------------------------------------------------------------------- */
 
@@ -1282,7 +1359,7 @@ label {
   border-radius: var(--radius-full);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface-elevated);
-  color: var(--color-on-accent);
+  color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1294,12 +1371,14 @@ label {
   border-color: var(--color-accent-border);
 }
 
-/* Ink checkmark on the azure fill: a white tick would be 1.55:1 against it,
-   under the 3:1 floor for a glyph that is the only signal of "done". */
+/* Dark tick on the azure fill: a white one would be 1.55:1 against it, under
+   the 3:1 floor for a glyph that is the only signal of "done". --color-on-accent
+   is the token for exactly this, and it stays dark in both themes because the
+   accent stays pale in both themes. */
 .habit-check-done {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: var(--color-ink);
+  color: var(--color-on-accent);
 }
 
 .habit-check:disabled {

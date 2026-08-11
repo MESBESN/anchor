@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { NotificationSetting } from "@/components/NotificationSetting";
 import { LogoutButton } from "@/components/LogoutButton";
 import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
+import { ThemeSetting } from "@/components/ThemeSetting";
 import { getCurrentUserId } from "@/lib/currentUser";
 import { getUserById } from "@/lib/db";
 
@@ -21,6 +22,13 @@ export default async function SettingsPage() {
         <div className="text-section-heading">Profile</div>
         <div className="settings-section-body">
           <ProfilePictureUpload initialUrl={user?.profile_picture_url ?? null} />
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="text-section-heading">Appearance</div>
+        <div className="settings-section-body">
+          <ThemeSetting />
         </div>
       </section>
 
