@@ -350,6 +350,7 @@ class ReviewEngine private constructor(private val context: Context) {
      */
     suspend fun announcePending() {
         val state = state()
+        // Nothing to restate if the pointer is dangling — advance() clears it.
         val pending = state.pendingEntryId?.let { dao.entry(it) } ?: return
         SyncManager.get(context).notifyDueAsync(
             writtenOn = Notifier.writtenOnLabel(pending),
@@ -368,7 +369,17 @@ class ReviewEngine private constructor(private val context: Context) {
     }
 
     private suspend fun advanceLocked(now: Long) {
-        val state = state()
+        var state = state()
+
+        // A pending id that no longer resolves to an entry wedges the queue
+        // shut: every promotion checks "is something already waiting?" and a
+        // dangling id answers yes forever, so nothing is ever promoted and no
+        // review is ever announced again. Seen in the wild on a real install.
+        // Treat it as free rather than trusting the pointer.
+        if (state.pendingEntryId != null && dao.entry(state.pendingEntryId!!) == null) {
+            state = state.copy(pendingEntryId = null, pendingShownAt = null)
+            dao.put(state)
+        }
         if (state.pendingEntryId != null) return
 
         val unlocksAt = Schedule.nextAllowedAfter(state.lastRatedAt, state.lastNotifiedAt)
