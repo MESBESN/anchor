@@ -3,44 +3,58 @@
 /* ---------------------------------------------------------------------- */
 
 :root {
-  /* Canvas & surfaces */
-  --color-canvas: #131211;
-  --color-sidebar: #0f0e0d;
-  --color-surface: #1b1917;
-  --color-surface-elevated: #242220;
-  --color-surface-hover: #211f1c;
+  /* Canvas & surfaces.
+     White canvas by design — the page is paper. Warmth comes from the pale
+     yellow tint on raised surfaces, never from the background itself. */
+  --color-canvas: #ffffff;
+  --color-sidebar: #fefaea;
+  --color-surface: #fefaea;
+  --color-surface-elevated: #fdf6dd;
+  --color-surface-hover: #fbf1cf;
 
-  /* Text */
-  --color-text-primary: #ece5d8;
-  --color-text-secondary: #b3a99b;
-  --color-text-muted: #7d766c;
-  --color-text-inverse: #17140f;
+  /* Text — all tints of the brown, so type never reads as flat grey */
+  --color-text-primary: #472f26;
+  --color-text-secondary: #6f4e41;
+  --color-text-muted: #8a6555;
+  --color-text-inverse: #ffffff;
 
-  /* Borders */
-  --color-border-subtle: #232120;
-  --color-border-default: #34302c;
-  --color-border-strong: #4a443c;
+  /* Borders (decorative separation only, never information) */
+  --color-border-subtle: #f5ead2;
+  --color-border-default: #e8dcc2;
+  --color-border-strong: #d3bfa2;
 
-  /* Accent (restrained warm amber) */
-  --color-accent: #c99a52;
-  --color-accent-hover: #d9ab63;
-  --color-accent-muted: rgba(201, 154, 82, 0.14);
-  --color-accent-border: rgba(201, 154, 82, 0.4);
-  --color-on-accent: #17140f;
+  /* Ink — the brown carries weight: primary buttons, headings, nav */
+  --color-ink: #472f26;
+  --color-ink-hover: #5c3f34;
+
+  /* Accent (azure).
+     #bbd3e0 is 1.55:1 on white — it can never carry text or be a button
+     label. It is a *shape* colour: rails, bars, dots, underlines, fills.
+     Azure that must be READ uses --color-accent-ink (5.44:1). */
+  --color-accent: #bbd3e0;
+  --color-accent-hover: #a3c3d5;
+  --color-accent-ink: #3d6f8e;
+  --color-accent-muted: rgba(187, 211, 224, 0.35);
+  --color-accent-border: rgba(61, 111, 142, 0.4);
+  --color-on-accent: #472f26;
+
+  /* Yellow — the third brand colour, and the highlighter (see below) */
+  --color-cream: #fef0b6;
+  --color-cream-tint: #fdf6dd;
 
   /* Secondary action */
-  --color-secondary: var(--color-surface-elevated);
-  --color-secondary-hover: #2b2825;
+  --color-secondary: var(--color-canvas);
+  --color-secondary-hover: var(--color-surface-hover);
 
-  /* Status */
-  --color-success: #7fa66d;
-  --color-warning: #cf9a4c;
-  --color-error: #c17358;
-  --color-info: #8a97a8;
+  /* Status (all >= 4.5:1 on every surface) */
+  --color-success: #3f6b2c;
+  --color-warning: #8a5a0f;
+  --color-error: #a33a29;
+  --color-info: #3d6f8e;
 
   /* Focus & selection */
-  --color-focus-ring: var(--color-accent);
-  --color-selection: rgba(201, 154, 82, 0.28);
+  --color-focus-ring: var(--color-accent-ink);
+  --color-selection: rgba(254, 240, 182, 0.85);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -53,9 +67,13 @@
   --space-16: 64px;
 
   /* Radius scale */
+  /* Cards are the sharpest surface in the system. 18px read as soft and
+     app-like; 6px reads as a printed card, which is the register the serif
+     and the paper-white canvas are already in. Controls stay softer than
+     the cards they sit on, so the hierarchy still reads. */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 6px;
   --radius-full: 999px;
 
   /* Layout */
@@ -63,14 +81,24 @@
   --content-max-width: 720px;
   --topbar-height: 56px;
 
-  /* Typography */
+  /* Typography.
+     Fraunces (soft, warm serif) for the user's own words; Figtree (humanist
+     sans) for the app's chrome. Both self-hosted through next/font, so there
+     is no external request and no layout shift. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+    var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-serif:
-    ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    var(--font-fraunces), ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype",
+    "Times New Roman", serif;
 
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 16px 40px rgba(71, 47, 38, 0.16);
+  --shadow-card: 0 1px 2px rgba(71, 47, 38, 0.06);
+
+  /* Highlight — the wash a marked passage sits on. This is the yellow doing
+     its actual job: brown on it is 10.78:1, the most legible pair we have. */
+  --color-highlight: #fef0b6;
+  --color-on-highlight: #472f26;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -82,7 +110,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -159,14 +187,17 @@ p {
 
 .text-brand {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 21px;
+  font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--color-text-primary);
 }
 
+/* Page titles moved to the serif: on a white page the warm serif is what
+   carries the brand, and 28px is large enough to show its character. */
 .text-page-title {
-  font-family: var(--font-sans);
-  font-size: 26px;
+  font-family: var(--font-serif);
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-text-primary);
@@ -178,7 +209,7 @@ p {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-accent-ink);
 }
 
 .text-description {
@@ -193,6 +224,19 @@ p {
   font-size: 18px;
   line-height: 1.65;
   color: var(--color-text-primary);
+}
+
+/* A marked passage — the wash sits behind the user's own words, the way a
+   highlighter does in a paper book. Inline so it wraps with the text and
+   only covers the lines that are actually there. */
+.highlight {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 2px 6px;
+  margin: 0 -2px;
+  border-radius: 3px;
 }
 
 .text-body {
@@ -224,20 +268,22 @@ p {
 input,
 textarea {
   width: 100%;
-  background: var(--color-surface);
+  background: var(--color-canvas);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   padding: 12px 14px;
-  font-size: 15px;
+  /* 16px, not 15px: anything smaller makes iOS Safari zoom on focus. */
+  font-size: 16px;
   font-family: inherit;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 input:focus,
 textarea:focus {
   outline: none;
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
 }
 
 input::placeholder,
@@ -305,13 +351,29 @@ label {
   width: 100%;
 }
 
+/* Primary is ink, not azure: the accent is a pale wash at 1.55:1 and could
+   never hold a label. The accent points at things, ink does the pressing. */
 .btn-primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-ink);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  background: var(--color-ink-hover);
+}
+
+/* Accent-outlined secondary: the accent gets to speak on a button without
+   ever carrying the label. Deep-azure text, azure border, wash on hover. */
+.btn-accent-outline {
+  background: transparent;
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent-border);
+}
+
+.btn-accent-outline:hover:not(:disabled) {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent);
 }
 
 .btn-secondary {
@@ -483,7 +545,7 @@ label {
   border-radius: var(--radius-sm);
   background: var(--color-accent-muted);
   border: 1px solid var(--color-accent-border);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -547,7 +609,7 @@ label {
 
 .nav-item.active svg {
   opacity: 1;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .nav-item.active::before {
@@ -594,7 +656,7 @@ label {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(71, 47, 38, 0.45);
   z-index: 30;
   animation: fade-in 0.15s ease;
 }
@@ -922,7 +984,7 @@ label {
   background: linear-gradient(
     100deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.035) 50%,
+    rgba(255, 255, 255, 0.7) 50%,
     transparent 70%
   );
   animation: shimmer 1.6s ease-in-out infinite;
@@ -1048,7 +1110,7 @@ label {
 .stat-value {
   font-family: var(--font-serif);
   font-size: 26px;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .stat-label {
@@ -1192,7 +1254,7 @@ label {
 }
 
 .review-rating-number {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 18px;
   font-weight: 600;
 }
@@ -1232,9 +1294,12 @@ label {
   border-color: var(--color-accent-border);
 }
 
+/* Ink checkmark on the azure fill: a white tick would be 1.55:1 against it,
+   under the 3:1 floor for a glyph that is the only signal of "done". */
 .habit-check-done {
   background: var(--color-accent);
   border-color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .habit-check:disabled {
@@ -1308,7 +1373,7 @@ label {
 }
 
 .bump-option-version {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 12px;
 }
 
@@ -1332,7 +1397,7 @@ label {
 
 .version-tag {
   flex: none;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 12px;
   font-weight: 600;
   padding-top: 2px;
@@ -1348,13 +1413,13 @@ label {
 /* The 1 to 3 journey across appearances. An average alone cannot tell a
    lesson stuck at 1 from one that climbed there from 1. */
 .trajectory {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin: var(--space-2) 0;
 }
 
 .habit-time {
   display: inline-block;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-variant-numeric: tabular-nums;
   margin-right: var(--space-2);
 }
