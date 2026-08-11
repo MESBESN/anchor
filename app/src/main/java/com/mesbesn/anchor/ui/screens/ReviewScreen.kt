@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,7 +46,7 @@ import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.ui.EmptyState
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.formatDay
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import com.mesbesn.anchor.ui.theme.QuoteStyle
 
 /**
@@ -70,7 +69,7 @@ fun ReviewScreen(
                 title = "Nothing waiting",
                 body = "The next lesson arrives an hour after your last one.",
             )
-            TextButton(onClick = onBack) { Text("Go back", color = Gold) }
+            TextButton(onClick = onBack) { Text("Go back", color = AnchorTheme.colors.accentInk) }
         }
         return
     }
@@ -160,7 +159,10 @@ private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
             onClick = onReady,
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AnchorTheme.colors.ink,
+                contentColor = AnchorTheme.colors.textInverse,
+            ),
         ) {
             Text("I'm ready", style = MaterialTheme.typography.labelLarge)
         }
@@ -252,7 +254,7 @@ private fun RatingButton(
             value.toString(),
             fontFamily = FontFamily.Serif,
             fontSize = 30.sp,
-            color = Gold,
+            color = AnchorTheme.colors.accentInk,
         )
         Spacer(Modifier.height(8.dp))
         Text(

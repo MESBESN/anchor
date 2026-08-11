@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Anchor" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">#121110</item>
-        <item name="android:navigationBarColor">#121110</item>
-        <item name="android:windowBackground">#121110</item>
+    <!--
+      This is what the window shows before Compose draws its first frame, so it
+      has to be the canvas colour or the app opens on a flash of the wrong
+      theme. The night variant lives in values-night/themes.xml.
+
+      The bars are transparent because the activity calls enableEdgeToEdge();
+      AnchorTheme sets the icon appearance to match the resolved theme.
+    -->
+    <style name="Theme.Anchor" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#FFFFFF</item>
     </style>
 </resources>

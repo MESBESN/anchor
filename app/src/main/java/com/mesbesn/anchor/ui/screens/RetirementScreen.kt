@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -44,7 +43,7 @@ import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.formatDay
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import com.mesbesn.anchor.ui.theme.QuoteStyle
 
 /** The closing ritual after a lesson's twentieth and final appearance. */
@@ -70,14 +69,14 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
             Modifier
                 .size(88.dp)
                 .clip(CircleShape)
-                .background(Gold.copy(alpha = 0.12f))
-                .border(1.dp, Gold, CircleShape),
+                .background(AnchorTheme.colors.accentMuted)
+                .border(1.dp, AnchorTheme.colors.accentBorder, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Outlined.AutoAwesome,
                 contentDescription = null,
-                tint = Gold,
+                tint = AnchorTheme.colors.accentInk,
                 modifier = Modifier.size(34.dp),
             )
         }
@@ -149,11 +148,11 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
                 minLines = 3,
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gold,
+                    focusedBorderColor = AnchorTheme.colors.accentInk,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    cursorColor = Gold,
+                    cursorColor = AnchorTheme.colors.accentInk,
                 ),
             )
         }
@@ -164,7 +163,10 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
             onClick = { onDone(entry.id, note) },
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = AnchorTheme.colors.ink,
+                contentColor = AnchorTheme.colors.textInverse,
+            ),
         ) {
             Text("Let it rest", style = MaterialTheme.typography.labelLarge)
         }

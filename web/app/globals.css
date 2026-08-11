@@ -1222,13 +1222,16 @@ label {
   width: 100%;
 }
 
+/* The readable accent, not the pale one: a bar's length is information, and
+   against the track the pale azure measures 1.14:1 — the value was there and
+   unreadable. This is the one place a bar is not merely decorative. */
 .score-bar-fill {
   position: absolute;
   top: 0;
   left: 0;
   height: 6px;
   border-radius: var(--radius-full);
-  background: var(--color-accent);
+  background: var(--color-accent-ink);
 }
 
 .score-value {

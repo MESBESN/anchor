@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -57,7 +56,7 @@ import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 
 object Routes {
     /**
@@ -256,7 +255,7 @@ private fun TopBar(
             Text(
                 if (quoteFirst) "Quotes" else "Lessons",
                 style = MaterialTheme.typography.labelLarge,
-                color = Gold,
+                color = AnchorTheme.colors.accentInk,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
                     .clickable(onClick = onToggle)
@@ -308,14 +307,14 @@ private fun BottomBar(
             Modifier
                 .size(52.dp)
                 .clip(CircleShape)
-                .background(Gold)
+                .background(AnchorTheme.colors.ink)
                 .clickable(onClick = onAdd),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Outlined.Add,
                 contentDescription = "Add an entry",
-                tint = Color.Black,
+                tint = AnchorTheme.colors.textInverse,
                 modifier = Modifier.size(26.dp),
             )
         }
@@ -338,7 +337,7 @@ private fun Tab(
     modifier: Modifier = Modifier,
 ) {
     val tint =
-        if (selected) Gold else MaterialTheme.colorScheme.onSurfaceVariant
+        if (selected) AnchorTheme.colors.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier
             .clip(RoundedCornerShape(12.dp))

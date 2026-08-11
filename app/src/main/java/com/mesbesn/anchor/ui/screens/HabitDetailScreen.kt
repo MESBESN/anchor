@@ -36,7 +36,7 @@ import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.habits.isValidTime
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.formatDay
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 
 /**
  * A habit, its current wording, and everything it used to say.
@@ -92,7 +92,7 @@ fun HabitDetailScreen(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
-                    cursorBrush = SolidColor(Gold),
+                    cursorBrush = SolidColor(AnchorTheme.colors.accentInk),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -106,7 +106,7 @@ fun HabitDetailScreen(
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
-                    cursorBrush = SolidColor(Gold),
+                    cursorBrush = SolidColor(AnchorTheme.colors.accentInk),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -121,7 +121,7 @@ fun HabitDetailScreen(
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
-                    cursorBrush = SolidColor(Gold),
+                    cursorBrush = SolidColor(AnchorTheme.colors.accentInk),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -214,7 +214,7 @@ fun HabitDetailScreen(
                     Text(
                         "v${version.version}  ·  ${formatDay(version.createdAt)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Gold,
+                        color = AnchorTheme.colors.accentInk,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -262,7 +262,7 @@ private fun BumpChip(label: String, version: String, selected: Boolean, onClick:
             )
             .border(
                 width = 1.dp,
-                color = if (selected) Gold else MaterialTheme.colorScheme.outline,
+                color = if (selected) AnchorTheme.colors.accentInk else MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(10.dp),
             )
             .clickable(onClick = onClick)
@@ -299,11 +299,15 @@ private fun PrimaryAction(label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Gold)
+            .background(AnchorTheme.colors.ink)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 11.dp),
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = AnchorTheme.colors.textInverse,
+        )
     }
 }
 
