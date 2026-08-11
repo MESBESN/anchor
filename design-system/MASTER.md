@@ -18,134 +18,106 @@ It is used alone, usually at night, on a phone or a laptop.
 Design consequences, in priority order:
 
 1. **The user's own words are the content.** Chrome recedes; text does not compete with it.
-2. **White paper, ink, and one bright accent.** The background is white and stays white.
-   Warmth comes from the cream tint on raised surfaces and from the serif — never from
-   tinting the canvas.
-3. **The accent points, it does not shout.** Pink appears on small things: rails, bars,
-   dots, section headings, focus rings, stat values. It never becomes a background field.
+2. **White paper, brown ink, and two pale washes.** The background is white and stays
+   white. Warmth comes from the yellow-tinted surfaces and the serif — never from tinting
+   the canvas.
+3. **The accents are surfaces, not marks.** Yellow highlights a passage; azure points at
+   a state. Neither is ever ink (see §2).
 4. **Calm over urgency.** No streak-shaming, no red badges. Status colors are muted.
 5. **Light-only.** `color-scheme: light`, no dark palette, no theme toggle. The palette is
    tuned as a single light ramp; adding dark mode is a product decision, not a CSS one.
 
-Style label: *warm editorial* — a printed page, navy ink, a pink pen for what matters.
+Style label: *warm editorial* — a printed page, brown ink, a highlighter over what matters.
 
 ---
 
 ## 2. Color
+
+Brand source: `#FEF0B6` light yellow · `#BBD3E0` light azure · `#472F26` dark gray brown.
 
 ### Tokens
 
 | Role | Token | Hex |
 |---|---|---|
 | Canvas | `--color-canvas` | `#ffffff` |
-| Sidebar | `--color-sidebar` | `#fbf9f7` |
-| Surface | `--color-surface` | `#fbf9f7` |
-| Surface elevated | `--color-surface-elevated` | `#f7f2ec` |
-| Surface hover | `--color-surface-hover` | `#f5eee6` |
-| Text primary | `--color-text-primary` | `#213745` |
-| Text secondary | `--color-text-secondary` | `#4f6675` |
-| Text muted | `--color-text-muted` | `#556c7b` |
+| Sidebar | `--color-sidebar` | `#fefaea` |
+| Surface | `--color-surface` | `#fefaea` |
+| Surface elevated | `--color-surface-elevated` | `#fdf6dd` |
+| Surface hover | `--color-surface-hover` | `#fbf1cf` |
+| Text primary | `--color-text-primary` | `#472f26` |
+| Text secondary | `--color-text-secondary` | `#6f4e41` |
+| Text muted | `--color-text-muted` | `#8a6555` |
 | Text inverse | `--color-text-inverse` | `#ffffff` |
-| Border subtle | `--color-border-subtle` | `#f2eae1` |
-| Border default | `--color-border-default` | `#e5d8ca` |
-| Border strong | `--color-border-strong` | `#cbb8a6` |
-| Ink | `--color-ink` | `#213745` |
-| Ink hover | `--color-ink-hover` | `#2c4759` |
-| Accent (shapes) | `--color-accent` | `#ff5b8e` |
-| Accent hover | `--color-accent-hover` | `#f5427c` |
-| Accent ink (text) | `--color-accent-ink` | `#c62f61` |
-| Accent muted (fill) | `--color-accent-muted` | `rgba(255,91,142,.12)` |
-| Accent border | `--color-accent-border` | `rgba(255,91,142,.45)` |
-| Cream | `--color-cream` | `#ead9c9` |
-| Cream tint | `--color-cream-tint` | `#f7f2ec` |
-| Success | `--color-success` | `#1f7a4d` |
+| Border subtle | `--color-border-subtle` | `#f5ead2` |
+| Border default | `--color-border-default` | `#e8dcc2` |
+| Border strong | `--color-border-strong` | `#d3bfa2` |
+| Ink | `--color-ink` | `#472f26` |
+| Ink hover | `--color-ink-hover` | `#5c3f34` |
+| Accent (shapes) | `--color-accent` | `#bbd3e0` |
+| Accent hover | `--color-accent-hover` | `#a3c3d5` |
+| Accent ink (text) | `--color-accent-ink` | `#3d6f8e` |
+| Accent muted (fill) | `--color-accent-muted` | `rgba(187,211,224,.35)` |
+| Accent border | `--color-accent-border` | `rgba(61,111,142,.4)` |
+| On accent | `--color-on-accent` | `#472f26` |
+| Cream (yellow) | `--color-cream` | `#fef0b6` |
+| Cream tint | `--color-cream-tint` | `#fdf6dd` |
+| Highlight | `--color-highlight` | `#fef0b6` |
+| On highlight | `--color-on-highlight` | `#472f26` |
+| Success | `--color-success` | `#3f6b2c` |
 | Warning | `--color-warning` | `#8a5a0f` |
-| Error | `--color-error` | `#c0362c` |
-| Info | `--color-info` | `#35617d` |
+| Error | `--color-error` | `#a33a29` |
+| Info | `--color-info` | `#3d6f8e` |
 | Focus ring | `--color-focus-ring` | = accent ink |
-| Selection | `--color-selection` | `rgba(255,91,142,.22)` |
-
-Brand source: `#213745` navy · `#FF5B8E` pink · `#EAD9C9` cream.
+| Selection | `--color-selection` | `rgba(254,240,182,.85)` |
 
 **Never write a raw hex in a component.** Every color goes through a token.
 
-### The two pinks — the rule that matters most
+### The rule that matters most: pale accents are surfaces, not ink
 
-`#ff5b8e` measures **2.94:1 on white**. That is below every WCAG threshold, including the
-3:1 floor for graphical objects. So the palette splits pink in two:
+Both brand accents are washes. `#FEF0B6` measures **1.14:1** on white and `#BBD3E0`
+measures **1.55:1** — below every WCAG threshold, including the 3:1 floor for graphical
+objects. So:
 
-- **`--color-accent` `#ff5b8e` is a shape colour.** Nav rails, score-bar fills, tag dots,
-  checkbox fills, input focus borders, decorative underlines. Never text. Never a button
-  label. Never the only thing distinguishing a state.
-- **`--color-accent-ink` `#c62f61` is the readable pink** (5.28:1). Every pink glyph, link,
-  icon, section heading, and stat number uses this one.
+- **`--color-accent` `#bbd3e0` is a shape colour.** Nav rails, score-bar fills, tag dots,
+  checkbox fills, input focus borders. Never text. Never a button label. Never the only
+  thing distinguishing a state.
+- **`--color-accent-ink` `#3d6f8e` is the readable accent** (5.44:1) — the same azure
+  hue deepened. Every accent glyph, link, icon, section heading, and stat number uses it.
+- **`--color-highlight` `#fef0b6` is the yellow doing its actual job**: a wash behind the
+  user's own words, with brown on it at **10.78:1** — the most legible pair in the whole
+  system. This is the signature gesture of the product, not decoration.
 
 Corollaries:
-- **Primary buttons are ink, not pink** (`#213745` fill, white label, 12.37:1). Pink on a
-  button appears only as `.btn-accent-outline` — pink border, `accent-ink` label.
-- A pink fill that carries a glyph gives the glyph `--color-ink`, not white
+- **Primary buttons are ink** (`#472f26` fill, white label, 12.33:1). The accent appears
+  on a button only as `.btn-accent-outline` — azure border, `accent-ink` label.
+- An accent fill that carries a glyph gives the glyph `--color-ink`, not white
   (see `.habit-check-done`).
 
 ### Measured contrast
 
-| Foreground | on white | on surface | on elevated | on hover |
-|---|---|---|---|---|
-| text-primary `#213745` | 12.37 | 11.78 | 10.86 | 10.58 |
-| text-secondary `#4f6675` | 6.02 | 5.73 | 5.41 | 5.23 |
-| text-muted `#556c7b` | 5.50 | 5.24 | 4.94 | 4.78 |
-| accent-ink `#c62f61` | 5.28 | 5.02 | 4.74 | 4.59 |
-| success `#1f7a4d` | 5.32 | 5.06 | 4.67 | 4.55 |
-| warning `#8a5a0f` | 5.92 | 5.63 | 5.31 | 5.14 |
-| error `#c0362c` | 5.52 | 5.25 | 4.84 | 4.72 |
-| info `#35617d` | 6.65 | 6.33 | 5.84 | 5.69 |
+| Foreground | on white | on surface | on elevated | on hover | on highlight |
+|---|---|---|---|---|---|
+| text-primary `#472f26` | 12.33 | 11.79 | 11.40 | 10.92 | 10.78 |
+| text-secondary `#6f4e41` | 7.39 | 7.06 | 6.83 | 6.54 | 6.46 |
+| text-muted `#8a6555` | 5.16 | 4.93 | 4.76 | 4.56 | 4.51 |
+| accent-ink `#3d6f8e` | 5.44 | 5.20 | 5.02 | 4.81 | 4.75 |
+| success `#3f6b2c` | 6.27 | 5.99 | 5.79 | 5.55 | 5.48 |
+| warning `#8a5a0f` | 5.92 | 5.66 | 5.47 | 5.24 | 5.17 |
+| error `#a33a29` | 6.57 | 6.28 | 6.07 | 5.82 | 5.75 |
+| info `#3d6f8e` | 5.44 | 5.20 | 5.02 | 4.81 | 4.75 |
 
-Every text token clears **AA (4.5:1) on every surface** — including muted, which failed
-under the old dark palette. White on the ink button: 12.37.
+Worst pair in the system: **4.51:1**. Every text token clears AA on every surface,
+including muted on the yellow highlight. White on the ink button: 12.33.
 
-Borders sit at 1.2–1.9 contrast: decorative separation only, never information. A state
+Borders sit at low contrast: decorative separation only, never information. A state
 distinguished only by a border change is invalid — change fill or weight too.
 Status colour never carries meaning alone; always pair with text or an icon.
 
----
+### `.highlight`
 
-## 2b. Alternate palette: "dune" (candidate)
-
-Set `data-palette="dune"` on `<html>`. Same token names, same components — only the
-values move. Compare the two live at `/styleguide`.
-
-Brand source: `#FEF0B6` light yellow · `#BBD3E0` light azure · `#472F26` dark gray brown.
-
-**This palette inverts how the accent works.** Both brand accents are pale washes —
-`#FEF0B6` is 1.14:1 on white and `#BBD3E0` is 1.55:1 — so *neither can ever be ink*.
-They are surfaces you put brown text **on**. The yellow behind a quote is a highlighter
-at 10.78:1, which is the exact gesture this product is about. The readable accent is the
-azure deepened to `#3d6f8e` (5.44:1).
-
-| Role | Value |
-|---|---|
-| Canvas | `#ffffff` |
-| Sidebar / Surface | `#fefaea` |
-| Surface elevated | `#fdf6dd` |
-| Surface hover | `#fbf1cf` |
-| Text primary / Ink | `#472f26` |
-| Text secondary | `#6f4e41` |
-| Text muted | `#8a6555` |
-| Border subtle / default / strong | `#f5ead2` / `#e8dcc2` / `#d3bfa2` |
-| Accent (shape) | `#bbd3e0` |
-| Accent ink (text) | `#3d6f8e` |
-| Cream | `#fef0b6` |
-| Highlight | `#fef0b6` |
-| Success / Warning / Error / Info | `#3f6b2c` / `#8a5a0f` / `#a33a29` / `#3d6f8e` |
-
-Worst measured text/background pair in this palette: **4.51:1** — clears AA everywhere,
-including muted on the yellow highlight.
-
-### `--color-highlight`
-
-Both palettes define `--color-highlight` and `--color-on-highlight`, used by the
-`.highlight` inline class to mark a passage inside the user's own words. In rose it is a
-faint pink tint; in dune it is the yellow doing its actual job. `box-decoration-break:
-clone` keeps it wrapping like a real highlighter across line breaks.
+Inline class marking a passage inside the user's own words. Uses
+`box-decoration-break: clone` so it wraps across line breaks like a real highlighter
+instead of painting one long box.
 
 ---
 
@@ -186,7 +158,7 @@ add a role class instead.
 
 Standing rules:
 
-- Section headings are the accent's quietest, most frequent appearance — small pink
+- Section headings are the accent's quietest, most frequent appearance — small deep-azure
   uppercase over white. This is what makes the UI read as "fresh" without colour blocks.
 - `font-variant-numeric: tabular-nums` on anything that changes in place.
 - Reading column capped at 720px ≈ 65–75 characters at 18px serif.
@@ -200,7 +172,7 @@ Standing rules:
 - Shell: CSS grid, `--sidebar-width: 248px` sticky column + `1fr`.
 - Content column: `--content-max-width: 720px`, centered.
 - Breakpoint: **900px** → sticky topbar (`--topbar-height: 56px`) + left drawer
-  `min(300px, 84vw)` over a `rgba(33,55,69,.4)` navy scrim, 180ms slide.
+  `min(300px, 84vw)` over a `rgba(71,47,38,.45)` brown scrim, 180ms slide.
 - One breakpoint only.
 
 Spacing scale (4px base): `4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`.
@@ -209,7 +181,7 @@ Radius: `8` controls, `12` medium, `18` cards, `--radius-full` pills/avatars.
 **Elevation:** separation comes from border and surface step. Two shadow tokens exist and
 are deliberately tiny: `--shadow-card` (`0 1px 2px rgba(33,55,69,.05)`, buttons only) and
 `--shadow-elevated` (`0 16px 40px rgba(33,55,69,.14)`, mobile drawer only). Shadows are
-navy-tinted, never black — black shadow on warm white reads grey and dirty.
+brown-tinted, never black — black shadow on warm white reads grey and dirty.
 
 ---
 
@@ -235,7 +207,7 @@ Reuse before inventing, in `web/components/`:
 `ProfilePictureUpload` · `LogoutButton` · `icons.tsx`.
 
 Button variants: `.btn-primary` (ink fill) · `.btn-secondary` (white + border) ·
-`.btn-accent-outline` (pink border, accent-ink label) · `.btn-ghost` ·
+`.btn-accent-outline` (azure border, accent-ink label) · `.btn-ghost` ·
 `.btn-danger-ghost` · `.btn-block`.
 
 Rules:
@@ -268,8 +240,9 @@ Rules:
 ## 8. Anti-patterns for Anchor specifically
 
 - Tinting the canvas. It is white.
-- `#ff5b8e` as text, as a button label, or as a large background field.
-- A second accent hue, or pink used decoratively without meaning.
+- `#bbd3e0` or `#fef0b6` as text or as a button label. They are washes, not ink.
+- The yellow anywhere except behind the user's own words, or as a surface tint.
+- A fourth hue, or the accents used decoratively without meaning.
 - Gradients, glows, glassmorphism, heavy shadows, black shadows.
 - Sans-serif for the user's own words, or serif for chrome.
 - Streak/urgency pressure: red counters, guilt copy.
@@ -282,7 +255,7 @@ Rules:
 ## 9. Pre-delivery checklist
 
 - [ ] All colours and spacing via tokens; no raw hex, no off-scale px
-- [ ] Pink audit: `--color-accent` only on shapes, `--color-accent-ink` on anything read
+- [ ] Accent audit: `--color-accent` only on shapes, `--color-accent-ink` on anything read
 - [ ] Serif/sans split respects "user's words vs app's voice"
 - [ ] Exactly one primary CTA on the screen
 - [ ] Focus visible everywhere; tab order matches visual order

@@ -4,57 +4,57 @@
 
 :root {
   /* Canvas & surfaces.
-     White canvas by design — the page is paper. Warmth comes from the cream
-     tint on raised surfaces, never from the background itself. */
+     White canvas by design — the page is paper. Warmth comes from the pale
+     yellow tint on raised surfaces, never from the background itself. */
   --color-canvas: #ffffff;
-  --color-sidebar: #fbf9f7;
-  --color-surface: #fbf9f7;
-  --color-surface-elevated: #f7f2ec;
-  --color-surface-hover: #f5eee6;
+  --color-sidebar: #fefaea;
+  --color-surface: #fefaea;
+  --color-surface-elevated: #fdf6dd;
+  --color-surface-hover: #fbf1cf;
 
-  /* Text — all tints of the deep navy, so type never reads as flat grey */
-  --color-text-primary: #213745;
-  --color-text-secondary: #4f6675;
-  --color-text-muted: #556c7b;
+  /* Text — all tints of the brown, so type never reads as flat grey */
+  --color-text-primary: #472f26;
+  --color-text-secondary: #6f4e41;
+  --color-text-muted: #8a6555;
   --color-text-inverse: #ffffff;
 
   /* Borders (decorative separation only, never information) */
-  --color-border-subtle: #f2eae1;
-  --color-border-default: #e5d8ca;
-  --color-border-strong: #cbb8a6;
+  --color-border-subtle: #f5ead2;
+  --color-border-default: #e8dcc2;
+  --color-border-strong: #d3bfa2;
 
-  /* Ink — the deep navy carries weight: primary buttons, headings, nav */
-  --color-ink: #213745;
-  --color-ink-hover: #2c4759;
+  /* Ink — the brown carries weight: primary buttons, headings, nav */
+  --color-ink: #472f26;
+  --color-ink-hover: #5c3f34;
 
-  /* Accent (pink).
-     #ff5b8e is 2.94:1 on white — it can never carry text or be a button
+  /* Accent (azure).
+     #bbd3e0 is 1.55:1 on white — it can never carry text or be a button
      label. It is a *shape* colour: rails, bars, dots, underlines, fills.
-     Pink that must be READ uses --color-accent-ink (5.28:1). */
-  --color-accent: #ff5b8e;
-  --color-accent-hover: #f5427c;
-  --color-accent-ink: #c62f61;
-  --color-accent-muted: rgba(255, 91, 142, 0.12);
-  --color-accent-border: rgba(255, 91, 142, 0.45);
-  --color-on-accent: #ffffff;
+     Azure that must be READ uses --color-accent-ink (5.44:1). */
+  --color-accent: #bbd3e0;
+  --color-accent-hover: #a3c3d5;
+  --color-accent-ink: #3d6f8e;
+  --color-accent-muted: rgba(187, 211, 224, 0.35);
+  --color-accent-border: rgba(61, 111, 142, 0.4);
+  --color-on-accent: #472f26;
 
-  /* Cream — the third brand colour, for quiet emphasis blocks */
-  --color-cream: #ead9c9;
-  --color-cream-tint: #f7f2ec;
+  /* Yellow — the third brand colour, and the highlighter (see below) */
+  --color-cream: #fef0b6;
+  --color-cream-tint: #fdf6dd;
 
   /* Secondary action */
   --color-secondary: var(--color-canvas);
   --color-secondary-hover: var(--color-surface-hover);
 
   /* Status (all >= 4.5:1 on every surface) */
-  --color-success: #1f7a4d;
+  --color-success: #3f6b2c;
   --color-warning: #8a5a0f;
-  --color-error: #c0362c;
-  --color-info: #35617d;
+  --color-error: #a33a29;
+  --color-info: #3d6f8e;
 
   /* Focus & selection */
   --color-focus-ring: var(--color-accent-ink);
-  --color-selection: rgba(255, 91, 142, 0.22);
+  --color-selection: rgba(254, 240, 182, 0.85);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -88,74 +88,11 @@
     var(--font-fraunces), ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype",
     "Times New Roman", serif;
 
-  --shadow-elevated: 0 16px 40px rgba(33, 55, 69, 0.14);
-  --shadow-card: 0 1px 2px rgba(33, 55, 69, 0.05);
-
-  /* Highlight — the wash a passage sits on. In the rose palette this is the
-     faintest pink; in dune it is the yellow doing its highlighter job. */
-  --color-highlight: rgba(255, 91, 142, 0.1);
-  --color-on-highlight: var(--color-text-primary);
-}
-
-/* ---------------------------------------------------------------------- */
-/* Alternate palette: "dune"                                              */
-/*                                                                        */
-/* Set data-palette="dune" on <html>. Same token names, same components —  */
-/* only the values move, which is the whole point of having tokens.        */
-/*                                                                        */
-/* This palette behaves differently from rose: both brand accents are pale */
-/* washes (#FEF0B6 at 1.14:1 and #BBD3E0 at 1.55:1 on white), so neither   */
-/* can ever be ink. They are surfaces you put brown text ON — the yellow   */
-/* reads as a highlighter over a quote (10.78:1), which is exactly the     */
-/* gesture this product is about. The readable accent is a deepened azure. */
-/* ---------------------------------------------------------------------- */
-
-:root[data-palette="dune"] {
-  --color-canvas: #ffffff;
-  --color-sidebar: #fefaea;
-  --color-surface: #fefaea;
-  --color-surface-elevated: #fdf6dd;
-  --color-surface-hover: #fbf1cf;
-
-  --color-text-primary: #472f26;
-  --color-text-secondary: #6f4e41;
-  --color-text-muted: #8a6555;
-  --color-text-inverse: #ffffff;
-
-  --color-border-subtle: #f5ead2;
-  --color-border-default: #e8dcc2;
-  --color-border-strong: #d3bfa2;
-
-  --color-ink: #472f26;
-  --color-ink-hover: #5c3f34;
-
-  /* The azure is the shape colour; #3d6f8e is the same hue deepened until
-     it can carry text (5.44:1). */
-  --color-accent: #bbd3e0;
-  --color-accent-hover: #a3c3d5;
-  --color-accent-ink: #3d6f8e;
-  --color-accent-muted: rgba(187, 211, 224, 0.35);
-  --color-accent-border: rgba(61, 111, 142, 0.4);
-  --color-on-accent: #472f26;
-
-  --color-cream: #fef0b6;
-  --color-cream-tint: #fdf6dd;
-
-  --color-secondary: var(--color-canvas);
-  --color-secondary-hover: var(--color-surface-hover);
-
-  --color-success: #3f6b2c;
-  --color-warning: #8a5a0f;
-  --color-error: #a33a29;
-  --color-info: #3d6f8e;
-
-  --color-focus-ring: var(--color-accent-ink);
-  --color-selection: rgba(254, 240, 182, 0.85);
-
   --shadow-elevated: 0 16px 40px rgba(71, 47, 38, 0.16);
   --shadow-card: 0 1px 2px rgba(71, 47, 38, 0.06);
 
-  /* Yellow earns its keep here: a highlighter behind the user's own words. */
+  /* Highlight — the wash a marked passage sits on. This is the yellow doing
+     its actual job: brown on it is 10.78:1, the most legible pair we have. */
   --color-highlight: #fef0b6;
   --color-on-highlight: #472f26;
 }
@@ -253,7 +190,7 @@ p {
 }
 
 /* Page titles moved to the serif: on a white page the warm serif is what
-   carries the brand, and 26px is large enough to show its character. */
+   carries the brand, and 28px is large enough to show its character. */
 .text-page-title {
   font-family: var(--font-serif);
   font-size: 28px;
@@ -410,8 +347,8 @@ label {
   width: 100%;
 }
 
-/* Primary is ink, not pink: white on #ff5b8e is 2.94:1 and unreadable.
-   Pink stays the accent that points at things, ink does the pressing. */
+/* Primary is ink, not azure: the accent is a pale wash at 1.55:1 and could
+   never hold a label. The accent points at things, ink does the pressing. */
 .btn-primary {
   background: var(--color-ink);
   color: var(--color-text-inverse);
@@ -422,8 +359,8 @@ label {
   background: var(--color-ink-hover);
 }
 
-/* Pink-outlined secondary: the accent gets to speak on a button without ever
-   carrying the label. Ink text, pink border, pink-tinted fill on hover. */
+/* Accent-outlined secondary: the accent gets to speak on a button without
+   ever carrying the label. Deep-azure text, azure border, wash on hover. */
 .btn-accent-outline {
   background: transparent;
   color: var(--color-accent-ink);
@@ -715,7 +652,7 @@ label {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(33, 55, 69, 0.4);
+  background: rgba(71, 47, 38, 0.45);
   z-index: 30;
   animation: fade-in 0.15s ease;
 }
@@ -1353,7 +1290,7 @@ label {
   border-color: var(--color-accent-border);
 }
 
-/* Ink checkmark on the pink fill: a white tick would be 2.94:1 against it,
+/* Ink checkmark on the azure fill: a white tick would be 1.55:1 against it,
    under the 3:1 floor for a glyph that is the only signal of "done". */
 .habit-check-done {
   background: var(--color-accent);

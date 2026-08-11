@@ -3,8 +3,6 @@
 // later matched on the phone) without signing in and without touching a real
 // journal entry.
 
-import PaletteToggle from "./PaletteToggle";
-
 export const metadata = { title: "Anchor — Styleguide", robots: { index: false } };
 
 // Hexes are omitted deliberately: the swatch shows the live token, and the
@@ -36,12 +34,8 @@ export default function StyleguidePage() {
         <p className="text-section-heading">Design system</p>
         <h1 className="text-page-title">Anchor, in its new colours</h1>
         <p className="text-description">
-          White paper either way. Rose puts navy ink under a pink accent that points;
-          Dune puts brown ink under a yellow that highlights.
+          White paper, brown ink, azure to point and yellow to highlight.
         </p>
-        <div style={{ marginTop: "var(--space-2)" }}>
-          <PaletteToggle />
-        </div>
       </header>
 
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
