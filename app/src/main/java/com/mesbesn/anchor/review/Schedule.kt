@@ -37,4 +37,23 @@ object Schedule {
 
     /** The full ladder of gaps an entry walks through before retiring. */
     fun ladder(): List<Int> = (1 until MAX_APPEARANCES).map { gapAfter(it) }
+
+    /**
+     * The earliest moment the next review may be shown.
+     *
+     * Two clocks have to have run out, not one. An hour has to have passed
+     * since the last rating *and* an hour since the last notification was
+     * pushed. Gating on the rating alone is not enough: it makes the spacing a
+     * consequence of how quickly the queue happens to turn over rather than a
+     * property of the notifications themselves, so anything that clears the
+     * pending slot lets the next one out immediately and two reviews arrive
+     * back to back. Measuring from the push as well makes "never more than one
+     * an hour" true by construction.
+     *
+     * Null means nothing has been shown or rated yet, so the queue is free.
+     */
+    fun nextAllowedAfter(lastRatedAt: Long?, lastNotifiedAt: Long?): Long? {
+        val last = listOfNotNull(lastRatedAt, lastNotifiedAt).maxOrNull() ?: return null
+        return last + MIN_INTERVAL_MILLIS
+    }
 }

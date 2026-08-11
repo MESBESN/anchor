@@ -54,6 +54,20 @@ android {
         compose = true
     }
 
+    // The bundled text recogniser ships native code for four processor types,
+    // which is four times more than any one device can use and most of a 43 MB
+    // install. The phone and the emulator on an Apple Silicon Mac are both
+    // arm64; x86_64 is here only for an Intel machine. Install the APK matching
+    // the target: app-arm64-v8a-release.apk is the one for the phone.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }

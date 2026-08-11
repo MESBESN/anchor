@@ -152,7 +152,10 @@ class ReviewEngine private constructor(private val context: Context) {
             )
             Notifier.cancelReview(context)
             if (retiring) Notifier.retirement(context, updated)
-            ReviewAlarm.scheduleAt(context, now + Schedule.MIN_INTERVAL_MILLIS)
+            ReviewAlarm.scheduleAt(
+                context,
+                Schedule.nextAllowedAfter(now, state.lastNotifiedAt) ?: now,
+            )
             // Tell the website the wait is over, so it stops offering a review
             // that has already been given here.
             SyncManager.get(context).clearPendingAsync()
@@ -225,7 +228,10 @@ class ReviewEngine private constructor(private val context: Context) {
         if (wasPending) {
             Notifier.cancelReview(context)
             if (retiring) Notifier.retirement(context, updated)
-            ReviewAlarm.scheduleAt(context, ratedAt + Schedule.MIN_INTERVAL_MILLIS)
+            ReviewAlarm.scheduleAt(
+                context,
+                Schedule.nextAllowedAfter(ratedAt, state.lastNotifiedAt) ?: ratedAt,
+            )
         }
         true
     }
@@ -365,14 +371,20 @@ class ReviewEngine private constructor(private val context: Context) {
         val state = state()
         if (state.pendingEntryId != null) return
 
-        val unlocksAt = state.lastRatedAt?.plus(Schedule.MIN_INTERVAL_MILLIS)
+        val unlocksAt = Schedule.nextAllowedAfter(state.lastRatedAt, state.lastNotifiedAt)
         if (unlocksAt != null && now < unlocksAt) {
             ReviewAlarm.scheduleAt(context, unlocksAt)
             return
         }
 
         val next = dao.nextDue(state.globalCount) ?: return
-        dao.put(state.copy(pendingEntryId = next.id, pendingShownAt = now))
+        dao.put(
+            state.copy(
+                pendingEntryId = next.id,
+                pendingShownAt = now,
+                lastNotifiedAt = now,
+            ),
+        )
         Notifier.review(context, next)
         SyncManager.get(context).notifyDueAsync(
             writtenOn = Notifier.writtenOnLabel(next),
