@@ -30,13 +30,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import kotlinx.coroutines.launch
 
 private enum class Step { ServerAndEmail, Code }
@@ -178,14 +177,18 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Gold,
-                contentColor = Color.Black,
+                containerColor = AnchorTheme.colors.ink,
+                contentColor = AnchorTheme.colors.textInverse,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         ) {
             if (loading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.Black)
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = AnchorTheme.colors.textInverse,
+                )
             } else {
                 Text(if (step == Step.ServerAndEmail) "Send code" else "Verify", style = MaterialTheme.typography.labelLarge)
             }
@@ -226,11 +229,11 @@ private fun LabeledField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Gold,
+                focusedBorderColor = AnchorTheme.colors.accentInk,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                cursorColor = Gold,
+                cursorColor = AnchorTheme.colors.accentInk,
             ),
         )
     }

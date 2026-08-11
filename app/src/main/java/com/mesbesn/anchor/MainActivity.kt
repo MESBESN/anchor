@@ -25,6 +25,8 @@ import com.mesbesn.anchor.ui.AnchorApp
 import com.mesbesn.anchor.ui.AnchorViewModel
 import com.mesbesn.anchor.ui.Routes
 import com.mesbesn.anchor.ui.theme.AnchorTheme
+import com.mesbesn.anchor.ui.theme.AppearanceSettings
+import com.mesbesn.anchor.ui.theme.ThemePreference
 import kotlinx.coroutines.launch
 
 class AnchorApplication : Application() {
@@ -51,7 +53,14 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AnchorTheme {
+            val appearanceSettings = remember { AppearanceSettings(applicationContext) }
+            // SYSTEM is both the default and the right initial value while the
+            // stored choice loads: it matches the device, so the first frame is
+            // never obviously wrong for someone who never opened the setting.
+            val themePreference by appearanceSettings.preference
+                .collectAsState(initial = ThemePreference.SYSTEM)
+
+            AnchorTheme(preference = themePreference) {
                 val authSettings = remember { AuthSettings(applicationContext) }
                 // Signing in only obtains the credential the website/sync features need —
                 // it never gates the local review data itself, which lives in Room either way.

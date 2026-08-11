@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.habits.isValidTime
 import com.mesbesn.anchor.ui.SectionLabel
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 
 /**
  * Writing a new habit.
@@ -77,7 +77,7 @@ fun AddHabitScreen(
             Text(
                 "Save",
                 style = MaterialTheme.typography.labelLarge,
-                color = if (title.isBlank()) MaterialTheme.colorScheme.outline else Gold,
+                color = if (title.isBlank()) MaterialTheme.colorScheme.outline else AnchorTheme.colors.accentInk,
                 modifier = Modifier.clickable(enabled = title.isNotBlank()) {
                     onSave(
                         title.trim(),
@@ -144,7 +144,7 @@ fun AddHabitScreen(
                             )
                             .border(
                                 width = 1.dp,
-                                color = if (selected) Gold else MaterialTheme.colorScheme.outline,
+                                color = if (selected) AnchorTheme.colors.accentInk else MaterialTheme.colorScheme.outline,
                                 shape = RoundedCornerShape(10.dp),
                             )
                             .clickable {
@@ -182,7 +182,7 @@ private fun Field(value: String, onValueChange: (String) -> Unit) {
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface,
             ),
-            cursorBrush = SolidColor(Gold),
+            cursorBrush = SolidColor(AnchorTheme.colors.accentInk),
             modifier = Modifier.fillMaxWidth(),
         )
     }

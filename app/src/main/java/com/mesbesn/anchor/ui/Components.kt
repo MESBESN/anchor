@@ -24,13 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.review.Schedule
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import com.mesbesn.anchor.ui.theme.QuoteStyleSmall
 import java.time.Instant
 import java.time.ZoneId
@@ -55,7 +54,10 @@ fun ProgressBar(appearances: Int, modifier: Modifier = Modifier) {
                     .height(3.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(
-                        if (index < appearances) Gold
+                        // Readable accent: how many pips are filled is the
+                        // information here, so it cannot be a pale wash against
+                        // the unfilled ones.
+                        if (index < appearances) AnchorTheme.colors.accentInk
                         else MaterialTheme.colorScheme.outlineVariant,
                     ),
             )
@@ -104,7 +106,7 @@ fun EntryCard(
                 Icon(
                     Icons.Outlined.AutoAwesome,
                     contentDescription = "Retired",
-                    tint = Gold,
+                    tint = AnchorTheme.colors.accentInk,
                     modifier = Modifier.size(14.dp),
                 )
                 Spacer(Modifier.width(6.dp))
@@ -158,7 +160,7 @@ fun ReviewBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Gold)
+            .background(AnchorTheme.colors.highlight)
             .clickable(onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -167,24 +169,24 @@ fun ReviewBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
             Text(
                 "A lesson is waiting",
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.Black,
+                color = AnchorTheme.colors.onHighlight,
                 fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 "Try to recall it before you open it",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Black.copy(alpha = 0.7f),
+                color = AnchorTheme.colors.onHighlight.copy(alpha = 0.7f),
             )
         }
         Box(
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.12f)),
+                .background(AnchorTheme.colors.onHighlight.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) {
-            Text("→", fontSize = 18.sp, color = Color.Black)
+            Text("→", fontSize = 18.sp, color = AnchorTheme.colors.onHighlight)
         }
     }
 }

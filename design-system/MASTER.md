@@ -80,9 +80,10 @@ Both brand accents are washes. `#FEF0B6` measures **1.14:1** on white and `#BBD3
 measures **1.55:1** — below every WCAG threshold, including the 3:1 floor for graphical
 objects. So:
 
-- **`--color-accent` `#bbd3e0` is a shape colour.** Nav rails, score-bar fills, tag dots,
-  checkbox fills, input focus borders. Never text. Never a button label. Never the only
-  thing distinguishing a state.
+- **`--color-accent` `#bbd3e0` is a shape colour.** Nav rails, tag dots, checkbox fills,
+  input focus borders. Never text. Never a button label. Never the only thing
+  distinguishing a state. Note it is *not* used for score bars or progress pips —
+  their length and count are information, so those take `--color-accent-ink` (§10).
 - **`--color-accent-ink` `#3d6f8e` is the readable accent** (5.44:1) — the same azure
   hue deepened. Every accent glyph, link, icon, section heading, and stat number uses it.
 - **`--color-highlight` `#fef0b6` is the yellow doing its actual job**: a wash behind the
@@ -334,3 +335,55 @@ Rules:
 - [ ] Checked in **both themes** — `/styleguide` has the switcher at the top
 - [ ] No flash of the wrong theme on reload with a stored preference
 - [ ] `/styleguide` still renders correctly after token changes
+
+---
+
+## 10. The Android app
+
+`app/src/main/java/com/mesbesn/anchor/ui/theme/Theme.kt` is the phone's copy of §2 and
+§2c. Compose has no CSS custom properties, so the same idea is expressed as an
+`AnchorColors` data class provided through a `CompositionLocal`. Screens read
+`AnchorTheme.colors.*`, never a literal.
+
+Every value matches the web exactly. When one moves, both move.
+
+### Mapping
+
+| Web token | Compose |
+|---|---|
+| `--color-canvas` | `AnchorTheme.colors.canvas`, also `colorScheme.background` |
+| `--color-surface-elevated` | `colors.surfaceElevated`, also `colorScheme.surfaceVariant` |
+| `--color-ink` | `colors.ink`, also `colorScheme.primary` |
+| `--color-text-inverse` | `colors.textInverse`, also `colorScheme.onPrimary` |
+| `--color-accent` | `colors.accent`, also `colorScheme.secondary` |
+| `--color-accent-ink` | `colors.accentInk` — no Material equivalent, use directly |
+| `--color-on-accent` | `colors.onAccent`, also `colorScheme.onSecondary` |
+| `--color-highlight` | `colors.highlight` |
+
+`accentInk` has no Material slot, which is exactly why it is easy to get wrong: reach for
+`colorScheme.primary` for accent-coloured text and you get the ink fill instead.
+
+### Theme selection on the phone
+
+`AppearanceSettings` (DataStore, store `anchor_appearance`) holds `SYSTEM | LIGHT | DARK`,
+written as the enum *name* — ordinals would silently reinterpret saved choices if the enum
+ever gained a value. `MainActivity` collects it and passes it to `AnchorTheme`.
+Profile → Appearance is the control.
+
+`res/values/themes.xml` and `res/values-night/themes.xml` set the pre-Compose window
+background. Those resolve from the *system* setting, before any app code runs, so someone
+who forces Light on a dark phone sees one frame of dark brown at cold start. The
+alternative is a white flash for every dark-mode user.
+
+### Bars and pips carry information
+
+A score bar's length and the count of filled pips are content, not decoration, so they
+use `accentInk` rather than the pale `accent`. The pale wash measured 1.14:1 against its
+track on the web and 1.49:1 against the surface on the phone — present, and unreadable.
+This is the one place the accent rule bends: normally the pale colour does the shapes.
+
+### Known gap
+
+The phone uses the platform serif and sans, not Fraunces and Figtree. The serif/sans
+split — the user's words versus the app's voice — is preserved; the specific faces are
+not. Closing that means bundling the font files in `res/font`.

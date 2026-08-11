@@ -63,8 +63,7 @@ import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.sync.SyncOutcome
 import com.mesbesn.anchor.ui.AnchorUiState
 import com.mesbesn.anchor.ui.SectionLabel
-import com.mesbesn.anchor.ui.theme.Ember
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -115,6 +114,11 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
 
         item {
             AccountSection()
+            Spacer(Modifier.height(28.dp))
+        }
+
+        item {
+            AppearanceSection()
             Spacer(Modifier.height(28.dp))
         }
 
@@ -335,7 +339,7 @@ private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
             value,
             fontFamily = FontFamily.Serif,
             fontSize = 26.sp,
-            color = Gold,
+            color = AnchorTheme.colors.accentInk,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -373,7 +377,16 @@ private fun ScoreRow(entry: Entry) {
                         .fillMaxWidth(0.08f + 0.92f * fraction)
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(if (fraction < 0.5f) Ember else Gold),
+                        // The readable accent, not the pale one: the bar's
+                        // length is the information, and against the track the
+                        // wash measures 1.49:1.
+                        .background(
+                            if (fraction < 0.5f) {
+                                AnchorTheme.colors.warning
+                            } else {
+                                AnchorTheme.colors.accentInk
+                            },
+                        ),
                 )
             }
             Spacer(Modifier.width(12.dp))

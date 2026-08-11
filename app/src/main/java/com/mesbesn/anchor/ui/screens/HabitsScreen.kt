@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.ui.SectionLabel
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 
 /**
  * Today's practices.
@@ -131,10 +131,10 @@ private fun HabitRow(
             Modifier
                 .size(26.dp)
                 .clip(CircleShape)
-                .background(if (habit.doneToday) Gold else MaterialTheme.colorScheme.surfaceVariant)
+                .background(if (habit.doneToday) AnchorTheme.colors.accent else MaterialTheme.colorScheme.surfaceVariant)
                 .border(
                     width = 1.dp,
-                    color = if (habit.doneToday) Gold else MaterialTheme.colorScheme.outline,
+                    color = if (habit.doneToday) AnchorTheme.colors.accent else MaterialTheme.colorScheme.outline,
                     shape = CircleShape,
                 )
                 .clickable(enabled = !dimmed, onClick = onToggle),
@@ -144,7 +144,7 @@ private fun HabitRow(
                 Icon(
                     Icons.Outlined.Check,
                     contentDescription = "Done today",
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = AnchorTheme.colors.onAccent,
                     modifier = Modifier.size(16.dp),
                 )
             }
@@ -170,7 +170,7 @@ private fun HabitRow(
                     Text(
                         "$time  ",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Gold,
+                        color = AnchorTheme.colors.accentInk,
                     )
                 }
                 Text(

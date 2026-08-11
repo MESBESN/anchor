@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The pre-Compose window background when the phone is in dark mode. This
+      follows the system rather than the in-app preference, because resource
+      qualifiers are resolved before any of our code runs. Someone who forces
+      Light on a dark phone will see one frame of dark brown at cold start;
+      the alternative is a white flash for every dark-mode user, which is worse.
+    -->
+    <style name="Theme.Anchor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#16100D</item>
+    </style>
+</resources>

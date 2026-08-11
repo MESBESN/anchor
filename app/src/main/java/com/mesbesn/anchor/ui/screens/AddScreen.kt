@@ -43,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -52,7 +51,7 @@ import com.mesbesn.anchor.ocr.PageParser
 import com.mesbesn.anchor.ocr.ParsedPage
 import com.mesbesn.anchor.ocr.TextScanner
 import com.mesbesn.anchor.ui.SectionLabel
-import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.AnchorTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -233,8 +232,8 @@ fun AddScreen(
             modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Gold,
-                contentColor = Color.Black,
+                containerColor = AnchorTheme.colors.ink,
+                contentColor = AnchorTheme.colors.textInverse,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
@@ -301,7 +300,7 @@ fun AddScreen(
                                 Text(
                                     label.uppercase(),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Gold,
+                                    color = AnchorTheme.colors.accentInk,
                                 )
                                 Text(value, style = MaterialTheme.typography.bodyMedium)
                                 Spacer(Modifier.height(10.dp))
@@ -396,7 +395,7 @@ private fun Field(
                 Text(
                     "  •  required",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Gold,
+                    color = AnchorTheme.colors.accentInk,
                 )
             }
         }
@@ -420,11 +419,11 @@ private fun Field(
                 MaterialTheme.typography.bodyLarge
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Gold,
+                focusedBorderColor = AnchorTheme.colors.accentInk,
                 unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                cursorColor = Gold,
+                cursorColor = AnchorTheme.colors.accentInk,
             ),
         )
     }
