@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mesbesn.anchor.ocr.PageParser
+import com.mesbesn.anchor.ocr.ParsedPage
 import com.mesbesn.anchor.ocr.TextScanner
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Gold
@@ -74,6 +76,7 @@ fun AddScreen(
     val scope = rememberCoroutineScope()
     var scanning by remember { mutableStateOf(false) }
     var scannedText by remember { mutableStateOf<String?>(null) }
+    var scannedPage by remember { mutableStateOf<ParsedPage?>(null) }
     var scanFailed by remember { mutableStateOf(false) }
     var showScanChooser by remember { mutableStateOf(false) }
     var pendingCaptureUri by remember { mutableStateOf<Uri?>(null) }
@@ -87,7 +90,16 @@ fun AddScreen(
                 null
             }
             scanning = false
-            if (text != null) scannedText = text else scanFailed = true
+            when {
+                text == null -> scanFailed = true
+                else -> {
+                    // A labelled page can be split straight into the fields.
+                    // Anything else keeps the old behaviour of handing you the
+                    // whole block to place yourself.
+                    val page = PageParser.parse(text)
+                    if (page.foundNoLabels) scannedText = text else scannedPage = page
+                }
+            }
         }
     }
 
@@ -261,6 +273,68 @@ fun AddScreen(
                     showScanChooser = false
                     pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }) { Text("Choose from gallery") }
+            },
+        )
+    }
+
+    scannedPage?.let { page ->
+        AlertDialog(
+            onDismissRequest = { scannedPage = null },
+            title = { Text("Read your page") },
+            text = {
+                Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+                    Column {
+                        Text(
+                            "Found " + page.filled.joinToString(", ") + ".",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        listOf(
+                            "Quote" to page.quote,
+                            "Author" to page.author,
+                            "Lesson" to page.lesson,
+                            "What happened" to page.happened,
+                            "What you felt" to page.felt,
+                            "Left over" to page.leftovers,
+                        ).forEach { (label, value) ->
+                            if (value.isNotBlank()) {
+                                Text(
+                                    label.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Gold,
+                                )
+                                Text(value, style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(10.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Check every word. Entries cannot be edited once kept.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    // Fill what is empty, append to what is not, so a second
+                    // page never silently overwrites the first.
+                    fun merge(current: String, scanned: String) = when {
+                        scanned.isBlank() -> current
+                        current.isBlank() -> scanned
+                        else -> current + "\n" + scanned
+                    }
+                    quote = merge(quote, page.quote)
+                    author = merge(author, page.author)
+                    lesson = merge(lesson, page.lesson)
+                    happened = merge(happened, page.happened)
+                    felt = merge(felt, page.felt)
+                    scannedPage = null
+                }) { Text("Fill the fields") }
+            },
+            dismissButton = {
+                TextButton(onClick = { scannedPage = null }) { Text("Discard") }
             },
         )
     }
