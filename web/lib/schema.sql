@@ -149,6 +149,16 @@ ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS at_time TEXT;
 -- a version every time a row is dragged would bury the edits that matter.
 -- position_updated_at is what makes the last write identifiable at all.
 
+-- When a reminder was last actually delivered. The spacing rule needs two
+-- clocks, not one: an hour since the last rating AND an hour since the last
+-- push. Gating on ratings alone makes the spacing a consequence of how fast
+-- the queue turns over rather than a property of the notifications, so
+-- anything that frees the pending slot lets the next one out at once. The
+-- phone learned this the hard way; the server has to agree or the two
+-- surfaces will each release a review the other is holding back.
+
+ALTER TABLE pending_review ADD COLUMN IF NOT EXISTS last_notified_at TIMESTAMPTZ;
+
 ALTER TABLE habits ADD COLUMN IF NOT EXISTS position INTEGER;
 ALTER TABLE habits ADD COLUMN IF NOT EXISTS position_updated_at TIMESTAMPTZ;
 
@@ -222,6 +232,7 @@ CREATE TABLE IF NOT EXISTS pending_review (
     appearance_index INTEGER,
     written_on TEXT,
     unlocks_at TIMESTAMPTZ,
+    last_notified_at TIMESTAMPTZ,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

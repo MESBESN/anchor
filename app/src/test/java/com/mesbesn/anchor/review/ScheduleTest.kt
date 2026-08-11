@@ -37,3 +37,35 @@ class ScheduleTest {
         Schedule.gapAfter(0)
     }
 }
+
+/**
+ * The spacing rule, which has to stay identical to the TypeScript copy in
+ * web/lib/schedule.ts — web/scripts/check-schedule.mjs asserts the other half.
+ */
+class NextAllowedTest {
+
+    private val hour = Schedule.MIN_INTERVAL_MILLIS
+
+    @Test
+    fun `nothing rated or shown yet leaves the queue free`() {
+        assertEquals(null, Schedule.nextAllowedAfter(null, null))
+    }
+
+    @Test
+    fun `an hour after the last rating`() {
+        assertEquals(1000L + hour, Schedule.nextAllowedAfter(1000L, null))
+    }
+
+    @Test
+    fun `an hour after the last notification, even with no rating since`() {
+        // The gap that was open before: freeing the pending slot without a
+        // rating used to release the next review at once.
+        assertEquals(5000L + hour, Schedule.nextAllowedAfter(null, 5000L))
+    }
+
+    @Test
+    fun `the later of the two clocks wins`() {
+        assertEquals(9000L + hour, Schedule.nextAllowedAfter(9000L, 4000L))
+        assertEquals(9000L + hour, Schedule.nextAllowedAfter(4000L, 9000L))
+    }
+}

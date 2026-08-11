@@ -36,18 +36,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, pending: false });
   }
 
+  const delivering = body?.notify !== false;
   await setPendingReview({
     userId,
     entryClientId,
     appearanceIndex,
     writtenOn,
     unlocksAt,
+    // Restating what is already pending is not a delivery, so it must not
+    // restart the hour — otherwise opening the app would push the next review
+    // further away every time.
+    notified: delivering,
   });
 
   // Only push a notification when this is a newly promoted entry, not on the
   // bookkeeping calls — the whole point of the queue is that you are told
   // once, about one thing.
-  if (body?.notify !== false) {
+  if (delivering) {
     await notifyReviewReady(userId, writtenOn);
   }
 

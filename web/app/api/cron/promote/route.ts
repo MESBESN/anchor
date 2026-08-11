@@ -47,6 +47,8 @@ export async function GET(request: NextRequest) {
       appearanceIndex: derived.appearanceIndex,
       writtenOn,
       unlocksAt: null,
+      // A reminder is about to go out, so the hour starts now.
+      notified: true,
     });
 
     // The reminder deliberately carries only the date. Seeing the quote in a

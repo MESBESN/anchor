@@ -130,7 +130,18 @@ export function nextDue(
   return { clientId: head.entry.clientId, appearanceIndex: head.state.appearances + 1 };
 }
 
-/** When the next review is allowed to appear: an hour after the last rating. */
-export function unlocksAt(result: ReplayResult): number | null {
-  return result.lastRatedAt === null ? null : result.lastRatedAt + MIN_INTERVAL_MS;
+/**
+ * The earliest moment the next review may appear.
+ *
+ * Two clocks, not one: an hour since the last rating *and* an hour since the
+ * last reminder was delivered. Gating on ratings alone makes the spacing a
+ * consequence of how fast the queue turns over rather than a property of the
+ * notifications, so anything that frees the pending slot releases the next one
+ * at once. This mirrors Schedule.nextAllowedAfter on the phone — the rule has
+ * to be identical on both surfaces or each will announce a review the other is
+ * deliberately holding back.
+ */
+export function unlocksAt(result: ReplayResult, lastNotifiedAt: number | null = null): number | null {
+  const last = Math.max(result.lastRatedAt ?? 0, lastNotifiedAt ?? 0);
+  return last === 0 ? null : last + MIN_INTERVAL_MS;
 }

@@ -500,6 +500,7 @@ export type PendingReviewRow = {
   appearance_index: number | null;
   written_on: string | null;
   unlocks_at: string | null;
+  last_notified_at: string | null;
   updated_at: string;
 };
 
@@ -509,18 +510,23 @@ export async function setPendingReview(params: {
   appearanceIndex: number | null;
   writtenOn: string | null;
   unlocksAt: string | null;
+  /** Only true when a reminder was actually delivered, never on a restatement. */
+  notified?: boolean;
 }): Promise<void> {
+  const notifiedAt = params.notified ? new Date().toISOString() : null;
   await sql`
-    INSERT INTO pending_review (user_id, entry_client_id, appearance_index, written_on, unlocks_at, updated_at)
+    INSERT INTO pending_review
+      (user_id, entry_client_id, appearance_index, written_on, unlocks_at, last_notified_at, updated_at)
     VALUES (
       ${params.userId}, ${params.entryClientId}, ${params.appearanceIndex},
-      ${params.writtenOn}, ${params.unlocksAt}, now()
+      ${params.writtenOn}, ${params.unlocksAt}, ${notifiedAt}, now()
     )
     ON CONFLICT (user_id) DO UPDATE SET
       entry_client_id = EXCLUDED.entry_client_id,
       appearance_index = EXCLUDED.appearance_index,
       written_on = EXCLUDED.written_on,
       unlocks_at = EXCLUDED.unlocks_at,
+      last_notified_at = COALESCE(EXCLUDED.last_notified_at, pending_review.last_notified_at),
       updated_at = now()
   `;
 }

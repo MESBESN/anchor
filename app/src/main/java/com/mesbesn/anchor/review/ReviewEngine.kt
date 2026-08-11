@@ -156,10 +156,10 @@ class ReviewEngine private constructor(private val context: Context) {
                 context,
                 Schedule.nextAllowedAfter(now, state.lastNotifiedAt) ?: now,
             )
-            // Tell the website the wait is over, so it stops offering a review
-            // that has already been given here.
-            SyncManager.get(context).clearPendingAsync()
-            SyncManager.get(context).syncNowAsync()
+            // Pushes the rating and only then frees the slot on the website,
+            // so the server can never see a cleared queue with no rating to
+            // explain it and release the next review early.
+            SyncManager.get(context).ratedAsync()
 
             if (retiring) updated else null
         }

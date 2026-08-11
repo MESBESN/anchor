@@ -35,8 +35,13 @@ queue simply waits where you left it.
 ## The review itself
 
 The notification deliberately does **not** show the quote. It tells you only
-when the lesson was written. You open it, sit with the date, try to bring the
-lesson back from memory, and only then tap *I'm ready* to reveal it.
+when the lesson was written — a quote sitting on a lock screen would spend the
+recall before you ever opened the app.
+
+Inside, the quote is the cue and the lesson is what you are retrieving. You
+read the quote, try to bring the lesson back from memory, and only then tap
+*I'm ready* to reveal it. Hiding both would leave nothing to remember *from*,
+which tests nothing.
 
 Then one tap: **1** it still hits hard, **2** settling, **3** part of me. Those
 numbers accumulate, and the dashboard ranks every lesson by its average, so the
@@ -80,10 +85,19 @@ what it meant at the time.
 
 A habit is never deleted. Stopping one archives it, and its history stays.
 
+## Scanning handwriting
+
 On the add screen, **Scan handwriting** runs on-device OCR (ML Kit's bundled
-model, no network call) over a photo and lets you drop the extracted text into
-either field. It reads clear print well; true cursive is a known weak spot with
-no good free on-device alternative.
+model, no network call) over a photo. A page written with `QUOTE:`, `AUTHOR:`,
+`LESSON:`, `HAPPENED:` and `FELT:` labels is split into the fields it names, in
+any order, with the labels matched by edit distance so a misread `QU0TE:` still
+binds. Text under no label is offered as leftovers rather than dropped, and a
+page with no labels at all behaves as it always did. Filling appends rather
+than overwrites, so a second page cannot erase the first, and nothing is saved
+before you have seen the split — entries cannot be edited afterwards.
+
+It reads clear print well; true cursive is a known weak spot with no good free
+on-device alternative.
 
 ## Accounts and the website
 
@@ -106,10 +120,20 @@ Every table on both sides is append-only, deduped by client id, and removes
 things with a tombstone rather than a delete. Nothing is ever rewritten, so
 there is no conflict to resolve — only records one side has not seen yet.
 
-- **The phone is the only scheduler.** The website can rate the lesson that is
-  waiting, but it never works out what comes next: it records the rating, the
-  phone pulls it and folds it into the queue using the same code that handles a
-  local one. Two implementations of the ladder would be two things to drift.
+- **Both surfaces can schedule, from the same rules.** The phone decides while
+  it is awake and announces what it is holding; the website works the queue out
+  for itself when the phone has said nothing, so a reminder does not depend on
+  one device being switched on. That is a second implementation of the ladder,
+  which is a real cost — they are kept honest by storing no schedule state
+  anywhere, deriving everything from the same append-only log, and by
+  `npm run check-schedule`, which asserts the TypeScript ladder against the
+  exact numbers in `ScheduleTest.kt`. A phone announcement always wins, since
+  it may hold ratings that have not synced yet.
+- **Spacing runs on two clocks.** An hour since the last rating *and* an hour
+  since the last reminder was delivered. Gating on ratings alone makes the
+  spacing a side effect of how fast the queue turns over rather than a property
+  of the notifications, so anything that frees the pending slot lets the next
+  one out at once and two arrive back to back.
 - **First-write-wins on an appearance.** `(entry, appearance)` is unique, so if
   a rating is given in both places the first one stands and the second is
   dropped rather than counted twice — counting twice would shift every later
@@ -130,12 +154,18 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
 ./gradlew :app:assembleRelease
 ```
 
-The APK lands in `app/build/outputs/apk/release/`. It is signed with the debug
-key, which is fine for sideloading onto your own device and not fine for
-anything else.
+The build is split by processor type, so the output is one APK per
+architecture rather than a single universal one — the bundled OCR model carries
+native code for four of them, and shipping only the one a device can use takes
+the install from 43 MB to 14 MB. `app/build/outputs/apk/release/` will hold
+`app-arm64-v8a-release.apk` (every recent phone, and an emulator on an Apple
+Silicon Mac) and `app-x86_64-release.apk` (an emulator on an Intel machine).
+
+They are signed with the debug key, which is fine for sideloading onto your own
+device and not fine for anything else.
 
 To put it on a phone: enable Developer Options and USB debugging, plug it in,
-and `adb install -r app-release.apk`. Or copy the APK across and open it.
+and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open it.
 
 ### Two things to grant
 

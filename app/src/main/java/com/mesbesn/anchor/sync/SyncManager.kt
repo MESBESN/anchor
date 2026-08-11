@@ -87,9 +87,21 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
-    /** Fired after a local rating, so the website stops offering one already given. */
-    fun clearPendingAsync() {
+    /**
+     * Fired after a local rating: pushes the rating, then tells the website the
+     * wait is over.
+     *
+     * The order matters and used to be left to chance. These were two separate
+     * coroutines, so the clear could land first — leaving the server with no
+     * pending entry and no record of the rating that had just cleared it, a
+     * state it reads as "nothing waiting, nothing rated recently" and answers
+     * by promoting the next review immediately. Pushing first means the rating
+     * is always on record before the slot is freed.
+     */
+    fun ratedAsync() {
         scope.launch {
+            val outcome = syncNow()
+            if (outcome is SyncOutcome.Failed) Log.w(TAG, "sync failed: ${outcome.reason}")
             runCatching {
                 val auth = authSettings.snapshot()
                 if (auth.isUsable) {
