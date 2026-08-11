@@ -3,6 +3,8 @@
 // later matched on the phone) without signing in and without touching a real
 // journal entry.
 
+import { ThemeSetting } from "@/components/ThemeSetting";
+
 export const metadata = { title: "Anchor — Styleguide", robots: { index: false } };
 
 // Hexes are omitted deliberately: the swatch shows the live token, which is
@@ -34,8 +36,12 @@ export default function StyleguidePage() {
         <p className="text-section-heading">Design system</p>
         <h1 className="text-page-title">Anchor, in its new colours</h1>
         <p className="text-description">
-          White paper, brown ink, azure to point and yellow to highlight.
+          Azure to point, yellow to highlight — on paper in light, on dark brown at
+          night. Switch below and everything on this page follows.
         </p>
+        <div className="settings-section-body" style={{ marginTop: "var(--space-2)" }}>
+          <ThemeSetting />
+        </div>
       </header>
 
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>

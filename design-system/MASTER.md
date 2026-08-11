@@ -24,8 +24,10 @@ Design consequences, in priority order:
 3. **The accents are surfaces, not marks.** Yellow highlights a passage; azure points at
    a state. Neither is ever ink (see §2).
 4. **Calm over urgency.** No streak-shaming, no red badges. Status colors are muted.
-5. **Light-only.** `color-scheme: light`, no dark palette, no theme toggle. The palette is
-   tuned as a single light ramp; adding dark mode is a product decision, not a CSS one.
+5. **Two themes, one palette.** Light is the default and the design's home register.
+   Dark is a genuine second ramp (§2c), not an inversion — same brand colours, same
+   rules about what may carry text. Settings → Appearance offers System / Light / Dark,
+   defaulting to System.
 
 Style label: *warm editorial* — a printed page, brown ink, a highlighter over what matters.
 
@@ -118,6 +120,63 @@ Status colour never carries meaning alone; always pair with text or an icon.
 Inline class marking a passage inside the user's own words. Uses
 `box-decoration-break: clone` so it wraps across line breaks like a real highlighter
 instead of painting one long box.
+
+---
+
+## 2c. Dark theme
+
+Lives in one block, `:root[data-theme="dark"]`. Same token names — components need no
+dark-specific CSS, and a component that reads correctly in light reads correctly in dark
+by construction.
+
+| Role | Light | Dark |
+|---|---|---|
+| Canvas | `#ffffff` | `#16100d` |
+| Sidebar | `#fefaea` | `#120d0a` |
+| Surface | `#fefaea` | `#1e1713` |
+| Surface elevated | `#fdf6dd` | `#291f19` |
+| Surface hover | `#fbf1cf` | `#33271f` |
+| Text primary | `#472f26` | `#f2e7d8` |
+| Text secondary | `#6f4e41` | `#cbb9a6` |
+| Text muted | `#8a6555` | `#a4907e` |
+| Text inverse | `#ffffff` | `#2a1d15` |
+| Border subtle / default / strong | `#f5ead2` / `#e8dcc2` / `#d3bfa2` | `#241c17` / `#362a22` / `#4d3d32` |
+| Ink (strong fill) | `#472f26` | `#fef0b6` |
+| Accent (shape) | `#bbd3e0` | `#bbd3e0` |
+| Accent ink (text) | `#3d6f8e` | `#9cc3da` |
+| On accent | `#472f26` | `#472f26` |
+| Highlight | `#fef0b6` | `#e9d79a` |
+| Success / Warning / Error / Info | `#3f6b2c` / `#8a5a0f` / `#a33a29` / `#3d6f8e` | `#8fbf72` / `#e2b268` / `#e08a72` / `#9cc3da` |
+
+Three decisions worth keeping:
+
+1. **Not an inversion.** The canvas is a dark *brown*, not neutral black, because the
+   palette is warm at both ends. A neutral dark would make the yellow read as a
+   warning colour rather than a highlighter.
+2. **The accent does not move.** `#bbd3e0` stays pale in dark, so every rule about it
+   still holds — it is a shape, and glyphs on it stay dark (`#472f26` on it is 7.93:1
+   in both themes). Only `--color-accent-ink` lightens, because only it carries text.
+3. **Ink flips to the yellow.** On a dark canvas the brown disappears, and yellow is the
+   only brand value bright enough to carry a primary button without inventing a hue.
+   The highlight dims to `#e9d79a`: pure `#fef0b6` measures 16.5:1 against the dark
+   canvas and glares.
+
+Worst text pair in dark: **4.73:1** (muted on hover surface). Clears AA everywhere.
+
+### Theme selection
+
+`lib/theme.ts` owns it. The preference is `system | light | dark`, stored in
+`localStorage` under `anchor-theme`, defaulting to `system`.
+
+The **resolved** theme is always written to `data-theme` on `<html>` — including when
+the preference is "system". That is why there is no `prefers-color-scheme` media query
+duplicating the dark block: one source of values, no drift.
+
+`THEME_INIT_SCRIPT` runs inline in `<head>` before first paint. Without it the page
+renders light and repaints dark, which is worse than having no dark mode. It is
+deliberately dependency-free and duplicates a few lines of logic rather than waiting for
+hydration. When the preference is "system", `ThemeSetting` also listens for OS changes
+so the app follows the device live, not only at load.
 
 ---
 
@@ -243,7 +302,10 @@ Rules:
 
 ## 8. Anti-patterns for Anchor specifically
 
-- Tinting the canvas. It is white.
+- Tinting the canvas. It is white in light and dark brown in dark; warmth comes from
+  the surfaces above it.
+- Hardcoding a colour that only works in one theme, or adding `prefers-color-scheme`
+  rules to a component. Components read tokens; the theme block moves the values.
 - `#bbd3e0` or `#fef0b6` as text or as a button label. They are washes, not ink.
 - The yellow anywhere except behind the user's own words, or as a surface tint.
 - A fourth hue, or the accents used decoratively without meaning.
@@ -269,4 +331,6 @@ Rules:
 - [ ] Verified at 375px, the 900px boundary, and 1440px; no horizontal scroll
 - [ ] Inputs ≥16px (no iOS zoom)
 - [ ] Nothing hidden behind the sticky topbar or a safe area
+- [ ] Checked in **both themes** — `/styleguide` has the switcher at the top
+- [ ] No flash of the wrong theme on reload with a stored preference
 - [ ] `/styleguide` still renders correctly after token changes
