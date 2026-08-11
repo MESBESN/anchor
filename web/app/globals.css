@@ -3,44 +3,58 @@
 /* ---------------------------------------------------------------------- */
 
 :root {
-  /* Canvas & surfaces */
-  --color-canvas: #131211;
-  --color-sidebar: #0f0e0d;
-  --color-surface: #1b1917;
-  --color-surface-elevated: #242220;
-  --color-surface-hover: #211f1c;
+  /* Canvas & surfaces.
+     White canvas by design — the page is paper. Warmth comes from the cream
+     tint on raised surfaces, never from the background itself. */
+  --color-canvas: #ffffff;
+  --color-sidebar: #fbf9f7;
+  --color-surface: #fbf9f7;
+  --color-surface-elevated: #f7f2ec;
+  --color-surface-hover: #f5eee6;
 
-  /* Text */
-  --color-text-primary: #ece5d8;
-  --color-text-secondary: #b3a99b;
-  --color-text-muted: #7d766c;
-  --color-text-inverse: #17140f;
+  /* Text — all tints of the deep navy, so type never reads as flat grey */
+  --color-text-primary: #213745;
+  --color-text-secondary: #4f6675;
+  --color-text-muted: #556c7b;
+  --color-text-inverse: #ffffff;
 
-  /* Borders */
-  --color-border-subtle: #232120;
-  --color-border-default: #34302c;
-  --color-border-strong: #4a443c;
+  /* Borders (decorative separation only, never information) */
+  --color-border-subtle: #f2eae1;
+  --color-border-default: #e5d8ca;
+  --color-border-strong: #cbb8a6;
 
-  /* Accent (restrained warm amber) */
-  --color-accent: #c99a52;
-  --color-accent-hover: #d9ab63;
-  --color-accent-muted: rgba(201, 154, 82, 0.14);
-  --color-accent-border: rgba(201, 154, 82, 0.4);
-  --color-on-accent: #17140f;
+  /* Ink — the deep navy carries weight: primary buttons, headings, nav */
+  --color-ink: #213745;
+  --color-ink-hover: #2c4759;
+
+  /* Accent (pink).
+     #ff5b8e is 2.94:1 on white — it can never carry text or be a button
+     label. It is a *shape* colour: rails, bars, dots, underlines, fills.
+     Pink that must be READ uses --color-accent-ink (5.28:1). */
+  --color-accent: #ff5b8e;
+  --color-accent-hover: #f5427c;
+  --color-accent-ink: #c62f61;
+  --color-accent-muted: rgba(255, 91, 142, 0.12);
+  --color-accent-border: rgba(255, 91, 142, 0.45);
+  --color-on-accent: #ffffff;
+
+  /* Cream — the third brand colour, for quiet emphasis blocks */
+  --color-cream: #ead9c9;
+  --color-cream-tint: #f7f2ec;
 
   /* Secondary action */
-  --color-secondary: var(--color-surface-elevated);
-  --color-secondary-hover: #2b2825;
+  --color-secondary: var(--color-canvas);
+  --color-secondary-hover: var(--color-surface-hover);
 
-  /* Status */
-  --color-success: #7fa66d;
-  --color-warning: #cf9a4c;
-  --color-error: #c17358;
-  --color-info: #8a97a8;
+  /* Status (all >= 4.5:1 on every surface) */
+  --color-success: #1f7a4d;
+  --color-warning: #8a5a0f;
+  --color-error: #c0362c;
+  --color-info: #35617d;
 
   /* Focus & selection */
-  --color-focus-ring: var(--color-accent);
-  --color-selection: rgba(201, 154, 82, 0.28);
+  --color-focus-ring: var(--color-accent-ink);
+  --color-selection: rgba(255, 91, 142, 0.22);
 
   /* Spacing scale */
   --space-1: 4px;
@@ -63,14 +77,19 @@
   --content-max-width: 720px;
   --topbar-height: 56px;
 
-  /* Typography */
+  /* Typography.
+     Fraunces (soft, warm serif) for the user's own words; Figtree (humanist
+     sans) for the app's chrome. Both self-hosted through next/font, so there
+     is no external request and no layout shift. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+    var(--font-figtree), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-serif:
-    ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    var(--font-fraunces), ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype",
+    "Times New Roman", serif;
 
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-elevated: 0 16px 40px rgba(33, 55, 69, 0.14);
+  --shadow-card: 0 1px 2px rgba(33, 55, 69, 0.05);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -82,7 +101,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -159,14 +178,17 @@ p {
 
 .text-brand {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: 21px;
+  font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--color-text-primary);
 }
 
+/* Page titles moved to the serif: on a white page the warm serif is what
+   carries the brand, and 26px is large enough to show its character. */
 .text-page-title {
-  font-family: var(--font-sans);
-  font-size: 26px;
+  font-family: var(--font-serif);
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-text-primary);
@@ -178,7 +200,7 @@ p {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: var(--color-accent-ink);
 }
 
 .text-description {
@@ -224,20 +246,22 @@ p {
 input,
 textarea {
   width: 100%;
-  background: var(--color-surface);
+  background: var(--color-canvas);
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
   padding: 12px 14px;
-  font-size: 15px;
+  /* 16px, not 15px: anything smaller makes iOS Safari zoom on focus. */
+  font-size: 16px;
   font-family: inherit;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 input:focus,
 textarea:focus {
   outline: none;
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-muted);
 }
 
 input::placeholder,
@@ -305,13 +329,29 @@ label {
   width: 100%;
 }
 
+/* Primary is ink, not pink: white on #ff5b8e is 2.94:1 and unreadable.
+   Pink stays the accent that points at things, ink does the pressing. */
 .btn-primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-ink);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-accent-hover);
+  background: var(--color-ink-hover);
+}
+
+/* Pink-outlined secondary: the accent gets to speak on a button without ever
+   carrying the label. Ink text, pink border, pink-tinted fill on hover. */
+.btn-accent-outline {
+  background: transparent;
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent-border);
+}
+
+.btn-accent-outline:hover:not(:disabled) {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent);
 }
 
 .btn-secondary {
@@ -483,7 +523,7 @@ label {
   border-radius: var(--radius-sm);
   background: var(--color-accent-muted);
   border: 1px solid var(--color-accent-border);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -547,7 +587,7 @@ label {
 
 .nav-item.active svg {
   opacity: 1;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .nav-item.active::before {
@@ -594,7 +634,7 @@ label {
 .drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(33, 55, 69, 0.4);
   z-index: 30;
   animation: fade-in 0.15s ease;
 }
@@ -922,7 +962,7 @@ label {
   background: linear-gradient(
     100deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.035) 50%,
+    rgba(255, 255, 255, 0.7) 50%,
     transparent 70%
   );
   animation: shimmer 1.6s ease-in-out infinite;
@@ -1048,7 +1088,7 @@ label {
 .stat-value {
   font-family: var(--font-serif);
   font-size: 26px;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
 .stat-label {
@@ -1192,7 +1232,7 @@ label {
 }
 
 .review-rating-number {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 18px;
   font-weight: 600;
 }
@@ -1232,9 +1272,12 @@ label {
   border-color: var(--color-accent-border);
 }
 
+/* Ink checkmark on the pink fill: a white tick would be 2.94:1 against it,
+   under the 3:1 floor for a glyph that is the only signal of "done". */
 .habit-check-done {
   background: var(--color-accent);
   border-color: var(--color-accent);
+  color: var(--color-ink);
 }
 
 .habit-check:disabled {
@@ -1308,7 +1351,7 @@ label {
 }
 
 .bump-option-version {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 12px;
 }
 
@@ -1332,7 +1375,7 @@ label {
 
 .version-tag {
   flex: none;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-size: 12px;
   font-weight: 600;
   padding-top: 2px;
@@ -1348,13 +1391,13 @@ label {
 /* The 1 to 3 journey across appearances. An average alone cannot tell a
    lesson stuck at 1 from one that climbed there from 1. */
 .trajectory {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   margin: var(--space-2) 0;
 }
 
 .habit-time {
   display: inline-block;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-variant-numeric: tabular-nums;
   margin-right: var(--space-2);
 }
