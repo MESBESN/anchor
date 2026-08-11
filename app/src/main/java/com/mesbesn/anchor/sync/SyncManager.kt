@@ -63,14 +63,25 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
-    /** Fired when the queue promotes an entry, so the website can offer the same review. */
-    fun notifyDueAsync(writtenOn: String, entrySyncId: String?, appearanceIndex: Int) {
+    /**
+     * Fired when the queue promotes an entry, so the website can offer the same
+     * review. [notify] is false when merely restating what is already pending —
+     * an entry promoted before this feature existed, or on any later app open —
+     * because the reminder should arrive once, when the lesson comes up, not
+     * every time the app is opened.
+     */
+    fun notifyDueAsync(
+        writtenOn: String,
+        entrySyncId: String?,
+        appearanceIndex: Int,
+        notify: Boolean = true,
+    ) {
         scope.launch {
             runCatching {
                 val auth = authSettings.snapshot()
                 if (auth.isUsable) {
                     SyncApi(auth.serverUrl, auth.token)
-                        .notifyDue(writtenOn, entrySyncId, appearanceIndex)
+                        .notifyDue(writtenOn, entrySyncId, appearanceIndex, notify)
                 }
             }.onFailure { Log.w(TAG, "notifyDue failed", it) }
         }

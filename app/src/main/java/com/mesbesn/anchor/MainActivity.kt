@@ -20,6 +20,7 @@ import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.auth.LoginScreen
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
 import com.mesbesn.anchor.ui.AnchorViewModel
 import com.mesbesn.anchor.ui.Routes
@@ -75,8 +76,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // In case an alarm was missed while the app was away.
-        lifecycleScope.launch { ReviewEngine.get(applicationContext).advance() }
+        // In case an alarm was missed while the app was away — and to pull
+        // down anything written elsewhere. Opening the app is the moment you
+        // expect it to be current, and nothing else was asking for a sync
+        // here: it only ran when this device itself wrote something, so an
+        // entry added on the website sat there until you happened to rate.
+        lifecycleScope.launch {
+            ReviewEngine.get(applicationContext).advance()
+            ReviewEngine.get(applicationContext).announcePending()
+        }
+        SyncManager.get(applicationContext).syncNowAsync()
     }
 
     private fun destinationFrom(intent: Intent?): String? =

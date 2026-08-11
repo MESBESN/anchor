@@ -336,6 +336,24 @@ class ReviewEngine private constructor(private val context: Context) {
     // ---- the queue -----------------------------------------------------
 
     /**
+     * Restates what is already waiting, so the website can offer the same
+     * review. Announcements are made at the moment of promotion, which leaves
+     * an entry promoted before that existed — or while offline — invisible to
+     * every other surface. Sends no notification: the reminder belongs to the
+     * moment the lesson came up, not to every app launch.
+     */
+    suspend fun announcePending() {
+        val state = state()
+        val pending = state.pendingEntryId?.let { dao.entry(it) } ?: return
+        SyncManager.get(context).notifyDueAsync(
+            writtenOn = Notifier.writtenOnLabel(pending),
+            entrySyncId = pending.syncId,
+            appearanceIndex = pending.appearances + 1,
+            notify = false,
+        )
+    }
+
+    /**
      * Promotes the next entry to pending, if the queue is free, the hour has
      * elapsed, and something is actually due. Safe to call at any time.
      */
