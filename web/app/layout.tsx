@@ -1,5 +1,22 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Figtree } from "next/font/google";
 import "./globals.css";
+
+// Fraunces carries the user's own words and the page titles: a soft, warm
+// serif with enough character to be the brand. Figtree is the app's own
+// voice — humanist, quiet, never competing with the writing.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-fraunces",
+  axes: ["SOFT", "WONK"],
+});
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-figtree",
+});
 
 export const metadata: Metadata = {
   title: "Anchor",
@@ -15,15 +32,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121110",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${fraunces.variable} ${figtree.variable}`}>
       <body>{children}</body>
     </html>
   );
