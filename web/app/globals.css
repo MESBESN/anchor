@@ -67,9 +67,13 @@
   --space-16: 64px;
 
   /* Radius scale */
+  /* Cards are the sharpest surface in the system. 18px read as soft and
+     app-like; 6px reads as a printed card, which is the register the serif
+     and the paper-white canvas are already in. Controls stay softer than
+     the cards they sit on, so the hierarchy still reads. */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-lg: 6px;
   --radius-full: 999px;
 
   /* Layout */

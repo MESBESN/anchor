@@ -176,7 +176,11 @@ Standing rules:
 - One breakpoint only.
 
 Spacing scale (4px base): `4 / 8 / 12 / 16 / 24 / 32 / 48 / 64`.
-Radius: `8` controls, `12` medium, `18` cards, `--radius-full` pills/avatars.
+Radius: `8` controls, `12` medium, **`6` cards**, `--radius-full` pills/avatars.
+
+Note the inversion: cards are *sharper* than the controls inside them. 18px cards read
+soft and app-like; 6px reads as a printed card, which is the register the serif and the
+paper-white canvas already set. Controls stay rounder so the hierarchy still reads.
 
 **Elevation:** separation comes from border and surface step. Two shadow tokens exist and
 are deliberately tiny: `--shadow-card` (`0 1px 2px rgba(33,55,69,.05)`, buttons only) and

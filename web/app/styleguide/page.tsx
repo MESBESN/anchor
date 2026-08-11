@@ -5,8 +5,8 @@
 
 export const metadata = { title: "Anchor — Styleguide", robots: { index: false } };
 
-// Hexes are omitted deliberately: the swatch shows the live token, and the
-// token means something different under each palette.
+// Hexes are omitted deliberately: the swatch shows the live token, which is
+// the thing that has to stay correct.
 const swatches = [
   ["Canvas", "var(--color-canvas)"],
   ["Surface", "var(--color-surface)"],
@@ -143,7 +143,7 @@ export default function StyleguidePage() {
         <div className="field">
           <label htmlFor="sg-input">Lesson</label>
           <input id="sg-input" placeholder="What did today teach you?" />
-          <p className="field-hint">Focus the field to see the pink ring.</p>
+          <p className="field-hint">Focus the field to see the azure ring.</p>
         </div>
         <div className="field">
           <label htmlFor="sg-error">With an error</label>
