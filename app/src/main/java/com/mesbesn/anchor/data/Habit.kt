@@ -36,6 +36,15 @@ data class Habit(
 
     @ColumnInfo(defaultValue = "NULL") val archivedAt: Long? = null,
 
+    /**
+     * Where you dragged it. The one deliberately mutable field in the whole
+     * system, settled by last-write-wins rather than appended like everything
+     * else — an arrangement is not a promise, and minting a version every time
+     * a row moves would bury the edits that matter.
+     */
+    @ColumnInfo(defaultValue = "NULL") val position: Int? = null,
+    @ColumnInfo(defaultValue = "NULL") val positionUpdatedAt: Long? = null,
+
     /** See [Entry.remote]: arrived from the website, so it is already there. */
     @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
 )

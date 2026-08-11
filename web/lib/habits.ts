@@ -42,6 +42,7 @@ export type HabitView = {
   clientId: string;
   entryClientId: string | null;
   archived: boolean;
+  position: number | null;
   createdAt: string;
   version: string;
   title: string;
@@ -83,6 +84,7 @@ export function buildHabitViews(params: {
       clientId: habit.client_id,
       entryClientId: habit.entry_client_id,
       archived: habit.archived_at !== null,
+      position: habit.position,
       createdAt: toIsoString(habit.created_at),
       version: current ? formatVersion(current) : formatVersion(INITIAL_VERSION),
       title: current?.title ?? "",
@@ -151,11 +153,15 @@ export function isValidTime(value: unknown): value is string {
 }
 
 /**
- * Timed habits first, in clock order, then the untimed ones. A list that put
- * "before bed" above "on waking" would be a list you have to re-sort in your
- * head every morning.
+ * An order you set by hand beats anything worked out for you — you dragged it
+ * there on purpose. Failing that, timed habits come first in clock order, since
+ * a list that put "before bed" above "on waking" is one you would re-sort in
+ * your head every morning. Untimed habits fall back to when they were written.
  */
 export function byTimeThenCreated(a: HabitView, b: HabitView): number {
+  if (a.position !== null && b.position !== null) return a.position - b.position;
+  if (a.position !== null) return -1;
+  if (b.position !== null) return 1;
   if (a.atTime && b.atTime) return a.atTime.localeCompare(b.atTime);
   if (a.atTime) return -1;
   if (b.atTime) return 1;

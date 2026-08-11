@@ -9,7 +9,7 @@ import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { SearchField } from "./SearchField";
 import { SegmentedControl } from "./SegmentedControl";
-import { CheckIcon } from "./icons";
+import { CheckIcon, GripIcon } from "./icons";
 
 type Filter = "active" | "stopped";
 
@@ -34,6 +34,8 @@ export function HabitsBrowser({
   const [filter, setFilter] = useState<Filter>("active");
   const [busy, setBusy] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => setToday(localDateString()), []);
@@ -61,12 +63,66 @@ export function HabitsBrowser({
 
   const filtered = useMemo(() => {
     const byStatus = habits.filter((h) => (filter === "stopped" ? h.archived : !h.archived));
+    // While a drag is in flight the local order wins, so rows follow the
+    // pointer instead of snapping back until the server catches up.
+    const arranged = order
+      ? [...byStatus].sort((a, b) => order.indexOf(a.clientId) - order.indexOf(b.clientId))
+      : byStatus;
     const q = query.trim().toLowerCase();
-    if (!q) return byStatus;
-    return byStatus.filter(
+    if (!q) return arranged;
+    return arranged.filter(
       (h) => h.title.toLowerCase().includes(q) || (h.note ?? "").toLowerCase().includes(q),
     );
-  }, [habits, filter, query]);
+  }, [habits, filter, query, order]);
+
+  // Reordering only makes sense on the full, unfiltered list: dragging row 2
+  // above row 5 of a search result says nothing about where they sit overall.
+  const reorderable = filter === "active" && query.trim() === "";
+
+  async function persistOrder(ids: string[]) {
+    try {
+      await fetch("/api/habits/order", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientIds: ids }),
+      });
+      router.refresh();
+    } catch {
+      // Drop the local arrangement and let the server's stand, rather than
+      // showing an order that was never saved.
+      setOrder(null);
+    }
+  }
+
+  /**
+   * Rearranges locally only. dragover fires continuously while the pointer
+   * moves, so saving here would mean a request per pixel — the order is
+   * written once, when the drag ends.
+   */
+  function moveTo(clientId: string, targetId: string) {
+    if (clientId === targetId) return;
+    setOrder((current) => {
+      const ids = current ?? filtered.map((h) => h.clientId);
+      const from = ids.indexOf(clientId);
+      const to = ids.indexOf(targetId);
+      if (from < 0 || to < 0) return ids;
+      const next = [...ids];
+      next.splice(to, 0, next.splice(from, 1)[0]);
+      return next;
+    });
+  }
+
+  /** Keyboard equivalent, so the order is not reachable only by dragging. */
+  function nudge(clientId: string, direction: -1 | 1) {
+    const current = filtered.map((h) => h.clientId);
+    const from = current.indexOf(clientId);
+    const to = from + direction;
+    if (from < 0 || to < 0 || to >= current.length) return;
+    const next = [...current];
+    [next[from], next[to]] = [next[to], next[from]];
+    setOrder(next);
+    void persistOrder(next);
+  }
 
   async function toggle(habit: HabitView) {
     if (!today) return;
@@ -139,7 +195,30 @@ export function HabitsBrowser({
             const done = doneToday.has(habit.clientId);
             const streak = today ? streakLength(completionDates[habit.clientId] ?? [], today) : 0;
             return (
-              <div key={habit.clientId} className="habit-row">
+              <div
+                key={habit.clientId}
+                className={`habit-row${dragging === habit.clientId ? " habit-row-dragging" : ""}`}
+                draggable={reorderable}
+                onDragStart={() => setDragging(habit.clientId)}
+                onDragEnd={() => {
+                  setDragging(null);
+                  if (order) void persistOrder(order);
+                }}
+                onDragOver={(e) => {
+                  if (!reorderable || !dragging) return;
+                  e.preventDefault();
+                  if (dragging !== habit.clientId) moveTo(dragging, habit.clientId);
+                }}
+              >
+                {reorderable && (
+                  <span
+                    className="habit-grip"
+                    aria-hidden="true"
+                    title="Drag to reorder"
+                  >
+                    <GripIcon size={14} />
+                  </span>
+                )}
                 <button
                   type="button"
                   className={`habit-check${done ? " habit-check-done" : ""}`}
@@ -163,6 +242,27 @@ export function HabitsBrowser({
                     {habit.entryClientId && <> · from a lesson</>}
                   </span>
                 </Link>
+
+                {reorderable && (
+                  <span className="habit-move">
+                    <button
+                      type="button"
+                      className="habit-move-btn"
+                      aria-label={`Move ${habit.title} up`}
+                      onClick={() => nudge(habit.clientId, -1)}
+                    >
+                      &uarr;
+                    </button>
+                    <button
+                      type="button"
+                      className="habit-move-btn"
+                      aria-label={`Move ${habit.title} down`}
+                      onClick={() => nudge(habit.clientId, 1)}
+                    >
+                      &darr;
+                    </button>
+                  </span>
+                )}
               </div>
             );
           })}

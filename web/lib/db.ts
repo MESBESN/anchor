@@ -264,6 +264,8 @@ export type HabitRow = {
   client_id: string;
   entry_client_id: string | null;
   archived_at: string | null;
+  position: number | null;
+  position_updated_at: string | null;
   created_at: string;
 };
 
@@ -376,6 +378,39 @@ export async function listHabitVersions(userId: number): Promise<HabitVersionRow
     ORDER BY habit_client_id, major, minor, patch
   `;
   return rows as HabitVersionRow[];
+}
+
+/**
+ * Writes the dragged order. Positions are rewritten wholesale rather than
+ * nudged, so there are no gaps to run out of and no clever fractional indexes
+ * to go wrong — a habit list is short enough that rewriting it is free.
+ */
+export async function setHabitPositions(userId: number, clientIds: string[]): Promise<void> {
+  const now = new Date().toISOString();
+  for (let i = 0; i < clientIds.length; i++) {
+    await sql`
+      UPDATE habits SET position = ${i}, position_updated_at = ${now}
+      WHERE user_id = ${userId} AND client_id = ${clientIds[i]}
+    `;
+  }
+}
+
+/**
+ * Last-write-wins on the arrangement, decided by when the drag happened rather
+ * than by which device synced last — otherwise an old order coming up from a
+ * phone that had been offline would undo a reorder made since.
+ */
+export async function setHabitPositionIfNewer(params: {
+  userId: number;
+  clientId: string;
+  position: number;
+  updatedAt: string;
+}): Promise<void> {
+  await sql`
+    UPDATE habits SET position = ${params.position}, position_updated_at = ${params.updatedAt}
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+      AND (position_updated_at IS NULL OR position_updated_at < ${params.updatedAt})
+  `;
 }
 
 export async function habitExists(userId: number, clientId: string): Promise<boolean> {

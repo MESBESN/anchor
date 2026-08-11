@@ -155,6 +155,7 @@ fun AnchorApp(
                     contentPadding = padding,
                     onToggle = { syncId, done -> viewModel.toggleHabit(syncId, done) },
                     onOpen = { nav.navigate(Routes.habitDetail(it)) },
+                    onReorder = { viewModel.reorderHabits(it) },
                 )
             }
             composable(Routes.ADD_HABIT) {

@@ -38,7 +38,7 @@ export default async function ReviewPage() {
     <>
       <PageHeader
         title="Review"
-        description="One lesson at a time. Sit with the date before you open it."
+        description="One lesson at a time. Read the quote, and see if the lesson comes back before you look."
       />
 
       {!entry ? (

@@ -31,6 +31,7 @@ data class HabitView(
     val versionSyncId: String?,
     val entrySyncId: String?,
     val archived: Boolean,
+    val position: Int?,
     val doneToday: Boolean,
     val history: List<HabitVersion>,
     val streak: Int,
@@ -80,16 +81,19 @@ class HabitRepository private constructor(private val context: Context) {
                     versionSyncId = current?.syncId,
                     entrySyncId = habit.entrySyncId,
                     archived = habit.archivedAt != null,
+                    position = habit.position,
                     doneToday = habit.syncId in doneIds,
                     history = history,
                     streak = streakLength(datesByHabit[habit.syncId].orEmpty().toSet(), today),
                 )
             }
-                // Timed habits first, in clock order, then the untimed ones. A
-                // list that put "before bed" above "on waking" is one you would
-                // have to re-sort in your head every morning.
+                // An order set by hand beats anything worked out for you — you
+                // dragged it there on purpose. Failing that, timed habits come
+                // first in clock order, since a list putting "before bed" above
+                // "on waking" is one you would re-sort in your head each morning.
                 .sortedWith(
-                    compareBy(nullsLast()) { it.atTime },
+                    compareBy<HabitView, Int?>(nullsLast()) { it.position }
+                        .thenBy(nullsLast()) { it.atTime },
                 )
         }
 
@@ -154,6 +158,16 @@ class HabitRepository private constructor(private val context: Context) {
                 createdAt = System.currentTimeMillis(),
             ),
         )
+        SyncManager.get(context).syncNowAsync()
+    }
+
+    /** Saves the order habits were dragged into. Rewritten wholesale — the list is short. */
+    suspend fun reorder(orderedSyncIds: List<String>) {
+        val now = System.currentTimeMillis()
+        orderedSyncIds.forEachIndexed { index, syncId ->
+            val habit = dao.habitBySyncId(syncId) ?: return@forEachIndexed
+            dao.update(habit.copy(position = index, positionUpdatedAt = now))
+        }
         SyncManager.get(context).syncNowAsync()
     }
 

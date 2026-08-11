@@ -282,6 +282,8 @@ class SyncManager private constructor(private val context: Context) {
             val obj = habits.getJSONObject(i)
             val syncId = obj.stringOrNull("client_id") ?: continue
             val archivedAt = obj.stringOrNull("archived_at")?.let { parseInstant(it) }
+            val position = if (obj.isNull("position")) null else obj.optInt("position")
+            val positionUpdatedAt = obj.stringOrNull("position_updated_at")?.let { parseInstant(it) }
             val existing = dao.habitBySyncId(syncId)
             if (existing == null) {
                 dao.insert(
@@ -290,11 +292,28 @@ class SyncManager private constructor(private val context: Context) {
                         entrySyncId = obj.stringOrNull("entry_client_id"),
                         createdAt = parseInstant(obj.optString("created_at")),
                         archivedAt = archivedAt,
+                        position = position,
+                        positionUpdatedAt = positionUpdatedAt,
                         remote = true,
                     ),
                 )
-            } else if (existing.archivedAt != archivedAt) {
-                dao.update(existing.copy(archivedAt = archivedAt))
+            } else {
+                // Position is the one field settled by last-write-wins, so a
+                // local drag that has not been pushed yet is not overwritten by
+                // an older arrangement coming back down.
+                val remoteIsNewer =
+                    positionUpdatedAt != null &&
+                        (existing.positionUpdatedAt == null || positionUpdatedAt > existing.positionUpdatedAt)
+                if (existing.archivedAt != archivedAt || remoteIsNewer) {
+                    dao.update(
+                        existing.copy(
+                            archivedAt = archivedAt,
+                            position = if (remoteIsNewer) position else existing.position,
+                            positionUpdatedAt =
+                                if (remoteIsNewer) positionUpdatedAt else existing.positionUpdatedAt,
+                        ),
+                    )
+                }
             }
         }
 
@@ -397,6 +416,8 @@ class SyncManager private constructor(private val context: Context) {
         put("entryClientId", entrySyncId)
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
         put("archivedAt", archivedAt?.let { Instant.ofEpochMilli(it).toString() })
+        if (position != null) put("position", position)
+        put("positionUpdatedAt", positionUpdatedAt?.let { Instant.ofEpochMilli(it).toString() })
     }
 
     private fun HabitVersion.toJson() = JSONObject().apply {

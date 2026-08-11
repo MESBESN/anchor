@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         HabitVersion::class,
         HabitCompletion::class,
     ],
-    version = 5,
+    version = 6,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -79,6 +79,8 @@ abstract class AnchorDatabase : RoomDatabase() {
                         `entrySyncId` TEXT,
                         `createdAt` INTEGER NOT NULL,
                         `archivedAt` INTEGER DEFAULT NULL,
+                        `position` INTEGER DEFAULT NULL,
+                        `positionUpdatedAt` INTEGER DEFAULT NULL,
                         `remote` INTEGER NOT NULL DEFAULT 0
                     )
                     """.trimIndent(),
@@ -144,6 +146,14 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /** The order habits were dragged into. See [Habit.position]. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "habits", "position", "INTEGER")
+                addColumnIfMissing(db, "habits", "positionUpdatedAt", "INTEGER")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -159,7 +169,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
             }
     }
 }

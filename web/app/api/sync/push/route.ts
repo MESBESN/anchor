@@ -8,6 +8,8 @@ import {
   insertHabitVersion,
   insertReview,
   markEntryRetired,
+  setHabitArchived,
+  setHabitPositionIfNewer,
   upsertHabitCompletion,
 } from "@/lib/db";
 
@@ -79,6 +81,19 @@ export async function POST(request: NextRequest) {
       entryClientId: h.entryClientId ?? null,
       createdAt: h.createdAt,
     });
+    if (typeof h.archivedAt === "string" || h.archivedAt === null) {
+      await setHabitArchived({ userId, clientId: h.clientId, archivedAt: h.archivedAt ?? null });
+    }
+    // Position is the one last-write-wins field, so the newer arrangement
+    // stands rather than whichever device synced most recently.
+    if (typeof h.position === "number") {
+      await setHabitPositionIfNewer({
+        userId,
+        clientId: h.clientId,
+        position: h.position,
+        updatedAt: h.positionUpdatedAt ?? new Date().toISOString(),
+      });
+    }
   }
 
   for (const v of habitVersions) {
@@ -93,6 +108,7 @@ export async function POST(request: NextRequest) {
       patch: v.patch ?? 0,
       title: v.title,
       note: v.note ?? null,
+      atTime: v.atTime ?? null,
       createdAt: v.createdAt,
     });
   }

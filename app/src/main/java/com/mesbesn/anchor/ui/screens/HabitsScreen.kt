@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ fun HabitsScreen(
     contentPadding: PaddingValues,
     onToggle: (String, Boolean) -> Unit,
     onOpen: (String) -> Unit,
+    onReorder: (List<String>) -> Unit = {},
 ) {
     val active = habits.filter { !it.archived }
     val archived = habits.filter { it.archived }
@@ -68,11 +70,24 @@ fun HabitsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        items(active, key = { it.syncId }) { habit ->
+        itemsIndexed(active, key = { _, habit -> habit.syncId }) { index, habit ->
             HabitRow(
                 habit = habit,
                 onToggle = { onToggle(habit.syncId, !habit.doneToday) },
                 onOpen = { onOpen(habit.syncId) },
+                // Arrows rather than dragging: a drag needs a real device under
+                // a thumb to get right, and an order you cannot change at all is
+                // worse than one you change a step at a time.
+                onMoveUp = if (index > 0) {
+                    { onReorder(active.map { it.syncId }.swapped(index, index - 1)) }
+                } else {
+                    null
+                },
+                onMoveDown = if (index < active.lastIndex) {
+                    { onReorder(active.map { it.syncId }.swapped(index, index + 1)) }
+                } else {
+                    null
+                },
             )
         }
 
@@ -100,6 +115,8 @@ private fun HabitRow(
     onToggle: () -> Unit,
     onOpen: () -> Unit,
     dimmed: Boolean = false,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
 ) {
     Row(
         Modifier
@@ -170,8 +187,41 @@ private fun HabitRow(
                 }
             }
         }
+
+        if (onMoveUp != null || onMoveDown != null) {
+            Column {
+                MoveButton("\u2191", onMoveUp)
+                Spacer(Modifier.height(4.dp))
+                MoveButton("\u2193", onMoveDown)
+            }
+        }
     }
 }
+
+@Composable
+private fun MoveButton(glyph: String, onClick: (() -> Unit)?) {
+    Box(
+        Modifier
+            .size(26.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(enabled = onClick != null) { onClick?.invoke() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            glyph,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (onClick != null) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.outline
+            },
+        )
+    }
+}
+
+private fun List<String>.swapped(a: Int, b: Int): List<String> =
+    toMutableList().also { it[a] = this[b]; it[b] = this[a] }
 
 @Composable
 private fun EmptyHabits(contentPadding: PaddingValues) {

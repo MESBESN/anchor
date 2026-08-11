@@ -54,6 +54,10 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         habitRepository.setArchived(habitSyncId, archived)
     }
 
+    fun reorderHabits(orderedSyncIds: List<String>) = viewModelScope.launch {
+        habitRepository.reorder(orderedSyncIds)
+    }
+
     fun toggleHabit(habitSyncId: String, done: Boolean) = viewModelScope.launch {
         habitRepository.setDone(habitSyncId, done)
     }

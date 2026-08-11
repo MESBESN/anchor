@@ -81,6 +81,8 @@ CREATE TABLE IF NOT EXISTS habits (
     client_id TEXT NOT NULL,
     entry_client_id TEXT,
     archived_at TIMESTAMPTZ,
+    position INTEGER,
+    position_updated_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -140,6 +142,15 @@ ALTER TABLE reviews ADD COLUMN IF NOT EXISTS seq BIGSERIAL;
 -- local_date is a date -- 7am means 7am wherever you are standing.
 
 ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS at_time TEXT;
+
+-- The order you drag habits into. This is the one field in the whole system
+-- that is deliberately mutable and settled by last-write-wins, rather than
+-- appended like everything else: an arrangement is not a promise, and minting
+-- a version every time a row is dragged would bury the edits that matter.
+-- position_updated_at is what makes the last write identifiable at all.
+
+ALTER TABLE habits ADD COLUMN IF NOT EXISTS position INTEGER;
+ALTER TABLE habits ADD COLUMN IF NOT EXISTS position_updated_at TIMESTAMPTZ;
 
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retirement_note TEXT;
