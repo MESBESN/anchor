@@ -96,7 +96,7 @@ fun ReviewScreen(
         Spacer(Modifier.height(56.dp))
 
         if (!revealed) {
-            RecallPrompt(onReady = { revealed = true })
+            RecallPrompt(entry = entry, onReady = { revealed = true })
         } else {
             Revealed(entry = entry, onRate = { onRate(entry.id, it) })
         }
@@ -105,35 +105,50 @@ fun ReviewScreen(
     }
 }
 
+/**
+ * The quote is the cue; the lesson is what you are trying to retrieve.
+ *
+ * Hiding both showed you a date and asked you to remember something with
+ * nothing to remember it from, which tests nothing. The quote is the handle
+ * you filed the lesson under, so it is what you get — and the lesson, the
+ * thing you actually want to keep, stays behind the reveal where recalling it
+ * costs you the effort that makes it stick.
+ */
 @Composable
-private fun RecallPrompt(onReady: () -> Unit) {
+private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("?", fontFamily = FontFamily.Serif, fontSize = 40.sp, color = Gold)
+        Text(
+            "\u201c${entry.quote}\u201d",
+            style = QuoteStyle,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+        entry.quoteAuthor?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "\u2014 $it",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(40.dp))
 
         Text(
-            "Do you remember this one?",
+            "What was the lesson?",
             fontFamily = FontFamily.Serif,
-            fontSize = 28.sp,
-            lineHeight = 36.sp,
+            fontSize = 26.sp,
+            lineHeight = 34.sp,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            "Take a moment. Try to bring the lesson back before you look at it.",
+            "Take a moment. Say it to yourself before you look.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

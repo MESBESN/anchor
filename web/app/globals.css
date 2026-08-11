@@ -1398,3 +1398,10 @@ label {
   background: var(--color-accent-muted);
   color: var(--color-text-primary);
 }
+
+.review-question {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--color-text-primary);
+  margin-top: var(--space-8);
+}

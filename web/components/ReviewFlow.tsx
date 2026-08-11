@@ -25,10 +25,14 @@ const RATINGS = [
 /**
  * The same ritual as the phone, deliberately unshortened.
  *
- * The date comes first and the quote stays hidden until you say you are ready:
- * the point is to try to bring the lesson back from memory before reading it.
- * A faster version that showed the text immediately would be more convenient
- * and would do nothing, because the recall is the part that works.
+ * The quote is the cue and the lesson is what you are retrieving. Hiding both
+ * showed a date and asked you to remember something with nothing to remember
+ * it from, which tests nothing at all. So the quote is shown — it is the
+ * handle the lesson was filed under — and the lesson stays behind the reveal,
+ * because paying the effort to recall it is the part that makes it stick.
+ *
+ * The notification still carries only the date. A quote sitting in a lock
+ * screen would spend that effort before you ever opened the app.
  */
 export function ReviewFlow(props: Props) {
   const [revealed, setRevealed] = useState(false);
@@ -77,11 +81,14 @@ export function ReviewFlow(props: Props) {
         Written {props.writtenOn ?? formatDate(props.createdAt)}
       </p>
 
+      <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
+      {props.author && <p className="entry-card-author">— {props.author}</p>}
+
       {!revealed ? (
         <>
+          <p className="review-question">What was the lesson?</p>
           <p className="text-description review-prompt">
-            Before you open it: what was the lesson? Sit with the date for a moment and see what
-            comes back.
+            Take a moment. Say it to yourself before you look.
           </p>
           <Button variant="primary" onClick={() => setRevealed(true)}>
             I&rsquo;m ready
@@ -89,9 +96,6 @@ export function ReviewFlow(props: Props) {
         </>
       ) : (
         <>
-          <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
-          {props.author && <p className="entry-card-author">— {props.author}</p>}
-
           <div className="review-lesson">
             <div className="entry-card-disclosure-field-label">The lesson</div>
             <p className="text-body">{props.lesson}</p>
