@@ -3,17 +3,21 @@
 // later matched on the phone) without signing in and without touching a real
 // journal entry.
 
+import PaletteToggle from "./PaletteToggle";
+
 export const metadata = { title: "Anchor — Styleguide", robots: { index: false } };
 
+// Hexes are omitted deliberately: the swatch shows the live token, and the
+// token means something different under each palette.
 const swatches = [
-  ["Canvas", "var(--color-canvas)", "#ffffff"],
-  ["Surface", "var(--color-surface)", "#fbf9f7"],
-  ["Elevated", "var(--color-surface-elevated)", "#f7f2ec"],
-  ["Ink", "var(--color-ink)", "#213745"],
-  ["Accent", "var(--color-accent)", "#ff5b8e"],
-  ["Accent ink", "var(--color-accent-ink)", "#c62f61"],
-  ["Cream", "var(--color-cream)", "#ead9c9"],
-  ["Border", "var(--color-border-default)", "#e5d8ca"],
+  ["Canvas", "var(--color-canvas)"],
+  ["Surface", "var(--color-surface)"],
+  ["Elevated", "var(--color-surface-elevated)"],
+  ["Ink", "var(--color-ink)"],
+  ["Accent", "var(--color-accent)"],
+  ["Accent ink", "var(--color-accent-ink)"],
+  ["Cream", "var(--color-cream)"],
+  ["Highlight", "var(--color-highlight)"],
 ];
 
 export default function StyleguidePage() {
@@ -32,8 +36,12 @@ export default function StyleguidePage() {
         <p className="text-section-heading">Design system</p>
         <h1 className="text-page-title">Anchor, in its new colours</h1>
         <p className="text-description">
-          White paper, deep navy ink, pink for the things worth pointing at.
+          White paper either way. Rose puts navy ink under a pink accent that points;
+          Dune puts brown ink under a yellow that highlights.
         </p>
+        <div style={{ marginTop: "var(--space-2)" }}>
+          <PaletteToggle />
+        </div>
       </header>
 
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -45,7 +53,7 @@ export default function StyleguidePage() {
             gap: "var(--space-3)",
           }}
         >
-          {swatches.map(([name, token, hex]) => (
+          {swatches.map(([name, token]) => (
             <div
               key={name}
               style={{
@@ -57,7 +65,6 @@ export default function StyleguidePage() {
               <div style={{ background: token, height: 56 }} />
               <div style={{ padding: "var(--space-3)" }}>
                 <div className="text-label">{name}</div>
-                <div className="text-meta">{hex}</div>
               </div>
             </div>
           ))}
@@ -67,7 +74,8 @@ export default function StyleguidePage() {
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <h2 className="text-section-heading">Type</h2>
         <p className="text-reading">
-          &ldquo;You have power over your mind — not outside events. Realize this, and you
+          &ldquo;You have power over your mind —{" "}
+          <span className="highlight">not outside events</span>. Realize this, and you
           will find strength.&rdquo;
         </p>
         <p className="text-body">

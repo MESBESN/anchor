@@ -108,6 +108,47 @@ Status colour never carries meaning alone; always pair with text or an icon.
 
 ---
 
+## 2b. Alternate palette: "dune" (candidate)
+
+Set `data-palette="dune"` on `<html>`. Same token names, same components — only the
+values move. Compare the two live at `/styleguide`.
+
+Brand source: `#FEF0B6` light yellow · `#BBD3E0` light azure · `#472F26` dark gray brown.
+
+**This palette inverts how the accent works.** Both brand accents are pale washes —
+`#FEF0B6` is 1.14:1 on white and `#BBD3E0` is 1.55:1 — so *neither can ever be ink*.
+They are surfaces you put brown text **on**. The yellow behind a quote is a highlighter
+at 10.78:1, which is the exact gesture this product is about. The readable accent is the
+azure deepened to `#3d6f8e` (5.44:1).
+
+| Role | Value |
+|---|---|
+| Canvas | `#ffffff` |
+| Sidebar / Surface | `#fefaea` |
+| Surface elevated | `#fdf6dd` |
+| Surface hover | `#fbf1cf` |
+| Text primary / Ink | `#472f26` |
+| Text secondary | `#6f4e41` |
+| Text muted | `#8a6555` |
+| Border subtle / default / strong | `#f5ead2` / `#e8dcc2` / `#d3bfa2` |
+| Accent (shape) | `#bbd3e0` |
+| Accent ink (text) | `#3d6f8e` |
+| Cream | `#fef0b6` |
+| Highlight | `#fef0b6` |
+| Success / Warning / Error / Info | `#3f6b2c` / `#8a5a0f` / `#a33a29` / `#3d6f8e` |
+
+Worst measured text/background pair in this palette: **4.51:1** — clears AA everywhere,
+including muted on the yellow highlight.
+
+### `--color-highlight`
+
+Both palettes define `--color-highlight` and `--color-on-highlight`, used by the
+`.highlight` inline class to mark a passage inside the user's own words. In rose it is a
+faint pink tint; in dune it is the yellow doing its actual job. `box-decoration-break:
+clone` keeps it wrapping like a real highlighter across line breaks.
+
+---
+
 ## 3. Typography
 
 Two families, self-hosted via `next/font/google` in `app/layout.tsx` (no external request,

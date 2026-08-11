@@ -90,6 +90,74 @@
 
   --shadow-elevated: 0 16px 40px rgba(33, 55, 69, 0.14);
   --shadow-card: 0 1px 2px rgba(33, 55, 69, 0.05);
+
+  /* Highlight — the wash a passage sits on. In the rose palette this is the
+     faintest pink; in dune it is the yellow doing its highlighter job. */
+  --color-highlight: rgba(255, 91, 142, 0.1);
+  --color-on-highlight: var(--color-text-primary);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Alternate palette: "dune"                                              */
+/*                                                                        */
+/* Set data-palette="dune" on <html>. Same token names, same components —  */
+/* only the values move, which is the whole point of having tokens.        */
+/*                                                                        */
+/* This palette behaves differently from rose: both brand accents are pale */
+/* washes (#FEF0B6 at 1.14:1 and #BBD3E0 at 1.55:1 on white), so neither   */
+/* can ever be ink. They are surfaces you put brown text ON — the yellow   */
+/* reads as a highlighter over a quote (10.78:1), which is exactly the     */
+/* gesture this product is about. The readable accent is a deepened azure. */
+/* ---------------------------------------------------------------------- */
+
+:root[data-palette="dune"] {
+  --color-canvas: #ffffff;
+  --color-sidebar: #fefaea;
+  --color-surface: #fefaea;
+  --color-surface-elevated: #fdf6dd;
+  --color-surface-hover: #fbf1cf;
+
+  --color-text-primary: #472f26;
+  --color-text-secondary: #6f4e41;
+  --color-text-muted: #8a6555;
+  --color-text-inverse: #ffffff;
+
+  --color-border-subtle: #f5ead2;
+  --color-border-default: #e8dcc2;
+  --color-border-strong: #d3bfa2;
+
+  --color-ink: #472f26;
+  --color-ink-hover: #5c3f34;
+
+  /* The azure is the shape colour; #3d6f8e is the same hue deepened until
+     it can carry text (5.44:1). */
+  --color-accent: #bbd3e0;
+  --color-accent-hover: #a3c3d5;
+  --color-accent-ink: #3d6f8e;
+  --color-accent-muted: rgba(187, 211, 224, 0.35);
+  --color-accent-border: rgba(61, 111, 142, 0.4);
+  --color-on-accent: #472f26;
+
+  --color-cream: #fef0b6;
+  --color-cream-tint: #fdf6dd;
+
+  --color-secondary: var(--color-canvas);
+  --color-secondary-hover: var(--color-surface-hover);
+
+  --color-success: #3f6b2c;
+  --color-warning: #8a5a0f;
+  --color-error: #a33a29;
+  --color-info: #3d6f8e;
+
+  --color-focus-ring: var(--color-accent-ink);
+  --color-selection: rgba(254, 240, 182, 0.85);
+
+  --shadow-elevated: 0 16px 40px rgba(71, 47, 38, 0.16);
+  --shadow-card: 0 1px 2px rgba(71, 47, 38, 0.06);
+
+  /* Yellow earns its keep here: a highlighter behind the user's own words. */
+  --color-highlight: #fef0b6;
+  --color-on-highlight: #472f26;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -215,6 +283,19 @@ p {
   font-size: 18px;
   line-height: 1.65;
   color: var(--color-text-primary);
+}
+
+/* A marked passage — the wash sits behind the user's own words, the way a
+   highlighter does in a paper book. Inline so it wraps with the text and
+   only covers the lines that are actually there. */
+.highlight {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 2px 6px;
+  margin: 0 -2px;
+  border-radius: 3px;
 }
 
 .text-body {
