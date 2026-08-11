@@ -9,6 +9,7 @@ export const config = {
     "/add",
     "/profile",
     "/settings",
+    "/settings/:path*",
     "/review",
     "/habits",
     "/habits/:path*",
