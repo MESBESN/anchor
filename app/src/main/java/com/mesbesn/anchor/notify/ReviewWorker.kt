@@ -1,0 +1,58 @@
+package com.mesbesn.anchor.notify
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.sync.SyncManager
+import java.util.concurrent.TimeUnit
+
+/**
+ * A safety net under the alarm, not a replacement for it.
+ *
+ * The queue advances on an exact alarm, which is the right tool: it fires at
+ * the minute the hour is up. But it is a single scheduled event, and a single
+ * event is fragile in exactly the ways this phone is fragile — a force-stop
+ * drops it, a reboot drops it unless the boot receiver is allowed to run, and
+ * on this manufacturer's build neither is unusual. When it goes, nothing
+ * notices: the queue simply stops advancing and no reminder ever arrives
+ * again, which is precisely the failure this app just spent a morning
+ * recovering from for a different reason.
+ *
+ * WorkManager keeps its own schedule in its own database and re-establishes it
+ * after a reboot or a kill, so this asks the same question the alarm asks —
+ * is anything due? — on a slow loop underneath. Promotion is idempotent and
+ * the one-per-hour gate still applies, so an extra check costs nothing: if
+ * the alarm already did the work, this finds a pending entry and returns.
+ */
+class ReviewWorker(context: Context, params: WorkerParameters) :
+    CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        ReviewEngine.get(applicationContext).advance()
+        ReviewEngine.get(applicationContext).announcePending()
+        SyncManager.get(applicationContext).syncNowAsync()
+        return Result.success()
+    }
+
+    companion object {
+        private const val NAME = "anchor-review-heartbeat"
+
+        /**
+         * An hour is the finest period WorkManager accepts, and it matches the
+         * queue's own spacing. KEEP rather than REPLACE so reopening the app
+         * does not restart the interval each time.
+         */
+        fun schedule(context: Context) {
+            val request = PeriodicWorkRequestBuilder<ReviewWorker>(1, TimeUnit.HOURS)
+                .setConstraints(Constraints.Builder().build())
+                .build()
+            WorkManager.getInstance(context)
+                .enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
+        }
+    }
+}

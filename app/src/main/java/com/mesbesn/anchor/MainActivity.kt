@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.auth.LoginScreen
 import com.mesbesn.anchor.notify.Notifier
+import com.mesbesn.anchor.notify.ReviewWorker
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
@@ -31,6 +32,9 @@ class AnchorApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         Notifier.createChannels(this)
+        // Re-established on every launch, and by WorkManager itself after a
+        // reboot, so the queue keeps advancing even if the alarm is lost.
+        ReviewWorker.schedule(this)
     }
 }
 
