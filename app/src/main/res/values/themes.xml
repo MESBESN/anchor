@@ -12,5 +12,12 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowBackground">#FFFFFF</item>
+        <!--
+          Draw into the camera cutout instead of letterboxing away from it. In
+          landscape the cutout strip is otherwise filled with windowBackground,
+          which was invisible while the app was always dark and is a white bar
+          against the cream surfaces now. Ignored below API 27.
+        -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>
