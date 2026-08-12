@@ -83,7 +83,10 @@ reading the diff, and a version number nobody trusts is worse than none. Every
 completion records which version was in force, so an old streak still means
 what it meant at the time.
 
-A habit is never deleted. Stopping one archives it, and its history stays.
+Stopping a habit archives it, and its history stays — that is the ordinary end
+of one you kept. Deleting is separate and asks twice: it is for the habit that
+was never real, a test or a typo, and it takes every version and completion
+with it.
 
 ## Work
 
@@ -94,8 +97,10 @@ section conflict-free: one writer, so there is nothing to reconcile.
 
 Three time scales, and they are deliberately different sizes.
 
-- A **project** is long-lived and never deleted. Finishing one keeps its goals
-  and its whole daily record readable, the way archiving a habit does.
+- A **project** is long-lived. Finishing one keeps its goals and its whole
+  daily record readable, the way archiving a habit does; deleting one, offered
+  second and confirmed twice, takes its goals and notes with it and is meant
+  for the project that should not have been on the page at all.
 - A **goal tree** hangs off the project, any depth. Tab makes the line you are
   on a child of the line above it, Shift+Tab promotes it back. A goal with no
   parent is a main goal, and main goals belong to the project rather than to

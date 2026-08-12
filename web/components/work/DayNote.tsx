@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { SigilText } from "./SigilText";
 import { GOAL_SIGIL, parseLine, type GoalNode } from "@/lib/work";
 
@@ -17,7 +17,7 @@ import { GOAL_SIGIL, parseLine, type GoalNode } from "@/lib/work";
  * Closed days render the painted layer on its own. Same type, same colour,
  * no caret: the page says a day is finished by being flat, not by a banner.
  */
-export function DayNote({
+function DayNoteBody({
   body,
   editable,
   placeholder,
@@ -154,6 +154,14 @@ export function DayNote({
     </div>
   );
 }
+
+/**
+ * Memoised: a page of daily work holds one of these per project, and the paint
+ * layer re-parses the whole note on every render. Without this, a keystroke in
+ * one project repainted all of them. It only holds if the props hold still —
+ * see the stable handler and goal list the section passes down.
+ */
+export const DayNote = memo(DayNoteBody);
 
 /** Whether a line calls a goal, for the hint under the editor. */
 export function callsAGoal(body: string): boolean {

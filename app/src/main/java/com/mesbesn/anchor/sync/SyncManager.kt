@@ -312,6 +312,18 @@ class SyncManager private constructor(private val context: Context) {
             val archivedAt = obj.stringOrNull("archived_at")?.let { parseInstant(it) }
             val position = if (obj.isNull("position")) null else obj.optInt("position")
             val positionUpdatedAt = obj.stringOrNull("position_updated_at")?.let { parseInstant(it) }
+
+            // A habit deleted on the website is gone, versions and all. This
+            // is the one destructive thing a pull does, and it is safe only
+            // because deletion is deliberate and one-way: the phone offers no
+            // delete of its own, so there is nothing to race with.
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteHabitCompletions(syncId)
+                dao.deleteHabitVersions(syncId)
+                dao.deleteHabit(syncId)
+                continue
+            }
+
             val existing = dao.habitBySyncId(syncId)
             if (existing == null) {
                 dao.insert(
@@ -418,6 +430,15 @@ class SyncManager private constructor(private val context: Context) {
         for (i in 0 until projects.length()) {
             val obj = projects.getJSONObject(i)
             val clientId = obj.stringOrNull("client_id") ?: continue
+            // A deleted project takes its goals and its notes with it, the
+            // same as it did on the server. Leaving them behind would leave
+            // rows nothing can reach and the week counts would still add them.
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteNotesOfProject(clientId)
+                dao.deleteGoalsOfProject(clientId)
+                dao.deleteProject(clientId)
+                continue
+            }
             dao.put(
                 Project(
                     id = dao.projectByClientId(clientId)?.id ?: 0,
@@ -458,6 +479,10 @@ class SyncManager private constructor(private val context: Context) {
         for (i in 0 until notes.length()) {
             val obj = notes.getJSONObject(i)
             val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteWorkNote(clientId)
+                continue
+            }
             dao.put(
                 WorkNote(
                     id = dao.workNoteByClientId(clientId)?.id ?: 0,

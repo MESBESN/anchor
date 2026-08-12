@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
+  deleteHabit,
   habitExists,
   insertHabitVersion,
   listHabitVersions,
@@ -68,4 +69,24 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   });
 
   return NextResponse.json({ version });
+}
+
+/**
+ * Deleting a habit outright. Archiving keeps the history of one you actually
+ * kept; this removes one that was never real — a test, a duplicate, a typo —
+ * along with every version and completion under it.
+ */
+export async function DELETE(request: NextRequest, { params }: Params) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { clientId } = params;
+  if (!(await habitExists(userId, clientId))) {
+    return NextResponse.json({ error: "No such habit." }, { status: 404 });
+  }
+
+  await deleteHabit(userId, clientId);
+  return NextResponse.json({ ok: true });
 }

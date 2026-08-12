@@ -1769,9 +1769,15 @@ label {
   background: var(--color-accent-ink);
 }
 
+/* The form defaults give every input a box: a border, rounded corners and a
+   ring on focus. That is right for a field you fill in and wrong for a line
+   you write, so the outline turns all three off — a goal is a line of text on
+   the page, not a control. Note that the radius has to go too: left on, it
+   bent the focus underline up at both ends into half a box. */
 .goal-input {
   flex: 1;
   border: 0;
+  border-radius: 0;
   background: none;
   padding: var(--space-1) 0;
   font-family: var(--font-serif);
@@ -1781,6 +1787,7 @@ label {
 
 .goal-input:focus {
   outline: none;
+  border-color: transparent;
   box-shadow: 0 1px 0 var(--color-accent);
 }
 
@@ -1844,6 +1851,7 @@ label {
 }
 
 .day-note-input {
+  border-radius: 0;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1861,8 +1869,13 @@ label {
   color: var(--color-text-muted);
 }
 
+/* Same as the outline: no ring. The painted layer underneath is what you are
+   looking at, and a border drawn around it would be a box around your own
+   handwriting. The caret is the only sign the note is live, which is enough. */
 .day-note-input:focus {
   outline: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .day-note-closed {

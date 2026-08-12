@@ -308,6 +308,15 @@ CREATE TABLE IF NOT EXISTS work_notes (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Deleting for real, which the app avoids everywhere else and needs here.
+-- Finishing a project is the ordinary end of one; this is for the ones that
+-- should not have existed -- a test, a typo, a false start. A tombstone rather
+-- than a DELETE, because the phone reads these tables through a seq cursor and
+-- a row that simply vanishes is a row it never hears about and keeps showing.
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+ALTER TABLE work_notes ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+ALTER TABLE habits ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
+
 CREATE UNIQUE INDEX IF NOT EXISTS projects_user_client_idx ON projects (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS work_goals_user_client_idx ON work_goals (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS work_notes_user_client_idx ON work_notes (user_id, client_id);
