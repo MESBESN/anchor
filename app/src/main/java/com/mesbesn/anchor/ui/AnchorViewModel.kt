@@ -10,9 +10,13 @@ import com.mesbesn.anchor.habits.HabitRepository
 import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.sync.SyncManager
+import com.mesbesn.anchor.work.WorkRepository
+import com.mesbesn.anchor.work.WorkView
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -35,6 +39,28 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         combine(engine.entries, engine.state) { entries, state ->
             AnchorUiState(entries, state)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnchorUiState())
+
+    private val workRepository = WorkRepository.get(app)
+
+    /**
+     * Which week the Work screen is looking at, as a Monday. Held here rather
+     * than in the screen so paging back and forth does not re-subscribe the
+     * whole app, and so the choice survives a rotation.
+     */
+    private val workWeek = MutableStateFlow(WorkRepository.weekStart(WorkRepository.todayLocalDate()))
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val work: StateFlow<WorkView> =
+        workWeek.flatMapLatest { workRepository.week(it) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                WorkView(monday = workWeek.value),
+            )
+
+    fun shiftWorkWeek(weeks: Long) {
+        workWeek.value = WorkRepository.shiftWeeks(workWeek.value, weeks)
+    }
 
     val habits: StateFlow<List<HabitView>> =
         habitRepository.habits()

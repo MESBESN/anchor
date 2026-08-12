@@ -135,6 +135,38 @@ interface AnchorDao {
     @Query("SELECT * FROM habit_completions WHERE dirty = 1 ORDER BY id ASC")
     suspend fun dirtyCompletions(): List<HabitCompletion>
 
+    // ---- work ------------------------------------------------------------
+    // Pull-only. The website is the sole writer, so these are upserts by the
+    // server's client id and there is nothing here that pushes.
+
+    @androidx.room.Upsert
+    suspend fun put(project: Project)
+
+    @androidx.room.Upsert
+    suspend fun put(goal: WorkGoal)
+
+    @androidx.room.Upsert
+    suspend fun put(note: WorkNote)
+
+    @Query("SELECT * FROM projects WHERE clientId = :clientId LIMIT 1")
+    suspend fun projectByClientId(clientId: String): Project?
+
+    @Query("SELECT * FROM work_goals WHERE clientId = :clientId LIMIT 1")
+    suspend fun workGoalByClientId(clientId: String): WorkGoal?
+
+    @Query("SELECT * FROM work_notes WHERE clientId = :clientId LIMIT 1")
+    suspend fun workNoteByClientId(clientId: String): WorkNote?
+
+    @Query("SELECT * FROM projects ORDER BY position ASC, name ASC")
+    fun allProjects(): Flow<List<Project>>
+
+    /** Tombstoned goals never reach the screen; a deleted line is simply gone. */
+    @Query("SELECT * FROM work_goals WHERE deletedAt IS NULL ORDER BY position ASC")
+    fun allWorkGoals(): Flow<List<WorkGoal>>
+
+    @Query("SELECT * FROM work_notes WHERE localDate >= :from ORDER BY localDate DESC")
+    fun workNotesSince(from: String): Flow<List<WorkNote>>
+
     // ---- reviews -------------------------------------------------------
 
     @Insert

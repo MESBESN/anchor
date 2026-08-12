@@ -15,8 +15,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Habit::class,
         HabitVersion::class,
         HabitCompletion::class,
+        Project::class,
+        WorkGoal::class,
+        WorkNote::class,
     ],
-    version = 7,
+    version = 8,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -196,6 +199,74 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * The Work section's three tables, read-only on this device.
+         *
+         * No sync bookkeeping columns anywhere: the website is the only writer,
+         * so there is nothing here to push, nothing to mark dirty and no
+         * watermark to keep. Rows arrive by upsert on the server's client id
+         * and are simply overwritten when a newer copy comes down.
+         */
+        private val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `projects` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `finishedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_projects_clientId` ON `projects` (`clientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `work_goals` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `projectClientId` TEXT NOT NULL,
+                        `parentClientId` TEXT DEFAULT NULL,
+                        `title` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `weekStart` TEXT DEFAULT NULL,
+                        `clearedAt` INTEGER DEFAULT NULL,
+                        `clearedOn` TEXT DEFAULT NULL,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_work_goals_clientId` ON `work_goals` (`clientId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_work_goals_projectClientId` ON `work_goals` (`projectClientId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_work_goals_weekStart` ON `work_goals` (`weekStart`)",
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `work_notes` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `projectClientId` TEXT DEFAULT NULL,
+                        `localDate` TEXT NOT NULL,
+                        `body` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_work_notes_clientId` ON `work_notes` (`clientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_work_notes_localDate` ON `work_notes` (`localDate`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -211,7 +282,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build().also { instance = it }
             }
     }
 }

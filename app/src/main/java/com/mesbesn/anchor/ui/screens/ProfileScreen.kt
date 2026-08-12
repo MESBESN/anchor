@@ -58,6 +58,8 @@ import com.mesbesn.anchor.auth.AuthApiException
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.notify.NotificationStatus
+import com.mesbesn.anchor.work.WorkRepository
+import com.mesbesn.anchor.work.WorkView
 import com.mesbesn.anchor.review.Schedule
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.sync.SyncOutcome
@@ -72,7 +74,12 @@ import kotlinx.coroutines.launch
  * cutting deepest sit at the top and the settled ones sink.
  */
 @Composable
-fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
+fun ProfileScreen(
+    ui: AnchorUiState,
+    work: WorkView,
+    onOpenWork: () -> Unit,
+    onBack: () -> Unit,
+) {
     val rated = ui.entries.filter { it.appearances > 0 }
         .sortedBy { it.scoreSum.toFloat() / it.appearances }
 
@@ -111,6 +118,15 @@ fun ProfileScreen(ui: AnchorUiState, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(20.dp))
+        }
+
+        item {
+            // Above the account, because it is the thing you came here for on
+            // a working day. The profile picture keeps its own tap — that
+            // opens the picker — so Work needs a card of its own rather than
+            // borrowing the avatar.
+            WorkCard(work, onOpenWork)
+            Spacer(Modifier.height(28.dp))
         }
 
         item {
@@ -384,5 +400,73 @@ private fun ScoreRow(entry: Entry) {
             )
         }
         Spacer(Modifier.height(14.dp))
+    }
+}
+
+/**
+ * The way in to Work from the phone.
+ *
+ * It shows the week you are standing in and how much of it has closed, and
+ * nothing else — the detail is one tap away and this is a doorway, not a
+ * dashboard. Empty is a legitimate state and says so plainly rather than
+ * hiding: a week with nothing in it is information.
+ */
+@Composable
+private fun WorkCard(work: WorkView, onOpen: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Work", Modifier.weight(1f))
+            Text(
+                WorkRepository.weekLabel(work.monday),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+
+        if (work.total == 0) {
+            Text(
+                "Nothing placed in this week.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                "${work.cleared} of ${work.total} cleared",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                work.thisWeek.joinToString(" · ") { it.name },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            work.days.forEach { day ->
+                Box(
+                    Modifier
+                        .size(if (day.worked) 8.dp else 4.dp)
+                        .clip(CircleShape)
+                        .background(
+                            when {
+                                day.worked -> Gold
+                                day.isToday -> Gold.copy(alpha = 0.45f)
+                                else -> MaterialTheme.colorScheme.outline
+                            },
+                        ),
+                )
+            }
+        }
     }
 }
