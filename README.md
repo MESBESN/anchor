@@ -197,6 +197,14 @@ there is no conflict to resolve — only records one side has not seen yet.
   `npm run check-schedule`, which asserts the TypeScript ladder against the
   exact numbers in `ScheduleTest.kt`. A phone announcement always wins, since
   it may hold ratings that have not synced yet.
+- **Every unseen lesson holds a place of its own.** New entries used to join
+  the queue at the global counter, which only moves when a review is rated —
+  so a batch written in one sitting all took the *same* due position. A repeat
+  returns at `counter + gap`, a larger number than that shared position, so
+  every repeat queued behind the entire unseen backlog and no lesson was ever
+  shown twice: spaced repetition with the repetition removed. Entries now take
+  the next free slot behind the last one waiting, which is what lets a repeat
+  land *between* new lessons rather than after all of them.
 - **Spacing runs on two clocks.** An hour since the last rating *and* an hour
   since the last reminder was delivered. Gating on ratings alone makes the
   spacing a side effect of how fast the queue turns over rather than a property

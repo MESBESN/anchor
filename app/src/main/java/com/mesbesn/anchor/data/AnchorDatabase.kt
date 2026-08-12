@@ -16,7 +16,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         HabitVersion::class,
         HabitCompletion::class,
     ],
-    version = 6,
+    version = 7,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -154,6 +154,48 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Gives every lesson still waiting for its first appearance a due
+         * position of its own.
+         *
+         * No schema change — this repairs data. Entries used to join the queue
+         * at whatever the global counter stood at, and the counter only moves
+         * when a review is rated, so a batch written in one sitting all landed
+         * on the *same* position. A repeat returns at `globalCount + gap`,
+         * which is always a bigger number than that shared position, so every
+         * repeat queued behind the whole unseen backlog and no lesson was ever
+         * shown twice. Spreading them out is what lets repeats interleave.
+         *
+         * The existing order is preserved exactly: they are renumbered from
+         * the lowest position already in use, sorted the same way the queue
+         * reads them, so nothing jumps ahead of anything it was behind.
+         */
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val ids = mutableListOf<Long>()
+                var base = 0L
+                db.query(
+                    "SELECT id, dueAtCount FROM entries WHERE retired = 0 AND appearances = 0 " +
+                        "ORDER BY dueAtCount ASC, createdAt ASC, id ASC",
+                ).use { cursor ->
+                    var first = true
+                    while (cursor.moveToNext()) {
+                        if (first) {
+                            base = cursor.getLong(1)
+                            first = false
+                        }
+                        ids.add(cursor.getLong(0))
+                    }
+                }
+                ids.forEachIndexed { index, id ->
+                    db.execSQL(
+                        "UPDATE entries SET dueAtCount = ? WHERE id = ?",
+                        arrayOf<Any>(base + index, id),
+                    )
+                }
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -169,7 +211,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build().also { instance = it }
             }
     }
 }

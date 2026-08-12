@@ -33,6 +33,21 @@ assert.equal(gapAfter(1), 3);
   assert.equal(nextDue(entries, result).clientId, "b");
 }
 
+// A batch written in one sitting takes one slot each, so a repeat lands among
+// them instead of behind the lot. Mirrors ReplayTest.kt.
+{
+  const entries = Array.from({ length: 20 }, (_, i) => ({ clientId: `e${i}`, createdAt: i + 1 }));
+  const reviews = [{ entryClientId: "e0", appearanceIndex: 1, rating: 3, ratedAt: 1000 }];
+  const result = replay(entries, reviews);
+  assert.deepEqual(
+    entries.slice(1).map((e) => result.entries.get(e.clientId).dueAtCount),
+    Array.from({ length: 19 }, (_, i) => i + 1),
+    "unseen entries must take one due position each",
+  );
+  assert.equal(result.entries.get("e0").dueAtCount, 4);
+  assert.equal(nextDue(entries, result).clientId, "e1");
+}
+
 // The same appearance reported twice counts once.
 {
   const entries = [{ clientId: "a", createdAt: 1 }];

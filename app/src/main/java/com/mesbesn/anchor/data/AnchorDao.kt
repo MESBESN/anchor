@@ -28,7 +28,10 @@ interface AnchorDao {
 
     /**
      * The head of the queue: the entry whose due position is lowest, oldest
-     * first on a tie. New entries and repeats compete on equal terms here.
+     * first on a tie. New entries and repeats compete on equal terms here,
+     * which only works because every unseen entry holds a position of its own
+     * — see `ReviewEngine.intakeSlot`. When they shared one, a repeat could
+     * never be the lowest and the queue only ever showed first appearances.
      */
     @Query(
         """
@@ -42,6 +45,16 @@ interface AnchorDao {
 
     @Query("SELECT COUNT(*) FROM entries WHERE retired = 0 AND dueAtCount <= :globalCount")
     fun dueCount(globalCount: Long): Flow<Int>
+
+    /**
+     * The last slot handed out to an entry that has never been shown.
+     *
+     * Entries waiting for their first appearance form a line, one slot each,
+     * and this is the back of it. Null when nobody is waiting. See
+     * `ReviewEngine.intakeSlot`.
+     */
+    @Query("SELECT MAX(dueAtCount) FROM entries WHERE retired = 0 AND appearances = 0")
+    suspend fun lastIntakeSlot(): Long?
 
     // ---- sync ------------------------------------------------------------
     // Local ids are assigned in insertion order, so "id > watermark" is a
