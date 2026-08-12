@@ -1590,3 +1590,363 @@ label {
   color: var(--color-text-primary);
   border-color: var(--color-accent-border);
 }
+
+/* ---------------------------------------------------------------------- */
+/* Work                                                                   */
+/*                                                                        */
+/* The first tool surface in the app, so it is the one most at risk of     */
+/* arriving as a different product. It keeps the reading column, the serif */
+/* for your own words, and the azure as a shape — rails and dots — rather  */
+/* than inventing a denser language for itself.                           */
+/* ---------------------------------------------------------------------- */
+
+.work {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.work-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* The entire report on saving. A spinner where you are typing is an
+   interruption pretending to be feedback. */
+.work-save {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  transition: opacity 160ms ease;
+}
+
+.work-save-idle {
+  opacity: 0;
+}
+
+.work-save-failed {
+  color: var(--color-error);
+}
+
+.work-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.work-stepper-label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.work-stepper-trailing {
+  margin-left: auto;
+}
+
+.work-project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.work-project-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.work-project-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+
+.work-count {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.work-project-head .btn {
+  margin-left: auto;
+}
+
+.work-hint,
+.day-note-blank {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.work-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+/* Lines that were addressed to today by yesterday. Raised enough to notice,
+   quiet enough to leave alone. */
+.work-arrivals {
+  background: var(--color-surface-elevated);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-4);
+}
+
+.work-arrivals-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-2);
+}
+
+.work-arrivals ul {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-family: var(--font-serif);
+  color: var(--color-text-secondary);
+}
+
+/* ---- the outline ----------------------------------------------------- */
+
+.goal-outline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.goal-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.goal-rails {
+  display: flex;
+  flex: none;
+}
+
+/* One rail per level of indent. Azure is 1.55:1 and can never carry text, so
+   this is exactly the job it exists for: a shape that means depth. */
+.goal-rail {
+  width: 18px;
+  align-self: stretch;
+  border-left: 1px solid var(--color-accent);
+}
+
+/* Hollow is open, filled is done. A parent fills only when its last leaf
+   does, so the fill climbs the tree as the work under it closes. */
+.goal-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-accent-ink);
+  background: transparent;
+}
+
+.goal-line.is-done .goal-dot {
+  background: var(--color-accent-ink);
+}
+
+.goal-input {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: var(--space-1) 0;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+
+.goal-input:focus {
+  outline: none;
+  box-shadow: 0 1px 0 var(--color-accent);
+}
+
+.goal-line.is-done .goal-input {
+  color: var(--color-text-muted);
+}
+
+.goal-empty {
+  align-self: flex-start;
+  border: 1px dashed var(--color-border-default);
+  background: none;
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+/* ---- the day note ---------------------------------------------------- */
+
+/* The painted layer and the textarea must agree on every metric that moves
+   a glyph, or the colour drifts a pixel per line away from the text. Both
+   get these, and nothing here may differ between them. */
+.day-note {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.7;
+  padding: var(--space-2) 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  letter-spacing: normal;
+}
+
+.day-note-editor {
+  position: relative;
+}
+
+.day-note-paint {
+  color: var(--color-text-primary);
+  pointer-events: none;
+}
+
+.day-note-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  resize: none;
+  background: transparent;
+  /* The text itself is invisible; what you read is the painted copy
+     underneath. The caret is kept, so it is still the browser's own. */
+  color: transparent;
+  caret-color: var(--color-text-primary);
+}
+
+.day-note-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.day-note-input:focus {
+  outline: none;
+}
+
+.day-note-closed {
+  color: var(--color-text-secondary);
+}
+
+/* The two sigils. Colour and weight only — a pill or a chip would have its
+   own width and the painted layer would stop lining up. */
+.sigil {
+  font-weight: 500;
+}
+
+.sigil-goal {
+  color: var(--color-accent-ink);
+}
+
+.sigil-tomorrow {
+  color: var(--color-warning);
+}
+
+.goal-picker {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  max-width: 380px;
+  margin-top: var(--space-1);
+  list-style: none;
+  padding: var(--space-1);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+}
+
+.goal-picker-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.goal-picker-option.is-highlighted,
+.goal-picker-option:hover {
+  background: var(--color-surface-hover);
+}
+
+/* ---- the project tree ------------------------------------------------ */
+/* Root at the left, children flowing right. It reads as a mindmap and stays
+   a document: selectable, nested for a screen reader, and it prints. */
+
+.tree-branch {
+  list-style: none;
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.tree-branch .tree-branch {
+  border-left: 1px solid var(--color-accent);
+  margin-left: 3px;
+}
+
+.tree-node-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.tree-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-accent-ink);
+}
+
+.tree-node.is-done > .tree-node-head .tree-dot {
+  background: var(--color-accent-ink);
+}
+
+.tree-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--color-text-primary);
+}
+
+.tree-node.is-done > .tree-node-head .tree-title {
+  color: var(--color-text-muted);
+}
+
+.tree-count,
+.tree-cleared {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
