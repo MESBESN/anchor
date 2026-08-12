@@ -1632,6 +1632,18 @@ label {
   color: var(--color-error);
 }
 
+/* Work in hand and not yet written down. Warning-coloured rather than red:
+   nothing has gone wrong, there is just something still to do. */
+.work-save-dirty {
+  color: var(--color-warning);
+}
+
+.work-save-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .work-stepper {
   display: flex;
   align-items: center;

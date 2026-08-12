@@ -61,12 +61,12 @@ function newId(): string {
 export function GoalOutline({
   nodes,
   doneIds,
-  onSave,
+  onChange,
   emptyLabel,
 }: {
   nodes: GoalNode[];
   doneIds: Set<string>;
-  onSave: (lines: OutlineLine[], removed: string[]) => void;
+  onChange: (lines: OutlineLine[], removed: string[]) => void;
   emptyLabel: string;
 }) {
   const [lines, setLines] = useState<OutlineLine[]>(() => linesFromTree(nodes));
@@ -89,15 +89,15 @@ export function GoalOutline({
     setFocusId(null);
   }, [focusId, lines]);
 
+  // Handing the outline up as it stands, for the section to save when asked.
+  // The whole list goes every time: structure is worked out here, so a save is
+  // idempotent and a line renamed mid-edit updates a row instead of forking.
   const commit = useCallback(
     (next: OutlineLine[]) => {
       setLines(next);
-      onSave(
-        next.filter((line) => line.title.trim()),
-        [...removed.current],
-      );
+      onChange(next, [...removed.current]);
     },
-    [onSave],
+    [onChange],
   );
 
   const setTitle = (index: number, title: string) => {
