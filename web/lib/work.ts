@@ -237,6 +237,15 @@ export function openLeaves(nodes: GoalNode[]): GoalNode[] {
  * because a subgoal read without the goal it serves is a to-do item, which is
  * the thing this section is deliberately not.
  */
+export function pruneToWeek(nodes: GoalNode[], monday: string): GoalNode[] {
+  const keep = goalsForWeek(nodes, monday);
+  const prune = (list: GoalNode[]): GoalNode[] =>
+    list
+      .filter((node) => keep.has(node.clientId))
+      .map((node) => ({ ...node, children: prune(node.children) }));
+  return prune(nodes);
+}
+
 export function goalsForWeek(nodes: GoalNode[], monday: string): Set<string> {
   const keep = new Set<string>();
   const walk = (node: GoalNode, ancestors: GoalNode[]) => {

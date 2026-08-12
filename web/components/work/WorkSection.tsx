@@ -20,6 +20,7 @@ import {
   localDateString,
   noteFor,
   openLeaves,
+  pruneToWeek,
   weekStart,
   type ProjectView,
 } from "@/lib/work";
@@ -80,6 +81,21 @@ export function WorkSection() {
   );
   const active = projects.filter((project) => !project.finished);
 
+  // Which projects this week is about. A project earns its place by having a
+  // goal placed in the week, or by being asked in — and asking one in is a
+  // decision you make on purpose, not a list that shows up on its own.
+  const [invited, setInvited] = useState<Set<string>>(new Set());
+  useEffect(() => setInvited(new Set()), [monday]);
+
+  const thisWeek = active.filter(
+    (project) => goalsForWeek(project.goals, monday).size > 0 || invited.has(project.clientId),
+  );
+  const elsewhere = active.filter((project) => !thisWeek.includes(project));
+
+  const dayProjects = active.filter(
+    (project) => goalsForWeek(project.goals, weekStart(day)).size > 0,
+  );
+
   const doneIds = useMemo(() => {
     const ids = new Set<string>();
     projects.forEach((project) =>
@@ -131,6 +147,11 @@ export function WorkSection() {
               parentClientId: parentOf(lines, index),
               title: line.title,
               position: index,
+              // A goal that already belongs to a week keeps it. Leaving this
+              // off meant every save re-stamped the whole outline with
+              // whichever week was on screen, so the same goals showed up in
+              // every week at once.
+              weekStart: line.weekStart,
             })),
           }),
         }),
@@ -230,28 +251,46 @@ export function WorkSection() {
             <EmptyWork onAdd={addProject} message="No projects yet. One is enough to start." />
           )}
 
-          {active.map((project) => {
-            const inWeek = goalsForWeek(project.goals, monday);
-            return (
-              <section key={project.clientId} className="work-project">
-                <header className="work-project-head">
-                  <h2 className="text-section-title">{project.name}</h2>
-                  <span className="work-count">
-                    {project.doneLeafCount}/{project.leafCount}
-                  </span>
-                </header>
-                <GoalOutline
-                  nodes={project.goals}
-                  doneIds={doneIds}
-                  emptyLabel="Write the first goal"
-                  onSave={(lines, removed) => saveOutline(project.clientId, lines, removed)}
-                />
-                {inWeek.size === 0 && project.leafCount > 0 && (
-                  <p className="work-hint">Nothing placed in this week yet.</p>
-                )}
-              </section>
-            );
-          })}
+          {/* A project appears in a week because you put it there. Showing
+              every project in every week made the same outline turn up
+              wherever you looked, which is the opposite of a week meaning
+              anything. */}
+          {thisWeek.map((project) => (
+            <section key={project.clientId} className="work-project">
+              <header className="work-project-head">
+                <h2 className="text-section-title">{project.name}</h2>
+                <span className="work-count">
+                  {project.doneLeafCount}/{project.leafCount}
+                </span>
+              </header>
+              <GoalOutline
+                key={`${project.clientId}:${monday}`}
+                nodes={pruneToWeek(project.goals, monday)}
+                doneIds={doneIds}
+                emptyLabel="Write the first goal"
+                onSave={(lines, removed) => saveOutline(project.clientId, lines, removed)}
+              />
+            </section>
+          ))}
+
+          {elsewhere.length > 0 && (
+            <div className="work-invite">
+              <p className="work-hint">Not in this week:</p>
+              <div className="work-invite-list">
+                {elsewhere.map((project) => (
+                  <Button
+                    key={project.clientId}
+                    variant="ghost"
+                    onClick={() =>
+                      setInvited((current) => new Set(current).add(project.clientId))
+                    }
+                  >
+                    {project.name}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -274,7 +313,9 @@ export function WorkSection() {
 
           <GeneralNote body={bodyFor(null)} editable={editable} onChange={(b) => saveNote(null, b)} />
 
-          {active.map((project) => {
+          {/* Headers are drafted from the week the day belongs to, so the page
+              only offers the projects you actually said this week was for. */}
+          {dayProjects.map((project) => {
             const yesterday = data.notes.find(
               (n) =>
                 (n.project_client_id ?? null) === project.clientId &&
@@ -313,9 +354,14 @@ export function WorkSection() {
             );
           })}
 
-          {active.length === 0 && (
-            <EmptyWork onAdd={addProject} message="Projects become the headers on this page." />
-          )}
+          {dayProjects.length === 0 &&
+            (active.length === 0 ? (
+              <EmptyWork onAdd={addProject} message="Projects become the headers on this page." />
+            ) : (
+              <p className="work-hint">
+                No project is in this week yet. Put a goal in one and it becomes a header here.
+              </p>
+            ))}
         </>
       )}
 

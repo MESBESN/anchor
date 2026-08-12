@@ -1784,8 +1784,26 @@ label {
   box-shadow: 0 1px 0 var(--color-accent);
 }
 
+/* Muted alone was too quiet to read as finished at a glance. The rule is thin
+   and inherits the muted colour, so it marks the line without shouting at it. */
 .goal-line.is-done .goal-input {
   color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.work-invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.work-invite-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .goal-empty {
@@ -1941,6 +1959,8 @@ label {
 
 .tree-node.is-done > .tree-node-head .tree-title {
   color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .tree-count,
