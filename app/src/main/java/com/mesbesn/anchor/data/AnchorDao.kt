@@ -157,6 +157,41 @@ interface AnchorDao {
     @Query("SELECT * FROM work_notes WHERE clientId = :clientId LIMIT 1")
     suspend fun workNoteByClientId(clientId: String): WorkNote?
 
+    /**
+     * Removing a habit the website deleted. Archiving is what the app offers
+     * for a habit you kept and stopped; this is the other case, and the phone
+     * only ever performs it on instruction — it has no delete of its own.
+     */
+    @Query("DELETE FROM habits WHERE syncId = :syncId")
+    suspend fun deleteHabit(syncId: String)
+
+    @Query("DELETE FROM habit_versions WHERE habitSyncId = :habitSyncId")
+    suspend fun deleteHabitVersions(habitSyncId: String)
+
+    @Query("DELETE FROM habit_completions WHERE habitSyncId = :habitSyncId")
+    suspend fun deleteHabitCompletions(habitSyncId: String)
+
+    /**
+     * Deleting for real, which the phone only ever does because the website
+     * said so. Work is one-way, so a tombstone arriving in a pull is the end
+     * of the record rather than a flag to carry: keeping a dead project around
+     * greyed out would be inventing a state the website does not have.
+     */
+    @Query("DELETE FROM projects WHERE clientId = :clientId")
+    suspend fun deleteProject(clientId: String)
+
+    @Query("DELETE FROM work_goals WHERE projectClientId = :projectClientId")
+    suspend fun deleteGoalsOfProject(projectClientId: String)
+
+    @Query("DELETE FROM work_notes WHERE projectClientId = :projectClientId")
+    suspend fun deleteNotesOfProject(projectClientId: String)
+
+    @Query("DELETE FROM work_goals WHERE clientId = :clientId")
+    suspend fun deleteWorkGoal(clientId: String)
+
+    @Query("DELETE FROM work_notes WHERE clientId = :clientId")
+    suspend fun deleteWorkNote(clientId: String)
+
     @Query("SELECT * FROM projects ORDER BY position ASC, name ASC")
     fun allProjects(): Flow<List<Project>>
 

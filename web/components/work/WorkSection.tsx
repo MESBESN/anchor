@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { DayNote } from "./DayNote";
+import { DayNote, callsAGoal } from "./DayNote";
 import { GoalOutline, parentOf, type OutlineLine } from "./GoalOutline";
 import { ProjectTree } from "./ProjectTree";
 import { SigilText } from "./SigilText";
@@ -22,8 +22,12 @@ import {
   openLeaves,
   pruneToWeek,
   weekStart,
+  type GoalNode,
   type ProjectView,
 } from "@/lib/work";
+
+/** One array, so a note with nothing to offer does not get a new one per render. */
+const EMPTY_GOALS: GoalNode[] = [];
 
 type WorkData = {
   today: string;
@@ -59,6 +63,10 @@ export function WorkSection() {
   const [day, setDay] = useState(() => localDateString());
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [openProject, setOpenProject] = useState<string | null>(null);
+  // Which project is asking twice before it goes. A second button rather than
+  // a browser dialog: the page stays where it is and nothing is one stray
+  // Enter away from deleted.
+  const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -110,11 +118,22 @@ export function WorkSection() {
 
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
+  /**
+   * Autosave, debounced per key.
+   *
+   * [reload] is off by default, and that is the difference between a page that
+   * types and one that does not. Re-reading the whole section after every save
+   * rebuilt every project tree and re-seeded every outline from the server
+   * while the keyboard was still going, which turned each pause between words
+   * into a stutter. The browser already holds what it just sent; it only needs
+   * to ask again when the write could have changed something it cannot work
+   * out for itself — a goal being cleared, most of all.
+   */
   const save = useCallback(
-    (key: string, run: () => Promise<Response>) => {
+    (key: string, run: () => Promise<Response>, reload = false) => {
       const existing = timers.current.get(key);
       if (existing) clearTimeout(existing);
-      setSaveState("saving");
+      setSaveState((current) => (current === "saving" ? current : "saving"));
       timers.current.set(
         key,
         setTimeout(async () => {
@@ -122,7 +141,7 @@ export function WorkSection() {
             const response = await run();
             if (!response.ok) throw new Error("save failed");
             setSaveState("saved");
-            await load();
+            if (reload) await load();
           } catch {
             setSaveState("failed");
           }
@@ -155,6 +174,7 @@ export function WorkSection() {
             })),
           }),
         }),
+        true,
       );
     },
     [monday, save],
@@ -170,23 +190,67 @@ export function WorkSection() {
     return data ? (noteFor(data.notes, projectClientId, day)?.body ?? "") : "";
   };
 
+  // The id a note is written under, minted once and kept. It used to be minted
+  // per save and that was survivable only because the section re-read itself
+  // afterwards and found the row; without that read, a fresh id per keystroke
+  // would scatter one paragraph across a row per pause.
+  const noteIds = useRef(new Map<string, string>());
+  const noteId = (projectClientId: string | null, existing: string | undefined): string => {
+    const key = draftKey(projectClientId);
+    const known = existing ?? noteIds.current.get(key);
+    if (known) {
+      noteIds.current.set(key, known);
+      return known;
+    }
+    const minted = crypto.randomUUID();
+    noteIds.current.set(key, minted);
+    return minted;
+  };
+
   const saveNote = (projectClientId: string | null, body: string) => {
     setDrafts((current) => ({ ...current, [draftKey(projectClientId)]: body }));
     const existing = data ? noteFor(data.notes, projectClientId, day) : null;
-    save(`note:${draftKey(projectClientId)}`, () =>
-      fetch("/api/work/notes", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          clientId: existing?.client_id ?? crypto.randomUUID(),
-          projectClientId,
-          localDate: day,
-          today,
-          body,
+    const clientId = noteId(projectClientId, existing?.client_id);
+    save(
+      `note:${draftKey(projectClientId)}`,
+      () =>
+        fetch("/api/work/notes", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId,
+            projectClientId,
+            localDate: day,
+            today,
+            body,
+          }),
         }),
-      }),
+      // Only a note that calls a goal changes something the browser cannot
+      // work out for itself, so only that one is read back.
+      callsAGoal(body),
     );
   };
+
+  // The note is re-rendered on every keystroke, so its props have to hold
+  // still: one stable handler per project, and the goal list it can offer
+  // computed once per load rather than once per letter.
+  const saveNoteRef = useRef(saveNote);
+  saveNoteRef.current = saveNote;
+  const noteHandlers = useRef(new Map<string, (body: string) => void>());
+  const noteHandler = (projectClientId: string | null) => {
+    const key = projectClientId ?? "";
+    const existing = noteHandlers.current.get(key);
+    if (existing) return existing;
+    const handler = (body: string) => saveNoteRef.current(projectClientId, body);
+    noteHandlers.current.set(key, handler);
+    return handler;
+  };
+
+  const openGoalsByProject = useMemo(() => {
+    const map = new Map<string, GoalNode[]>();
+    projects.forEach((project) => map.set(project.clientId, openLeaves(project.goals)));
+    return map;
+  }, [projects]);
 
   const addProject = async () => {
     const name = window.prompt("What is the project called?")?.trim();
@@ -196,6 +260,22 @@ export function WorkSection() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ clientId: crypto.randomUUID(), name }),
     });
+    await load();
+  };
+
+  /**
+   * Deleting a project and everything written under it. Finishing is the
+   * ordinary end of one and is offered first; this exists for the project that
+   * should never have been on the page, which until now could only be finished
+   * and left sitting there.
+   */
+  const removeProject = async (clientId: string) => {
+    await fetch("/api/work/projects", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId }),
+    });
+    setConfirmingDelete(null);
     await load();
   };
 
@@ -311,7 +391,7 @@ export function WorkSection() {
 
           {!editable && <p className="work-hint">This day is closed. Only today can be written.</p>}
 
-          <GeneralNote body={bodyFor(null)} editable={editable} onChange={(b) => saveNote(null, b)} />
+          <GeneralNote body={bodyFor(null)} editable={editable} onChange={noteHandler(null)} />
 
           {/* Headers are drafted from the week the day belongs to, so the page
               only offers the projects you actually said this week was for. */}
@@ -347,8 +427,8 @@ export function WorkSection() {
                   body={bodyFor(project.clientId)}
                   editable={editable}
                   placeholder="What you did. # calls a goal, -> sends a line to tomorrow."
-                  openGoals={openLeaves(project.goals)}
-                  onChange={(body) => saveNote(project.clientId, body)}
+                  openGoals={openGoalsByProject.get(project.clientId) ?? EMPTY_GOALS}
+                  onChange={noteHandler(project.clientId)}
                 />
               </section>
             );
@@ -368,7 +448,9 @@ export function WorkSection() {
       {view === "projects" && (
         <>
           <div className="work-toolbar">
-            <p className="text-description">Kept until you finish them. Nothing is deleted.</p>
+            <p className="text-description">
+              Kept until you finish them. Deleting one takes its goals and notes with it.
+            </p>
             <Button variant="primary" onClick={addProject}>
               New project
             </Button>
@@ -393,6 +475,20 @@ export function WorkSection() {
                 <Button variant="ghost" onClick={() => setFinished(project.clientId, !project.finished)}>
                   {project.finished ? "Reopen" : "Finish"}
                 </Button>
+                {confirmingDelete === project.clientId ? (
+                  <>
+                    <Button variant="danger-ghost" onClick={() => removeProject(project.clientId)}>
+                      Delete for good
+                    </Button>
+                    <Button variant="ghost" onClick={() => setConfirmingDelete(null)}>
+                      Keep it
+                    </Button>
+                  </>
+                ) : (
+                  <Button variant="ghost" onClick={() => setConfirmingDelete(project.clientId)}>
+                    Delete
+                  </Button>
+                )}
               </header>
 
               {openProject === project.clientId && (

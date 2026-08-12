@@ -267,6 +267,7 @@ export type HabitRow = {
   position: number | null;
   position_updated_at: string | null;
   created_at: string;
+  deleted_at: string | null;
 };
 
 export type HabitVersionRow = {
@@ -367,7 +368,8 @@ export async function insertHabitVersion(version: {
 
 export async function listHabits(userId: number): Promise<HabitRow[]> {
   const rows = await sql`
-    SELECT * FROM habits WHERE user_id = ${userId} ORDER BY created_at ASC
+    SELECT * FROM habits WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY created_at ASC
   `;
   return rows as HabitRow[];
 }
@@ -385,6 +387,31 @@ export async function listHabitVersions(userId: number): Promise<HabitVersionRow
  * nudged, so there are no gaps to run out of and no clever fractional indexes
  * to go wrong — a habit list is short enough that rewriting it is free.
  */
+/**
+ * Deleting a habit, versions and all.
+ *
+ * Archiving is the honest end of a habit you kept and stopped, and it stays
+ * the first offer. This is for the one you typed wrong or made up to test
+ * with: the record of it is not worth reading, so it goes. The habit row is
+ * tombstoned instead of dropped so the phone learns of it and does not push
+ * the thing back up; its versions and completions have nothing left to belong
+ * to and are removed outright.
+ */
+export async function deleteHabit(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE habits
+    SET deleted_at = now(), archived_at = COALESCE(archived_at, now()),
+        seq = nextval(pg_get_serial_sequence('habits', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  await sql`
+    DELETE FROM habit_versions WHERE user_id = ${userId} AND habit_client_id = ${clientId}
+  `;
+  await sql`
+    DELETE FROM habit_completions WHERE user_id = ${userId} AND habit_client_id = ${clientId}
+  `;
+}
+
 export async function setHabitPositions(userId: number, clientIds: string[]): Promise<void> {
   const now = new Date().toISOString();
   for (let i = 0; i < clientIds.length; i++) {
@@ -602,6 +629,7 @@ export type ProjectRow = {
   finished_at: string | null;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
 };
 
 export type WorkGoalRow = {
@@ -631,11 +659,12 @@ export type WorkNoteRow = {
   body: string;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
 };
 
 export async function listProjects(userId: number): Promise<ProjectRow[]> {
   const rows = await sql`
-    SELECT * FROM projects WHERE user_id = ${userId}
+    SELECT * FROM projects WHERE user_id = ${userId} AND deleted_at IS NULL
     ORDER BY COALESCE(position, 0), created_at
   `;
   return rows as ProjectRow[];
@@ -691,6 +720,37 @@ export async function updateProject(params: {
       WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
     `;
   }
+}
+
+/**
+ * Deleting a project outright, with its goals and its daily notes.
+ *
+ * Finishing is the ordinary end of a project and stays the recommended one:
+ * it keeps the record readable. This is the other case — the project that
+ * should not exist at all, a test or a mistyped name — and pretending that
+ * case away only trains you to keep rubbish on the page. Everything is
+ * tombstoned rather than dropped, so the phone hears about it on its next
+ * pull instead of holding a copy nobody can reach.
+ */
+export async function deleteProject(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE projects
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('projects', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  await sql`
+    UPDATE work_goals
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
+    WHERE user_id = ${userId} AND project_client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  await sql`
+    UPDATE work_notes
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_notes', 'seq'))
+    WHERE user_id = ${userId} AND project_client_id = ${clientId} AND deleted_at IS NULL
+  `;
 }
 
 export async function projectExists(userId: number, clientId: string): Promise<boolean> {
@@ -795,7 +855,7 @@ export async function listWorkNotes(params: {
 }): Promise<WorkNoteRow[]> {
   const rows = await sql`
     SELECT * FROM work_notes
-    WHERE user_id = ${params.userId}
+    WHERE user_id = ${params.userId} AND deleted_at IS NULL
       AND local_date >= ${params.from} AND local_date <= ${params.to}
     ORDER BY local_date DESC, project_client_id NULLS FIRST
   `;
@@ -804,7 +864,8 @@ export async function listWorkNotes(params: {
 
 export async function listAllWorkNotes(userId: number): Promise<WorkNoteRow[]> {
   const rows = await sql`
-    SELECT * FROM work_notes WHERE user_id = ${userId} ORDER BY local_date ASC
+    SELECT * FROM work_notes WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY local_date ASC
   `;
   return rows as WorkNoteRow[];
 }
@@ -829,6 +890,7 @@ export async function upsertWorkNote(note: {
     )
     ON CONFLICT (user_id, COALESCE(project_client_id, ''), local_date) DO UPDATE SET
       body = EXCLUDED.body,
+      deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('work_notes', 'seq'))
     RETURNING *

@@ -39,6 +39,7 @@ export function HabitDetail({
   const [atTime, setAtTime] = useState(habit.atTime ?? "");
   const [bump, setBump] = useState<Bump>("patch");
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
@@ -72,6 +73,24 @@ export function HabitDetail({
       });
       router.refresh();
     } finally {
+      setBusy(false);
+    }
+  }
+
+  /**
+   * Deleting for real, unlike stopping. Two clicks rather than a dialog: the
+   * confirm is the button changing its own mind, so nothing is thrown over the
+   * page and nothing is one stray Enter away from gone.
+   */
+  async function remove() {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/habits/${habit.clientId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Couldn't delete that habit.");
+      router.push("/habits");
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't delete that habit.");
       setBusy(false);
     }
   }
@@ -167,6 +186,20 @@ export function HabitDetail({
           <Button variant="secondary" disabled={busy} onClick={() => setArchived(!habit.archived)}>
             {habit.archived ? "Start again" : "Stop this"}
           </Button>
+          {confirming ? (
+            <>
+              <Button variant="danger-ghost" disabled={busy} onClick={remove}>
+                Delete for good
+              </Button>
+              <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
+                Keep it
+              </Button>
+            </>
+          ) : (
+            <Button variant="ghost" disabled={busy} onClick={() => setConfirming(true)}>
+              Delete
+            </Button>
+          )}
         </div>
       )}
 
