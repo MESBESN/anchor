@@ -31,6 +31,21 @@ function DayNoteBody({
   onChange: (body: string) => void;
 }) {
   const textarea = useRef<HTMLTextAreaElement>(null);
+  // The note holds its own text. [body] seeds it and re-seeds it when the
+  // section reloads with something different, but a keystroke stops here —
+  // sending each one up meant every letter re-rendered the whole page of
+  // work, which is what a note being slow to type actually was.
+  const [text, setText] = useState(body);
+  const seeded = useRef(body);
+  if (seeded.current !== body) {
+    seeded.current = body;
+    if (body !== text) setText(body);
+  }
+
+  const write = (next: string) => {
+    setText(next);
+    onChange(next);
+  };
   const [caret, setCaret] = useState(0);
   const [picking, setPicking] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
@@ -40,13 +55,13 @@ function DayNoteBody({
   // the caret away dismisses it without any extra bookkeeping.
   const fragment = useMemo(() => {
     if (!editable) return null;
-    const upToCaret = body.slice(0, caret);
+    const upToCaret = text.slice(0, caret);
     const lineStart = upToCaret.lastIndexOf("\n") + 1;
     const line = upToCaret.slice(lineStart);
     const hash = line.lastIndexOf(GOAL_SIGIL);
     if (hash === -1) return null;
     return { start: lineStart + hash, query: line.slice(hash + 1) };
-  }, [body, caret, editable]);
+  }, [text, caret, editable]);
 
   const matches = useMemo(() => {
     if (!fragment) return [];
@@ -64,11 +79,11 @@ function DayNoteBody({
 
   const accept = (goal: GoalNode) => {
     if (!fragment) return;
-    const lineEnd = body.indexOf("\n", fragment.start);
-    const end = lineEnd === -1 ? body.length : lineEnd;
-    const next = `${body.slice(0, fragment.start)}${GOAL_SIGIL}${goal.title}${body.slice(end)}`;
+    const lineEnd = text.indexOf("\n", fragment.start);
+    const end = lineEnd === -1 ? text.length : lineEnd;
+    const next = `${text.slice(0, fragment.start)}${GOAL_SIGIL}${goal.title}${text.slice(end)}`;
     const caretAfter = fragment.start + 1 + goal.title.length;
-    onChange(next);
+    write(next);
     setPicking(false);
     requestAnimationFrame(() => {
       textarea.current?.focus();
@@ -112,17 +127,17 @@ function DayNoteBody({
   return (
     <div className="day-note-editor">
       <div className="day-note day-note-paint" aria-hidden="true">
-        <SigilText body={body} />
+        <SigilText body={text} />
       </div>
       <textarea
         ref={textarea}
         className="day-note day-note-input"
-        value={body}
+        value={text}
         placeholder={placeholder}
         spellCheck
-        rows={Math.max(3, body.split("\n").length + 1)}
+        rows={Math.max(3, text.split("\n").length + 1)}
         onChange={(event) => {
-          onChange(event.target.value);
+          write(event.target.value);
           setCaret(event.target.selectionStart);
         }}
         onKeyDown={onKeyDown}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import { DayNote, callsAGoal } from "./DayNote";
+import { DayNote } from "./DayNote";
 import { GoalOutline, parentOf, type OutlineLine } from "./GoalOutline";
 import { ProjectTree } from "./ProjectTree";
 import { SigilText } from "./SigilText";
@@ -40,8 +40,6 @@ type View = "week" | "day" | "projects";
 
 type SaveState = "idle" | "saving" | "saved" | "failed";
 
-const SAVE_DEBOUNCE_MS = 600;
-
 /**
  * Work: the section that answers "what do I do when I sit down".
  *
@@ -50,9 +48,10 @@ const SAVE_DEBOUNCE_MS = 600;
  * Both read the same in-memory copy, which is why clearing a goal from the
  * daily note is already true when you look at the weekly outline.
  *
- * Everything saves itself. There is no save button anywhere, and the only
- * report is one muted word: a spinner or a toast in a place you are typing is
- * an interruption dressed up as feedback.
+ * Saving is explicit: one button, Ctrl+S, and a save on the way out of a day,
+ * a week or a tab. What you type reaches nothing above the note until then,
+ * which is what keeps typing free — and a save you pressed is one you know
+ * happened, rather than a word in the corner you have to trust.
  */
 export function WorkSection() {
   const [data, setData] = useState<WorkData | null>(null);
@@ -60,6 +59,10 @@ export function WorkSection() {
   const [view, setView] = useState<View>("week");
   const [today] = useState(() => localDateString());
   const [monday, setMonday] = useState(() => weekStart(localDateString()));
+  // Read by the outline handlers, which are made once and kept: without this
+  // they would save into whichever week was on screen when they were built.
+  const mondayRef = useRef(monday);
+  mondayRef.current = monday;
   const [day, setDay] = useState(() => localDateString());
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [openProject, setOpenProject] = useState<string | null>(null);
@@ -116,87 +119,36 @@ export function WorkSection() {
 
   // ---- saving ------------------------------------------------------------
 
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
-
   /**
-   * Autosave, debounced per key.
+   * Saving is a thing you do, not a thing that happens while you type.
    *
-   * [reload] is off by default, and that is the difference between a page that
-   * types and one that does not. Re-reading the whole section after every save
-   * rebuilt every project tree and re-seeded every outline from the server
-   * while the keyboard was still going, which turned each pause between words
-   * into a stutter. The browser already holds what it just sent; it only needs
-   * to ask again when the write could have changed something it cannot work
-   * out for itself — a goal being cleared, most of all.
+   * The autosave it replaces was correct and still cost something on every
+   * keystroke — a state change at the top of the section, a debounce timer, a
+   * request a beat after each pause — and none of that is worth carrying to
+   * write a paragraph. What is typed now lives in refs, so a letter reaches
+   * nothing above the note it was typed into: the section re-renders when the
+   * work goes from saved to unsaved, and not again until it is saved.
+   *
+   * Nothing is silently dropped. Leaving the day, the week or the tab with
+   * unsaved work saves it first, and the browser asks before a close that
+   * would lose it.
    */
-  const save = useCallback(
-    (key: string, run: () => Promise<Response>, reload = false) => {
-      const existing = timers.current.get(key);
-      if (existing) clearTimeout(existing);
-      setSaveState((current) => (current === "saving" ? current : "saving"));
-      timers.current.set(
-        key,
-        setTimeout(async () => {
-          try {
-            const response = await run();
-            if (!response.ok) throw new Error("save failed");
-            setSaveState("saved");
-            if (reload) await load();
-          } catch {
-            setSaveState("failed");
-          }
-        }, SAVE_DEBOUNCE_MS),
-      );
-    },
-    [load],
+  const pendingNotes = useRef(new Map<string, { projectClientId: string | null; body: string }>());
+  const pendingOutlines = useRef(
+    new Map<string, { lines: OutlineLine[]; removed: string[]; week: string }>(),
   );
+  const [dirty, setDirty] = useState(false);
+  const dirtyRef = useRef(false);
+  const markDirty = useCallback(() => {
+    if (dirtyRef.current) return;
+    dirtyRef.current = true;
+    setDirty(true);
+  }, []);
 
-  const saveOutline = useCallback(
-    (projectClientId: string, lines: OutlineLine[], removed: string[]) => {
-      save(`goals:${projectClientId}`, () =>
-        fetch("/api/work/goals", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            projectClientId,
-            week: monday,
-            removed,
-            goals: lines.map((line, index) => ({
-              clientId: line.clientId,
-              parentClientId: parentOf(lines, index),
-              title: line.title,
-              position: index,
-              // A goal that already belongs to a week keeps it. Leaving this
-              // off meant every save re-stamped the whole outline with
-              // whichever week was on screen, so the same goals showed up in
-              // every week at once.
-              weekStart: line.weekStart,
-            })),
-          }),
-        }),
-        true,
-      );
-    },
-    [monday, save],
-  );
-
-  // Local echo of what is being typed, so the textarea never waits on a fetch.
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const draftKey = (projectClientId: string | null) => `${day}:${projectClientId ?? ""}`;
-
-  const bodyFor = (projectClientId: string | null): string => {
-    const key = draftKey(projectClientId);
-    if (key in drafts) return drafts[key];
-    return data ? (noteFor(data.notes, projectClientId, day)?.body ?? "") : "";
-  };
-
-  // The id a note is written under, minted once and kept. It used to be minted
-  // per save and that was survivable only because the section re-read itself
-  // afterwards and found the row; without that read, a fresh id per keystroke
-  // would scatter one paragraph across a row per pause.
+  // The id a note is written under, minted once and kept, so a paragraph
+  // written across several saves stays one row rather than one row per save.
   const noteIds = useRef(new Map<string, string>());
-  const noteId = (projectClientId: string | null, existing: string | undefined): string => {
-    const key = draftKey(projectClientId);
+  const noteId = (key: string, existing: string | undefined): string => {
     const known = existing ?? noteIds.current.get(key);
     if (known) {
       noteIds.current.set(key, known);
@@ -207,42 +159,130 @@ export function WorkSection() {
     return minted;
   };
 
-  const saveNote = (projectClientId: string | null, body: string) => {
-    setDrafts((current) => ({ ...current, [draftKey(projectClientId)]: body }));
-    const existing = data ? noteFor(data.notes, projectClientId, day) : null;
-    const clientId = noteId(projectClientId, existing?.client_id);
-    save(
-      `note:${draftKey(projectClientId)}`,
-      () =>
-        fetch("/api/work/notes", {
+  const saveAll = useCallback(async (): Promise<boolean> => {
+    const notes = [...pendingNotes.current.entries()];
+    const outlines = [...pendingOutlines.current.entries()];
+    if (notes.length === 0 && outlines.length === 0) return true;
+
+    setSaveState("saving");
+    try {
+      for (const [key, note] of notes) {
+        const noteDay = key.slice(0, 10);
+        const existing = data ? noteFor(data.notes, note.projectClientId, noteDay) : null;
+        const response = await fetch("/api/work/notes", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            clientId,
-            projectClientId,
-            localDate: day,
+            clientId: noteId(key, existing?.client_id),
+            projectClientId: note.projectClientId,
+            localDate: noteDay,
             today,
-            body,
+            body: note.body,
           }),
-        }),
-      // Only a note that calls a goal changes something the browser cannot
-      // work out for itself, so only that one is read back.
-      callsAGoal(body),
-    );
+        });
+        if (!response.ok) throw new Error("save failed");
+      }
+
+      for (const [projectClientId, outline] of outlines) {
+        const response = await fetch("/api/work/goals", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectClientId,
+            week: outline.week,
+            removed: outline.removed,
+            goals: outline.lines.map((line, index) => ({
+              clientId: line.clientId,
+              parentClientId: parentOf(outline.lines, index),
+              title: line.title,
+              position: index,
+              // A goal that already belongs to a week keeps it, or every save
+              // re-stamps the outline with whichever week is on screen.
+              weekStart: line.weekStart,
+            })),
+          }),
+        });
+        if (!response.ok) throw new Error("save failed");
+      }
+
+      pendingNotes.current.clear();
+      pendingOutlines.current.clear();
+      dirtyRef.current = false;
+      setDirty(false);
+      setSaveState("saved");
+      await load();
+      return true;
+    } catch {
+      setSaveState("failed");
+      return false;
+    }
+  }, [data, load, today]);
+
+  // Ctrl+S and Cmd+S. A save you have to reach for is a save you postpone,
+  // and nobody typing into a page like this means Save Page As.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void saveAll();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [saveAll]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  /** Moving day, week or tab: what is written is kept, without being asked. */
+  const go = (move: () => void) => {
+    if (dirtyRef.current) void saveAll().then((ok) => ok && move());
+    else move();
   };
 
-  // The note is re-rendered on every keystroke, so its props have to hold
-  // still: one stable handler per project, and the goal list it can offer
-  // computed once per load rather than once per letter.
-  const saveNoteRef = useRef(saveNote);
-  saveNoteRef.current = saveNote;
+  const draftKey = (dayValue: string, projectClientId: string | null) =>
+    `${dayValue}:${projectClientId ?? ""}`;
+
+  const bodyFor = (projectClientId: string | null): string => {
+    const key = draftKey(day, projectClientId);
+    const pending = pendingNotes.current.get(key);
+    if (pending) return pending.body;
+    return data ? (noteFor(data.notes, projectClientId, day)?.body ?? "") : "";
+  };
+
+  // Handlers are stable and write into refs: a keystroke sets no state above
+  // the note it was typed into, which is the whole point of holding the text
+  // down there.
   const noteHandlers = useRef(new Map<string, (body: string) => void>());
   const noteHandler = (projectClientId: string | null) => {
-    const key = projectClientId ?? "";
+    const key = draftKey(day, projectClientId);
     const existing = noteHandlers.current.get(key);
     if (existing) return existing;
-    const handler = (body: string) => saveNoteRef.current(projectClientId, body);
+    const handler = (body: string) => {
+      pendingNotes.current.set(key, { projectClientId, body });
+      markDirty();
+    };
     noteHandlers.current.set(key, handler);
+    return handler;
+  };
+
+  const outlineHandlers = useRef(new Map<string, (l: OutlineLine[], r: string[]) => void>());
+  const outlineHandler = (projectClientId: string) => {
+    const existing = outlineHandlers.current.get(projectClientId);
+    if (existing) return existing;
+    const handler = (lines: OutlineLine[], removed: string[]) => {
+      pendingOutlines.current.set(projectClientId, {
+        lines: lines.filter((line) => line.title.trim()),
+        removed,
+        week: mondayRef.current,
+      });
+      markDirty();
+    };
+    outlineHandlers.current.set(projectClientId, handler);
     return handler;
   };
 
@@ -300,26 +340,40 @@ export function WorkSection() {
         <SegmentedControl
           label="Work"
           value={view}
-          onChange={setView}
+          onChange={(next) => go(() => setView(next))}
           options={[
             { value: "week", label: "Weekly goals" },
             { value: "day", label: "Daily work" },
             { value: "projects", label: "Projects" },
           ]}
         />
-        <span className={`work-save work-save-${saveState}`} aria-live="polite">
-          {saveState === "saving" && "saving"}
-          {saveState === "saved" && "saved"}
-          {saveState === "failed" && "not saved"}
-        </span>
+        {/* One button, and a word that only says what is true. The page used
+            to save itself and report it in the same corner; typing is quieter
+            without a request behind every pause, and a save you pressed is a
+            save you can trust happened. */}
+        <div className="work-save-group">
+          <span className={`work-save work-save-${dirty ? "dirty" : saveState}`} aria-live="polite">
+            {dirty && saveState !== "saving" && "unsaved"}
+            {saveState === "saving" && "saving"}
+            {!dirty && saveState === "saved" && "saved"}
+            {!dirty && saveState === "failed" && "not saved"}
+          </span>
+          <Button
+            variant={dirty ? "primary" : "ghost"}
+            disabled={!dirty || saveState === "saving"}
+            onClick={() => void saveAll()}
+          >
+            Save
+          </Button>
+        </div>
       </div>
 
       {view === "week" && (
         <>
           <Stepper
             label={formatWeekRange(monday)}
-            onBack={() => setMonday(addDays(monday, -7))}
-            onForward={() => setMonday(addDays(monday, 7))}
+            onBack={() => go(() => setMonday(addDays(monday, -7)))}
+            onForward={() => go(() => setMonday(addDays(monday, 7)))}
             trailing={
               <a className="btn btn-ghost" href={`/api/work/export?week=${monday}&date=${today}`}>
                 Export
@@ -348,7 +402,7 @@ export function WorkSection() {
                 nodes={pruneToWeek(project.goals, monday)}
                 doneIds={doneIds}
                 emptyLabel="Write the first goal"
-                onSave={(lines, removed) => saveOutline(project.clientId, lines, removed)}
+                onChange={outlineHandler(project.clientId)}
               />
             </section>
           ))}
@@ -378,11 +432,11 @@ export function WorkSection() {
         <>
           <Stepper
             label={formatDayLong(day)}
-            onBack={day > earliest ? () => setDay(addDays(day, -1)) : undefined}
-            onForward={day < today ? () => setDay(addDays(day, 1)) : undefined}
+            onBack={day > earliest ? () => go(() => setDay(addDays(day, -1))) : undefined}
+            onForward={day < today ? () => go(() => setDay(addDays(day, 1))) : undefined}
             trailing={
               day !== today ? (
-                <Button variant="ghost" onClick={() => setDay(today)}>
+                <Button variant="ghost" onClick={() => go(() => setDay(today))}>
                   Today
                 </Button>
               ) : null
