@@ -586,3 +586,266 @@ export async function listUserIds(): Promise<number[]> {
   const rows = await sql`SELECT id FROM users ORDER BY id`;
   return rows.map((r) => Number((r as { id: number }).id));
 }
+
+// ---- work: projects, goals, daily notes ----------------------------------
+// The website is the only writer here. The phone reads this section and never
+// pushes it, so none of these carry the dirty flags and tombstone dances the
+// habit tables need — with one writer there is no conflict to resolve.
+
+export type ProjectRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  name: string;
+  position: number | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkGoalRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  project_client_id: string;
+  parent_client_id: string | null;
+  title: string;
+  position: number;
+  week_start: string | null;
+  cleared_at: string | null;
+  cleared_on: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type WorkNoteRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  project_client_id: string | null;
+  local_date: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function listProjects(userId: number): Promise<ProjectRow[]> {
+  const rows = await sql`
+    SELECT * FROM projects WHERE user_id = ${userId}
+    ORDER BY COALESCE(position, 0), created_at
+  `;
+  return rows as ProjectRow[];
+}
+
+export async function insertProject(project: {
+  userId: number;
+  clientId: string;
+  name: string;
+  position?: number | null;
+  createdAt?: string;
+}): Promise<ProjectRow> {
+  const rows = await sql`
+    INSERT INTO projects (user_id, client_id, name, position, created_at)
+    VALUES (
+      ${project.userId}, ${project.clientId}, ${project.name},
+      ${project.position ?? null}, ${project.createdAt ?? new Date().toISOString()}
+    )
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as ProjectRow;
+  const existing = await sql`
+    SELECT * FROM projects WHERE user_id = ${project.userId} AND client_id = ${project.clientId}
+  `;
+  return existing[0] as ProjectRow;
+}
+
+/**
+ * A project is never deleted. Finishing one keeps its goals and its whole
+ * daily record readable — the same principle archiving a habit follows — and
+ * unfinishing is allowed, because deciding you are not done is not a mistake.
+ */
+export async function updateProject(params: {
+  userId: number;
+  clientId: string;
+  name?: string;
+  finished?: boolean;
+}): Promise<void> {
+  if (params.name !== undefined) {
+    await sql`
+      UPDATE projects SET name = ${params.name}, updated_at = now()
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+  if (params.finished !== undefined) {
+    await sql`
+      UPDATE projects
+      SET finished_at = ${params.finished ? new Date().toISOString() : null}, updated_at = now()
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+}
+
+export async function projectExists(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM projects WHERE user_id = ${userId} AND client_id = ${clientId} LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+export async function listWorkGoals(userId: number): Promise<WorkGoalRow[]> {
+  const rows = await sql`
+    SELECT * FROM work_goals WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY project_client_id, position, created_at
+  `;
+  return rows as WorkGoalRow[];
+}
+
+/**
+ * The outline saves the whole line as it stands: a goal is identified by its
+ * client id, so retitling, re-parenting and reordering are all the same write
+ * and an autosave mid-sentence can never split one into two rows.
+ */
+export async function upsertWorkGoal(goal: {
+  userId: number;
+  clientId: string;
+  projectClientId: string;
+  parentClientId?: string | null;
+  title: string;
+  position: number;
+  weekStart?: string | null;
+}): Promise<WorkGoalRow> {
+  const rows = await sql`
+    INSERT INTO work_goals
+      (user_id, client_id, project_client_id, parent_client_id, title, position, week_start)
+    VALUES (
+      ${goal.userId}, ${goal.clientId}, ${goal.projectClientId},
+      ${goal.parentClientId ?? null}, ${goal.title}, ${goal.position},
+      ${goal.weekStart ?? null}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      parent_client_id = EXCLUDED.parent_client_id,
+      title = EXCLUDED.title,
+      position = EXCLUDED.position,
+      week_start = EXCLUDED.week_start,
+      deleted_at = NULL,
+      updated_at = now()
+    RETURNING *
+  `;
+  return rows[0] as WorkGoalRow;
+}
+
+/** Removing a line from the outline. Tombstoned so the phone learns about it. */
+export async function deleteWorkGoal(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE work_goals SET deleted_at = now(), updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+/**
+ * Clearing a goal, which only ever happens by calling it with a # from a
+ * daily note. cleared_on is the local date of the note that called it, not
+ * the server's day, so the export puts the work in the column you did it in.
+ *
+ * First write wins: a goal called again on a later day keeps the day it was
+ * actually finished on.
+ */
+export async function clearWorkGoals(params: {
+  userId: number;
+  clientIds: string[];
+  clearedOn: string;
+}): Promise<void> {
+  if (params.clientIds.length === 0) return;
+  await sql`
+    UPDATE work_goals
+    SET cleared_at = now(), cleared_on = ${params.clearedOn}, updated_at = now()
+    WHERE user_id = ${params.userId}
+      AND client_id = ANY(${params.clientIds})
+      AND cleared_at IS NULL
+      AND deleted_at IS NULL
+  `;
+}
+
+export async function listWorkNotes(params: {
+  userId: number;
+  from: string;
+  to: string;
+}): Promise<WorkNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM work_notes
+    WHERE user_id = ${params.userId}
+      AND local_date >= ${params.from} AND local_date <= ${params.to}
+    ORDER BY local_date DESC, project_client_id NULLS FIRST
+  `;
+  return rows as WorkNoteRow[];
+}
+
+export async function listAllWorkNotes(userId: number): Promise<WorkNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM work_notes WHERE user_id = ${userId} ORDER BY local_date ASC
+  `;
+  return rows as WorkNoteRow[];
+}
+
+/**
+ * One note per (project, day). The conflict target is the coalesced project
+ * id because Postgres treats NULLs as distinct in a unique index, and the
+ * project-less section would otherwise gain a new row on every save.
+ */
+export async function upsertWorkNote(note: {
+  userId: number;
+  clientId: string;
+  projectClientId: string | null;
+  localDate: string;
+  body: string;
+}): Promise<WorkNoteRow> {
+  const rows = await sql`
+    INSERT INTO work_notes (user_id, client_id, project_client_id, local_date, body)
+    VALUES (
+      ${note.userId}, ${note.clientId}, ${note.projectClientId},
+      ${note.localDate}, ${note.body}
+    )
+    ON CONFLICT (user_id, COALESCE(project_client_id, ''), local_date) DO UPDATE SET
+      body = EXCLUDED.body,
+      updated_at = now()
+    RETURNING *
+  `;
+  return rows[0] as WorkNoteRow;
+}
+
+export async function projectsAfterSeq(userId: number, seq: number): Promise<ProjectRow[]> {
+  const rows = await sql`
+    SELECT * FROM projects WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as ProjectRow[];
+}
+
+export async function workGoalsAfterSeq(userId: number, seq: number): Promise<WorkGoalRow[]> {
+  const rows = await sql`
+    SELECT * FROM work_goals WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as WorkGoalRow[];
+}
+
+export async function workNotesAfterSeq(userId: number, seq: number): Promise<WorkNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM work_notes WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as WorkNoteRow[];
+}
+
+/** One of your own quotes, for the export header. Nothing generic. */
+export async function randomQuote(
+  userId: number,
+): Promise<{ quote: string; author: string | null } | null> {
+  const rows = await sql`
+    SELECT quote, author FROM entries WHERE user_id = ${userId}
+    ORDER BY random() LIMIT 1
+  `;
+  return (rows[0] as { quote: string; author: string | null }) ?? null;
+}

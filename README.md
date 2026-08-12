@@ -85,6 +85,74 @@ what it meant at the time.
 
 A habit is never deleted. Stopping one archives it, and its history stays.
 
+## Work
+
+Entries look backward and habits look forward; Work is the third thing, the
+one that answers *what do I do when I sit down*. It lives on the website
+only. The phone will show it and never write it, which is what makes the whole
+section conflict-free: one writer, so there is nothing to reconcile.
+
+Three time scales, and they are deliberately different sizes.
+
+- A **project** is long-lived and never deleted. Finishing one keeps its goals
+  and its whole daily record readable, the way archiving a habit does.
+- A **goal tree** hangs off the project, any depth. Tab makes the line you are
+  on a child of the line above it, Shift+Tab promotes it back. A goal with no
+  parent is a main goal, and main goals belong to the project rather than to
+  any one week.
+- A **week** is a lens over that tree, not a container for it. When a week
+  ends nothing rolls forward. Working an older goal means deliberately pulling
+  it into the current week, which is one decision rather than a list that
+  quietly grows.
+
+There is no checkbox anywhere in Work. A goal is cleared by being *called*
+from the day you actually did it, and that is the only way. Writing the work
+is what marks it done, so the record and the status cannot drift apart. A
+parent goal has no state of its own either — it closes when its last leaf
+closes, so the fill climbs the tree as the work underneath it finishes.
+
+### The daily page
+
+One page per day. Today is writable; the previous fourteen days are readable
+and closed. Every project holding goals arrives as a header, and what you
+write under a header belongs to that project.
+
+Two characters mean something. Everything else is ordinary prose.
+
+    Anchor
+        Fixed the tombstone path at last. #Rewrite pull cursor
+        -> Delete the leftover bot accounts.
+
+- `#` calls a goal. A picker opens on the keystroke, filtered from goals
+  already in memory, so it never waits on the network. The rest of the line is
+  the goal's title, because titles have spaces in them and guessing where one
+  ends would be guessing.
+- `->` sends that sentence to tomorrow, where it arrives at the top of the
+  same project's section marked *from yesterday*. It does not keep hopping. If
+  it needs to travel further, send it again.
+
+Both colour themselves as you type, which is the only feedback the section
+gives: the sigil and the text after it change colour the instant the character
+lands. That works because the editor is a plain textarea with transparent text
+sitting exactly on a painted copy of the same string — the caret, undo,
+selection and IME stay the browser's own, and colouring a keystroke costs one
+string swap. It also fixes the design: the sigils may change colour and weight
+and nothing else, since a pill or a chip would have its own width and the two
+layers would drift apart.
+
+Saving is automatic and reports itself in one muted word. There is no save
+button, no spinner and no toast, because an interruption in the place you are
+typing is not feedback.
+
+### Getting it out
+
+The week exports as a table — one row per goal, one column per day, a mark in
+the cell where it cleared — and downloads as CSV, which is Excel without a
+library or a rendered workbook. Above the table sits what you finished, how
+many days running you have shown up, your best day, and one of your own
+quotes. Anchor already holds better sentences than anything generic that
+header could have printed.
+
 ## Scanning handwriting
 
 On the add screen, **Scan handwriting** runs on-device OCR (ML Kit's bundled

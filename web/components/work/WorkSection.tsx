@@ -1,0 +1,435 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/Button";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { DayNote } from "./DayNote";
+import { GoalOutline, parentOf, type OutlineLine } from "./GoalOutline";
+import { ProjectTree } from "./ProjectTree";
+import { SigilText } from "./SigilText";
+import type { ProjectRow, WorkGoalRow, WorkNoteRow } from "@/lib/db";
+import {
+  addDays,
+  buildProjectViews,
+  earliestVisibleDay,
+  flattenTree,
+  formatDayLong,
+  formatWeekRange,
+  forwardedLines,
+  goalsForWeek,
+  localDateString,
+  noteFor,
+  openLeaves,
+  weekStart,
+  type ProjectView,
+} from "@/lib/work";
+
+type WorkData = {
+  today: string;
+  projects: ProjectRow[];
+  goals: WorkGoalRow[];
+  notes: WorkNoteRow[];
+};
+
+type View = "week" | "day" | "projects";
+
+type SaveState = "idle" | "saving" | "saved" | "failed";
+
+const SAVE_DEBOUNCE_MS = 600;
+
+/**
+ * Work: the section that answers "what do I do when I sit down".
+ *
+ * Two tabs over one set of records — goals for the week, and the day you are
+ * writing — so switching between them is a change of view, not a page load.
+ * Both read the same in-memory copy, which is why clearing a goal from the
+ * daily note is already true when you look at the weekly outline.
+ *
+ * Everything saves itself. There is no save button anywhere, and the only
+ * report is one muted word: a spinner or a toast in a place you are typing is
+ * an interruption dressed up as feedback.
+ */
+export function WorkSection() {
+  const [data, setData] = useState<WorkData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<View>("week");
+  const [today] = useState(() => localDateString());
+  const [monday, setMonday] = useState(() => weekStart(localDateString()));
+  const [day, setDay] = useState(() => localDateString());
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [openProject, setOpenProject] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const response = await fetch(`/api/work?date=${today}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not load your work.");
+      setData(await response.json());
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not load your work.");
+    }
+  }, [today]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const projects: ProjectView[] = useMemo(
+    () => (data ? buildProjectViews({ projects: data.projects, goals: data.goals }) : []),
+    [data],
+  );
+  const active = projects.filter((project) => !project.finished);
+
+  const doneIds = useMemo(() => {
+    const ids = new Set<string>();
+    projects.forEach((project) =>
+      flattenTree(project.goals).forEach((node) => {
+        if (node.done) ids.add(node.clientId);
+      }),
+    );
+    return ids;
+  }, [projects]);
+
+  // ---- saving ------------------------------------------------------------
+
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  const save = useCallback(
+    (key: string, run: () => Promise<Response>) => {
+      const existing = timers.current.get(key);
+      if (existing) clearTimeout(existing);
+      setSaveState("saving");
+      timers.current.set(
+        key,
+        setTimeout(async () => {
+          try {
+            const response = await run();
+            if (!response.ok) throw new Error("save failed");
+            setSaveState("saved");
+            await load();
+          } catch {
+            setSaveState("failed");
+          }
+        }, SAVE_DEBOUNCE_MS),
+      );
+    },
+    [load],
+  );
+
+  const saveOutline = useCallback(
+    (projectClientId: string, lines: OutlineLine[], removed: string[]) => {
+      save(`goals:${projectClientId}`, () =>
+        fetch("/api/work/goals", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            projectClientId,
+            week: monday,
+            removed,
+            goals: lines.map((line, index) => ({
+              clientId: line.clientId,
+              parentClientId: parentOf(lines, index),
+              title: line.title,
+              position: index,
+            })),
+          }),
+        }),
+      );
+    },
+    [monday, save],
+  );
+
+  // Local echo of what is being typed, so the textarea never waits on a fetch.
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draftKey = (projectClientId: string | null) => `${day}:${projectClientId ?? ""}`;
+
+  const bodyFor = (projectClientId: string | null): string => {
+    const key = draftKey(projectClientId);
+    if (key in drafts) return drafts[key];
+    return data ? (noteFor(data.notes, projectClientId, day)?.body ?? "") : "";
+  };
+
+  const saveNote = (projectClientId: string | null, body: string) => {
+    setDrafts((current) => ({ ...current, [draftKey(projectClientId)]: body }));
+    const existing = data ? noteFor(data.notes, projectClientId, day) : null;
+    save(`note:${draftKey(projectClientId)}`, () =>
+      fetch("/api/work/notes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientId: existing?.client_id ?? crypto.randomUUID(),
+          projectClientId,
+          localDate: day,
+          today,
+          body,
+        }),
+      }),
+    );
+  };
+
+  const addProject = async () => {
+    const name = window.prompt("What is the project called?")?.trim();
+    if (!name) return;
+    await fetch("/api/work/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId: crypto.randomUUID(), name }),
+    });
+    await load();
+  };
+
+  const setFinished = async (clientId: string, finished: boolean) => {
+    await fetch("/api/work/projects", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clientId, finished }),
+    });
+    await load();
+  };
+
+  if (error) return <p className="text-description">{error}</p>;
+  if (!data) return <p className="text-description">Opening your work…</p>;
+
+  const editable = day === today;
+  const earliest = earliestVisibleDay(today);
+
+  return (
+    <div className="work">
+      <div className="work-toolbar">
+        <SegmentedControl
+          label="Work"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "week", label: "Weekly goals" },
+            { value: "day", label: "Daily work" },
+            { value: "projects", label: "Projects" },
+          ]}
+        />
+        <span className={`work-save work-save-${saveState}`} aria-live="polite">
+          {saveState === "saving" && "saving"}
+          {saveState === "saved" && "saved"}
+          {saveState === "failed" && "not saved"}
+        </span>
+      </div>
+
+      {view === "week" && (
+        <>
+          <Stepper
+            label={formatWeekRange(monday)}
+            onBack={() => setMonday(addDays(monday, -7))}
+            onForward={() => setMonday(addDays(monday, 7))}
+            trailing={
+              <a className="btn btn-ghost" href={`/api/work/export?week=${monday}&date=${today}`}>
+                Export
+              </a>
+            }
+          />
+
+          {active.length === 0 && (
+            <EmptyWork onAdd={addProject} message="No projects yet. One is enough to start." />
+          )}
+
+          {active.map((project) => {
+            const inWeek = goalsForWeek(project.goals, monday);
+            return (
+              <section key={project.clientId} className="work-project">
+                <header className="work-project-head">
+                  <h2 className="text-section-title">{project.name}</h2>
+                  <span className="work-count">
+                    {project.doneLeafCount}/{project.leafCount}
+                  </span>
+                </header>
+                <GoalOutline
+                  nodes={project.goals}
+                  doneIds={doneIds}
+                  emptyLabel="Write the first goal"
+                  onSave={(lines, removed) => saveOutline(project.clientId, lines, removed)}
+                />
+                {inWeek.size === 0 && project.leafCount > 0 && (
+                  <p className="work-hint">Nothing placed in this week yet.</p>
+                )}
+              </section>
+            );
+          })}
+        </>
+      )}
+
+      {view === "day" && (
+        <>
+          <Stepper
+            label={formatDayLong(day)}
+            onBack={day > earliest ? () => setDay(addDays(day, -1)) : undefined}
+            onForward={day < today ? () => setDay(addDays(day, 1)) : undefined}
+            trailing={
+              day !== today ? (
+                <Button variant="ghost" onClick={() => setDay(today)}>
+                  Today
+                </Button>
+              ) : null
+            }
+          />
+
+          {!editable && <p className="work-hint">This day is closed. Only today can be written.</p>}
+
+          <GeneralNote body={bodyFor(null)} editable={editable} onChange={(b) => saveNote(null, b)} />
+
+          {active.map((project) => {
+            const yesterday = data.notes.find(
+              (n) =>
+                (n.project_client_id ?? null) === project.clientId &&
+                String(n.local_date).slice(0, 10) === addDays(day, -1),
+            );
+            const arriving = yesterday ? forwardedLines(yesterday.body) : [];
+
+            return (
+              <section key={project.clientId} className="work-project">
+                <header className="work-project-head">
+                  <h2 className="text-section-title">{project.name}</h2>
+                  <span className="work-count">
+                    {project.doneLeafCount}/{project.leafCount}
+                  </span>
+                </header>
+
+                {arriving.length > 0 && (
+                  <div className="work-arrivals">
+                    <p className="work-arrivals-label">from yesterday</p>
+                    <ul>
+                      {arriving.map((line, index) => (
+                        <li key={index}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <DayNote
+                  body={bodyFor(project.clientId)}
+                  editable={editable}
+                  placeholder="What you did. # calls a goal, -> sends a line to tomorrow."
+                  openGoals={openLeaves(project.goals)}
+                  onChange={(body) => saveNote(project.clientId, body)}
+                />
+              </section>
+            );
+          })}
+
+          {active.length === 0 && (
+            <EmptyWork onAdd={addProject} message="Projects become the headers on this page." />
+          )}
+        </>
+      )}
+
+      {view === "projects" && (
+        <>
+          <div className="work-toolbar">
+            <p className="text-description">Kept until you finish them. Nothing is deleted.</p>
+            <Button variant="primary" onClick={addProject}>
+              New project
+            </Button>
+          </div>
+
+          {projects.map((project) => (
+            <section key={project.clientId} className="work-project">
+              <header className="work-project-head">
+                <button
+                  type="button"
+                  className="work-project-toggle"
+                  aria-expanded={openProject === project.clientId}
+                  onClick={() =>
+                    setOpenProject(openProject === project.clientId ? null : project.clientId)
+                  }
+                >
+                  <h2 className="text-section-title">{project.name}</h2>
+                </button>
+                <span className="work-count">
+                  {project.doneLeafCount}/{project.leafCount}
+                </span>
+                <Button variant="ghost" onClick={() => setFinished(project.clientId, !project.finished)}>
+                  {project.finished ? "Reopen" : "Finish"}
+                </Button>
+              </header>
+
+              {openProject === project.clientId && (
+                <>
+                  <ProjectTree nodes={project.goals} />
+                  <a
+                    className="btn btn-ghost"
+                    href={`/api/work/export?scope=project&project=${project.clientId}&date=${today}`}
+                  >
+                    Export this project
+                  </a>
+                </>
+              )}
+            </section>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Stepper({
+  label,
+  onBack,
+  onForward,
+  trailing,
+}: {
+  label: string;
+  onBack?: () => void;
+  onForward?: () => void;
+  trailing?: React.ReactNode;
+}) {
+  return (
+    <div className="work-stepper">
+      <Button variant="ghost" onClick={onBack} disabled={!onBack} aria-label="Back">
+        ‹
+      </Button>
+      <span className="work-stepper-label">{label}</span>
+      <Button variant="ghost" onClick={onForward} disabled={!onForward} aria-label="Forward">
+        ›
+      </Button>
+      <span className="work-stepper-trailing">{trailing}</span>
+    </div>
+  );
+}
+
+/** Lines written before any project header. They belong to the day, not a project. */
+function GeneralNote({
+  body,
+  editable,
+  onChange,
+}: {
+  body: string;
+  editable: boolean;
+  onChange: (body: string) => void;
+}) {
+  if (!editable && !body.trim()) return null;
+  return (
+    <section className="work-project work-general">
+      {editable ? (
+        <DayNote
+          body={body}
+          editable
+          placeholder="Anything that belongs to the day rather than a project."
+          openGoals={[]}
+          onChange={onChange}
+        />
+      ) : (
+        <div className="day-note day-note-closed">
+          <SigilText body={body} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EmptyWork({ onAdd, message }: { onAdd: () => void; message: string }) {
+  return (
+    <div className="work-empty">
+      <p className="text-description">{message}</p>
+      <Button variant="primary" onClick={onAdd}>
+        New project
+      </Button>
+    </div>
+  );
+}

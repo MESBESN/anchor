@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
-import { BookIcon, CheckIcon, ProfileIcon, QuoteIcon, RepeatIcon, SettingsIcon } from "./icons";
+import {
+  BookIcon,
+  CheckIcon,
+  ProfileIcon,
+  QuoteIcon,
+  RepeatIcon,
+  SettingsIcon,
+  WorkIcon,
+} from "./icons";
 
 export type NavEntry = {
   href: string;
@@ -13,6 +21,7 @@ export const PRIMARY_NAV: NavEntry[] = [
   { href: "/quotes", label: "Quotes", icon: (p) => <QuoteIcon {...p} /> },
   { href: "/lessons", label: "Lessons", icon: (p) => <BookIcon {...p} /> },
   { href: "/habits", label: "Habits", icon: (p) => <CheckIcon {...p} /> },
+  { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

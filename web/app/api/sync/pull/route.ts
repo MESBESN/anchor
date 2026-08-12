@@ -5,7 +5,10 @@ import {
   habitCompletionsAfterSeq,
   habitVersionsAfterSeq,
   habitsAfterSeq,
+  projectsAfterSeq,
   reviewsAfterSeq,
+  workGoalsAfterSeq,
+  workNotesAfterSeq,
 } from "@/lib/db";
 
 // The phone sends the highest seq it has seen per table and gets back
@@ -27,13 +30,20 @@ export async function GET(request: NextRequest) {
     return Number.isFinite(raw) && raw > 0 ? raw : 0;
   };
 
-  const [entries, reviews, habits, habitVersions, habitCompletions] = await Promise.all([
-    entriesAfterSeq(userId, cursor("entriesSeq")),
-    reviewsAfterSeq(userId, cursor("reviewsSeq")),
-    habitsAfterSeq(userId, cursor("habitsSeq")),
-    habitVersionsAfterSeq(userId, cursor("habitVersionsSeq")),
-    habitCompletionsAfterSeq(userId, cursor("habitCompletionsSeq")),
-  ]);
+  // The work tables travel one way only: the website writes them, the phone
+  // displays them. They still page on seq like everything else, so a phone
+  // that has been away catches up the same way.
+  const [entries, reviews, habits, habitVersions, habitCompletions, projects, workGoals, workNotes] =
+    await Promise.all([
+      entriesAfterSeq(userId, cursor("entriesSeq")),
+      reviewsAfterSeq(userId, cursor("reviewsSeq")),
+      habitsAfterSeq(userId, cursor("habitsSeq")),
+      habitVersionsAfterSeq(userId, cursor("habitVersionsSeq")),
+      habitCompletionsAfterSeq(userId, cursor("habitCompletionsSeq")),
+      projectsAfterSeq(userId, cursor("projectsSeq")),
+      workGoalsAfterSeq(userId, cursor("workGoalsSeq")),
+      workNotesAfterSeq(userId, cursor("workNotesSeq")),
+    ]);
 
   const maxSeq = (rows: { seq: number }[], fallback: number) =>
     rows.length > 0 ? Number(rows[rows.length - 1].seq) : fallback;
@@ -44,12 +54,18 @@ export async function GET(request: NextRequest) {
     habits,
     habitVersions,
     habitCompletions,
+    projects,
+    workGoals,
+    workNotes,
     cursors: {
       entriesSeq: maxSeq(entries, cursor("entriesSeq")),
       reviewsSeq: maxSeq(reviews, cursor("reviewsSeq")),
       habitsSeq: maxSeq(habits, cursor("habitsSeq")),
       habitVersionsSeq: maxSeq(habitVersions, cursor("habitVersionsSeq")),
       habitCompletionsSeq: maxSeq(habitCompletions, cursor("habitCompletionsSeq")),
+      projectsSeq: maxSeq(projects, cursor("projectsSeq")),
+      workGoalsSeq: maxSeq(workGoals, cursor("workGoalsSeq")),
+      workNotesSeq: maxSeq(workNotes, cursor("workNotesSeq")),
     },
     syncedAt: new Date().toISOString(),
   });

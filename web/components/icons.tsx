@@ -17,6 +17,22 @@ export function QuoteIcon({ size = 18, className }: IconProps) {
   );
 }
 
+/** A branching goal tree, which is what the Work section is underneath. */
+export function WorkIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M4 12h4" />
+      <path d="M12 7h4" />
+      <path d="M12 17h4" />
+      <path d="M8 12c0-2.8 1.3-5 4-5" />
+      <path d="M8 12c0 2.8 1.3 5 4 5" />
+      <circle cx="3" cy="12" r="1.4" />
+      <circle cx="17.5" cy="7" r="1.4" />
+      <circle cx="17.5" cy="17" r="1.4" />
+    </svg>
+  );
+}
+
 export function BookIcon({ size = 18, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">

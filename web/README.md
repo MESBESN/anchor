@@ -50,6 +50,12 @@ synced copy, and is where sign-in and profile pictures live — see the root
    accounts existed have no owner (`user_id` is `NULL`) and won't show up
    under any account; there's no automatic claiming flow yet.
 
+   It is also how an already-deployed site picks up the Work section's
+   `projects`, `work_goals` and `work_notes` tables. Everything in the schema
+   is `IF NOT EXISTS`, so re-running it after a deploy adds what is missing and
+   touches nothing else — but the Work page will fail to load until it has
+   been run.
+
 7. Redeploy (or it'll deploy automatically once env vars are set). Visit the
    site — you'll land on a two-step sign-in: email, then the code sent to it.
 

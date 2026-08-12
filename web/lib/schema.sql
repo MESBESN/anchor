@@ -242,3 +242,86 @@ CREATE INDEX IF NOT EXISTS reviews_created_at_idx ON reviews (created_at);
 CREATE INDEX IF NOT EXISTS reviews_user_id_idx ON reviews (user_id);
 CREATE INDEX IF NOT EXISTS push_subscriptions_user_id_idx ON push_subscriptions (user_id);
 CREATE INDEX IF NOT EXISTS verification_codes_email_idx ON verification_codes (email);
+
+-- ---- work: projects, goals, daily notes ------------------------------------
+-- The Work section is written from the website only. The phone reads it and
+-- never pushes, which is why none of these tables carry the dirty/tombstone
+-- bookkeeping the habit tables need: there is exactly one writer, so there is
+-- no conflict to resolve. They still carry client_id and seq, because the
+-- phone pages them with the same cursor machinery as everything else.
+
+CREATE TABLE IF NOT EXISTS projects (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    position INTEGER,
+    -- A project is never deleted. Finishing one keeps its goals and its whole
+    -- daily record readable, the same way archiving a habit does.
+    finished_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- A goal tree, any depth: parent_client_id NULL means it is a main goal, and
+-- main goals belong to the project rather than to any one week.
+--
+-- week_start is the Monday of the week the goal was placed in. Nothing rolls
+-- forward when a week ends — working an older goal means deliberately pulling
+-- it into the current week, which rewrites this column and nothing else.
+--
+-- There is no cleared flag on a parent. A parent is done when its last leaf
+-- is done, so the state is derived on read and can never disagree with itself.
+CREATE TABLE IF NOT EXISTS work_goals (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    project_client_id TEXT NOT NULL,
+    parent_client_id TEXT,
+    title TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    week_start DATE,
+    -- Set when the goal is called with # from a daily note. cleared_on is the
+    -- local date of the note that called it, not the server's day, so the
+    -- export table puts the work in the column you did it in.
+    cleared_at TIMESTAMPTZ,
+    cleared_on DATE,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One note per project per day, plus one project-less note for lines written
+-- above any header. Only today's is editable; the previous fourteen days are
+-- readable and closed.
+CREATE TABLE IF NOT EXISTS work_notes (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    project_client_id TEXT,
+    local_date DATE NOT NULL,
+    body TEXT NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS projects_user_client_idx ON projects (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS work_goals_user_client_idx ON work_goals (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS work_notes_user_client_idx ON work_notes (user_id, client_id);
+
+-- One note per (project, day). project_client_id is nullable and Postgres
+-- treats NULLs as distinct in a unique index, so the coalesce is what actually
+-- makes the project-less note a single row instead of a new one per save.
+CREATE UNIQUE INDEX IF NOT EXISTS work_notes_day_idx
+    ON work_notes (user_id, COALESCE(project_client_id, ''), local_date);
+
+CREATE INDEX IF NOT EXISTS projects_seq_idx ON projects (user_id, seq);
+CREATE INDEX IF NOT EXISTS work_goals_seq_idx ON work_goals (user_id, seq);
+CREATE INDEX IF NOT EXISTS work_notes_seq_idx ON work_notes (user_id, seq);
+
+CREATE INDEX IF NOT EXISTS work_goals_project_idx ON work_goals (user_id, project_client_id);
+CREATE INDEX IF NOT EXISTS work_goals_week_idx ON work_goals (user_id, week_start);
+CREATE INDEX IF NOT EXISTS work_notes_date_idx ON work_notes (user_id, local_date);
