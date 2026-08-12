@@ -61,6 +61,26 @@ class ReplayTest {
     }
 
     @Test
+    fun `a batch written in one sitting takes one slot each, so repeats can interleave`() {
+        // The bug this guards: entries used to join at the global counter,
+        // which only moves when something is rated. Twenty lessons written in
+        // one evening all took position 0, and a repeat returning at
+        // globalCount + 3 therefore sat behind every one of them. Nothing was
+        // ever seen a second time.
+        val entries = (1..20).map { entry("e$it", it.toLong()) }
+        val result = Replay.replay(entries, listOf(review("e1", 1, 3, 1000)))
+
+        // Distinct positions, in the order they were written.
+        assertEquals(
+            (1..19).map { it.toLong() },
+            entries.drop(1).map { result.entries.getValue(it.syncId).dueAtCount },
+        )
+        // And the rated one lands among them rather than after the lot.
+        assertEquals(1L + 3L, result.entries.getValue("e1").dueAtCount)
+        assertTrue(result.entries.getValue("e1").dueAtCount < 19L)
+    }
+
+    @Test
     fun `the twentieth rating retires the entry`() {
         val ratings = (1..Schedule.MAX_APPEARANCES).map { review("a", it, 3, 100L + it) }
         val result = Replay.replay(listOf(entry("a", 1)), ratings)
@@ -144,8 +164,10 @@ class ReplayTest {
         val expected = mutableMapOf<String, Replay.EntryState>()
         var cursor = 0
         val sortedEvents = entries.map { it.createdAt to it.syncId }.sortedBy { it.first }
-        for ((_, syncId) in sortedEvents) {
-            expected[syncId] = Replay.EntryState(dueAtCount = globalCount)
+        for ((index, event) in sortedEvents.withIndex()) {
+            // Written before any review, so each takes the next free intake
+            // slot: 0, 1, 2 — a line, not a heap.
+            expected[event.second] = Replay.EntryState(dueAtCount = index.toLong())
         }
         for (r in reviews.sortedBy { it.ratedAt }) {
             val current = expected.getValue(r.entrySyncId)

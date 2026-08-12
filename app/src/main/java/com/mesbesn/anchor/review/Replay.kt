@@ -66,8 +66,18 @@ object Replay {
 
         for (event in events) {
             when (event) {
-                is Event.Created ->
-                    state[event.syncId] = EntryState(dueAtCount = globalCount)
+                is Event.Created -> {
+                    // The back of the line of entries still waiting for their
+                    // first appearance — one slot each, so a repeat coming
+                    // back at globalCount + gap lands among them rather than
+                    // behind the lot. Mirrors ReviewEngine.intakeSlot.
+                    val lastIntake = state.values
+                        .filter { !it.retired && it.appearances == 0 }
+                        .maxOfOrNull { it.dueAtCount }
+                    state[event.syncId] = EntryState(
+                        dueAtCount = maxOf(globalCount, (lastIntake ?: -1L) + 1L),
+                    )
+                }
 
                 is Event.Rated -> {
                     val review = event.review

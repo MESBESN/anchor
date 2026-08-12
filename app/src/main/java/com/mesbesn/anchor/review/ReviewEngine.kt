@@ -38,9 +38,28 @@ class ReviewEngine private constructor(private val context: Context) {
 
     private suspend fun state(): AppState = dao.state() ?: AppState().also { dao.put(it) }
 
+    /**
+     * The due position a newly written entry joins at.
+     *
+     * Entries waiting for their first appearance take a slot each, one behind
+     * the last, so the intake is a line rather than a heap.
+     *
+     * It used to be the global counter alone, and that was wrong in a way that
+     * quietly switched the whole app off. The counter only moves when a review
+     * is rated, so twenty lessons written in one sitting all took the *same*
+     * due position. A rated entry comes back at `globalCount + 3`, which is
+     * always a larger number than that shared position, so every repeat sat
+     * behind the entire unseen backlog and nothing was ever seen twice —
+     * spaced repetition, with the repetition removed. Giving each new entry
+     * its own slot lets a repeat land *between* them, which is what "comes
+     * back after three others" was supposed to mean.
+     */
+    private suspend fun intakeSlot(globalCount: Long): Long =
+        maxOf(globalCount, (dao.lastIntakeSlot() ?: -1L) + 1L)
+
     // ---- writing -------------------------------------------------------
 
-    /** Adds an entry. It joins the queue due immediately, behind anything already due. */
+    /** Adds an entry. It joins the back of the line of lessons not yet seen. */
     suspend fun addEntry(
         lesson: String,
         quote: String,
@@ -58,7 +77,7 @@ class ReviewEngine private constructor(private val context: Context) {
                 whatHappened = whatHappened?.trim()?.takeIf { it.isNotEmpty() },
                 whatIFelt = whatIFelt?.trim()?.takeIf { it.isNotEmpty() },
                 createdAt = now,
-                dueAtCount = state.globalCount,
+                dueAtCount = intakeSlot(state.globalCount),
                 // Assigned up front rather than lazily at first push: the
                 // queue announces the pending entry to the server by this id,
                 // and an entry can become pending before it has ever synced.
@@ -94,7 +113,7 @@ class ReviewEngine private constructor(private val context: Context) {
                 whatHappened = happened,
                 whatIFelt = felt,
                 createdAt = createdAt,
-                dueAtCount = state.globalCount,
+                dueAtCount = intakeSlot(state.globalCount),
                 syncId = syncId,
                 // Already on the server by definition — flagged so the push
                 // pass does not send it straight back.

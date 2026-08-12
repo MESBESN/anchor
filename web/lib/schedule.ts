@@ -75,10 +75,18 @@ export function replay(entries: ReplayEntry[], reviews: ReplayReview[]): ReplayR
 
   for (const event of events) {
     if (event.entry) {
+      // The back of the line of entries still waiting for their first
+      // appearance — one slot each, so a repeat coming back at
+      // globalCount + gap lands among them rather than behind the lot.
+      // Mirrors ReviewEngine.intakeSlot on the phone.
+      let lastIntake = -1;
+      for (const s of state.values()) {
+        if (!s.retired && s.appearances === 0 && s.dueAtCount > lastIntake) lastIntake = s.dueAtCount;
+      }
       state.set(event.entry.clientId, {
         appearances: 0,
         scoreSum: 0,
-        dueAtCount: globalCount,
+        dueAtCount: Math.max(globalCount, lastIntake + 1),
         retired: false,
       });
       continue;
