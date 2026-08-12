@@ -57,6 +57,7 @@ import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
+import com.mesbesn.anchor.ui.screens.WorkScreen
 import com.mesbesn.anchor.ui.theme.Gold
 
 object Routes {
@@ -75,6 +76,7 @@ object Routes {
     const val RETIREMENT = "retirement"
     const val DETAIL = "detail/{id}"
     const val HABIT_DETAIL = "habit/{syncId}"
+    const val WORK = "work"
     fun detail(id: Long) = "detail/$id"
     fun habitDetail(syncId: String) = "habit/$syncId"
 }
@@ -89,6 +91,7 @@ fun AnchorApp(
     val nav = rememberNavController()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val habits by viewModel.habits.collectAsStateWithLifecycle()
+    val work by viewModel.work.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
@@ -191,7 +194,19 @@ fun AnchorApp(
                 )
             }
             composable(Routes.PROFILE) {
-                ProfileScreen(ui = ui, onBack = { nav.popBackStack() })
+                ProfileScreen(
+                    ui = ui,
+                    work = work,
+                    onOpenWork = { nav.navigate(Routes.WORK) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.WORK) {
+                WorkScreen(
+                    view = work,
+                    onWeek = { viewModel.shiftWorkWeek(it) },
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable(Routes.REVIEW) {
                 ReviewScreen(

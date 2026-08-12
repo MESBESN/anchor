@@ -677,14 +677,17 @@ export async function updateProject(params: {
 }): Promise<void> {
   if (params.name !== undefined) {
     await sql`
-      UPDATE projects SET name = ${params.name}, updated_at = now()
+      UPDATE projects
+      SET name = ${params.name}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('projects', 'seq'))
       WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
     `;
   }
   if (params.finished !== undefined) {
     await sql`
       UPDATE projects
-      SET finished_at = ${params.finished ? new Date().toISOString() : null}, updated_at = now()
+      SET finished_at = ${params.finished ? new Date().toISOString() : null}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('projects', 'seq'))
       WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
     `;
   }
@@ -710,6 +713,16 @@ export async function listWorkGoals(userId: number): Promise<WorkGoalRow[]> {
  * client id, so retitling, re-parenting and reordering are all the same write
  * and an autosave mid-sentence can never split one into two rows.
  */
+/**
+ * Work rows are the one part of the system that is edited in place rather than
+ * appended to — a goal gets cleared, renamed, moved between weeks. That breaks
+ * the assumption the seq cursor rests on everywhere else: BIGSERIAL is handed
+ * out on insert and never again, so an edited row keeps a sequence number the
+ * phone has already read past and the change would never arrive. Every write
+ * below therefore pushes the row to the end of the sequence, which is what
+ * makes "give me everything after N" mean "everything I have not seen" for a
+ * mutable table too.
+ */
 export async function upsertWorkGoal(goal: {
   userId: number;
   clientId: string;
@@ -733,7 +746,8 @@ export async function upsertWorkGoal(goal: {
       position = EXCLUDED.position,
       week_start = EXCLUDED.week_start,
       deleted_at = NULL,
-      updated_at = now()
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
     RETURNING *
   `;
   return rows[0] as WorkGoalRow;
@@ -742,7 +756,9 @@ export async function upsertWorkGoal(goal: {
 /** Removing a line from the outline. Tombstoned so the phone learns about it. */
 export async function deleteWorkGoal(userId: number, clientId: string): Promise<void> {
   await sql`
-    UPDATE work_goals SET deleted_at = now(), updated_at = now()
+    UPDATE work_goals
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
     WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
   `;
 }
@@ -763,7 +779,8 @@ export async function clearWorkGoals(params: {
   if (params.clientIds.length === 0) return;
   await sql`
     UPDATE work_goals
-    SET cleared_at = now(), cleared_on = ${params.clearedOn}, updated_at = now()
+    SET cleared_at = now(), cleared_on = ${params.clearedOn}, updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
     WHERE user_id = ${params.userId}
       AND client_id = ANY(${params.clientIds})
       AND cleared_at IS NULL
@@ -812,7 +829,8 @@ export async function upsertWorkNote(note: {
     )
     ON CONFLICT (user_id, COALESCE(project_client_id, ''), local_date) DO UPDATE SET
       body = EXCLUDED.body,
-      updated_at = now()
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('work_notes', 'seq'))
     RETURNING *
   `;
   return rows[0] as WorkNoteRow;

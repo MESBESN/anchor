@@ -58,6 +58,9 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "habitsSeq" to cursors.habits,
             "habitVersionsSeq" to cursors.habitVersions,
             "habitCompletionsSeq" to cursors.habitCompletions,
+            "projectsSeq" to cursors.projects,
+            "workGoalsSeq" to cursors.workGoals,
+            "workNotesSeq" to cursors.workNotes,
         ).joinToString("&") { (key, value) -> "$key=$value" }
 
         return request("$baseUrl/api/sync/pull?$query", "GET", null)

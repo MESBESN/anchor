@@ -8,7 +8,10 @@ import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.Habit
 import com.mesbesn.anchor.data.HabitCompletion
 import com.mesbesn.anchor.data.HabitVersion
+import com.mesbesn.anchor.data.Project
 import com.mesbesn.anchor.data.Review
+import com.mesbesn.anchor.data.WorkGoal
+import com.mesbesn.anchor.data.WorkNote
 import com.mesbesn.anchor.review.ReviewEngine
 import java.time.Instant
 import java.util.UUID
@@ -190,6 +193,7 @@ class SyncManager private constructor(private val context: Context) {
 
         val count = ReviewEngine.get(context).restore(restoredEntries, restoredReviews)
         applyHabits(response)
+        applyWork(response)
         settings.recordCursors(response.cursors())
         settings.markRestored()
 
@@ -295,6 +299,7 @@ class SyncManager private constructor(private val context: Context) {
         }
 
         applyHabits(response)
+        applyWork(response)
         settings.recordCursors(response.cursors())
         return addedEntries to addedReviews
     }
@@ -393,6 +398,79 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
+    /**
+     * The Work section, coming down only.
+     *
+     * Nothing here ever goes up: Work is written on the website, so the phone
+     * is a reader and the whole class of sync problems the rest of this file
+     * exists to solve does not arise. No dirty flags, no watermarks, no
+     * first-write-wins — the newer copy simply replaces the older one.
+     *
+     * Rows are matched on the server's client id and upserted, keeping the
+     * local row id so nothing that references it is disturbed. A goal that was
+     * cleared, renamed or moved to another week arrives as an ordinary update,
+     * because the server pushes an edited work row to the end of its sequence
+     * (see `upsertWorkGoal` in db.ts) — an insert-only cursor would have
+     * skipped every one of those.
+     */
+    private suspend fun applyWork(response: JSONObject) {
+        val projects = response.array("projects")
+        for (i in 0 until projects.length()) {
+            val obj = projects.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            dao.put(
+                Project(
+                    id = dao.projectByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    name = obj.optString("name"),
+                    position = if (obj.isNull("position")) 0 else obj.optInt("position"),
+                    finishedAt = obj.stringOrNull("finished_at")?.let { parseInstant(it) },
+                    createdAt = parseInstant(obj.optString("created_at")),
+                ),
+            )
+        }
+
+        val goals = response.array("workGoals")
+        for (i in 0 until goals.length()) {
+            val obj = goals.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            dao.put(
+                WorkGoal(
+                    id = dao.workGoalByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    projectClientId = obj.stringOrNull("project_client_id") ?: continue,
+                    parentClientId = obj.stringOrNull("parent_client_id"),
+                    title = obj.optString("title"),
+                    position = obj.optInt("position"),
+                    // Dates stay strings, cut to yyyy-MM-dd. Reading them back
+                    // as instants would re-derive the day in this phone's
+                    // timezone, and the day is not this phone's to decide.
+                    weekStart = obj.stringOrNull("week_start")?.take(10),
+                    clearedAt = obj.stringOrNull("cleared_at")?.let { parseInstant(it) },
+                    clearedOn = obj.stringOrNull("cleared_on")?.take(10),
+                    deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) },
+                    createdAt = parseInstant(obj.optString("created_at")),
+                ),
+            )
+        }
+
+        val notes = response.array("workNotes")
+        for (i in 0 until notes.length()) {
+            val obj = notes.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            dao.put(
+                WorkNote(
+                    id = dao.workNoteByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    projectClientId = obj.stringOrNull("project_client_id"),
+                    localDate = obj.stringOrNull("local_date")?.take(10) ?: continue,
+                    body = obj.optString("body"),
+                    createdAt = parseInstant(obj.optString("created_at")),
+                ),
+            )
+        }
+    }
+
     // ---- serialisation -----------------------------------------------------
 
     private suspend fun ensureSyncId(entry: Entry): Entry {
@@ -488,6 +566,9 @@ class SyncManager private constructor(private val context: Context) {
             habits = c.optLong("habitsSeq"),
             habitVersions = c.optLong("habitVersionsSeq"),
             habitCompletions = c.optLong("habitCompletionsSeq"),
+            projects = c.optLong("projectsSeq"),
+            workGoals = c.optLong("workGoalsSeq"),
+            workNotes = c.optLong("workNotesSeq"),
         )
     }
 

@@ -33,6 +33,9 @@ class SyncSettings(private val context: Context) {
         val HABITS_SEQ = longPreferencesKey("habits_seq")
         val HABIT_VERSIONS_SEQ = longPreferencesKey("habit_versions_seq")
         val HABIT_COMPLETIONS_SEQ = longPreferencesKey("habit_completions_seq")
+        val PROJECTS_SEQ = longPreferencesKey("projects_seq")
+        val WORK_GOALS_SEQ = longPreferencesKey("work_goals_seq")
+        val WORK_NOTES_SEQ = longPreferencesKey("work_notes_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -50,6 +53,9 @@ class SyncSettings(private val context: Context) {
                 habits = prefs[Keys.HABITS_SEQ] ?: 0L,
                 habitVersions = prefs[Keys.HABIT_VERSIONS_SEQ] ?: 0L,
                 habitCompletions = prefs[Keys.HABIT_COMPLETIONS_SEQ] ?: 0L,
+                projects = prefs[Keys.PROJECTS_SEQ] ?: 0L,
+                workGoals = prefs[Keys.WORK_GOALS_SEQ] ?: 0L,
+                workNotes = prefs[Keys.WORK_NOTES_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -78,6 +84,9 @@ class SyncSettings(private val context: Context) {
             it[Keys.HABITS_SEQ] = cursors.habits
             it[Keys.HABIT_VERSIONS_SEQ] = cursors.habitVersions
             it[Keys.HABIT_COMPLETIONS_SEQ] = cursors.habitCompletions
+            it[Keys.PROJECTS_SEQ] = cursors.projects
+            it[Keys.WORK_GOALS_SEQ] = cursors.workGoals
+            it[Keys.WORK_NOTES_SEQ] = cursors.workNotes
         }
     }
 
@@ -92,6 +101,13 @@ class SyncSettings(private val context: Context) {
         val habits: Long = 0,
         val habitVersions: Long = 0,
         val habitCompletions: Long = 0,
+
+        // Work is pulled and never pushed, so these cursors only ever move
+        // one way. The server bumps a work row's seq when it is edited, which
+        // is what lets a cleared goal reach the phone at all.
+        val projects: Long = 0,
+        val workGoals: Long = 0,
+        val workNotes: Long = 0,
     )
 
     data class Config(
