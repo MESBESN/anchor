@@ -7,6 +7,15 @@ export type OutlineLine = {
   clientId: string;
   title: string;
   depth: number;
+  /**
+   * The week this goal was placed in. A goal that already has one keeps it,
+   * which is the whole reason it travels through the editor: without it, a
+   * save made while looking at one week re-stamped every line with that week
+   * and the same outline turned up in all of them.
+   *
+   * Null means new, and the server places it in the week you are looking at.
+   */
+  weekStart: string | null;
 };
 
 /** A tree is easier to edit as a list with indents, and easier to read as a tree. */
@@ -15,6 +24,7 @@ export function linesFromTree(nodes: GoalNode[]): OutlineLine[] {
     clientId: node.clientId,
     title: node.title,
     depth: node.depth,
+    weekStart: node.weekStart,
   }));
 }
 
@@ -96,7 +106,12 @@ export function GoalOutline({
   };
 
   const insertAfter = (index: number) => {
-    const line: OutlineLine = { clientId: newId(), title: "", depth: lines[index]?.depth ?? 0 };
+    const line: OutlineLine = {
+      clientId: newId(),
+      title: "",
+      depth: lines[index]?.depth ?? 0,
+      weekStart: null,
+    };
     const next = [...lines.slice(0, index + 1), line, ...lines.slice(index + 1)];
     setLines(next);
     setFocusId(line.clientId);
@@ -166,7 +181,7 @@ export function GoalOutline({
         type="button"
         className="goal-empty"
         onClick={() => {
-          const line = { clientId: newId(), title: "", depth: 0 };
+          const line: OutlineLine = { clientId: newId(), title: "", depth: 0, weekStart: null };
           setLines([line]);
           setFocusId(line.clientId);
         }}
