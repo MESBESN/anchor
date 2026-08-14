@@ -1,5 +1,5 @@
 import { entriesAfterSeq, getPendingReview, reviewsAfterSeq, type EntryRow } from "@/lib/db";
-import { nextDue, replay, unlocksAt } from "@/lib/schedule";
+import { nextDue, replay, unlocksAt, type Source } from "@/lib/schedule";
 
 export type DerivedQueue = {
   entry: EntryRow | null;
@@ -26,13 +26,22 @@ export async function deriveQueue(userId: number, now = Date.now()): Promise<Der
     getPendingReview(userId),
   ]);
 
+  const asReplayEntries = () =>
+    entries.map((e) => ({
+      clientId: e.client_id,
+      createdAt: asMillis(e.created_at),
+      committedAt: e.committed_at === null ? null : asMillis(e.committed_at),
+      source: (e.source ?? "lived") as Source,
+    }));
+
   const result = replay(
-    entries.map((e) => ({ clientId: e.client_id, createdAt: asMillis(e.created_at) })),
+    asReplayEntries(),
     reviews.map((r) => ({
       entryClientId: r.entry_client_id,
       appearanceIndex: r.appearance_index,
       rating: r.rating,
       ratedAt: asMillis(r.created_at),
+      fired: r.fired,
     })),
   );
 
@@ -46,10 +55,7 @@ export async function deriveQueue(userId: number, now = Date.now()): Promise<Der
     return { entry: null, appearanceIndex: 0, unlocksAt: unlock, waiting: true };
   }
 
-  const head = nextDue(
-    entries.map((e) => ({ clientId: e.client_id, createdAt: asMillis(e.created_at) })),
-    result,
-  );
+  const head = nextDue(asReplayEntries(), result);
   if (!head) return { entry: null, appearanceIndex: 0, unlocksAt: unlock, waiting: false };
 
   return {
