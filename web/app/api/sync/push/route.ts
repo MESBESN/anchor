@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
+  commitEntry,
   entryExists,
   habitExists,
   insertEntry,
@@ -41,8 +42,32 @@ export async function POST(request: NextRequest) {
       happened: e.happened ?? null,
       felt: e.felt ?? null,
       origin: e.origin ?? "phone",
+      // A phone that predates capture-and-commit sends none of this. Absent
+      // source means lived and absent committedAt means committed as written,
+      // so an older build keeps behaving exactly as it did rather than having
+      // its entries quietly held out of the queue.
+      source: e.source ?? "lived",
+      sourceNote: e.sourceNote ?? null,
+      precedent: e.precedent ?? null,
+      cue: e.cue ?? null,
+      response: e.response ?? null,
+      committedAt: e.committedAt === undefined ? undefined : e.committedAt,
       createdAt: e.createdAt,
     });
+    // A candidate committed on the phone arrives as a re-push of an entry the
+    // server already has, and insertEntry deliberately ignores conflicts. The
+    // commit is the one thing about a candidate that changes after writing, so
+    // it travels the same way retirement does — as a write-once follow-up.
+    if (e.committedAt) {
+      await commitEntry({
+        userId,
+        clientId: e.clientId,
+        precedent: e.precedent ?? null,
+        cue: e.cue ?? null,
+        response: e.response ?? null,
+        committedAt: e.committedAt,
+      });
+    }
     // Retirement travels with the entry rather than as its own record: it is
     // a one-way transition, so re-sending it can only ever confirm what is
     // already true.
@@ -68,6 +93,7 @@ export async function POST(request: NextRequest) {
       entryClientId: r.entryClientId,
       appearanceIndex: r.appearanceIndex,
       rating: r.rating,
+      fired: typeof r.fired === "boolean" ? r.fired : null,
       origin: r.origin ?? "phone",
       createdAt: r.createdAt,
     });

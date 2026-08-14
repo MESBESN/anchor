@@ -35,7 +35,10 @@ export async function GET(request: NextRequest) {
   // that has been away catches up the same way.
   const [entries, reviews, habits, habitVersions, habitCompletions, projects, workGoals, workNotes] =
     await Promise.all([
-      entriesAfterSeq(userId, cursor("entriesSeq")),
+      // A client that knows about the pile asks for it; one that does not gets
+    // committed entries only, so an older phone cannot start reviewing quotes
+    // you never took on.
+    entriesAfterSeq(userId, cursor("entriesSeq"), request.nextUrl.searchParams.get("pile") === "1"),
       reviewsAfterSeq(userId, cursor("reviewsSeq")),
       habitsAfterSeq(userId, cursor("habitsSeq")),
       habitVersionsAfterSeq(userId, cursor("habitVersionsSeq")),

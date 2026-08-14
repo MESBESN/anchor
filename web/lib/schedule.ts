@@ -17,6 +17,33 @@ export const FIRST_GAP = 3;
 export const GROWTH = 1.5;
 export const MAX_APPEARANCES = 20;
 
+/**
+ * Where a lesson came from. "lived" is one you paid for yourself; the other
+ * two are borrowed -- watched happen to someone else, or read and agreed with.
+ */
+export type Source = "lived" | "witnessed" | "learned";
+
+export const isBorrowed = (source: Source): boolean => source !== "lived";
+
+/**
+ * The widest rung a borrowed lesson may reach before it has any evidence of
+ * having fired: gapAfter(4) is 12, so it keeps circling at roughly the same
+ * spacing rather than drifting out to 93 and 140.
+ *
+ * A lesson you learned by making the mistake can be trusted to the ladder
+ * straight away, because the mistake already welded it to a memory with a
+ * consequence attached. A borrowed one has no such memory. Spacing it out on
+ * schedule buys fluency -- you can recite it, it feels known -- while the
+ * thing it was for still never happens differently. Holding it at rung 4 costs
+ * a handful of extra appearances and buys the only signal that distinguishes
+ * the two: whether it has ever actually fired.
+ *
+ * The hold is released by evidence, not by rating. Rate a lesson "part of me"
+ * twenty times and it still will not climb until one review says the
+ * situation came up and the lesson met it.
+ */
+export const HOLD_RUNG = 4;
+
 /** Never more than one review an hour, so nothing can stack up while you are away. */
 export const MIN_INTERVAL_MS = 60 * 60 * 1000;
 
@@ -33,12 +60,36 @@ export function ladder(): number[] {
   return Array.from({ length: MAX_APPEARANCES - 1 }, (_, i) => gapAfter(i + 1));
 }
 
-export type ReplayEntry = { clientId: string; createdAt: number };
+/**
+ * committedAt is the moment the entry joined the queue, which is not always
+ * the moment it was written. A borrowed lesson is captured first and committed
+ * later, once it has a precedent and an if-then; it takes its queue position
+ * from the commit, so a quote saved months ago does not jump ahead of
+ * everything written since. A lived entry commits as it is written, so for
+ * those the two are the same instant. Null means still a candidate: captured,
+ * not committed, and not in the queue at all.
+ */
+export type ReplayEntry = {
+  clientId: string;
+  createdAt: number;
+  /**
+   * Explicit null means still a candidate. Omitted means committed as it was
+   * written, which is what every entry from before capture-and-commit existed
+   * was. Both defaults fail toward the entry staying in the queue, which is
+   * the only direction that cannot silently lose something you were relying
+   * on seeing again.
+   */
+  committedAt?: number | null;
+  source?: Source;
+};
+
 export type ReplayReview = {
   entryClientId: string;
   appearanceIndex: number;
   rating: number;
   ratedAt: number;
+  /** True only when the situation came up and the lesson met it. */
+  fired?: boolean | null;
 };
 
 export type EntryState = {
@@ -46,7 +97,38 @@ export type EntryState = {
   scoreSum: number;
   dueAtCount: number;
   retired: boolean;
+  source: Source;
+  /** Has any review ever reported this firing? Releases the borrowed-lesson hold. */
+  everFired: boolean;
 };
+
+/**
+ * The gap to use next, given what the entry is and what it has proved.
+ *
+ * Identical to gapAfter for a lived lesson. For a borrowed one with no
+ * evidence yet, the rung is clamped to HOLD_RUNG -- it still climbs 3, 5, 8
+ * like anything else, then plateaus at 12 instead of walking out to the far
+ * end of the ladder on nothing but agreement.
+ */
+export function effectiveGap(
+  appearances: number,
+  source: Source,
+  everFired: boolean,
+): number {
+  const held = isBorrowed(source) && !everFired;
+  return gapAfter(held ? Math.min(appearances, HOLD_RUNG) : appearances);
+}
+
+/**
+ * A borrowed lesson that ran out its appearances without ever firing.
+ *
+ * This is retirement, but it is not the same retirement as a lesson that
+ * became part of you, and reporting it as one would make the app lie in the
+ * direction it is least useful to lie in. It means: you agreed with this
+ * twenty times and it never once changed what you did.
+ */
+export const retiredUnfired = (state: EntryState): boolean =>
+  state.retired && isBorrowed(state.source) && !state.everFired;
 
 export type ReplayResult = {
   globalCount: number;
@@ -61,13 +143,21 @@ export type ReplayResult = {
  * order would put new entries in the wrong place relative to repeats.
  */
 export function replay(entries: ReplayEntry[], reviews: ReplayReview[]): ReplayResult {
-  const known = new Set(entries.map((e) => e.clientId));
+  // Candidates are captured but not committed, so they are not in the queue
+  // and must not shift anyone else's position by being replayed.
+  const joinedAt = (e: ReplayEntry): number | null =>
+    e.committedAt === null ? null : (e.committedAt ?? e.createdAt);
+
+  const committed = entries
+    .map((e) => ({ entry: e, at: joinedAt(e) }))
+    .filter((c): c is { entry: ReplayEntry; at: number } => c.at !== null);
+  const known = new Set(committed.map((c) => c.entry.clientId));
   const state = new Map<string, EntryState>();
   let globalCount = 0;
   let lastRatedAt: number | null = null;
 
   const events = [
-    ...entries.map((e) => ({ at: e.createdAt, order: 0, entry: e, review: null as ReplayReview | null })),
+    ...committed.map((c) => ({ at: c.at, order: 0, entry: c.entry, review: null as ReplayReview | null })),
     ...reviews
       .filter((r) => known.has(r.entryClientId))
       .map((r) => ({ at: r.ratedAt, order: 1, entry: null as ReplayEntry | null, review: r })),
@@ -88,6 +178,8 @@ export function replay(entries: ReplayEntry[], reviews: ReplayReview[]): ReplayR
         scoreSum: 0,
         dueAtCount: Math.max(globalCount, lastIntake + 1),
         retired: false,
+        source: event.entry.source ?? "lived",
+        everFired: false,
       });
       continue;
     }
@@ -103,12 +195,20 @@ export function replay(entries: ReplayEntry[], reviews: ReplayReview[]): ReplayR
     globalCount += 1;
     lastRatedAt = review.ratedAt;
     const retiring = appearances >= MAX_APPEARANCES;
+    // Evidence only ever accumulates. One firing releases the hold for good --
+    // a lesson that has proved it can fire does not have to keep proving it,
+    // and asking it to would make the gate a chore rather than a threshold.
+    const everFired = current.everFired || review.fired === true;
 
     state.set(review.entryClientId, {
       appearances,
       scoreSum: current.scoreSum + review.rating,
       retired: retiring,
-      dueAtCount: retiring ? current.dueAtCount : globalCount + gapAfter(appearances),
+      source: current.source,
+      everFired,
+      dueAtCount: retiring
+        ? current.dueAtCount
+        : globalCount + effectiveGap(appearances, current.source, everFired),
     });
   }
 
@@ -123,6 +223,12 @@ export function nextDue(
   entries: ReplayEntry[],
   result: ReplayResult,
 ): { clientId: string; appearanceIndex: number } | null {
+  // Ties break on when the entry joined the queue, not when it was written: a
+  // quote captured a year ago and committed this morning is new to the queue,
+  // however old its text is.
+  const joined = (e: ReplayEntry) => e.committedAt ?? e.createdAt;
+
+
   const candidates = entries
     .map((entry) => ({ entry, state: result.entries.get(entry.clientId) }))
     .filter(
@@ -130,7 +236,7 @@ export function nextDue(
         c.state !== undefined && !c.state.retired && c.state.dueAtCount <= result.globalCount,
     )
     .sort(
-      (a, b) => a.state.dueAtCount - b.state.dueAtCount || a.entry.createdAt - b.entry.createdAt,
+      (a, b) => a.state.dueAtCount - b.state.dueAtCount || joined(a.entry) - joined(b.entry),
     );
 
   const head = candidates[0];

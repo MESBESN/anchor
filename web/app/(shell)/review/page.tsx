@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "@/lib/currentUser";
-import { getPendingReview, listEntries } from "@/lib/db";
+import { getPendingReview, hasFired, listEntries } from "@/lib/db";
 import { deriveQueue } from "@/lib/queue";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -33,6 +33,9 @@ export default async function ReviewPage() {
   const derived = announced ? null : await deriveQueue(userId);
   const entry = announced ?? derived?.entry ?? undefined;
   const waitingForHour = !entry && derived?.waiting === true;
+  // Asked the same way whichever surface picked the entry, so the prompt does
+  // not change wording depending on whether the phone was awake.
+  const everFired = entry ? await hasFired(userId, entry.client_id) : false;
 
   return (
     <>
@@ -63,6 +66,11 @@ export default async function ReviewPage() {
           lesson={entry.lesson}
           happened={entry.happened}
           felt={entry.felt}
+          source={entry.source}
+          precedent={entry.precedent}
+          cue={entry.cue}
+          response={entry.response}
+          everFired={everFired}
         />
       )}
     </>

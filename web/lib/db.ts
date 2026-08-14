@@ -115,6 +115,13 @@ export type EntryRow = {
   retired_at: string | null;
   retirement_note: string | null;
   origin: string;
+  source: string;
+  source_note: string | null;
+  precedent: string | null;
+  cue: string | null;
+  response: string | null;
+  /** Null while the entry is still a candidate: captured, not yet in the queue. */
+  committed_at: string | null;
   created_at: string;
   user_id: number;
 };
@@ -126,14 +133,30 @@ export type ReviewRow = {
   entry_client_id: string;
   appearance_index: number;
   rating: number;
+  /** True only when the situation arose and the lesson met it. Null = not asked. */
+  fired: boolean | null;
   origin: string;
   created_at: string;
   user_id: number;
 };
 
+/**
+ * Committed entries only — everything the app means by "an entry".
+ *
+ * A candidate is a quote you wrote down, not a lesson you took on, and every
+ * caller of this wants the second thing: the browse pages, the stats, the
+ * habits that hang off a lesson, the review that has to find the announced
+ * one. Filtering here rather than at each call site means a new page cannot
+ * accidentally start showing the reading pile as though it were the journal.
+ *
+ * Sync deliberately does not go through this: entriesAfterSeq returns
+ * candidates too, because the phone has to hear about them.
+ */
 export async function listEntries(userId: number): Promise<EntryRow[]> {
   const rows = await sql`
-    SELECT * FROM entries WHERE user_id = ${userId} ORDER BY created_at DESC
+    SELECT * FROM entries
+    WHERE user_id = ${userId} AND committed_at IS NOT NULL
+    ORDER BY created_at DESC
   `;
   return rows as EntryRow[];
 }
@@ -150,14 +173,32 @@ export async function insertEntry(entry: {
   happened?: string | null;
   felt?: string | null;
   origin: string;
+  source?: string;
+  sourceNote?: string | null;
+  precedent?: string | null;
+  cue?: string | null;
+  response?: string | null;
+  /**
+   * Omit to commit as written, which is what a lived lesson always does — the
+   * mistake already happened, there is nothing left to work out. Pass null to
+   * capture it as a candidate instead.
+   */
+  committedAt?: string | null;
   createdAt?: string;
 }): Promise<EntryRow> {
+  const createdAt = entry.createdAt ?? new Date().toISOString();
+  const committedAt = entry.committedAt === undefined ? createdAt : entry.committedAt;
   const rows = await sql`
-    INSERT INTO entries (user_id, client_id, lesson, quote, author, happened, felt, origin, created_at)
+    INSERT INTO entries (
+      user_id, client_id, lesson, quote, author, happened, felt, origin,
+      source, source_note, precedent, cue, response, committed_at, created_at
+    )
     VALUES (
       ${entry.userId}, ${entry.clientId}, ${entry.lesson}, ${entry.quote},
       ${entry.author ?? null}, ${entry.happened ?? null}, ${entry.felt ?? null},
-      ${entry.origin}, ${entry.createdAt ?? new Date().toISOString()}
+      ${entry.origin}, ${entry.source ?? "lived"}, ${entry.sourceNote ?? null},
+      ${entry.precedent ?? null}, ${entry.cue ?? null}, ${entry.response ?? null},
+      ${committedAt}, ${createdAt}
     )
     ON CONFLICT (user_id, client_id) DO NOTHING
     RETURNING *
@@ -202,19 +243,99 @@ export async function insertReview(review: {
   entryClientId: string;
   appearanceIndex: number;
   rating: number;
+  /** Only ever true when the situation came up and the lesson met it. */
+  fired?: boolean | null;
   origin?: string;
   createdAt?: string;
 }): Promise<ReviewRow | null> {
   const rows = await sql`
-    INSERT INTO reviews (user_id, client_id, entry_client_id, appearance_index, rating, origin, created_at)
+    INSERT INTO reviews (
+      user_id, client_id, entry_client_id, appearance_index, rating, fired, origin, created_at
+    )
     VALUES (
       ${review.userId}, ${review.clientId}, ${review.entryClientId}, ${review.appearanceIndex},
-      ${review.rating}, ${review.origin ?? "phone"}, ${review.createdAt ?? new Date().toISOString()}
+      ${review.rating}, ${review.fired ?? null},
+      ${review.origin ?? "phone"}, ${review.createdAt ?? new Date().toISOString()}
     )
     ON CONFLICT DO NOTHING
     RETURNING *
   `;
   return (rows[0] as ReviewRow) ?? null;
+}
+
+/**
+ * Move a captured candidate into the review queue.
+ *
+ * Write-once, like retirement: every field uses COALESCE so a re-push or a
+ * replay can only ever fill a blank, never revise an answer you already gave.
+ * committed_at doubles as the guard — once it is set the entry is in the
+ * queue at that position and a second commit is a no-op rather than a way to
+ * jump the line.
+ *
+ * The three fields are the whole point of the ceremony. A borrowed lesson has
+ * no episode of its own, so it has to borrow one (precedent) and be given
+ * something to fire on (cue, response). Making that the price of admission is
+ * what keeps the queue from filling with quotes that sounded good once.
+ */
+export async function commitEntry(params: {
+  userId: number;
+  clientId: string;
+  precedent?: string | null;
+  cue?: string | null;
+  response?: string | null;
+  committedAt?: string;
+}): Promise<EntryRow | null> {
+  const rows = await sql`
+    UPDATE entries
+    SET precedent = COALESCE(precedent, ${params.precedent ?? null}),
+        cue = COALESCE(cue, ${params.cue ?? null}),
+        response = COALESCE(response, ${params.response ?? null}),
+        committed_at = COALESCE(committed_at, ${params.committedAt ?? new Date().toISOString()}),
+        -- seq is what clients page on, and an UPDATE does not move it. Every
+        -- other post-write change either happens on the phone and travels
+        -- upward (retirement) or never has to leave the server, but a commit
+        -- usually happens here and the phone has to hear about it, so the row
+        -- is re-issued a seq to put it back in front of every cursor.
+        --
+        -- This only ever moves a row forward, so nothing can end up hiding
+        -- behind a cursor, and re-delivery is free: inserts are deduped by
+        -- (user_id, client_id), so a client that already has the row just
+        -- learns the new columns.
+        seq = CASE
+            WHEN committed_at IS NULL THEN nextval(pg_get_serial_sequence('entries', 'seq'))
+            ELSE seq
+        END
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    RETURNING *
+  `;
+  return (rows[0] as EntryRow) ?? null;
+}
+
+/**
+ * Has this lesson ever actually fired?
+ *
+ * One indexed lookup rather than a second replay, and it answers the same
+ * question for a phone-announced review as for a derived one — which matters,
+ * because the review flow must not word its prompt differently depending on
+ * which surface happened to pick the entry.
+ */
+export async function hasFired(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM reviews
+    WHERE user_id = ${userId} AND entry_client_id = ${clientId} AND fired = TRUE
+    LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+/** Captured but not committed: the reading pile, deliberately outside the queue. */
+export async function listCandidates(userId: number): Promise<EntryRow[]> {
+  const rows = await sql`
+    SELECT * FROM entries
+    WHERE user_id = ${userId} AND committed_at IS NULL
+    ORDER BY created_at DESC
+  `;
+  return rows as EntryRow[];
 }
 
 /** Does this entry belong to this account? Replaces the dropped foreign key. */
@@ -230,12 +351,34 @@ export async function entryExists(userId: number, clientId: string): Promise<boo
 // time and never changes, so a backdated createdAt can no longer hide a row
 // behind a client's cursor.
 
-export async function entriesAfterSeq(userId: number, seq: number): Promise<EntryRow[]> {
-  const rows = await sql`
-    SELECT * FROM entries
-    WHERE user_id = ${userId} AND seq > ${seq}
-    ORDER BY seq ASC
-  `;
+/**
+ * Candidates are held back by default, and that default is about old phones.
+ *
+ * A build that predates the pile has no idea what committed_at means, so it
+ * would fold a candidate straight into its queue and start reviewing quotes
+ * you had explicitly not taken on — with the two surfaces then disagreeing
+ * about what is due. Holding them back costs nothing, because committing
+ * re-issues the row's seq: an entry reaches the phone the moment it becomes a
+ * lesson, fully formed.
+ *
+ * A client that does understand the pile asks for it.
+ */
+export async function entriesAfterSeq(
+  userId: number,
+  seq: number,
+  includeCandidates = false,
+): Promise<EntryRow[]> {
+  const rows = includeCandidates
+    ? await sql`
+        SELECT * FROM entries
+        WHERE user_id = ${userId} AND seq > ${seq}
+        ORDER BY seq ASC
+      `
+    : await sql`
+        SELECT * FROM entries
+        WHERE user_id = ${userId} AND seq > ${seq} AND committed_at IS NOT NULL
+        ORDER BY seq ASC
+      `;
   return rows as EntryRow[];
 }
 

@@ -11,6 +11,47 @@ logic is entirely local to the phone). This site adds entries, displays a
 synced copy, and is where sign-in and profile pictures live — see the root
 `README.md` for how the two talk to each other.
 
+## Lived lessons and borrowed ones
+
+A lesson you learned by making the mistake arrives finished: the consequence
+already welded it to a memory, and the review only has to keep it from fading.
+A lesson taken from someone else's life — watched happen, or read in a book —
+arrives as a sentence you agree with, and rehearsing one of those on a
+schedule buys fluency rather than change. You can recite it perfectly and
+still never have it fire in the moment it was for.
+
+So an entry now records where it came from (`source`: `lived`, `witnessed`,
+`learned`), and a borrowed one is asked for the two things a lived one gets
+for free:
+
+- **precedent** — the time it nearly happened to you, which gives it an
+  episode of yours to attach to;
+- **cue** and **response** — the if-then that gives it a moment to fire in.
+
+Two things follow from that:
+
+**Capture is not commit.** Anything can be written down. Only a committed
+entry joins the review queue, and committing costs those three answers — a
+quote you cannot answer them about is one you are not ready to live by, so it
+waits in **the pile** (`/pile`) instead. The pile has no schedule and sends no
+reminders; the failure mode of learning from other people is hoarding, and a
+pile that nags is one you empty carelessly.
+
+**The ladder is gated by evidence, not by agreement.** Each review of a
+borrowed lesson also asks whether the situation came up and whether the lesson
+met it. Until one review answers yes, the gap stops widening at rung 4 (12
+reviews) instead of walking out to 93 and 140 — see `HOLD_RUNG` in
+`lib/schedule.ts`. Rating something "part of me" twenty times is not evidence
+and will not release it. A borrowed lesson that runs out its twenty
+appearances without ever firing retires as one that never took
+(`retiredUnfired`), which is a different fact from one that became part of
+you, and worth not rounding off.
+
+Committing re-issues the row's `seq` so the phone hears about it, and
+`/api/sync/pull` holds candidates back unless the caller asks for them with
+`?pile=1` — an older phone build has no idea what `committed_at` means and
+would otherwise start reviewing quotes you had explicitly not taken on.
+
 ## Deploy (one-time setup)
 
 1. **Push this repo to GitHub**, then [import it on Vercel](https://vercel.com/new),
@@ -77,7 +118,11 @@ npm run dev
   as `Authorization: Bearer <token>` on every call below.
 - `POST /api/sync/push` — phone pushes new entries/reviews it created locally.
 - `GET /api/sync/pull?since=<ISO8601>` — phone pulls entries/reviews created
-  elsewhere (i.e. on the website) since its last sync.
+  elsewhere (i.e. on the website) since its last sync. Add `pile=1` to receive
+  uncommitted candidates too; without it only committed entries come back.
+- `POST /api/entries/<clientId>/commit` — `{ precedent, cue, response }`,
+  moves a candidate into the queue. Write-once: a second call cannot revise an
+  answer or move the entry's position.
 - `POST /api/sync/due` — phone calls this when its hourly alarm finds a
   review due, so the same reminder fires here as a web push.
 - `POST /api/profile/picture` — multipart `file` upload, stored in Vercel

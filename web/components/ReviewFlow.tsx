@@ -14,12 +14,30 @@ type Props = {
   lesson: string;
   happened: string | null;
   felt: string | null;
+  source: string;
+  precedent: string | null;
+  cue: string | null;
+  response: string | null;
+  /** Has this lesson ever reported firing? Only changes the wording. */
+  everFired: boolean;
 };
 
 const RATINGS = [
   { value: 1, label: "It still hits hard" },
   { value: 2, label: "Settling" },
   { value: 3, label: "Part of me" },
+];
+
+/**
+ * Three answers, not two, because "it never came up" is not a failure and
+ * recording it as one would poison the only honest signal in the app. Only the
+ * first is evidence; the other two are absence, and absence never releases the
+ * hold on a borrowed lesson.
+ */
+const FIRED = [
+  { value: true, label: "It came up, and I did it" },
+  { value: false, label: "It came up, and I didn't" },
+  { value: null, label: "It never came up" },
 ];
 
 /**
@@ -33,13 +51,24 @@ const RATINGS = [
  *
  * The notification still carries only the date. A quote sitting in a lock
  * screen would spend that effort before you ever opened the app.
+ *
+ * A borrowed lesson gets one extra question. The 1/2/3 rating asks how
+ * internalised something feels, and you can answer that warmly about a lesson
+ * you have never once acted on — which is exactly the failure mode of learning
+ * from other people's lives. Asking whether it actually fired is the half of
+ * the question that cannot be answered by agreeing with yourself.
  */
 export function ReviewFlow(props: Props) {
   const [revealed, setRevealed] = useState(false);
+  const [fired, setFired] = useState<boolean | null | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const router = useRouter();
+
+  const borrowed = props.source !== "lived";
+  const asksFired = borrowed && Boolean(props.cue);
+  const answeredFired = !asksFired || fired !== undefined;
 
   async function rate(rating: number) {
     setSubmitting(true);
@@ -48,7 +77,11 @@ export function ReviewFlow(props: Props) {
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, entryClientId: props.entryClientId }),
+        body: JSON.stringify({
+          rating,
+          entryClientId: props.entryClientId,
+          fired: asksFired ? fired : null,
+        }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -101,7 +134,7 @@ export function ReviewFlow(props: Props) {
             <p className="text-body">{props.lesson}</p>
           </div>
 
-          {(props.happened || props.felt) && (
+          {(props.happened || props.felt || props.precedent) && (
             <div className="entry-card-disclosure-body">
               {props.happened && (
                 <div>
@@ -115,6 +148,39 @@ export function ReviewFlow(props: Props) {
                   <p className="entry-card-disclosure-field-body">{props.felt}</p>
                 </div>
               )}
+              {props.precedent && (
+                <div>
+                  <div className="entry-card-disclosure-field-label">When it nearly happened to me</div>
+                  <p className="entry-card-disclosure-field-body">{props.precedent}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {asksFired && (
+            <div className="review-fired">
+              <p className="review-question">
+                {props.cue}
+                {props.response ? ` — ${props.response}` : ""}
+              </p>
+              <p className="text-description review-prompt">
+                {props.everFired
+                  ? "Since the last time you saw this, did it come up?"
+                  : "This one is borrowed, so it stays close until it has fired once. Since last time, did it come up?"}
+              </p>
+              <div className="review-fired-options">
+                {FIRED.map((option) => (
+                  <button
+                    key={String(option.value)}
+                    type="button"
+                    className={`review-fired-option${fired === option.value ? " is-selected" : ""}`}
+                    aria-pressed={fired === option.value}
+                    onClick={() => setFired(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -124,7 +190,7 @@ export function ReviewFlow(props: Props) {
                 key={rating.value}
                 type="button"
                 className="review-rating"
-                disabled={submitting}
+                disabled={submitting || !answeredFired}
                 onClick={() => rate(rating.value)}
               >
                 <span className="review-rating-number">{rating.value}</span>
@@ -132,6 +198,10 @@ export function ReviewFlow(props: Props) {
               </button>
             ))}
           </div>
+
+          {!answeredFired && (
+            <p className="field-hint">Answer that first, then rate how settled it feels.</p>
+          )}
 
           {error && <p className="field-error">{error}</p>}
         </>

@@ -1336,6 +1336,117 @@ label {
   font-weight: 600;
 }
 
+/* ---------------------------------------------------------------------- */
+/* Where a lesson came from, and what a borrowed one has to bring          */
+/* ---------------------------------------------------------------------- */
+
+.source-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.source-option {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.source-option:hover {
+  color: var(--color-text-primary);
+}
+
+.source-option.is-selected {
+  background: var(--color-surface-elevated);
+  border-color: var(--color-accent-border);
+  color: var(--color-text-primary);
+}
+
+/* The price of admission, so it reads as a threshold rather than as three
+   more optional boxes below the optional boxes. */
+.commit-block {
+  border-left: 2px solid var(--color-accent-border);
+  padding-left: var(--space-5);
+  margin: var(--space-6) 0;
+}
+
+.commit-block-title {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.commit-block .field:last-of-type {
+  margin-bottom: var(--space-4);
+}
+
+.pile-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pile-card {
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+
+.pile-card-lesson {
+  margin-top: var(--space-4);
+}
+
+.pile-card-meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.review-fired {
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+}
+
+.review-fired-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.review-fired-option {
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.review-fired-option:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent-border);
+}
+
+.review-fired-option.is-selected {
+  border-color: var(--color-accent-border);
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
 .habit-list {
   display: flex;
   flex-direction: column;

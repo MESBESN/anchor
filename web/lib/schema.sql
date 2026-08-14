@@ -51,6 +51,12 @@ CREATE TABLE IF NOT EXISTS entries (
     retired_at TIMESTAMPTZ,
     retirement_note TEXT,
     origin TEXT NOT NULL DEFAULT 'web',
+    source TEXT NOT NULL DEFAULT 'lived',
+    source_note TEXT,
+    precedent TEXT,
+    cue TEXT,
+    response TEXT,
+    committed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -62,6 +68,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     entry_client_id TEXT NOT NULL,
     appearance_index INTEGER NOT NULL,
     rating INTEGER NOT NULL,
+    fired BOOLEAN,
     origin TEXT NOT NULL DEFAULT 'phone',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -165,6 +172,55 @@ ALTER TABLE habits ADD COLUMN IF NOT EXISTS position_updated_at TIMESTAMPTZ;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS retirement_note TEXT;
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS origin TEXT NOT NULL DEFAULT 'phone';
+
+-- Where a lesson came from, which is not the same question as which device
+-- typed it -- "origin" already means web-or-phone and has to keep meaning it.
+--
+-- A lesson you learned by making the mistake arrives with its episode already
+-- attached: the consequence did the encoding, and the entry only has to keep
+-- it from fading. A lesson taken from someone else has no such episode. It is
+-- a sentence you agree with, and repetition alone turns it into something you
+-- can recite fluently without it ever once firing in the moment that needed
+-- it. So "source" is not decoration -- it changes what the entry has to
+-- prove before the schedule will let it go quiet.
+--
+-- precedent, cue and response are what a borrowed lesson supplies instead of
+-- an episode: the time it nearly happened to you, and the if-then that gives
+-- it something to fire on. "cue" rather than "trigger" because TRIGGER is a
+-- reserved word and quoting it forever is not worth the nicer name.
+
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'lived';
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS source_note TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS precedent TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS cue TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS response TEXT;
+
+-- Capture and commit are separate acts. Anything can be written down; only a
+-- committed entry joins the review queue. The cost of committing -- naming a
+-- precedent and an if-then -- is the filter that stops the queue filling with
+-- quotes that sounded good once, and it is why this is a timestamp rather
+-- than a flag: an entry joins the queue where it was committed, not where it
+-- was captured, and replay needs to know which moment that was.
+
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS committed_at TIMESTAMPTZ;
+
+-- Backfill, scoped to lived entries so it stays safe to re-run. Every entry
+-- written before this column existed was in the queue already, and a lived
+-- entry is committed the moment it is written, so a lived row with no
+-- committed_at can only be an old one. An uncommitted candidate is always
+-- borrowed, so this can never sweep one into the queue behind your back.
+
+UPDATE entries SET committed_at = created_at WHERE committed_at IS NULL AND source = 'lived';
+
+-- Did the situation come up since the last review, and did the lesson fire?
+-- The 1/2/3 rating asks how internalized something feels, which you can
+-- answer warmly about a lesson you have never once acted on. This is the
+-- behavioural half of the same question. NULL means it was never asked or the
+-- situation never arose -- only TRUE is evidence.
+
+ALTER TABLE reviews ADD COLUMN IF NOT EXISTS fired BOOLEAN;
+
+CREATE INDEX IF NOT EXISTS entries_committed_idx ON entries (user_id, committed_at);
 
 -- The reviews -> entries foreign key was on the globally-unique client_id and
 -- cannot survive that column losing its unique constraint. Ownership is

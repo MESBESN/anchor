@@ -46,12 +46,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "That lesson is no longer the one waiting." }, { status: 409 });
   }
 
+  // Only an explicit true is evidence. "The situation never came up" and "you
+  // were not asked" are both absence, and collapsing either into a false would
+  // make a lesson look like it had failed a test it was never given.
+  const fired = body?.fired === true ? true : body?.fired === false ? false : null;
+
   const review = await insertReview({
     userId,
     clientId: crypto.randomUUID(),
     entryClientId,
     appearanceIndex: appearanceIndex ?? 1,
     rating,
+    fired,
     origin: "web",
   });
 
