@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { commitEntry } from "@/lib/db";
+import { commitEntry, entryExists } from "@/lib/db";
 
 /**
  * Move a captured candidate into the review queue.
@@ -36,9 +36,16 @@ export async function POST(
   }
 
   const entry = await commitEntry({ userId, clientId, precedent, cue, response });
-  if (!entry) {
-    return NextResponse.json({ error: "No such entry." }, { status: 404 });
-  }
+  if (entry) return NextResponse.json({ entry });
 
-  return NextResponse.json({ entry });
+  // Nothing was committed. That is either an entry this account does not have,
+  // or one already taken on — worth separating, because the second case means
+  // the answers just typed were discarded and reporting success would hide it.
+  const exists = await entryExists(userId, clientId);
+  return exists
+    ? NextResponse.json(
+        { error: "You have already taken this one on. It cannot be rewritten." },
+        { status: 409 },
+      )
+    : NextResponse.json({ error: "No such entry." }, { status: 404 });
 }

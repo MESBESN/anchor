@@ -43,9 +43,14 @@ function PileCard({
   onToggle: () => void;
 }) {
   const router = useRouter();
-  const [precedent, setPrecedent] = useState("");
-  const [cue, setCue] = useState("");
-  const [response, setResponse] = useState("");
+  // Seeded from whatever was already filled in when the entry was captured.
+  // Starting blank invited you to retype an answer you had already given, and
+  // the version you retyped is the one that counts — so showing the stored
+  // text is the difference between editing an answer and unknowingly replacing
+  // one.
+  const [precedent, setPrecedent] = useState(entry.precedent ?? "");
+  const [cue, setCue] = useState(entry.cue ?? "");
+  const [response, setResponse] = useState(entry.response ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,6 +72,11 @@ function PileCard({
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't take it on.");
+    } finally {
+      // Cleared either way. On success the card is about to disappear from the
+      // list anyway, but only once the refresh lands — and a refresh that is
+      // slow, or that fails, would otherwise leave the button saying "Taking
+      // it on…" forever with no way to retry.
       setSaving(false);
     }
   }

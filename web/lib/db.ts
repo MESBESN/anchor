@@ -266,11 +266,15 @@ export async function insertReview(review: {
 /**
  * Move a captured candidate into the review queue.
  *
- * Write-once, like retirement: every field uses COALESCE so a re-push or a
- * replay can only ever fill a blank, never revise an answer you already gave.
- * committed_at doubles as the guard — once it is set the entry is in the
- * queue at that position and a second commit is a no-op rather than a way to
- * jump the line.
+ * Write-once, like retirement — but the thing written once is the commitment,
+ * not each field separately. While an entry is still a candidate nothing about
+ * it is settled, so the answers you give at commit time are the ones that
+ * stand; once committed_at is set every field freezes together.
+ *
+ * Returns null when there was nothing to commit — no such entry, or one that
+ * was already committed. Callers that care about telling those two apart have
+ * to ask, which is deliberate: silently succeeding on a second commit would
+ * let the website report that it had recorded answers it in fact discarded.
  *
  * The three fields are the whole point of the ceremony. A borrowed lesson has
  * no episode of its own, so it has to borrow one (precedent) and be given
@@ -285,27 +289,28 @@ export async function commitEntry(params: {
   response?: string | null;
   committedAt?: string;
 }): Promise<EntryRow | null> {
+  // "committed_at IS NULL" in the WHERE is the whole guard: the statement can
+  // only ever touch a row that is still a candidate, so the assignments need
+  // no defending of their own and a second call matches nothing.
+  //
+  // seq is what clients page on, and an UPDATE does not move it. Every other
+  // post-write change either happens on the phone and travels upward
+  // (retirement) or never has to leave the server, but a commit usually
+  // happens here and the phone has to hear about it, so the row is re-issued
+  // a seq to put it back in front of every cursor. That only ever moves a row
+  // forward, so nothing can hide behind a cursor, and re-delivery is free:
+  // inserts dedupe on (user_id, client_id), so a client that already has the
+  // row just learns the new columns.
   const rows = await sql`
     UPDATE entries
-    SET precedent = COALESCE(precedent, ${params.precedent ?? null}),
-        cue = COALESCE(cue, ${params.cue ?? null}),
-        response = COALESCE(response, ${params.response ?? null}),
-        committed_at = COALESCE(committed_at, ${params.committedAt ?? new Date().toISOString()}),
-        -- seq is what clients page on, and an UPDATE does not move it. Every
-        -- other post-write change either happens on the phone and travels
-        -- upward (retirement) or never has to leave the server, but a commit
-        -- usually happens here and the phone has to hear about it, so the row
-        -- is re-issued a seq to put it back in front of every cursor.
-        --
-        -- This only ever moves a row forward, so nothing can end up hiding
-        -- behind a cursor, and re-delivery is free: inserts are deduped by
-        -- (user_id, client_id), so a client that already has the row just
-        -- learns the new columns.
-        seq = CASE
-            WHEN committed_at IS NULL THEN nextval(pg_get_serial_sequence('entries', 'seq'))
-            ELSE seq
-        END
-    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    SET precedent = ${params.precedent ?? null},
+        cue = ${params.cue ?? null},
+        response = ${params.response ?? null},
+        committed_at = ${params.committedAt ?? new Date().toISOString()},
+        seq = nextval(pg_get_serial_sequence('entries', 'seq'))
+    WHERE user_id = ${params.userId}
+      AND client_id = ${params.clientId}
+      AND committed_at IS NULL
     RETURNING *
   `;
   return (rows[0] as EntryRow) ?? null;
