@@ -1,275 +1,275 @@
 ---
 id: 11-decision-making-under-uncertainty
 title: Decision-Making Under Uncertainty
-playlist_url: TBD
+playlist_url: https://www.youtube.com/playlist?list=PLU2NUMVpDVNo
 ---
 
 ## Q1
-**Stem:** Expected value — how is it computed for a single option?
-- A) Best outcome minus worst outcome
-- B) Sum of each outcome's value times its probability
-- C) Value of the most likely outcome
-- D) Unweighted average of all outcome values
+**Stem:** You accepted a job offer after careful comparison and it turned out badly. What should the review of that decision focus on?
+- A) Whether the rejected offer would have been better
+- B) Whether the information and reasoning available at the time supported the choice
+- C) How much worse the outcome was than expected
+- D) Which warning signs the outcome revealed
 **Answer:** B
-**Why:** Expected value weights every possible outcome by how likely it is, then sums those products.
+**Why:** Under uncertainty only the process was in your control, so decision quality is scored against what was knowable then, not against the result.
 
 ## Q2
-**Stem:** Why can a decision be sound even though its outcome was bad?
-- A) Bad outcomes are usually misremembered
-- B) Outcomes are irrelevant to decision quality
-- C) Under uncertainty, good process still leaves chance to determine the result
-- D) Good decisions fail only when executed poorly
-**Answer:** C
-**Why:** Uncertainty means the same well-reasoned choice can produce different results, so process and outcome come apart.
+**Stem:** A friend doubled down on a risky trade, won, and now calls it a smart move. Which flaw does that reasoning show?
+- A) Anchoring on the entry price
+- B) Treating a good outcome as evidence of a good decision
+- C) Loss aversion after a win
+- D) Overestimating a rare event's probability
+**Answer:** B
+**Why:** Resulting infers process quality from a single realized outcome, which luck can produce either way.
 
 ## Q3
-**Stem:** The habit of judging decision quality by how the decision turned out is called what?
-- A) Resulting, or outcome bias
-- B) Anchoring
-- C) Loss aversion
-- D) Base rate neglect
+**Stem:** A candidate is described as quiet and detail-obsessed, so you conclude they are more likely a data analyst than a salesperson. What is the reasoning error?
+- A) Ignoring how many more salespeople than analysts exist
+- B) Over-weighting a small sample of interviews
+- C) Confusing correlation with causation
+- D) Anchoring on the first description given
 **Answer:** A
-**Why:** Resulting treats the realized result as proof that the prior reasoning was right or wrong.
+**Why:** A matching stereotype feels diagnostic but is worthless without the prior frequency of each category.
 
 ## Q4
-**Stem:** Base rate — what does it describe?
-- A) The lowest acceptable payoff in a bet
-- B) The prior frequency of an outcome in the relevant reference class
-- C) The speed at which probabilities are updated
-- D) The cost of gathering more information
-**Answer:** B
-**Why:** A base rate is how often the outcome occurs in the broader population before any case-specific evidence.
+**Stem:** A test with a 5% false-positive rate flags you for a disease affecting 1 in 10,000. Why is your probability of having it still low?
+- A) The huge healthy group generates far more positives than the tiny sick group
+- B) The test's accuracy is unverified in the general population
+- C) False positives are re-tested automatically
+- D) A 5% error rate means the test is right only 5% of the time
+**Answer:** A
+**Why:** Applying a small error rate to a very large negative population produces many more false positives than there are true cases.
 
 ## Q5
-**Stem:** In base rate neglect, what does the decider over-weight instead of the prior frequency?
-- A) The size of the sample
-- B) The most recent similar decision
-- C) Vivid case-specific detail that fits a stereotype
-- D) The worst plausible outcome
+**Stem:** You have spent two years and considerable money on a degree you now dislike. What should determine whether you continue?
+- A) How much has already been invested
+- B) Whether quitting would waste the money spent
+- C) The value of finishing versus the best alternative use of the remaining time
+- D) How close you are to the halfway point
 **Answer:** C
-**Why:** Representative-sounding detail feels diagnostic and crowds out the far more informative prior frequency.
+**Why:** The two years cannot be recovered by either option, so only the forward-looking difference between the remaining paths can decide it.
 
 ## Q6
-**Stem:** Why does screening for a rare condition produce many false positives even with an accurate test?
-- A) Accurate tests are calibrated only for common conditions
-- B) False positives are counted twice in screening
-- C) The healthy group is so large that its small error rate outnumbers true cases
-- D) Test accuracy falls as prevalence falls
-**Answer:** C
-**Why:** A small false-positive rate applied to a very large negative population yields more positives than the tiny true-positive pool.
+**Stem:** A team keeps funding a failing product because cancelling would "waste" what was spent. Which correction most directly counters that?
+- A) Asking whether they would start this project today with the money remaining
+- B) Reminding them of the original business case
+- C) Estimating the total spent so far more accurately
+- D) Setting a larger budget to give it a fair chance
+**Answer:** A
+**Why:** Reframing as a fresh decision strips out the unrecoverable past spend that is doing the persuading.
 
 ## Q7
-**Stem:** Opportunity cost — what does it measure?
-- A) The money already spent on an option
-- B) The value of the best alternative given up
-- C) The cash outlay of the chosen option
-- D) The expected loss if the choice fails
-**Answer:** B
-**Why:** Opportunity cost is the forgone value of the next-best use of the same time, money, or attention.
+**Stem:** You are choosing between two roughly equal café orders while a colleague waits. Why is extended deliberation here a mistake?
+- A) The options are impossible to compare
+- B) Snap judgments are generally more accurate
+- C) Deliberation biases the choice toward the familiar
+- D) The stakes are low and the delay costs more than the better choice gains
+**Answer:** D
+**Why:** Deliberation is scarce and its return scales with the consequences of being wrong, which are near zero here.
 
 ## Q8
-**Stem:** Why should sunk costs be excluded from a forward-looking decision?
-- A) They are usually estimated inaccurately
-- B) They tend to be recovered later anyway
-- C) No remaining option can recover them, so they do not differ between options
-- D) Accounting conventions require it
-**Answer:** C
-**Why:** Only differences between the remaining options can change which is better, and an unrecoverable past cost is identical across all of them.
+**Stem:** Which decision most deserves slow deliberation and a search for disconfirming evidence?
+- A) Trying a new gym class this week
+- B) Picking which of two similar suppliers to trial
+- C) Choosing a book to read next
+- D) Signing a five-year non-refundable lease
+**Answer:** D
+**Why:** Irreversibility removes the option to correct an error, so the extra cost of caution is justified.
 
 ## Q9
-**Stem:** Why do reversible decisions justify deciding faster on less information?
-- A) Reversible decisions carry higher expected value
-- B) The cost of a wrong choice is capped by the cost of undoing it
-- C) They are low-stakes by definition
-- D) Extra information rarely changes reversible choices
+**Stem:** You are agonising over which of two easily cancellable software tools to adopt. What does the reversibility of the choice imply?
+- A) Wait until a clear analytical winner emerges
+- B) Decide fast and let use reveal which is better
+- C) Choose the more expensive tool as a quality proxy
+- D) Run both indefinitely to avoid committing
 **Answer:** B
-**Why:** When the choice can be walked back the downside is bounded, so delay buys less than the delay costs.
+**Why:** With a cheap undo, trying is a faster and better source of information than more analysis.
 
 ## Q10
-**Stem:** For an irreversible high-stakes decision, what is the appropriate adjustment to process?
-- A) Decide quickly to avoid overthinking
-- B) Choose the option with the highest possible upside
-- C) Slow down, seek disconfirming evidence, and weight downside protection
-- D) Hand the decision to a group vote
-**Answer:** C
-**Why:** With no undo available, errors are permanent, so extra deliberation and worst-case protection earn their cost.
+**Stem:** You said you were "fairly confident" the launch would hit the date, and it slipped. Why does that phrasing block learning?
+- A) It was stated too late in the project
+- B) It was not shared widely enough
+- C) It described the team rather than the date
+- D) It cannot be checked against outcomes because it names no frequency
+**Answer:** D
+**Why:** Verbal confidence terms mean different numbers to different people, so no forecast can be scored afterwards.
 
 ## Q11
-**Stem:** Calibration — what does a well-calibrated 70% forecast mean?
-- A) The forecaster is right about 70% of the time overall
-- B) The forecast is 70% as confident as it could be
-- C) Events assigned 70% happen about 70% of the time
-- D) The forecast carries a 30% margin of error
-**Answer:** C
-**Why:** Calibration compares stated confidence against observed frequency within each confidence band.
+**Stem:** You review predictions where you said 90% and find you were right 60% of the time. What should change?
+- A) Make fewer predictions
+- B) Widen your ranges and lower your stated confidence
+- C) Stop using numeric probabilities
+- D) Predict only outcomes you can influence
+**Answer:** B
+**Why:** Systematic overconfidence is corrected by moving stated probabilities toward observed hit rates.
 
 ## Q12
-**Stem:** Why does a written decision journal improve calibration over memory alone?
-- A) It makes decisions feel more deliberate
-- B) It records the reasoning and confidence before the outcome is known
-- C) It creates a shareable record for others
-- D) It slows decisions enough to reduce errors
-**Answer:** B
-**Why:** Hindsight quietly rewrites remembered reasoning, so only a pre-outcome record allows honest scoring.
+**Stem:** You remember being "always uneasy" about a project that later failed, but your notes at the time show enthusiasm. Which record protects against that distortion?
+- A) A post-mortem written after the failure
+- B) A record of who approved the project
+- C) A pre-outcome journal of reasoning and confidence
+- D) A summary of the final outcome
+**Answer:** C
+**Why:** Memory of reasoning is rewritten by hindsight, so only a contemporaneous record can be scored honestly.
 
 ## Q13
-**Stem:** Why does stating a forecast as a number beat calling it "likely"?
-- A) Numeric forecasts are inherently more accurate
-- B) Verbal terms mean different things to different people and cannot be scored
-- C) Numbers remove uncertainty from the estimate
-- D) Verbal terms are harder to remember
+**Stem:** A bet offers a 90% chance to double your savings and a 10% chance to lose all of them. Why can positive expected value still make it a bad bet?
+- A) The 90% figure is probably overstated
+- B) Losing everything ends your ability to make future bets
+- C) Expected value does not apply to personal finances
+- D) The upside is capped while the downside is not
 **Answer:** B
-**Why:** Vague language hides disagreement and cannot be checked against outcomes later.
+**Why:** Expected value describes an average over many repetitions, which ruin prevents you from ever reaching.
 
 ## Q14
-**Stem:** Why can maximizing expected value be the wrong rule for a single large bet?
-- A) Expected value ignores probability in one-off cases
-- B) One-off decisions have no expected value
-- C) A ruinous loss ends future play, so the long-run average never arrives
-- D) Expected value applies only to financial decisions
-**Answer:** C
-**Why:** Expected value describes an average over many repetitions, which a bankruptcy-level loss prevents you from reaching.
+**Stem:** Your team is unanimously optimistic about a plan. Which exercise most reliably surfaces its weaknesses?
+- A) Ask each member to rate their confidence
+- B) Assume it has already failed a year from now and explain why
+- C) List the plan's advantages and rank them
+- D) Assign one member to approve the final draft
+**Answer:** B
+**Why:** Presupposing failure licenses concrete criticism that optimism and group harmony otherwise suppress.
 
 ## Q15
-**Stem:** Why is avoiding ruin prioritized over improving average returns?
-- A) Ruin is more probable than most people assume
-- B) Averages are usually miscalculated
-- C) Survival is the precondition for every later decision paying off
-- D) Ruin has an infinitely negative value
-**Answer:** C
-**Why:** Once you are out of the game, no future good decision can compound, so downside survival dominates.
-
-## Q16
-**Stem:** A premortem asks a team to do what before committing to a plan?
-- A) Assign responsibility for past failures
-- B) Assume the plan has already failed and explain why
-- C) Compute the plan's expected value
-- D) Rank the plan's strongest advantages
-**Answer:** B
-**Why:** Assuming failure has occurred licenses concrete criticism that optimism and group harmony normally suppress.
-
-## Q17
-**Stem:** Why does an honest confidence interval usually end up wider than an intuitive one?
-- A) Wider intervals are easier to compute
-- B) Narrow intervals reflect deeper knowledge
-- C) People are systematically overconfident about how much they know
-- D) Wide intervals raise the expected value
-**Answer:** C
-**Why:** Overconfidence makes intuitive ranges too tight, so calibrated ranges must be widened deliberately.
-
-## Q18
-**Stem:** Value of information — when is gathering more evidence worth its cost?
-- A) Whenever more evidence is obtainable
-- B) Only when the decision is irreversible
-- C) When the evidence could change which option is chosen
-- D) When current confidence sits below 50%
-**Answer:** C
+**Stem:** You are about to spend three weeks researching a choice you have already effectively made. What question best tests whether that research is worth it?
+- A) Is more information available than I currently have?
+- B) Will the research make me feel more confident?
+- C) Have I researched comparable decisions this thoroughly?
+- D) Could any finding actually change which option I pick?
+**Answer:** D
 **Why:** Information that cannot change the action adds cost without improving the decision.
 
-## Q19
-**Stem:** Analysis paralysis reflects a failure to count which cost?
-- A) The opportunity cost of the delay itself
-- B) The sunk cost of research already done
-- C) The variance of the outcomes
-- D) The base rate of similar decisions
+## Q16
+**Stem:** Your team estimates a new system will take four months because the plan has four one-month stages. Which check corrects that estimate best?
+- A) Adding a fixed 20% contingency buffer
+- B) Breaking each stage into smaller tasks
+- C) Asking the most experienced engineer to confirm
+- D) How long comparable past projects actually took
+**Answer:** D
+**Why:** The outside view supplies base-rate durations that a plan's internal step-by-step logic systematically omits.
+
+## Q17
+**Stem:** Two founders forecast their startup's odds. One reasons from their unique team and product, the other from survival rates of similar startups. Why is the second forecast usually better calibrated?
+- A) It incorporates the base rate of comparable ventures
+- B) It requires less optimism from the founders
+- C) It uses a larger number of variables
+- D) It removes uncertainty from the estimate
 **Answer:** A
-**Why:** Waiting is itself a choice that forfeits value while producing diminishing informational returns.
+**Why:** Reference-class frequencies capture the failure modes the inside view's narrative cannot see.
+
+## Q18
+**Stem:** You plan to decide "in the moment" whether to accept extra work when asked. Why does a rule set in advance usually serve you better?
+- A) In-the-moment judgment is distorted by pressure, framing, and mood
+- B) Rules are based on more information than judgment
+- C) Rules make outcomes more certain
+- D) Judgment in the moment takes longer overall
+**Answer:** A
+**Why:** Pre-commitment fixes criteria while you are calm, before situational pressure reshapes them.
+
+## Q19
+**Stem:** A new market could develop in several ways nobody can assign probabilities to. Which strategy fits that condition?
+- A) Choose the plan with the highest payoff in the most likely future
+- B) Choose the plan that performs acceptably across most of the possible futures
+- C) Wait until reliable probabilities emerge
+- D) Copy the strategy of the largest competitor
+**Answer:** B
+**Why:** Under deep uncertainty, robustness protects against model error because no probability estimate can be trusted.
 
 ## Q20
-**Stem:** Why does a decision rule set in advance outperform judging each case in the moment?
-- A) Advance rules rest on more data
-- B) In-the-moment judgment is distorted by mood, framing, and immediate stakes
-- C) Rules remove uncertainty about outcomes
-- D) Rules need less information overall
-**Answer:** B
-**Why:** Pre-commitment fixes the criteria while you are calm, before situational pressure reshapes them.
+**Stem:** Two contracts have the same expected profit, but one can be exited yearly and the other locks you in for five years. Why is the exitable one worth more?
+- A) It has lower administrative cost
+- B) Its outcomes are less variable
+- C) It lets you act on information that arrives later
+- D) It removes opportunity cost
+**Answer:** C
+**Why:** Retained optionality lets you exploit good news and limit bad news, which a locked path cannot.
 
 ## Q21
-**Stem:** Regret minimization evaluates an option from which vantage point?
-- A) An impartial outside expert
-- B) The person most affected by the choice
-- C) A distant future self looking back
-- D) The worst plausible outcome
-**Answer:** C
-**Why:** Projecting forward surfaces long-horizon values that near-term fear and convenience obscure.
+**Stem:** A forecast states the project will earn £2m. Why is a range from £0.5m to £4m more useful for the decision?
+- A) It is more likely to contain the true value
+- B) It exposes whether the bad tail is survivable
+- C) It is easier for stakeholders to approve
+- D) It avoids committing the forecaster
+**Answer:** B
+**Why:** Choices depend on the spread of outcomes and the worst case you must absorb, not only on the center.
 
 ## Q22
-**Stem:** Why does estimating a range of outcomes beat forecasting one number?
-- A) Ranges persuade other people more effectively
-- B) Single-point forecasts are always too low
-- C) A point estimate hides variance and the size of the tails you must survive
-- D) Ranges are quicker to produce
+**Stem:** You are convinced a strategy will work and want to guard against fooling yourself. What should you specify before the results come in?
+- A) How much you expect to gain if it works
+- B) Who is responsible for executing it
+- C) What evidence would count as the strategy failing
+- D) When you will next review the numbers
 **Answer:** C
-**Why:** Decisions depend on the spread of possible outcomes, not only on their center.
+**Why:** Naming the falsifier in advance blocks the flexible reinterpretation that otherwise rescues a favoured belief.
 
 ## Q23
-**Stem:** What distinguishes a decision under risk from one under deep uncertainty?
-- A) Under risk the outcomes and their probabilities are known
-- B) Under risk the stakes are always lower
-- C) Deep uncertainty involves more available options
-- D) Under risk the outcome is guaranteed
+**Stem:** After a crash, commentators say the warning signs were obvious all along. Which bias does that judgement illustrate?
+- A) Hindsight bias
+- B) Confirmation bias
+- C) Availability bias
+- D) Sunk cost effect
 **Answer:** A
-**Why:** Risk supplies a defined outcome set with probabilities, while deep uncertainty leaves even the outcome set unknown.
+**Why:** Once the outcome is known it feels inevitable, which erases the genuine uncertainty present beforehand.
 
 ## Q24
-**Stem:** Under deep uncertainty, which strategy is generally preferred to optimizing?
-- A) Choosing the highest-upside option
-- B) Choosing an option that performs acceptably across many futures
-- C) Delaying until probabilities become known
-- D) Copying the most common choice in the field
-**Answer:** B
-**Why:** Robustness protects against model error when no probability estimate can be trusted.
+**Stem:** You turn down a well-paid contract to finish your own project. What is the opportunity cost of the contract you declined?
+- A) The value of the project work the contract would have displaced
+- B) The fee you gave up by declining
+- C) The time already invested in your project
+- D) The difference between the fee and your expenses
+**Answer:** A
+**Why:** Opportunity cost is always the value of the best alternative forgone by the option you actually take.
 
 ## Q25
-**Stem:** Why does an option that preserves future choices carry extra value?
-- A) It costs less to execute
-- B) Optionality raises the base rate of success
-- C) Retained ability to adapt as information arrives is itself worth something
-- D) It eliminates opportunity cost
-**Answer:** C
-**Why:** Flexibility lets you exploit good news and limit bad news later, which a locked-in path cannot.
+**Stem:** A safety upgrade is expensive and the failure it prevents is rare. Which consideration makes the spend rational anyway?
+- A) The upgrade is a one-off cost
+- B) Competitors have made the same upgrade
+- C) Rare events are usually underestimated
+- D) The failure would be unrecoverable if it occurred
+**Answer:** D
+**Why:** Low-probability outcomes still dominate when their consequence removes the ability to continue at all.
 
 ## Q26
-**Stem:** Why does the outside view improve a project forecast over the inside view?
-- A) It uses outcomes of comparable past projects rather than the plan's internal logic
-- B) It brings more people into the estimate
-- C) It removes the need to state probabilities
-- D) It concentrates on the project's unique features
-**Answer:** A
-**Why:** Comparable historical cases carry base-rate information that a plan's internal narrative systematically ignores.
+**Stem:** A colleague argues that because outcomes are uncertain, careful analysis is pointless. What is wrong with that conclusion?
+- A) Careful analysis eliminates uncertainty in most cases
+- B) Outcomes are predictable in the majority of business decisions
+- C) Better process shifts the distribution of outcomes even when no result is guaranteed
+- D) Analysis is valuable mainly for justifying decisions afterwards
+**Answer:** C
+**Why:** Uncertainty prevents guarantees, not improvement; good process raises the odds across many decisions.
 
 ## Q27
-**Stem:** Which check most directly corrects an overconfident project timeline?
-- A) Adding a fixed percentage buffer
-- B) Comparing against how long similar past efforts actually took
-- C) Breaking the plan into more steps
-- D) Assigning the plan to a more senior owner
-**Answer:** B
-**Why:** Reference-class comparison anchors the estimate to observed durations instead of the best-case internal scenario.
+**Stem:** You must choose between a small guaranteed gain and a gamble with a clearly higher expected value, repeated weekly for years. Which reasoning supports the gamble?
+- A) Guaranteed gains are usually mispriced
+- B) Variance is irrelevant to repeated choices
+- C) Repetition lets the average outcome actually materialise
+- D) Gambles carry an inherent optionality premium
+**Answer:** C
+**Why:** Expected value is a long-run average, so many independent repetitions with survivable losses is exactly the case where it applies.
 
 ## Q28
-**Stem:** Why does naming in advance what would change your mind improve a decision?
-- A) It commits you more firmly to the current option
-- B) It makes disconfirming evidence identifiable rather than dismissible later
-- C) It increases the number of options considered
-- D) It shortens deliberation time
-**Answer:** B
-**Why:** Specifying the falsifier beforehand blocks the after-the-fact reinterpretation that protects a favored belief.
+**Stem:** Two hiring managers each interview one candidate and reach opposite conclusions with equal confidence. What does that most likely reveal?
+- A) One manager is systematically biased
+- B) Interviews should be longer
+- C) The candidate performed inconsistently
+- D) A single interview carries little signal relative to the confidence it produces
+**Answer:** D
+**Why:** Small, noisy samples generate strong subjective impressions without a corresponding gain in predictive accuracy.
 
 ## Q29
-**Stem:** Why should stakes rather than difficulty govern how much deliberation a decision gets?
-- A) Difficult decisions are usually low-stakes
-- B) Deliberation helps only on easy decisions
-- C) Deliberation is scarce, so it belongs where being wrong costs most
-- D) Difficulty cannot be judged in advance
+**Stem:** You keep delaying a hiring decision "until you are sure". What is the main cost of that stance?
+- A) The money spent on further interviews
+- B) The reputational risk of a slow process
+- C) The forgone value of the weeks the role sits empty
+- D) The chance that the best candidate is rejected
 **Answer:** C
-**Why:** Attention is limited, and its return is proportional to the consequences of an error.
+**Why:** Delay is itself a choice that forfeits value while further information yields diminishing returns.
 
 ## Q30
-**Stem:** Hindsight bias distorts learning from past decisions in what way?
-- A) It makes past outcomes seem more predictable than they were
-- B) It makes past decisions seem riskier than they were
-- C) It erases memory of the alternatives considered
-- D) It exaggerates the role of luck in past results
+**Stem:** A decision worked out well but you now see your reasoning contained a clear error. What is the right response?
+- A) Record the process error so it is not repeated despite the good result
+- B) Keep the reasoning since it produced a good outcome
+- C) Treat the result as evidence the error was harmless
+- D) Discount the error because outcomes are what matter
 **Answer:** A
-**Why:** Once the result is known it feels inevitable, which hides the genuine uncertainty present at decision time.
+**Why:** Lucky wins reinforce faulty processes unless the error is separated from the outcome and logged.

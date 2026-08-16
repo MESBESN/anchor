@@ -1,275 +1,275 @@
 ---
 id: 02-memory-and-the-forgetting-curve
 title: Memory and the Forgetting Curve
-playlist_url: TBD
+playlist_url: https://www.youtube.com/playlist?list=PLQ0WBB74nprA
 ---
 
 ## Q1
-**Stem:** Ebbinghaus's original forgetting curve was measured on what material?
-- A) Word pairs in a foreign language
-- B) Meaningless syllables memorized by one person
-- C) Short prose passages read by students
-- D) Lists of familiar everyday objects
+**Stem:** The classic forgetting curve predicts you will lose most of today's lecture within a day. Why is that too pessimistic for a lecture you understood?
+- A) The curve measured recognition rather than recall
+- B) It was drawn from material stripped of meaning
+- C) It averaged across many learners of differing ability
+- D) It assumed no sleep between learning and test
 **Answer:** B
-**Why:** Ebbinghaus tested himself on nonsense syllables, which is the main reason the curve's shape does not generalize cleanly to meaningful material.
+**Why:** Ebbinghaus used nonsense syllables, and material connected to existing knowledge is retained far better than that baseline implies.
 
 ## Q2
-**Stem:** Why does the classic forgetting curve overstate how fast meaningful material is lost?
-- A) Its measurements were taken at too few time points
-- B) It measured recognition rather than recall
-- C) Material connected to existing knowledge decays more slowly
-- D) It excluded participants who forgot quickly
-**Answer:** C
-**Why:** Meaning provides retrieval routes that nonsense syllables lack, so real-world forgetting is typically slower and flatter.
+**Stem:** An app schedules every new card at one day, then three, then seven. Where does that fixed schedule most predictably fail?
+- A) Cards whose difficulty differs from the average
+- B) Cards reviewed at inconsistent times of day
+- C) Cards studied in a different room each time
+- D) Cards added late in a long session
+**Answer:** A
+**Why:** A single curve assumes uniform decay, but meaningfulness, prior knowledge and interference make per-item forgetting rates differ widely.
 
 ## Q3
-**Stem:** Which stage of memory does the phrase "the material never went in" describe?
-- A) Encoding
-- B) Consolidation
-- C) Retrieval
-- D) Reconsolidation
-**Answer:** A
-**Why:** Encoding is the initial registration of experience; without attention at that moment there is no trace to consolidate or retrieve.
+**Stem:** A story you have retold for years now contains a vivid detail that never happened. Which process best explains this?
+- A) Interference from similar later events
+- B) Decay of the original trace over time
+- C) Each retelling re-stored an altered version
+- D) Confusion between episodic and semantic memory
+**Answer:** C
+**Why:** Retrieval reopens a memory to modification, so what is stored afterwards includes the embellishments of the telling.
 
 ## Q4
-**Stem:** Consolidation, as distinct from encoding, refers to —
-- A) rehearsing material until it becomes automatic
-- B) the stabilization of a new trace over hours and days
-- C) grouping items into meaningful chunks
-- D) linking a memory to a retrieval cue
-**Answer:** B
-**Why:** Consolidation is the post-encoding process that makes a labile new memory durable.
+**Stem:** After discussing a car accident with another witness, you recall a detail only they mentioned. What has happened to your memory?
+- A) Post-event information was absorbed into it
+- B) Their account cued a detail you had encoded
+- C) Your original memory was suppressed by theirs
+- D) You are reporting their account, not remembering
+**Answer:** A
+**Why:** The misinformation effect means suggestions encountered after an event are integrated and later recalled as if witnessed.
 
 ## Q5
-**Stem:** Which sleep stage is most associated with consolidating declarative memories?
-- A) REM sleep
-- B) Stage 1 light sleep
-- C) Slow-wave deep sleep
-- D) Sleep onset hypnagogia
-**Answer:** C
-**Why:** Slow-wave sleep supports the hippocampal-neocortical replay implicated in stabilizing facts and events.
+**Stem:** A friend is certain about a memory from ten years ago. Which fact most weakens their confidence as evidence?
+- A) Emotional events are encoded less precisely
+- B) Ten years exceeds the limit of episodic memory
+- C) Older memories are stored in fewer regions
+- D) Frequent retelling raises confidence, not accuracy
+**Answer:** D
+**Why:** Rehearsal makes a memory fluent and convincing regardless of whether the rehearsed version is faithful.
 
 ## Q6
-**Stem:** Reconsolidation implies which property of a recalled memory?
-- A) It becomes permanently fixed once recalled
-- B) It becomes temporarily editable before being restored
-- C) It is copied to a second storage location
-- D) It loses its emotional colouring on each recall
-**Answer:** B
-**Why:** Retrieval reopens a memory to modification, so what is stored afterwards can differ from what was stored before.
+**Stem:** A name you could not produce arrives instantly once someone gives its first letter. What does this rule out?
+- A) That the retrieval context was mismatched
+- B) That the name was encoded shallowly
+- C) That interference from similar names occurred
+- D) That the memory was lost from storage
+**Answer:** D
+**Why:** A trace that a cue can restore was present all along, so the failure was one of access, not of storage.
 
 ## Q7
-**Stem:** Why is remembering better described as reconstruction than as playback?
-- A) Memories are stored in compressed form and decompressed on demand
-- B) Recall retrieves the strongest sensory details first
-- C) The brain rebuilds an event from fragments plus expectation
-- D) Each memory is stored in several brain regions at once
-**Answer:** C
-**Why:** Recall assembles partial traces with general knowledge and inference, which is why memories shift over time.
+**Stem:** You have studied every session in the same quiet café and will be examined in a large hall. What does the evidence suggest doing?
+- A) Recreate the café conditions on exam morning
+- B) Study in several different environments
+- C) Visit the exam hall before studying further
+- D) Study while listening to the same music
+**Answer:** B
+**Why:** Varying context stops retrieval from depending on one setting's cues, which is more practical than matching a context you cannot control.
 
 ## Q8
-**Stem:** The misinformation effect shows that memory for an event can be altered by —
-- A) the emotional intensity of the original event
-- B) the length of the retention interval
-- C) how often the event is rehearsed
-- D) information encountered after the event
-**Answer:** D
-**Why:** Post-event suggestion can be incorporated into the memory itself and later recalled as if witnessed.
+**Stem:** You studied Spanish for years and now keep producing Spanish words in Italian class. Which interference is this?
+- A) Retroactive interference
+- B) Retrieval-induced forgetting
+- C) Proactive interference
+- D) Context-dependent forgetting
+**Answer:** C
+**Why:** The older learning is intruding forward onto the newer material, which is what makes it proactive.
 
 ## Q9
-**Stem:** Flashbulb memories of dramatic news events are notable for being —
-- A) vivid and confidently held but often inaccurate
-- B) accurate but rarely accessible
-- C) accurate for detail and poor for gist
-- D) resistant to reconsolidation
-**Answer:** A
-**Why:** Confidence and vividness rise with emotional arousal, but accuracy drifts much like ordinary memory.
+**Stem:** After setting a new password you can no longer recall last year's. The most likely mechanism is that the new one —
+- A) overwrote the old entry in storage
+- B) competes with the old one at retrieval
+- C) was encoded with stronger attention
+- D) shares the context in which both were used
+**Answer:** B
+**Why:** Retroactive interference is a competition at retrieval, not an erasure, which is why the old password can resurface later.
 
 ## Q10
-**Stem:** Cue-dependent forgetting means a memory is —
-- A) erased from storage over time
-- B) present but not reachable without the right prompt
-- C) overwritten by a newer similar memory
-- D) blocked by an emotionally aversive association
-**Answer:** B
-**Why:** Much forgetting is a retrieval failure, not a loss of the trace, which is why an unexpected cue can suddenly restore it.
+**Stem:** You drill only the ten hardest items in a set of forty and ignore the rest for a week. What risk does this create?
+- A) The drilled items overshadow the untested related ones
+- B) The untested items decay at their normal rate
+- C) The drilled items are overlearned and lose durability
+- D) The set becomes too small to space effectively
+**Answer:** A
+**Why:** Retrieval suppresses competitors, so selectively practicing part of a set can actively impair access to its neighbours.
 
 ## Q11
-**Stem:** Proactive interference describes which pattern?
-- A) New learning disrupts an older memory
-- B) Older learning disrupts newly learned material
-- C) Rehearsal of one item weakens its neighbours
-- D) Retrieval of one item strengthens related items
+**Stem:** You study hard, then sleep four hours. Beyond fatigue, what has specifically been lost?
+- A) The attention needed to encode tomorrow's material
+- B) The deep-sleep replay that stabilizes new traces
+- C) The emotional tagging that marks items as important
+- D) The rehearsal that dreams provide for recent learning
 **Answer:** B
-**Why:** In proactive interference the earlier material intrudes forward onto what is being learned now.
+**Why:** Slow-wave sleep supports the replay that consolidates declarative memories, so cutting it costs retention of what was already encoded.
 
 ## Q12
-**Stem:** Retroactive interference is the usual explanation for which everyday failure?
-- A) Forgetting a phone number you never used
-- B) Confusing a language you studied years ago with a new one
-- C) Forgetting last year's password after setting a new one
-- D) Losing a word that is on the tip of your tongue
-**Answer:** C
-**Why:** The newer, similar item competes with and obscures the older one at retrieval.
+**Stem:** You must memorize a twelve-digit number. Why does chunking it help you and not a stranger equally?
+- A) Chunking depends on patterns you already recognize
+- B) Chunk size varies with individual working memory
+- C) Chunking requires rehearsal you have practiced
+- D) Familiar digits are encoded more deeply
+**Answer:** A
+**Why:** A chunk only forms if existing knowledge supplies a unit, which is why the same digits compress differently for different people.
 
 ## Q13
-**Stem:** Retrieval-induced forgetting is the finding that recalling some items from a set —
-- A) strengthens the whole set uniformly
-- B) has no effect on unrecalled items
-- C) restores unrecalled items through association
-- D) weakens access to related unrecalled items
-**Answer:** D
-**Why:** Retrieval suppresses competitors, so selectively practicing part of a category can impair the rest.
+**Stem:** A chess master recalls real board positions far better than novices, but not randomly scattered pieces. What does this show about their advantage?
+- A) It reflects greater attention to meaningful stimuli
+- B) It rests on stored patterns, not larger capacity
+- C) It depends on the emotional stakes of real games
+- D) It comes from faster rehearsal of each piece
+**Answer:** B
+**Why:** The advantage vanishes when patterns are removed, showing it is knowledge-based encoding rather than superior raw memory.
 
 ## Q14
-**Stem:** Working memory differs from long-term memory principally in —
-- A) requiring conscious effort to form
-- B) holding only a few items for a short time
-- C) storing procedures rather than facts
-- D) being unaffected by interference
-**Answer:** B
-**Why:** Working memory is a small, briefly maintained workspace, not a store of limited-lifespan copies.
+**Stem:** You use a memory palace successfully for a speech's running order. What will it not give you?
+- A) Recall of the order under pressure
+- B) Retention lasting beyond the day
+- C) Understanding of what the points mean
+- D) Resistance to interference from other speeches
+**Answer:** C
+**Why:** Loci supply ordered retrieval cues for items already formed; they encode sequence, not comprehension.
 
 ## Q15
-**Stem:** Chunking increases what a person can hold in mind by —
-- A) increasing the number of available slots
-- B) speeding up rehearsal of each item
-- C) recoding several items into one meaningful unit
-- D) transferring items to long-term memory faster
-**Answer:** C
-**Why:** Capacity is counted in chunks, so packing more information into each unit raises the effective limit.
+**Stem:** You lose a phone number you were holding in mind the moment someone asks you a question. What does this illustrate?
+- A) Working memory holds little and is easily disrupted
+- B) Encoding into long-term memory requires rehearsal
+- C) Attention is captured by social stimuli first
+- D) Numbers are stored in a separate verbal system
+**Answer:** A
+**Why:** The maintained material occupies a small, fragile workspace that a competing demand simply displaces.
 
 ## Q16
-**Stem:** Chunking depends on which prior resource?
-- A) Existing knowledge of the domain
-- B) Available attention at encoding
-- C) The visual distinctness of the items
-- D) The rate at which items are presented
-**Answer:** A
-**Why:** A chunk is only meaningful if the learner already has a pattern to fold the items into, which is why expertise raises apparent memory span.
+**Stem:** You can never find your keys, yet remember conversations from the same evening. Which stage is failing for the keys?
+- A) Consolidation during sleep
+- B) Retrieval, for lack of a cue
+- C) Storage, because the trace decayed
+- D) Encoding, for lack of attention
+**Answer:** D
+**Why:** Placing keys is done automatically without attention, so no trace forms that could later be consolidated or retrieved.
 
 ## Q17
-**Stem:** The method of loci works chiefly by supplying —
-- A) additional rehearsal time for each item
-- B) an emotional association for each item
-- C) an ordered set of distinctive retrieval cues
-- D) a reduction in interference between items
-**Answer:** C
-**Why:** Familiar places act as pre-learned cues in a fixed order, giving each item a reliable hook at recall.
+**Stem:** You want a new technical term to stick. Which action encodes it most durably?
+- A) Repeat it aloud twenty times
+- B) Use it to describe a problem you have faced
+- C) Write it beside its dictionary definition
+- D) Read the definition on three separate days
+**Answer:** B
+**Why:** Meaningful, self-relevant processing creates many retrieval routes, whereas repetition of the surface form creates few.
 
 ## Q18
-**Stem:** Context-dependent memory predicts recall improves when —
-- A) the material was learned in a distinctive location
-- B) study and test environments share cues
-- C) the learner is more aroused at test than at study
-- D) the material was learned in several sessions
-**Answer:** B
-**Why:** Environmental features encoded alongside the material serve as cues, so matching contexts aids retrieval.
+**Stem:** You know a formula cold but blanked on it during an exam. Which distinction explains this?
+- A) Encoding versus consolidation
+- B) Episodic versus semantic memory
+- C) Storage strength versus retrieval strength
+- D) Recognition versus recall
+**Answer:** C
+**Why:** An item can be well learned yet momentarily inaccessible, because how deeply it is stored and how reachable it is right now come apart.
 
 ## Q19
-**Stem:** Why does deeper, meaning-based processing at encoding improve later recall?
-- A) It occupies more of working memory
-- B) It creates more routes by which the item can be reached
-- C) It slows the rate of physical decay
-- D) It moves the memory to a more stable brain region
-**Answer:** B
-**Why:** Semantic processing links the item to many existing concepts, each of which can later serve as a cue.
+**Stem:** You abandoned a language two years ago and remember almost nothing. What does research on relearning predict?
+- A) You must relearn it as an absolute beginner
+- B) Only vocabulary, not grammar, will return quickly
+- C) Recovery will be faster than the first acquisition
+- D) The old learning will now interfere with relearning
+**Answer:** C
+**Why:** Savings in relearning show residual traces persist beneath the failure to recall, so restarting is cheaper than starting.
 
 ## Q20
-**Stem:** A tip-of-the-tongue state is best evidence for which claim about memory?
-- A) Storage and access are separable
-- B) Memories decay gradually rather than abruptly
-- C) Emotion blocks retrieval of neutral items
-- D) Rehearsal is required to maintain storage
-**Answer:** A
-**Why:** Partial information is available while the whole item is not, showing the trace exists but access has failed.
+**Stem:** You keep forgetting to take a pill at dinner despite firmly intending to. What is the most reliable fix?
+- A) Set a reminder for an hour before dinner
+- B) Rehearse the intention each morning
+- C) Attach the intention to a strong reason
+- D) Place the bottle where dinner is served
+**Answer:** D
+**Why:** Prospective memory fails without a cue present at the moment of action, so intention strength matters less than putting the trigger in the situation.
 
 ## Q21
-**Stem:** Episodic memory is distinguished from semantic memory by including —
-- A) motor skills learned through practice
-- B) knowledge shared across a culture
-- C) the personal context in which it was acquired
-- D) information rehearsed without intent
-**Answer:** C
-**Why:** Episodic memory carries the where and when of an experience; semantic memory keeps the fact and loses the occasion.
+**Stem:** You want to correct a colleague's mistaken belief about a shared event. When is the correction most likely to stick?
+- A) Before they have recounted their version
+- B) Just after they have recounted it themselves
+- C) In writing rather than conversation
+- D) Once enough time has passed to soften it
+**Answer:** B
+**Why:** A freshly retrieved memory is temporarily open to modification, so new information delivered then is more likely to be incorporated.
 
 ## Q22
-**Stem:** Why can procedural memories survive severe damage to episodic memory?
-- A) They are stored with more redundancy
-- B) They are rehearsed more often in daily life
-- C) They are simpler and require fewer neurons
-- D) They depend on different brain systems
-**Answer:** D
-**Why:** Skill learning relies on basal ganglia and cerebellar circuits rather than the hippocampal system that supports events.
+**Stem:** Someone repeatedly imagines a childhood event described by a relative and later recalls it as their own. What best explains this?
+- A) The relative's account supplied a real cue
+- B) Childhood memories are stored without source tags
+- C) Imagined detail becomes indistinguishable from experience
+- D) Family narratives are rehearsed more than personal ones
+**Answer:** C
+**Why:** Repeated imagining produces vivid detail whose origin is no longer marked, so the recollection feels experienced.
 
 ## Q23
-**Stem:** Why do experts recall domain material better without having better general memory?
-- A) They pay closer attention to domain material
-- B) They rehearse domain material more frequently
-- C) Their knowledge structures let them encode it in fewer units
-- D) Their brains allocate more storage to the domain
-**Answer:** C
-**Why:** Expertise supplies patterns that compress the material, and the advantage disappears when the material is scrambled.
+**Stem:** A colleague claims a photographic memory that stores pages exactly. What is the honest position on this claim?
+- A) Verified in a small number of documented adults
+- B) True only for images, not for text
+- C) Common in childhood and lost in adolescence
+- D) Never reliably demonstrated under controlled testing
+**Answer:** D
+**Why:** Extraordinary memory that has been verified rests on trained strategies and knowledge, not on literal image storage.
 
 ## Q24
-**Stem:** Storage strength and retrieval strength are distinguished to explain what observation?
-- A) Well-learned items can still be temporarily inaccessible
-- B) Emotional items are recalled faster than neutral ones
-- C) Recognition is easier than free recall
-- D) Rehearsed items are recalled in order
+**Stem:** Why would a memory system that retained everything equally serve you worse than one that forgets?
+- A) Outdated information would compete at retrieval
+- B) Physical storage capacity would be exhausted
+- C) Consolidation could not keep pace with intake
+- D) Emotional memories would lose their salience
 **Answer:** A
-**Why:** An item can be deeply learned yet currently hard to reach, and the two dimensions come apart in exactly that way.
+**Why:** Usefulness depends on the right item surfacing, and superseded material kept equally accessible would crowd every retrieval.
 
 ## Q25
-**Stem:** Why is some forgetting adaptive rather than a defect?
-- A) It frees physical capacity for new memories
-- B) It removes memories that were poorly encoded
-- C) It prevents outdated or irrelevant information from competing
-- D) It reduces the metabolic cost of maintaining traces
-**Answer:** C
-**Why:** Discarding superseded information keeps retrieval usable, since a system that kept everything equally accessible would be crowded with noise.
+**Stem:** You score well on a practice quiz but cannot answer the same content as open questions. What does the gap reveal?
+- A) The material was encoded but not consolidated
+- B) The open questions test different material
+- C) Anxiety is blocking retrieval in the open format
+- D) The quiz options were supplying the answers
+**Answer:** D
+**Why:** Recognition removes the retrieval step, so the quiz score reflects familiarity rather than the accessibility open questions require.
 
 ## Q26
-**Stem:** Recognition tests overestimate retention relative to free recall because —
-- A) recognition items are typically easier
-- B) the correct answer is supplied as a cue
-- C) recognition tolerates partial knowledge of the item
-- D) recall is more affected by test anxiety
-**Answer:** B
-**Why:** Seeing the answer removes the retrieval step that free recall requires, so the score reflects familiarity, not accessibility.
+**Stem:** People remember a stranger's occupation but forget their name. The usual explanation is that a name —
+- A) is heard only once during an introduction
+- B) is encoded before attention has settled
+- C) carries no meaning to attach it to
+- D) competes with other names already known
+**Answer:** C
+**Why:** An occupation activates a web of knowledge that provides retrieval routes, while an arbitrary label offers almost none.
 
 ## Q27
-**Stem:** High confidence in a memory is a poor guide to its accuracy mainly because —
-- A) confidence rises with rehearsal, including rehearsal of errors
-- B) confidence is unrelated to how the memory was encoded
-- C) accurate memories are usually held with doubt
-- D) confidence reflects only the age of the memory
-**Answer:** A
-**Why:** Repeatedly retelling a memory increases fluency and conviction whether or not the retold version is faithful.
+**Stem:** You revise by rereading your own notes and feel prepared. Why is the feeling untrustworthy here specifically?
+- A) Notes omit what you did not understand originally
+- B) Your handwriting cues recall of the writing session
+- C) Notes are organized differently from the exam
+- D) The notes cue the content you are trying to produce
+**Answer:** D
+**Why:** Reading your notes measures whether the material looks familiar, not whether you can generate it without them.
 
 ## Q28
-**Stem:** For a fact you want to keep for years, when is the best time to review it?
-- A) Immediately after learning, while it is fresh
-- B) At fixed weekly intervals regardless of difficulty
-- C) Just as recall is becoming effortful
-- D) Only after it has been completely forgotten
-**Answer:** C
-**Why:** Review is most efficient near the edge of retrievability, where the retrieval is effortful but still succeeds.
+**Stem:** You revised while drinking coffee every evening and will sit the exam without any. What does state-dependent memory predict?
+- A) A modest disadvantage from the mismatch
+- B) A severe failure of recall in the exam
+- C) No effect, since caffeine aids encoding
+- D) Better recall, since arousal will be lower
+**Answer:** A
+**Why:** Internal state acts as one weak cue among many, so mismatch costs something without wrecking retrieval.
 
 ## Q29
-**Stem:** Why do simple exponential forgetting-curve models mislead when applied to a person's whole knowledge?
-- A) They assume all items decay at the same rate
-- B) They assume memory improves without review
-- C) They were derived from recognition data
-- D) They ignore the role of sleep entirely
-**Answer:** A
-**Why:** Real items differ enormously in meaningfulness, prior knowledge and interference, so no single curve fits them all.
+**Stem:** You are about to review an item and can already feel the answer coming effortlessly. What should you conclude about the timing?
+- A) The item is ready to be dropped from review
+- B) The review is arriving earlier than it needs to
+- C) The item was encoded too shallowly to test
+- D) The interval should be repeated unchanged
+**Answer:** B
+**Why:** Retrieval strengthens in proportion to effort, so a review that is trivially easy indicates the gap could safely be longer.
 
 ## Q30
-**Stem:** Reviewing notes rather than testing yourself misjudges memory strength because it measures —
-- A) storage strength rather than retrieval strength
-- B) recognition of the material rather than access to it
-- C) how well the notes were organized
-- D) short-term rather than long-term retention
-**Answer:** B
-**Why:** Reading your own notes cues the content, so it tests whether the material looks familiar, not whether you can produce it.
+**Stem:** You want material retained for five years. Which pattern of review fits what is known about forgetting?
+- A) Frequent early review, then stop once mastered
+- B) A fixed monthly review of everything indefinitely
+- C) Widening gaps that allow partial forgetting
+- D) Intensive rereading before each anniversary
+**Answer:** C
+**Why:** Long-horizon retention comes from repeated effortful retrievals at growing intervals, not from preventing forgetting or from re-exposure.

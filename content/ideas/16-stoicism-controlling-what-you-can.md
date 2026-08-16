@@ -1,275 +1,275 @@
 ---
 id: 16-stoicism-controlling-what-you-can
 title: "Stoicism: Controlling What You Can"
-playlist_url: TBD
+playlist_url: https://www.youtube.com/playlist?list=PLPAKwZr476Pk
 ---
 
 ## Q1
-**Stem:** In Stoicism, the dichotomy of control divides everything into which two categories?
-- A) Present events and future events
-- B) What is up to us and what is not up to us
-- C) What is pleasant and what is painful
-- D) What is rational and what is emotional
+**Stem:** You prepared thoroughly for an interview and were rejected. Which part of the episode does the dichotomy of control place on your side of the line?
+- A) Whether the panel found you likeable
+- B) The standard of preparation you chose to hold yourself to
+- C) Whether you get the job on a second attempt
+- D) How fairly the panel weighed your experience
 **Answer:** B
-**Why:** Epictetus opens the Enchiridion by splitting the world into things within our power and things outside it.
+**Why:** Only your own choices and judgments are up to you; every option involving the panel's response is not.
 
 ## Q2
-**Stem:** According to Epictetus, which of the following falls squarely inside the sphere of what is up to us?
-- A) Our reputation among colleagues
-- B) The health of our body
-- C) Our own judgments and assent
-- D) The outcome of a contest we enter
+**Stem:** A colleague says "I've gone Stoic about the layoffs — I've stopped letting myself feel anything about it." Which Stoic idea does that misdescribe?
+- A) The reserve clause
+- B) Preferred indifferents
+- C) Working on the judgment rather than blocking the feeling
+- D) The view from above
 **Answer:** C
-**Why:** Epictetus lists judgment, impulse, desire and aversion — our own mental acts — as the only things fully in our power.
+**Why:** Stoic practice examines the belief that generates the emotion, whereas refusing to feel is suppression that leaves the belief intact.
 
 ## Q3
-**Stem:** Which Stoic claim explains why two people can face the same setback and suffer very differently?
-- A) Distress comes from our judgment about the event, not the event itself
-- B) Distress is proportional to how severe the event objectively is
-- C) Distress is caused by insufficient willpower
-- D) Distress is a sign the event was genuinely evil
+**Stem:** Two people are cut off in traffic; one is enraged for an hour, the other shrugs. On the Stoic account, where does the difference lie?
+- A) In the assent each gave to the impression of being wronged
+- B) In how much sleep each had the night before
+- C) In how severe the driver's manoeuvre objectively was
+- D) In how much each has practised suppressing anger
 **Answer:** A
-**Why:** The Stoics located the disturbance in the assent we give to an impression, which varies between people facing the same event.
+**Why:** The Stoics locate the passion in the judgment we agree to, which is why the same event produces different distress.
 
 ## Q4
-**Stem:** Why do Stoics say that treating an external as a genuine good makes a person unfree?
-- A) Because externals are morally forbidden to enjoy
-- B) Because desiring what others also desire causes conflict
-- C) Because it ties one's wellbeing to something another party can remove
-- D) Because externals distract from productive labour
-**Answer:** C
-**Why:** If your good lives in something outside your control, whoever controls it controls you.
+**Stem:** You flinch and your stomach drops when a message arrives saying "we need to talk". A Stoic would say that reaction is what?
+- A) Evidence you have not yet understood the dichotomy of control
+- B) A first movement, prior to any judgment you could withhold
+- C) A full passion, already involving your assent
+- D) Proof that the news is genuinely bad
+**Answer:** B
+**Why:** Propatheiai are involuntary and precede assent, so they are not yet the passion Stoic practice addresses.
 
 ## Q5
-**Stem:** Stoicism is often caricatured as suppressing emotion. What does the Stoic method actually target?
-- A) Feeling nothing at all by force of habit
-- B) The belief that generates the emotion
-- C) The urge to express emotion outwardly
-- D) The bodily arousal accompanying emotion
-**Answer:** B
-**Why:** Stoic practice works on the underlying judgment, so the emotion is dissolved rather than held down.
+**Stem:** Someone practising Stoicism stops applying for jobs, reasoning that hiring decisions are not up to them. Which error have they made?
+- A) They treated a preferred indifferent as an evil
+- B) They confused first movements with passions
+- C) They moved their own effort into the not-up-to-us column
+- D) They abandoned the reserve clause
+**Answer:** C
+**Why:** Applying is an action fully within their power; only the decision is external, so the dichotomy removes the anxiety, not the work.
 
 ## Q6
-**Stem:** What are the Stoic "first movements" (propatheiai)?
-- A) The earliest exercises a student performs each morning
-- B) Involuntary initial reactions that precede assent
-- C) The first three virtues a beginner must master
-- D) Deliberate acts chosen to build character
-**Answer:** B
-**Why:** Seneca described involuntary flinches and pangs that arise before judgment, showing the sage is not literally unfeeling.
+**Stem:** You would clearly rather be healthy than ill, yet Stoicism denies health is a good. How does it hold both?
+- A) By calling health a preferred indifferent — rationally choiceworthy but not part of happiness
+- B) By treating health as a good only when it serves virtue
+- C) By treating the preference as an irrational habit to be trained away
+- D) By making health a good for the body but not for the soul
+**Answer:** A
+**Why:** The indifferents scheme lets ordinary preferences guide action while keeping wellbeing independent of the result.
 
 ## Q7
-**Stem:** Why do the Stoic first movements undercut the charge that Stoicism demands emotional numbness?
-- A) They show even the sage still experiences involuntary reactions
-- B) They show emotions are entirely outside our control
-- C) They show the Stoics abandoned the dichotomy of control
-- D) They show suppression is the intended technique
+**Stem:** You are about to present a proposal you care about. Applying the reserve clause means committing to what?
+- A) Delivering it well, adding "if nothing prevents it" about the outcome
+- B) Expecting it to be rejected so the rejection stings less
+- C) Caring equally little whether it is accepted or rejected
+- D) Withholding real effort until the decision is known
 **Answer:** A
-**Why:** Because these reactions are pre-rational and unavoidable, the Stoic target is clearly the judgment stage, not the absence of feeling.
+**Why:** Hupexairesis attaches the caveat to the outcome, not to the effort, so full commitment and non-attachment coexist.
 
 ## Q8
-**Stem:** In Stoic ethics, what is the status of health, wealth and reputation?
-- A) Genuine goods, second only to virtue
-- B) Evils that the wise person avoids
-- C) Preferred indifferents — worth pursuing but not truly good
-- D) Illusions with no bearing on action
-**Answer:** C
-**Why:** The Stoics ranked externals as indifferent to happiness while still rationally preferable, which is why the sage still acts in the world.
+**Stem:** A student says premeditatio malorum has left him anxious all week after nightly hour-long rehearsals of his mother's death. What has gone wrong?
+- A) He should be rehearsing only losses that are likely
+- B) Brief rehearsal removes surprise, but sustained dwelling becomes rumination
+- C) The exercise was intended only for material losses, not deaths
+- D) He assented to a first movement instead of withholding assent
+**Answer:** B
+**Why:** The exercise works by stripping novelty from a foreseen loss; repeated dwelling converts preparation into worry.
 
 ## Q9
-**Stem:** How does the category of preferred indifferents block the objection that Stoics must be passive?
-- A) It permits pursuing externals while denying they determine happiness
-- B) It makes externals morally required to pursue
-- C) It removes any reason to prefer one outcome over another
-- D) It reclassifies externals as fully within our control
-**Answer:** A
-**Why:** Preferring health or success gives the Stoic ordinary reasons to act, without making wellbeing hostage to the result.
+**Stem:** Seneca argues foreseen misfortune hurts less than the same misfortune arriving unannounced. What does he claim surprise contributes?
+- A) It prevents any reasoning about the event
+- B) It makes the event objectively more damaging
+- C) It delays the emotion rather than reducing it
+- D) It adds a burden on top of the event itself
+**Answer:** D
+**Why:** Seneca treats novelty as an additional weight, which is why rehearsal can remove part of the blow before it lands.
 
 ## Q10
-**Stem:** What is the "reserve clause" in Stoic action?
-- A) Withholding effort until an outcome is certain
-- B) Reserving one day a week for philosophical study
-- C) Setting aside resources against future misfortune
-- D) Acting toward a goal while adding "if nothing prevents it"
+**Stem:** You are still fuming three days after a public slight. Which Stoic move addresses the cause rather than the symptom?
+- A) Rehearsing the confrontation until the anger discharges
+- B) Distracting yourself with work until it fades
+- C) Reminding yourself the slight was a preferred indifferent
+- D) Questioning the judgment that you were genuinely harmed
 **Answer:** D
-**Why:** Seneca's hupexairesis attaches a mental caveat so the agent commits to the effort but not to the outcome.
+**Why:** Seneca treats anger as assent to the belief that one has been wrongly harmed, so withdrawing that judgment dissolves it.
 
 ## Q11
-**Stem:** Which Stoic distinction lets a person try hard to win and still be undisturbed by losing?
-- A) Between virtue and vice
-- B) Between the effort, which is ours, and the result, which is not
-- C) Between reason and the passions
-- D) Between duty to self and duty to others
-**Answer:** B
-**Why:** Locating one's good in the quality of the attempt means the verdict does not decide one's wellbeing.
+**Stem:** Your team's project is cancelled by a decision made two levels above you. What does the Stoic use of the view from above actually do here?
+- A) Shrinks the perceived scale of the setback by widening the frame
+- B) Shows that the executives acted unjustly
+- C) Establishes that the project never mattered
+- D) Transfers responsibility for the outcome away from you
+**Answer:** A
+**Why:** The exercise corrects the inflated importance an impression assigns by placing the event against the scale of time and world.
 
 ## Q12
-**Stem:** What is the Stoic exercise of premeditatio malorum meant to achieve?
-- A) Reducing the shock of misfortune by rehearsing it in advance
-- B) Attracting good fortune by contemplating its opposite
-- C) Proving that most feared outcomes never occur
-- D) Building tolerance for physical discomfort
+**Stem:** A manager says "Stoicism means accepting what is, so I told the team to stop complaining about the unsafe rota." Which Stoic commitment does this violate?
+- A) The cardinal virtue of justice
+- B) The doctrine of preferred indifferents
+- C) The distinction between first movements and passions
+- D) The claim that virtue suffices for happiness
 **Answer:** A
-**Why:** Rehearsing loss removes the element of surprise that Stoics thought amplified distress.
+**Why:** Justice is a cardinal virtue, so a remediable wrong falls inside the Stoic's own proper business rather than being accepted.
 
 ## Q13
-**Stem:** Why did Seneca argue that unexpected blows strike harder than anticipated ones?
-- A) Because unexpected events are statistically more severe
-- B) Because surprise adds to the weight of the event itself
-- C) Because anticipation exhausts the emotion in advance
-- D) Because the unexpected cannot be reasoned about
-**Answer:** B
-**Why:** Seneca held that novelty is an added burden, so foreseeing misfortune strips away part of its force.
+**Stem:** Why can a consistent Stoic still work hard for a promotion without contradiction?
+- A) Because promotion is a good once earned by virtue
+- B) Because the reserve clause makes any outcome equally likely
+- C) Because the dichotomy of control applies only to misfortunes
+- D) Because the effort is up to them and the promotion is a preferred indifferent
+**Answer:** D
+**Why:** Two claims combine: the action is within their power, and preferring the external supplies a reason to act without staking happiness on it.
 
 ## Q14
-**Stem:** What is a standard objection to negative visualization as a daily practice?
-- A) It is incompatible with the dichotomy of control
-- B) It was rejected by all later Stoics
-- C) It can slide into rumination or anxious rehearsal
-- D) It requires belief in a providential cosmos
+**Stem:** Someone insists Stoicism proves you should never feel grief when a friend dies. Which Stoic doctrine most directly contradicts that reading?
+- A) Oikeiosis
+- B) The dichotomy of control
+- C) First movements
+- D) The sufficiency of virtue
 **Answer:** C
-**Why:** Brief rehearsal is the intent, but repeated dwelling on catastrophe can function as worry rather than preparation.
+**Why:** Even the sage is struck by involuntary pangs, so the doctrine never claimed the absence of feeling.
 
 ## Q15
-**Stem:** How does Marcus Aurelius's "view from above" exercise reduce a grievance?
-- A) By imagining oneself judged by future generations
-- B) By widening perspective until the grievance shrinks in scale
-- C) By ranking one's problems against others' suffering
-- D) By assigning each duty a level of importance
-**Answer:** B
-**Why:** Zooming out to the scale of the cosmos and of time corrects the inflated importance an impression assigns to a grievance.
+**Stem:** You catch yourself thinking "my week is ruined" after a cancelled flight. On the Stoic model, which step have you already taken?
+- A) Experienced a first movement without assenting
+- B) Withheld assent pending examination
+- C) Assented to an impression that the event is a great evil
+- D) Applied the reserve clause to your travel plan
+**Answer:** C
+**Why:** The verdict "ruined" is the assent stage, where Stoic practice says the passion is formed and can be revised.
 
 ## Q16
-**Stem:** In orthodox Stoicism, what is virtue's relation to happiness?
-- A) Sufficient for happiness on its own
-- B) One contributor alongside health and fortune
-- C) A means to gaining external goods
-- D) Irrelevant to happiness, which is fated
-**Answer:** A
-**Why:** The Stoics held virtue to be the only genuine good and therefore sufficient for eudaimonia.
+**Stem:** A friend caring for a sick parent asks whether Stoicism means she should care less about the outcome. What is the accurate correction?
+- A) She should care about the outcome, since her parent's health is a good
+- B) She should reduce her care so disappointment is smaller
+- C) She should treat caring itself as a first movement to be withheld
+- D) She should give full care while not staking her wellbeing on recovery
+**Answer:** D
+**Why:** Stoicism relocates where wellbeing rests rather than lowering the intensity of one's proper duties.
 
 ## Q17
-**Stem:** Which school disagreed with the Stoics by holding that a flourishing life also requires some external goods?
-- A) The Epicureans
-- B) The Cynics
-- C) The Sceptics
-- D) The Aristotelians
-**Answer:** D
-**Why:** Aristotle held that eudaimonia additionally requires external goods such as health, friends and adequate fortune.
+**Stem:** Aristotle and the Stoics disagree about a person who is virtuous but destitute and friendless. What does that disagreement concern?
+- A) Whether virtue can be taught
+- B) Whether virtue alone suffices for a flourishing life
+- C) Whether the emotions are judgments
+- D) Whether the cosmos is providential
+**Answer:** B
+**Why:** Aristotle held eudaimonia additionally requires some external goods; the Stoics held virtue sufficient on its own.
 
 ## Q18
-**Stem:** What do critics mean when they say Stoicism risks becoming quietism?
-- A) That it encourages accepting injustice rather than opposing it
-- B) That it forbids speaking in public
-- C) That it demands withdrawal into monastic silence
-- D) That it treats all emotions as equally valid
-**Answer:** A
-**Why:** The worry is that classifying outcomes as not-up-to-us can rationalize disengagement from remediable wrongs.
+**Stem:** Which everyday habit is most at odds with the Stoic claim that your good must lie in what is up to you?
+- A) Rehearsing a difficult conversation before having it
+- B) Preferring a well-paid job to a poorly-paid one
+- C) Checking how many people approved of your post before deciding it went well
+- D) Declining a request that would overload your week
+**Answer:** C
+**Why:** Letting others' reactions settle the verdict places your good in something they, not you, control.
 
 ## Q19
-**Stem:** What is the standard Stoic reply to the charge that the philosophy encourages political withdrawal?
-- A) Politics is a preferred indifferent and so should be avoided
-- B) Justice is a cardinal virtue, so acting for others is required
-- C) Withdrawal is acceptable because the cosmos is providential
-- D) Only the sage is permitted to engage in public life
-**Answer:** B
-**Why:** Justice sits among the four cardinal virtues, so social and civic action is part of the Stoic's own proper business.
+**Stem:** A Stoic and a modern CBT therapist would both accept which claim about a person's anxiety before an exam?
+- A) The appraisal of the exam, not the exam, drives the emotion
+- B) The anxiety must be expressed to be resolved
+- C) Only a virtuous person can be free of the anxiety
+- D) The anxiety signals a genuine evil to be avoided
+**Answer:** A
+**Why:** The shared cognitive model puts belief between event and emotion, which is where both intervene.
 
 ## Q20
-**Stem:** Which set of four traits are the cardinal Stoic virtues?
-- A) Faith, hope, charity, prudence
-- B) Wisdom, justice, courage, temperance
-- C) Reason, duty, honour, patience
-- D) Humility, gratitude, discipline, service
-**Answer:** B
-**Why:** The Stoics inherited the four-part scheme of practical wisdom, justice, courage and moderation.
+**Stem:** Where does Stoicism make a claim that cognitive behavioural therapy deliberately does not?
+- A) That distorted beliefs can be revised through practice
+- B) That rehearsing a feared event can reduce distress
+- C) That the good life consists in virtue alone
+- D) That emotions follow from appraisals
+**Answer:** C
+**Why:** CBT stays neutral about what a good life is, while Stoicism commits to a substantive answer.
 
 ## Q21
-**Stem:** What does the Stoic concept of oikeiosis describe?
-- A) The household duties assigned to each social role
-- B) The widening of natural concern from self to others
-- C) The withdrawal of concern from external things
-- D) The training of desire toward simple pleasures
+**Stem:** Epictetus tells the student to test each impression as it arrives. What is the test?
+- A) Whether the impression is pleasant or painful
+- B) Whether its object is within our power
+- C) Whether the impression is vivid enough to trust
+- D) Whether others share the same impression
 **Answer:** B
-**Why:** Oikeiosis is the developmental process by which natural self-concern extends outward to family, community and humanity.
+**Why:** Sorting the object of the impression by control determines whether desire or aversion is even appropriate.
 
 ## Q22
-**Stem:** How does oikeiosis undercut the reading of Stoicism as self-absorbed detachment?
-- A) It makes concern for others a natural extension of self-concern
-- B) It replaces reason with sentiment as the ethical guide
-- C) It denies that the self has any interests at all
-- D) It makes virtue depend on others' approval
-**Answer:** A
-**Why:** If the same natural impulse that cares for oneself grows to include others, detachment from people is not the Stoic endpoint.
+**Stem:** You spent a year on a business that failed for reasons outside your control. What does a Stoic assessment focus on?
+- A) Whether the market conditions were fair to you
+- B) Whether the venture returned more than it cost
+- C) Whether your judgments and conduct were sound throughout
+- D) Whether the failure was foreseeable in advance
+**Answer:** C
+**Why:** The evaluable object is your own action, since that is the only part that was ever up to you.
 
 ## Q23
-**Stem:** What is Seneca's analysis of what anger fundamentally is?
-- A) A useful spur that should be harnessed in moderation
-- B) An involuntary reflex that reason cannot influence
-- C) An assent to the judgment that one has been wrongly harmed
-- D) A bodily imbalance corrected by diet and rest
-**Answer:** C
-**Why:** Seneca treats anger as a judgment we agree to, which is why it can be examined and withdrawn rather than merely restrained.
+**Stem:** A person avoids close friendships on the grounds that attachments create vulnerability to loss. Which Stoic doctrine cuts against this?
+- A) Oikeiosis, the natural extension of concern to others
+- B) The reserve clause
+- C) The doctrine of first movements
+- D) Premeditatio malorum
+**Answer:** A
+**Why:** Stoic ethics grows concern outward from self to others, so withdrawal from people is not the endpoint of the practice.
 
 ## Q24
-**Stem:** Why did Seneca reject the idea that anger is a useful motivator in battle or argument?
-- A) Because it makes a person worse at reasoning
-- B) Because it is forbidden by the reserve clause
-- C) Because courage already supplies whatever force is needed
-- D) Because it violates the dichotomy of control
-**Answer:** C
-**Why:** Seneca argued reason and courage do the work better and more reliably than a passion that overshoots.
+**Stem:** Seneca denies that anger is a useful fuel for a fight or a debate. What is his reason?
+- A) It violates the dichotomy of control
+- B) It converts a preferred indifferent into a good
+- C) It arises before assent and so cannot be directed
+- D) Courage and reason supply the force without the overshoot
+**Answer:** D
+**Why:** Seneca argues the virtues do the same work more reliably than a passion that cannot calibrate itself.
 
 ## Q25
-**Stem:** In Epictetus's handbook, what should a student do with an impression before assenting to it?
-- A) Accept it immediately so as not to hesitate
-- B) Test whether its object is up to us
-- C) Suppress it before it can be examined
-- D) Trace it back to its bodily cause
-**Answer:** B
-**Why:** Epictetus tells the student to pause and question each impression, checking whether what it concerns is within our power.
+**Stem:** After being criticised in a meeting you plan your response. Which is the Stoic-consistent aim?
+- A) Making the critic retract the comment
+- B) Feeling nothing about criticism in future
+- C) Ensuring nobody in the room believed the criticism
+- D) Answering accurately and honestly regardless of how it lands
+**Answer:** D
+**Why:** The quality of your reply is up to you; the critic's retraction and the room's belief are not.
 
 ## Q26
-**Stem:** A person is passed over for promotion after doing careful work. Which response is Stoic-consistent?
-- A) Concluding the effort was wasted since the result failed
-- B) Judging the work by its own quality and choosing the next action
-- C) Suppressing the disappointment until it stops arising
-- D) Treating the promotion as a genuine good unjustly denied
-**Answer:** B
-**Why:** The quality of one's own action is up to us and the committee's decision is not, so assessment and next steps belong there.
+**Stem:** Which situation shows Stoic acceptance rather than resignation?
+- A) Accepting a diagnosis as settled while pursuing the available treatment
+- B) Accepting a diagnosis and declining treatment as outside your control
+- C) Declining to form any preference about recovery
+- D) Insisting the diagnosis will turn out to be mistaken
+**Answer:** A
+**Why:** Acceptance applies to what is already settled or external, while effort continues on whatever remains open to choice.
 
 ## Q27
-**Stem:** Which core assumption does modern cognitive behavioural therapy share with Stoicism?
-- A) That beliefs about events drive emotional responses
-- B) That emotions must be expressed to be resolved
-- C) That the universe is rationally ordered
-- D) That virtue is the only true good
-**Answer:** A
-**Why:** CBT's cognitive model, whose founders cited Stoic influence, holds that appraisal mediates between event and emotion.
+**Stem:** A student concludes that because externals are indifferent, it makes no difference whether he keeps a promise. Which distinction has he lost?
+- A) Between preferred and dispreferred indifferents
+- B) Between externals, which are indifferent, and his own actions, which are virtue or vice
+- C) Between first movements and full passions
+- D) Between wisdom and justice
+**Answer:** B
+**Why:** Indifference applies to outcomes outside him; his own conduct is precisely the domain where good and bad genuinely apply.
 
 ## Q28
-**Stem:** Which Stoic claim goes beyond anything cognitive behavioural therapy asserts?
-- A) That beliefs can be revised through practice
-- B) That virtue alone constitutes the good life
-- C) That emotions follow from judgments
-- D) That rehearsal reduces distress
-**Answer:** B
-**Why:** CBT is a therapeutic method neutral about the good life, while Stoicism adds the substantive ethical claim that virtue suffices.
+**Stem:** Why does the popular slogan "control your reaction" understate the Stoic position?
+- A) Stoicism says reactions cannot be influenced at all
+- B) Stoicism denies that events matter to anyone
+- C) Stoicism revises the belief upstream rather than managing the reaction downstream
+- D) Stoicism holds that reactions are always first movements
+**Answer:** C
+**Why:** Managing a reaction leaves the generating judgment intact, whereas the Stoic method changes the appraisal that produced it.
 
 ## Q29
-**Stem:** What distinguishes Stoic acceptance of fate from resignation?
-- A) Effort continues toward what is still open
-- B) It requires believing everything happens for the best
-- C) It means declining to form preferences about outcomes
-- D) It applies only to events one has caused
-**Answer:** A
-**Why:** The Stoic accepts what is settled or outside their power while still exerting full effort on the choices that remain theirs.
+**Stem:** In which situation would a Stoic say practising indifference is actually a vice?
+- A) When an outcome depends entirely on others
+- B) When a wrong you could prevent is being done to someone
+- C) When you have already made your best effort
+- D) When the loss concerns money rather than character
+**Answer:** B
+**Why:** Failing to act where justice requires action is a failure of virtue, which is the one thing Stoicism holds you to.
 
 ## Q30
-**Stem:** Which misreading of the dichotomy of control turns it into an excuse for neglecting responsibilities?
-- A) Placing one's own judgments outside one's control
-- B) Treating externals as preferred indifferents
-- C) Treating virtue as the only good
-- D) Treating first movements as involuntary
+**Stem:** A person applies "focus on what you can control" to a chronic illness and concludes the illness is therefore not distressing. Which correction fits Stoicism?
+- A) The illness is a dispreferred indifferent, and their response to it is what is theirs
+- B) The illness is a genuine evil that must simply be borne
+- C) The illness becomes indifferent once it is accepted
+- D) The illness is within their control through sustained judgment
 **Answer:** A
-**Why:** Misplacing one's own choices and effort into the not-up-to-us column removes exactly the domain Stoicism holds you accountable for.
+**Why:** Stoicism does not deny the illness is bad to have; it locates the person's own good in how they meet it.
