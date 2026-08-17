@@ -231,45 +231,45 @@ playlist_url: https://www.youtube.com/playlist?list=PLbWGGqfxWYtc
 
 ## Q26
 **Stem:** Someone objects that survivorship bias explains "lucky girl" testimonials. What exactly is the objection?
-- A) The testimonials come from unrepresentative wealthy people
-- B) Those whose expectations failed do not post about it
+- A) Those whose expectations failed do not post about it
+- B) The testimonials come from unrepresentative wealthy people
 - C) The successes are exaggerated in retelling
 - D) The technique is described inconsistently across sources
-**Answer:** B
+**Answer:** A
 **Why:** The visible sample is conditioned on success, so the denominator of people who tried it and got nothing is invisible and the apparent hit rate is meaningless.
 
 ## Q27
 **Stem:** Pygmalion findings were replicated in workplaces. What does the manager version predict about a low-expectancy manager?
 - A) Subordinates compensate by seeking external feedback
 - B) Effects appear only with new employees
-- C) Subordinates underperform through reduced input and opportunity
-- D) Effects are limited to subjective performance ratings
-**Answer:** C
+- C) Effects are limited to subjective performance ratings
+- D) Subordinates underperform through reduced input and opportunity
+**Answer:** D
 **Why:** The Golem effect operates through the same channel in reverse: less coaching, fewer stretch assignments and colder feedback degrade actual performance.
 
 ## Q28
 **Stem:** Why is "act as if you're lucky" better advice than "believe you are lucky"?
 - A) Belief is harder to sustain than action
-- B) Belief without action leaves the mechanism unengaged
+- B) Belief invites the criticism of magical thinking
 - C) Acting produces belief faster than belief produces acting
-- D) Belief invites the criticism of magical thinking
-**Answer:** B
+- D) Belief without action leaves the mechanism unengaged
+**Answer:** D
 **Why:** Everything that works here runs through attention and behaviour, so a belief that changes neither has nothing to operate on.
 
 ## Q29
 **Stem:** How should a grounded version of lucky-girl thinking handle disconfirming evidence, such as ten rejections?
 - A) Reaffirm the expectation to prevent doubt blocking results
 - B) Abandon the expectancy approach as disproved
-- C) Treat the rejections as evidence to update the approach
-- D) Conclude the goal was misaligned with your true desires
-**Answer:** C
+- C) Conclude the goal was misaligned with your true desires
+- D) Treat the rejections as evidence to update the approach
+**Answer:** D
 **Why:** The defensible version is expectancy held for its behavioural benefits while remaining answerable to evidence, which is exactly what manifestation forbids.
 
 ## Q30
 **Stem:** State the sharpest one-line distinction between expectancy effects and manifestation.
 - A) One is studied scientifically, the other is not
-- B) One works through you, the other claims to work on the world
+- B) One is gradual, the other is sudden
 - C) One requires effort, the other requires belief
-- D) One is gradual, the other is sudden
-**Answer:** B
+- D) One works through you, the other claims to work on the world
+**Answer:** D
 **Why:** Expectancy is a psychological cause with a route through attention and action, whereas manifestation posits a direct causal link from thought to external event.

@@ -240,11 +240,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLJY3aV2W83-o
 
 ## Q27
 **Stem:** Someone avoids all reminders of a person they lost and finds the grief unchanged after two years. What does the flexibility model say is maintaining it?
-- A) The loss was too significant to process in two years
+- A) The avoidance prevents contact that would let it move
 - B) Grief requires deliberate processing sessions to resolve
-- C) The avoidance prevents contact that would let it move
+- C) The loss was too significant to process in two years
 - D) Reminders are re-traumatising and should stay avoided
-**Answer:** C
+**Answer:** A
 **Why:** Systematic avoidance blocks the contact through which grief changes, which is how short-term relief converts into long-term stuckness.
 
 ## Q28
@@ -268,8 +268,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLJY3aV2W83-o
 ## Q30
 **Stem:** Two people face the same layoff; one is derailed for a year and the other stabilises within weeks. What does the research warn against concluding?
 - A) That protective resources differed between them
-- B) That the second person had stronger inner character
+- B) That the outcomes may change over a longer horizon
 - C) That the first person faced different circumstances
-- D) That the outcomes may change over a longer horizon
-**Answer:** B
+- D) That the second person had stronger inner character
+**Answer:** D
 **Why:** Resilience arises from the interaction of resources, support, and circumstance, so reading it as personal strength both flatters the recovered and blames the struggling.

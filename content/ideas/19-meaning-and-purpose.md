@@ -240,11 +240,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLJ6k-c89gKK4
 
 ## Q27
 **Stem:** Terror management and related work suggest that reminders of mortality tend to do what to meaning-relevant behaviour?
-- A) Eliminate the desire for meaning
-- B) Strengthen attachment to worldviews and identity-defining commitments
+- A) Strengthen attachment to worldviews and identity-defining commitments
+- B) Eliminate the desire for meaning
 - C) Increase pursuit of novelty over commitment
 - D) Reduce concern with mattering to others
-**Answer:** B
+**Answer:** A
 **Why:** Mortality salience typically intensifies defence of the frameworks that give one's life significance.
 
 ## Q28
@@ -259,10 +259,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLJ6k-c89gKK4
 ## Q29
 **Stem:** A person maintains high meaning through a period of severe illness. Which mechanism best explains this on Frankl's account?
 - A) The illness itself supplies significance
-- B) Attitudinal values remain available when action is restricted
+- B) Happiness compensates for lost purpose
 - C) Coherence is unaffected by illness
-- D) Happiness compensates for lost purpose
-**Answer:** B
+- D) Attitudinal values remain available when action is restricted
+**Answer:** D
 **Why:** When creative and experiential routes narrow, the stance one takes toward the situation remains a source of meaning.
 
 ## Q30

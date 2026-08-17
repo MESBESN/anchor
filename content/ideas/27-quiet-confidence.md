@@ -132,11 +132,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLb36-ZUyttfc
 
 ## Q15
 **Stem:** What is the boundary case where openly stating uncertainty does damage?
-- A) When the audience is more expert than you
-- B) When the situation demands an immediate decision and the uncertainty is unresolvable
+- A) When the situation demands an immediate decision and the uncertainty is unresolvable
+- B) When the audience is more expert than you
 - C) When the topic is emotionally sensitive
 - D) When it is stated in writing rather than in person
-**Answer:** B
+**Answer:** A
 **Why:** Where a decision must be made now and no further information will arrive, broadcasting doubt transfers paralysis without improving the choice.
 
 ## Q16
@@ -150,47 +150,47 @@ playlist_url: https://www.youtube.com/playlist?list=PLb36-ZUyttfc
 
 ## Q17
 **Stem:** Why does dominance-based confidence tend to be brittle in groups over time?
-- A) Groups eventually resent the dominant member
-- B) It requires other people's deference, which is a resource others control
+- A) It requires other people's deference, which is a resource others control
+- B) Groups eventually resent the dominant member
 - C) Dominant people receive less accurate information
 - D) Dominance is exhausting to maintain physically
-**Answer:** B
+**Answer:** A
 **Why:** Status held by dominance is contingent on others continuing to yield, so the confidence built on it is externally revocable in a way prestige-based standing is not.
 
 ## Q18
 **Stem:** A person avoids all situations where they might look incompetent and reports feeling confident. What is wrong with this confidence?
-- A) It is dishonest about their real ability
-- B) It has been preserved by shrinking the range in which it is tested
+- A) It has been preserved by shrinking the range in which it is tested
+- B) It is dishonest about their real ability
 - C) It will not transfer to new domains
 - D) It depends on other people not noticing the avoidance
-**Answer:** B
+**Answer:** A
 **Why:** Avoidance protects the belief instead of the person, so apparent stability is bought by removing exactly the experiences that would build genuine self-efficacy.
 
 ## Q19
 **Stem:** What distinguishes self-compassion from self-esteem as a foundation for stable confidence?
-- A) Self-compassion is easier to sustain over long periods
-- B) Self-compassion does not require evaluating yourself favourably
+- A) Self-compassion does not require evaluating yourself favourably
+- B) Self-compassion is easier to sustain over long periods
 - C) Self-compassion produces higher performance on difficult tasks
 - D) Self-compassion is less affected by mood
-**Answer:** B
+**Answer:** A
 **Why:** Self-esteem requires a positive verdict and so fluctuates with results, whereas self-compassion is a stance toward yourself that does not depend on a judgment.
 
 ## Q20
 **Stem:** You receive a harsh but accurate criticism of your work. Which response reflects quiet confidence rather than its imitation?
-- A) Accept it calmly and do not respond emotionally
-- B) Take the accurate part, ask about the unclear part, and change the work
+- A) Take the accurate part, ask about the unclear part, and change the work
+- B) Accept it calmly and do not respond emotionally
 - C) Thank the critic and consider whether their view is representative
 - D) Note the criticism without letting it affect your self-assessment
-**Answer:** B
+**Answer:** A
 **Why:** Composure alone can be suppression, so the discriminating marker is that the information actually reaches the work.
 
 ## Q21
 **Stem:** Why does needing to be right in a conversation usually indicate low rather than high confidence?
 - A) Confident people are less interested in accuracy
-- B) Being wrong is being read as a statement about the self rather than the claim
-- C) It signals a lack of knowledge about the topic
+- B) It signals a lack of knowledge about the topic
+- C) Being wrong is being read as a statement about the self rather than the claim
 - D) It shows the person is competing for status
-**Answer:** B
+**Answer:** C
 **Why:** When the self is fused with the position, conceding a point registers as a loss of standing, which is the fragility that forces the defence.
 
 ## Q22
@@ -205,28 +205,28 @@ playlist_url: https://www.youtube.com/playlist?list=PLb36-ZUyttfc
 ## Q23
 **Stem:** What does the self-verification literature predict when someone with low self-regard receives sincere praise?
 - A) They enjoy it but discount its accuracy afterwards
-- B) They may resist it or withdraw from the source, seeking feedback that confirms their self-view
+- B) It raises mood but has no effect on self-view
 - C) It gradually raises their self-view through repetition
-- D) It raises mood but has no effect on self-view
-**Answer:** B
+- D) They may resist it or withdraw from the source, seeking feedback that confirms their self-view
+**Answer:** D
 **Why:** People seek confirmation of existing self-views even when negative, so disconfirming praise can produce avoidance of the person giving it.
 
 ## Q24
 **Stem:** Someone insists they need no one's opinion at all. Why does this fail to be quiet confidence?
 - A) It is not achievable for social animals
-- B) It discards feedback along with dependence on approval
+- B) It makes collaboration impossible
 - C) It is usually a defence against having been hurt
-- D) It makes collaboration impossible
-**Answer:** B
+- D) It discards feedback along with dependence on approval
+**Answer:** D
 **Why:** The target is dependence on approval for self-worth, and blanket rejection of others' views throws away the corrective information as well.
 
 ## Q25
 **Stem:** Why does chasing confidence as a feeling before acting tend to fail?
 - A) The feeling is unreliable and fluctuates with mood
-- B) The feeling is generated by mastery evidence, which only action produces
+- B) Anticipation of the feeling reduces motivation to act
 - C) Confidence is a trait and cannot be increased
-- D) Anticipation of the feeling reduces motivation to act
-**Answer:** B
+- D) The feeling is generated by mastery evidence, which only action produces
+**Answer:** D
 **Why:** The causal arrow runs from performance experience to competence belief, so waiting for the feeling withholds the input that would create it.
 
 ## Q26
@@ -241,28 +241,28 @@ playlist_url: https://www.youtube.com/playlist?list=PLb36-ZUyttfc
 ## Q27
 **Stem:** What does quiet confidence imply about preparation before a high-stakes event?
 - A) Prepare enough to be certain you will succeed
-- B) Prepare thoroughly and stop, since further preparation is reassurance-seeking
+- B) Prepare until anxiety subsides
 - C) Prepare less, so that confidence must come from within
-- D) Prepare until anxiety subsides
-**Answer:** B
+- D) Prepare thoroughly and stop, since further preparation is reassurance-seeking
+**Answer:** D
 **Why:** Beyond the point of genuine readiness, additional preparation functions as anxiety management rather than capability building, and anxiety fed that way returns.
 
 ## Q28
 **Stem:** Two people describe the same skill gap. One says "I am bad at this", the other "I have not learned this yet." Beyond tone, what changes materially?
 - A) The second is more accurate about the evidence
-- B) The second frames the gap as a state of the skill rather than of the self
+- B) The second reduces the emotional cost of failure
 - C) The second is more likely to seek help
-- D) The second reduces the emotional cost of failure
-**Answer:** B
+- D) The second frames the gap as a state of the skill rather than of the self
+**Answer:** D
 **Why:** Locating the deficiency in the skill rather than the person keeps the self out of the evaluation, which is what preserves the capacity to work on it.
 
 ## Q29
 **Stem:** After adopting quiet confidence, which observation would count as genuine evidence rather than a pleasant feeling?
 - A) You feel less anxious in social situations
-- B) You need less time to recover from criticism before acting on it
+- B) You care less about what colleagues think of you
 - C) You speak less often in meetings
-- D) You care less about what colleagues think of you
-**Answer:** B
+- D) You need less time to recover from criticism before acting on it
+**Answer:** D
 **Why:** The functional marker is a shortened gap between receiving evaluation and using it, since that is what a self not under threat can do.
 
 ## Q30

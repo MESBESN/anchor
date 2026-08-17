@@ -168,38 +168,38 @@ playlist_url: https://www.youtube.com/playlist?list=PLXRqzrDjUw0g
 
 ## Q19
 **Stem:** You are choosing between a rule you can follow on your worst day and one that fits your best. Which does this theme recommend, and why?
-- A) The ambitious one, since standards should stretch you
-- B) The minimal one, since a rule broken teaches unreliability
+- A) The minimal one, since a rule broken teaches unreliability
+- B) The ambitious one, since standards should stretch you
 - C) The ambitious one, adjusted downward after failures
 - D) The minimal one, since consistency matters more than volume
-**Answer:** B
+**Answer:** A
 **Why:** The relevant cost of an unmet rule is the erosion of self-trust, so a rule is chosen for survivability rather than for volume or stretch.
 
 ## Q20
 **Stem:** How does the self-respect frame treat a genuine change of mind about a commitment?
-- A) It should be honoured anyway to preserve the habit
-- B) It should be renegotiated explicitly rather than silently dropped
+- A) It should be renegotiated explicitly rather than silently dropped
+- B) It should be honoured anyway to preserve the habit
 - C) It should be replaced with an equivalent commitment
 - D) It should be tested for a further week before changing
-**Answer:** B
+**Answer:** A
 **Why:** Explicit renegotiation keeps your word meaningful, whereas quietly abandoning a commitment is what teaches you that your commitments do not hold.
 
 ## Q21
 **Stem:** Why is "discipline equals freedom" not merely a slogan, in mechanism terms?
-- A) Routine reduces the number of decisions you must make
-- B) Prior commitments remove the present moment's power to veto your values
+- A) Prior commitments remove the present moment's power to veto your values
+- B) Routine reduces the number of decisions you must make
 - C) Disciplined people have more available time
 - D) Structure reduces anxiety about the future
-**Answer:** B
+**Answer:** A
 **Why:** The freedom is from the tyranny of momentary states, since a decision already made is no longer at the mercy of how you feel now.
 
 ## Q22
 **Stem:** What does research on self-criticism and perfectionism predict about a person who sets punishing standards for their work?
 - A) Higher output at the cost of enjoyment
-- B) More procrastination, since starting risks the verdict
+- B) Greater resilience after criticism from others
 - C) Better quality but slower completion
-- D) Greater resilience after criticism from others
-**Answer:** B
+- D) More procrastination, since starting risks the verdict
+**Answer:** D
 **Why:** When any attempt can trigger self-attack, delay becomes protective, which is why harsh standards frequently produce less work rather than more.
 
 ## Q23
@@ -215,9 +215,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLXRqzrDjUw0g
 **Stem:** Why does the theme treat "I don't feel like it" as information rather than as an obstacle to override?
 - A) Feelings usually indicate genuine need for rest
 - B) Overriding feelings damages long-term motivation
-- C) It may report overload, illness, or a badly designed plan
-- D) Acting against feelings is unsustainable
-**Answer:** C
+- C) Acting against feelings is unsustainable
+- D) It may report overload, illness, or a badly designed plan
+**Answer:** D
 **Why:** Self-respect requires reading the signal before deciding, since reluctance sometimes reports a real cost that the plan should absorb.
 
 ## Q25
@@ -233,43 +233,43 @@ playlist_url: https://www.youtube.com/playlist?list=PLXRqzrDjUw0g
 **Stem:** A person tracks streaks and reports intense distress when one breaks. What has the tracking become?
 - A) An effective accountability mechanism
 - B) A source of extrinsic motivation
-- C) A contingency that makes self-worth depend on an unbroken record
-- D) A measurement that has replaced the goal
-**Answer:** C
+- C) A measurement that has replaced the goal
+- D) A contingency that makes self-worth depend on an unbroken record
+**Answer:** D
 **Why:** When the streak carries self-worth, its loss triggers the same collapse as any contingent self-esteem, which is why streaks so often end in abandonment.
 
 ## Q27
 **Stem:** In the self-respect account, what is the role of the future self?
 - A) A motivator whose imagined approval drives present effort
-- B) The person your present choices are keeping promises to
+- B) A reason to defer gratification
 - C) A benchmark against which present progress is judged
-- D) A reason to defer gratification
-**Answer:** B
+- D) The person your present choices are keeping promises to
+**Answer:** D
 **Why:** Framing today's action as a promise to a real person establishes an obligation of care rather than a bargain about rewards.
 
 ## Q28
 **Stem:** Why can strict discipline in one area coexist with total neglect in another under this framing?
 - A) Self-control is domain-specific rather than a single trait
 - B) Discipline in one area consumes capacity for others
-- C) The neglected area is where shame is operating
-- D) People prioritise areas with visible results
-**Answer:** C
+- C) People prioritise areas with visible results
+- D) The neglected area is where shame is operating
+**Answer:** D
 **Why:** Where shame is attached, contact with the domain is aversive, so avoidance persists there even in someone highly reliable elsewhere.
 
 ## Q29
 **Stem:** What would count as evidence that discipline has become self-respect rather than self-punishment?
 - A) You keep more of your commitments each week
-- B) Missing one does not produce a day of abandonment
+- B) You feel better about yourself after sessions
 - C) You need less motivation to begin
-- D) You feel better about yourself after sessions
-**Answer:** B
+- D) Missing one does not produce a day of abandonment
+**Answer:** D
 **Why:** The diagnostic is the response to failure, since punishment-driven systems escalate a lapse into collapse and self-respecting ones absorb it.
 
 ## Q30
 **Stem:** Someone objects that self-compassion will make them soft. What does the evidence say about that concern?
 - A) It is correct for high performers but not others
-- B) Self-compassionate people show more accountability and less avoidance after failure
+- B) The effect depends on whether the failure was public
 - C) Self-compassion lowers standards but improves wellbeing
-- D) The effect depends on whether the failure was public
-**Answer:** B
+- D) Self-compassionate people show more accountability and less avoidance after failure
+**Answer:** D
 **Why:** Self-compassion is associated with taking responsibility and with willingness to face what went wrong, because the person is not defending against self-attack.

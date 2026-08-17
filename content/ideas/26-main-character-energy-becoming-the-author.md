@@ -159,29 +159,29 @@ playlist_url: https://www.youtube.com/playlist?list=PLecF8MO2-MtU
 
 ## Q18
 **Stem:** Why does the idea insist on "author" rather than "hero" as the governing metaphor?
-- A) Heroes are unrealistic role models
-- B) An author writes the other characters too, and so must answer for them
+- A) An author writes the other characters too, and so must answer for them
+- B) Heroes are unrealistic role models
 - C) Heroism implies conflict, which is not always present
 - D) Authors are more relatable to modern audiences
-**Answer:** B
+**Answer:** A
 **Why:** The author metaphor carries responsibility for the whole world of the story, whereas the hero metaphor only guarantees that you are central.
 
 ## Q19
 **Stem:** A friend narrates their life as a series of things that "just happened" but makes detailed plans for holidays. What does the mismatch reveal?
-- A) That they value leisure more than work
-- B) That agency is being applied selectively rather than being absent
+- A) That agency is being applied selectively rather than being absent
+- B) That they value leisure more than work
 - C) That they are more optimistic about the future than the past
 - D) That planning skills do not transfer between domains
-**Answer:** B
+**Answer:** A
 **Why:** Demonstrated capacity for deliberate choice in one domain shows the passivity elsewhere is a stance rather than an incapacity.
 
 ## Q20
 **Stem:** What does the authorship idea say about the role of supporting characters in your life?
-- A) They should be selected for how well they advance your story
-- B) They are authors of their own stories whose plots your choices must be answerable to
+- A) They are authors of their own stories whose plots your choices must be answerable to
+- B) They should be selected for how well they advance your story
 - C) They should be kept peripheral to preserve focus
 - D) They matter mainly as sources of feedback on your progress
-**Answer:** B
+**Answer:** A
 **Why:** Treating others as instruments is precisely the narcissistic misreading, and the frame requires reciprocal authorship rather than a cast.
 
 ## Q21
@@ -195,11 +195,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLecF8MO2-MtU
 
 ## Q22
 **Stem:** Why does making a genuinely authored choice often feel worse in the short term than drifting?
-- A) Authored choices are usually more difficult to execute
-- B) You forfeit the excuse of circumstance and own the outcome
+- A) You forfeit the excuse of circumstance and own the outcome
+- B) Authored choices are usually more difficult to execute
 - C) Other people tend to resist your decisions
 - D) Deliberate choices take longer to produce results
-**Answer:** B
+**Answer:** A
 **Why:** Claiming the decision means the result is attributable to you, and that exposure is the cost drift was buying protection from.
 
 ## Q23
@@ -214,62 +214,62 @@ playlist_url: https://www.youtube.com/playlist?list=PLecF8MO2-MtU
 ## Q24
 **Stem:** What is the practical first move the authorship frame recommends for a life that feels unchosen?
 - A) Change your environment so new choices are forced
-- B) Identify one recurring default and decide it on purpose this week
+- B) Reduce commitments until only chosen ones remain
 - C) Draft a written narrative of the life you want
-- D) Reduce commitments until only chosen ones remain
-**Answer:** B
+- D) Identify one recurring default and decide it on purpose this week
+**Answer:** D
 **Why:** Authorship compounds from repeated deliberate decisions at ordinary scale, and one converted default is the smallest real instance of it.
 
 ## Q25
 **Stem:** A person insists their story cannot start until a past injustice is acknowledged by the person who caused it. What does authorship identify as the trap?
 - A) Holding a grudge harms them more than the other person
-- B) The plot has been made conditional on an action only someone else can take
+- B) Past events cannot be changed by present understanding
 - C) Acknowledgment rarely produces the closure people expect
-- D) Past events cannot be changed by present understanding
-**Answer:** B
+- D) The plot has been made conditional on an action only someone else can take
+**Answer:** D
 **Why:** Making progress contingent on another person's move hands them the pen, which is the passivity the frame exists to name.
 
 ## Q26
 **Stem:** What is the relationship between authorship and regret, according to this idea?
 - A) An author avoids regret by making better decisions
 - B) Regret is evidence that a choice was wrongly authored
-- C) Regret is the ordinary cost of having genuinely chosen
-- D) Regret should be reframed as learning before it is felt
-**Answer:** C
+- C) Regret should be reframed as learning before it is felt
+- D) Regret is the ordinary cost of having genuinely chosen
+**Answer:** D
 **Why:** Real choices exclude alternatives, so regret is a signature of agency rather than a sign of failure to exercise it well.
 
 ## Q27
 **Stem:** Your life story currently has no antagonist and no obstacle, and you feel flat. What does the authorship reading suggest?
 - A) You should manufacture difficulty to create interest
-- B) You have removed enough friction that no choice of yours is consequential
+- B) You need a longer-term goal to organise the present
 - C) Flatness is a mood problem rather than a structural one
-- D) You need a longer-term goal to organise the present
-**Answer:** B
+- D) You have removed enough friction that no choice of yours is consequential
+**Answer:** D
 **Why:** Agency is only felt where a decision costs something, so a life engineered to be frictionless offers nothing for authorship to act on.
 
 ## Q28
 **Stem:** How does the authorship frame treat the distinction between how you appear and who you are?
 - A) Appearance eventually becomes reality through repetition
 - B) Appearance is irrelevant to the authored life
-- C) Appearance is a legitimate output of choices but a corrupting target for them
-- D) Appearance should be managed deliberately as part of the story
-**Answer:** C
+- C) Appearance should be managed deliberately as part of the story
+- D) Appearance is a legitimate output of choices but a corrupting target for them
+**Answer:** D
 **Why:** A life that looks a certain way because of what was chosen is authored, whereas choosing in order to look that way returns control to the audience.
 
 ## Q29
 **Stem:** You made a deliberate choice a year ago and it went badly. What does authorship prescribe now?
 - A) Return to the default you departed from
-- B) Author the revision, treating the outcome as information rather than verdict
+- B) Establish whether the failure was caused by the decision or by chance
 - C) Reaffirm the original choice to maintain consistency
-- D) Establish whether the failure was caused by the decision or by chance
-**Answer:** B
+- D) Author the revision, treating the outcome as information rather than verdict
+**Answer:** D
 **Why:** Authorship is continuous rather than a single founding act, so the response to a failed choice is another deliberate choice rather than retreat or stubbornness.
 
 ## Q30
 **Stem:** After a month of practising authorship, which change most reliably indicates it is working?
 - A) You feel more confident about your direction
-- B) Your explanations of your week contain more of your own decisions
+- B) Other people comment on your presence
 - C) You have set clearer long-term goals
-- D) Other people comment on your presence
-**Answer:** B
+- D) Your explanations of your week contain more of your own decisions
+**Answer:** D
 **Why:** The measurable shift is in the causal content of your own account, since authorship is about where the decisions sit rather than how you feel or appear.

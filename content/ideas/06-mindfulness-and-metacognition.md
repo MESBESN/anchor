@@ -268,8 +268,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLCBRcjpEVMTE
 ## Q30
 **Stem:** Someone claims to be mindful of their phone habit yet checks it just as often. What does that pattern indicate about noticing alone?
 - A) Noticing is ineffective for habits with digital cues
-- B) Noticing works only when the habit is recently formed
+- B) Noticing after the action leaves the sequence unchanged
 - C) Noticing requires the environment to be modified first
-- D) Noticing after the action leaves the sequence unchanged
-**Answer:** D
+- D) Noticing works only when the habit is recently formed
+**Answer:** B
 **Why:** Awareness has to arrive before the behaviour to open a choice point; noticing afterwards is commentary on an action already completed.

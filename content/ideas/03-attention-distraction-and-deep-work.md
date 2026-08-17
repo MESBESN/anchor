@@ -250,10 +250,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLTXJjUu9gVTw
 ## Q28
 **Stem:** Boredom tolerance matters for deep work because a mind trained on constant novelty —
 - A) has weaker working memory capacity
-- B) requires more sleep to sustain attention
-- C) treats effortful thinking as unpleasant
+- B) treats effortful thinking as unpleasant
+- C) requires more sleep to sustain attention
 - D) processes information more superficially
-**Answer:** C
+**Answer:** B
 **Why:** If every dull moment is reflexively escaped, the ordinary discomfort of hard thinking becomes an exit signal rather than something to work through.
 
 ## Q29

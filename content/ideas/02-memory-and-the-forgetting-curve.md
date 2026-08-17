@@ -267,9 +267,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLQ0WBB74nprA
 
 ## Q30
 **Stem:** You want material retained for five years. Which pattern of review fits what is known about forgetting?
-- A) Frequent early review, then stop once mastered
+- A) Widening gaps that allow partial forgetting
 - B) A fixed monthly review of everything indefinitely
-- C) Widening gaps that allow partial forgetting
+- C) Frequent early review, then stop once mastered
 - D) Intensive rereading before each anniversary
-**Answer:** C
+**Answer:** A
 **Why:** Long-horizon retention comes from repeated effortful retrievals at growing intervals, not from preventing forgetting or from re-exposure.

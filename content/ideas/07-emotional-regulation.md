@@ -249,11 +249,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLP4R2zhNXKS8
 
 ## Q28
 **Stem:** Someone insists they have "no feelings about" a major loss and functions normally. Which reading is most consistent with the research?
-- A) The absence of emotion proves successful regulation
+- A) Some people genuinely show resilient, low-distress trajectories
 - B) The emotion is being expressed through unrelated behaviour
-- C) Some people genuinely show resilient, low-distress trajectories
+- C) The absence of emotion proves successful regulation
 - D) Delayed grief is inevitable and will surface later
-**Answer:** C
+**Answer:** A
 **Why:** A substantial proportion of people follow a genuinely resilient trajectory after loss, so low distress is not automatic evidence of suppression or delayed grief.
 
 ## Q29
@@ -268,8 +268,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLP4R2zhNXKS8
 ## Q30
 **Stem:** Which measure best indicates that a person's emotional regulation has genuinely improved?
 - A) They report feeling negative emotions less often
-- B) They recover and act on their intentions faster
+- B) They avoid situations that once upset them
 - C) They can describe their emotions in more detail
-- D) They avoid situations that once upset them
-**Answer:** B
+- D) They recover and act on their intentions faster
+**Answer:** D
 **Why:** The goal is working with emotions rather than eliminating them, so recovery speed and intact behaviour are the real markers of skill.

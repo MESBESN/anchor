@@ -240,11 +240,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLMzp8m-CVuQM
 
 ## Q27
 **Stem:** Which criticism is most often made of drawing normative conclusions from trolley intuitions?
-- A) The cases are too realistic to generalise
+- A) Intuitions in artificial cases may not track morally relevant features
 - B) They rely on the doctrine of double effect being true
 - C) The outcomes are not held constant across cases
-- D) Intuitions in artificial cases may not track morally relevant features
-**Answer:** D
+- D) The cases are too realistic to generalise
+**Answer:** A
 **Why:** Critics argue contrived scenarios can elicit responses driven by salience or framing rather than principle.
 
 ## Q28

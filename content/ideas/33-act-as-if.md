@@ -177,11 +177,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLc17Gm8mfyL8
 
 ## Q20
 **Stem:** Which sizing rule keeps "act as if" from collapsing into either paralysis or recklessness?
-- A) Choose the action you can complete today
+- A) Choose an action just past current comfort with contained downside
 - B) Choose the largest action you could survive failing
-- C) Choose an action just past current comfort with contained downside
+- C) Choose the action you can complete today
 - D) Choose an action your peers would consider reasonable
-**Answer:** C
+**Answer:** A
 **Why:** The step must be uncomfortable enough to produce new evidence and bounded enough that failure teaches rather than disqualifies.
 
 ## Q21
@@ -197,9 +197,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLc17Gm8mfyL8
 **Stem:** What honest phrasing preserves "act as if" while removing the deception risk?
 - A) "I have handled this many times before"
 - B) "I am confident this will work out"
-- C) "I have not done this, and I will take it on"
-- D) "I know roughly as much as anyone here"
-**Answer:** C
+- C) "I know roughly as much as anyone here"
+- D) "I have not done this, and I will take it on"
+**Answer:** D
 **Why:** Naming the gap and committing anyway keeps the courageous action intact while leaving the other party's information accurate.
 
 ## Q23
@@ -232,28 +232,28 @@ playlist_url: https://www.youtube.com/playlist?list=PLc17Gm8mfyL8
 ## Q26
 **Stem:** You feel unready to apply for a role listing ten requirements you meet six of. What does the theme imply?
 - A) Wait until you meet at least eight
-- B) Apply, since the gap is recoverable and yours to bear
+- B) Wait, since felt readiness tracks real readiness
 - C) Apply only if you can conceal the four gaps
-- D) Wait, since felt readiness tracks real readiness
-**Answer:** B
+- D) Apply, since the gap is recoverable and yours to bear
+**Answer:** D
 **Why:** The cost of a stretch application falls on the applicant and is bounded by a rejection, which is exactly the risk profile the practice is for.
 
 ## Q27
 **Stem:** What role does the identity statement "I am a person who ships work" play, according to the behaviour-first view?
 - A) It supplies motivation that produces the behaviour
 - B) It replaces the need for external validation
-- C) It is a summary of accumulated behaviour, not its cause
-- D) It creates dissonance that the behaviour resolves
-**Answer:** C
+- C) It creates dissonance that the behaviour resolves
+- D) It is a summary of accumulated behaviour, not its cause
+**Answer:** D
 **Why:** On the self-perception account the statement is downstream: declaring it without the shipping produces no evidence and the claim stays inert.
 
 ## Q28
 **Stem:** A new manager waits to feel authoritative before making a decision his team needs. What does the sequencing error cost him?
 - A) The team's confidence in his judgment
 - B) The decision quality he would gain from delay
-- C) The experience that would have generated the feeling
-- D) The opportunity to consult more widely
-**Answer:** C
+- C) The opportunity to consult more widely
+- D) The experience that would have generated the feeling
+**Answer:** D
 **Why:** The feeling he is waiting for is produced by having decided and survived it, so waiting removes the only supply of what he is waiting for.
 
 ## Q29

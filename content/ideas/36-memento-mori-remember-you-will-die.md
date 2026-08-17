@@ -231,11 +231,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLWcGczm_3ybQ
 
 ## Q26
 **Stem:** How does Seneca say study of philosophy and history extends a life?
-- A) It reduces the anxiety that shortens lifespan
+- A) It annexes the lifetimes of the wise to your own
 - B) It makes solitude tolerable and so cheapens living
-- C) It annexes the lifetimes of the wise to your own
+- C) It reduces the anxiety that shortens lifespan
 - D) It supplies rules that prevent wasted decisions
-**Answer:** C
+**Answer:** A
 **Why:** His image is that engaging with earlier thinkers adds their ages to yours, which is his answer to the complaint that one life is too brief.
 
 ## Q27
@@ -251,25 +251,25 @@ playlist_url: https://www.youtube.com/playlist?list=PLWcGczm_3ybQ
 **Stem:** Which framing best captures why memento mori is meant to produce courage?
 - A) The risk of death makes lesser risks negligible by comparison
 - B) Death makes failure temporary and therefore trivial
-- C) The certain loss makes the uncertain one less deterring
-- D) Courage is a virtue independent of any beliefs about death
-**Answer:** C
+- C) Courage is a virtue independent of any beliefs about death
+- D) The certain loss makes the uncertain one less deterring
+**Answer:** D
 **Why:** The argument turns on trading a guaranteed loss of everything against a merely possible loss, which reprices the ordinary fears of embarrassment and rejection.
 
 ## Q29
 **Stem:** Montaigne first held that "to philosophise is to learn to die", then revised his view. What was his later position?
 - A) That death is best not thought about at all
-- B) That nature teaches dying well without rehearsal
+- B) That contemplation of death should be constant
 - C) That the fear of death is incurable by reflection
-- D) That contemplation of death should be constant
-**Answer:** B
+- D) That nature teaches dying well without rehearsal
+**Answer:** D
 **Why:** He came to think that peasants who never rehearsed died as well as philosophers, so nature handles the moment and heavy rehearsal mainly spoils the living.
 
 ## Q30
 **Stem:** Your annual review asks for five-year goals. Applying memento mori without falling into either failure mode, what should the lens change about your answer?
 - A) It should shorten the horizon to what is certain
 - B) It should replace goals with present-moment enjoyment
-- C) It should test which goals you would still hold if unseen
-- D) It should remove any goal whose payoff is distant
-**Answer:** C
+- C) It should remove any goal whose payoff is distant
+- D) It should test which goals you would still hold if unseen
+**Answer:** D
 **Why:** The lens works as a filter on motive, stripping goals held for status or anticipated recognition, rather than as an argument against long horizons or against planning.

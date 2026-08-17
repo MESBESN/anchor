@@ -123,29 +123,29 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 
 ## Q14
 **Stem:** You want to make an over-ambitious bet safe to be wrong about. What is the primary lever?
-- A) Reducing the size of the ambition
-- B) Bounding the downside and keeping it reversible
+- A) Bounding the downside and keeping it reversible
+- B) Reducing the size of the ambition
 - C) Increasing the time allowed
 - D) Getting more people to agree with you
-**Answer:** B
+**Answer:** A
 **Why:** Ambitious belief is rational when the cost of being wrong is capped and recoverable, which is why reversibility, not modesty, is the real constraint.
 
 ## Q15
 **Stem:** Bandura argued that a slight overestimate of one's own capability is adaptive. Why?
-- A) It reduces anxiety during performance
-- B) It sustains effort long enough for skill to develop
+- A) It sustains effort long enough for skill to develop
+- B) It reduces anxiety during performance
 - C) It improves the accuracy of self-assessment over time
 - D) It attracts the support of others
-**Answer:** B
+**Answer:** A
 **Why:** Perfectly calibrated self-appraisal would stop effort at the current skill level, while modest overestimation keeps a person in the task long enough to acquire what they lacked.
 
 ## Q16
 **Stem:** Defensive pessimists are told to think positively before a performance. What typically happens?
 - A) Performance improves as anxiety falls
-- B) Performance drops because their preparation strategy is removed
-- C) Performance is unchanged but anxiety rises
+- B) Performance is unchanged but anxiety rises
+- C) Performance drops because their preparation strategy is removed
 - D) Performance improves only for familiar tasks
-**Answer:** B
+**Answer:** C
 **Why:** Setting low expectations and rehearsing everything that could go wrong is how defensive pessimists harness anxiety into preparation, so forced optimism disables the mechanism.
 
 ## Q17
@@ -160,19 +160,19 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 ## Q18
 **Stem:** Which belief pairing best describes the useful version of ambitious confidence?
 - A) High confidence in the outcome, high confidence in the plan
-- B) High confidence in one's capacity, low confidence in any given forecast
+- B) High confidence in the timeline, low confidence in the outcome
 - C) Low confidence in one's capacity, high confidence in the mission
-- D) High confidence in the timeline, low confidence in the outcome
-**Answer:** B
+- D) High confidence in one's capacity, low confidence in any given forecast
+**Answer:** D
 **Why:** Self-efficacy is the belief that pays off in effort, while forecasts are exactly where confidence produces miscalibration, so the two should move in opposite directions.
 
 ## Q19
 **Stem:** A first-time novelist believes she will finish a book nobody has asked for. What makes this rational rather than deluded?
 - A) The base rate of publication for debut novels
-- B) The downside is bounded and the work generates its own evidence
+- B) Other writers have succeeded from similar positions
 - C) Her confidence is unusually strong
-- D) Other writers have succeeded from similar positions
-**Answer:** B
+- D) The downside is bounded and the work generates its own evidence
+**Answer:** D
 **Why:** The bet costs time she can afford and produces a manuscript that tests the belief, so the belief is both cheap to hold and falsifiable.
 
 ## Q20
@@ -196,10 +196,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 ## Q22
 **Stem:** Which question best converts a grand ambition into a testable one?
 - A) How badly do I want this?
-- B) What would I expect to see in three months if this were working?
+- B) What is the best possible outcome?
 - C) Who has done this before?
-- D) What is the best possible outcome?
-**Answer:** B
+- D) What would I expect to see in three months if this were working?
+**Answer:** D
 **Why:** Naming an observable near-term signal in advance is what makes the belief revisable, since a belief with no expected evidence cannot be wrong.
 
 ## Q23
@@ -214,10 +214,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 ## Q24
 **Stem:** You keep revising your definition of success downward so your belief is never contradicted. What has gone wrong?
 - A) The goal has become insufficiently ambitious
-- B) The belief has been made unfalsifiable
+- B) Feedback is arriving too slowly
 - C) Motivation has replaced discipline
-- D) Feedback is arriving too slowly
-**Answer:** B
+- D) The belief has been made unfalsifiable
+**Answer:** D
 **Why:** Moving the target after the fact protects the belief from evidence, which is exactly the boundary between courageous belief and denial.
 
 ## Q25
@@ -241,28 +241,28 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 ## Q27
 **Stem:** What is the main risk of using visualisation of the finished result as a daily motivational practice?
 - A) It creates unrealistic standards
-- B) It substitutes for the experience of achievement
+- B) It reduces the specificity of goals
 - C) It makes obstacles seem larger
-- D) It reduces the specificity of goals
-**Answer:** B
+- D) It substitutes for the experience of achievement
+**Answer:** D
 **Why:** Enjoying the imagined success supplies part of the reward in advance, which lowers the drive that the unfulfilled wish would otherwise create.
 
 ## Q28
 **Stem:** Someone dismisses all critical feedback on the grounds that visionaries were always doubted. What error is that?
 - A) Appeal to authority
-- B) Base-rate neglect via a selected sample
+- B) The fundamental attribution error
 - C) Sunk-cost reasoning
-- D) The fundamental attribution error
-**Answer:** B
+- D) Base-rate neglect via a selected sample
+**Answer:** D
 **Why:** Doubted-and-right cases are remembered, but the vastly larger class of doubted-and-wrong cases is not, so the inference runs from a sample selected on the outcome.
 
 ## Q29
 **Stem:** In deciding how confident to be, which factor should shift you toward caution regardless of how strong your belief feels?
 - A) The difficulty of the goal
-- B) The irreversibility of the commitment
+- B) The length of the timeline
 - C) The disagreement of peers
-- D) The length of the timeline
-**Answer:** B
+- D) The irreversibility of the commitment
+**Answer:** D
 **Why:** With irreversible bets there is no chance to update, so the value of calibration rises sharply relative to the value of the motivating belief.
 
 ## Q30

@@ -222,11 +222,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLCFIpPgxA_8c
 
 ## Q25
 **Stem:** Asked for a range they are 90% sure contains the true value, most people give ranges that contain it far less often. What does that reveal?
-- A) That people misunderstand what a percentage means
+- A) That confidence intervals are too narrow, showing overconfidence
 - B) That the questions used are unusually difficult
-- C) That confidence intervals are too narrow, showing overconfidence
+- C) That people misunderstand what a percentage means
 - D) That people anchor on the first value that comes to mind
-**Answer:** C
+**Answer:** A
 **Why:** Systematic overconfidence shows up as intervals that are too tight, which is why deliberately widening them improves calibration.
 
 ## Q26
@@ -260,9 +260,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLCFIpPgxA_8c
 **Stem:** A person makes a poor decision because they lacked a crucial piece of information. Why is calling this a cognitive bias a mistake?
 - A) Biases apply only to judgments about probability
 - B) The decision may still have been correct given the outcome
-- C) The reasoning was sound given what was available
-- D) Biases require the error to be repeated over time
-**Answer:** C
+- C) Biases require the error to be repeated over time
+- D) The reasoning was sound given what was available
+**Answer:** D
 **Why:** A bias is a systematic distortion in processing, so an error caused by missing information calls for better information rather than a bias label.
 
 ## Q30

@@ -223,28 +223,28 @@ playlist_url: https://www.youtube.com/playlist?list=PLehaoLfUq2jI
 ## Q25
 **Stem:** What is the usual defence against the charge that amor fati endorses injustice?
 - A) Nietzsche wrote only about personal not political matters
-- B) Affirming what occurred does not commend repeating it
+- B) The doctrine applies only to naturally caused events
 - C) Injustice is by definition not part of one's fate
-- D) The doctrine applies only to naturally caused events
-**Answer:** B
+- D) Affirming what occurred does not commend repeating it
+**Answer:** D
 **Why:** The affirmation is retrospective and about your relation to the past, so it is compatible with fighting the same wrong prospectively.
 
 ## Q26
 **Stem:** You have spent a decade in a field you now think was the wrong choice. Applying amor fati, what does the doctrine actually direct you to do?
 - A) Continue, since the decade proves the path is yours
-- B) Change course while claiming the decade as yours
+- B) Judge the decision by its outcome alone
 - C) Reinterpret the decade as having been correct
-- D) Judge the decision by its outcome alone
-**Answer:** B
+- D) Change course while claiming the decade as yours
+**Answer:** D
 **Why:** Affirming the past as material is entirely compatible with changing direction; what it forbids is carrying the decade as a grievance against yourself.
 
 ## Q27
 **Stem:** Nietzsche's amor fati and Stoic *fatum* differ in what they take fate to be *for*. What is the Nietzschean answer?
 - A) Conformity with the rational order of the cosmos
-- B) Material out of which a self is fashioned
+- B) A limit that defines the sphere of virtue
 - C) A test of the strength of one's reason
-- D) A limit that defines the sphere of virtue
-**Answer:** B
+- D) Material out of which a self is fashioned
+**Answer:** D
 **Why:** The Stoics fit the person to a rational whole, whereas Nietzsche has no such whole and treats necessity as raw material for self-creation.
 
 ## Q28
@@ -260,16 +260,16 @@ playlist_url: https://www.youtube.com/playlist?list=PLehaoLfUq2jI
 **Stem:** What does the "greatest weight" in the eternal recurrence passage refer to?
 - A) The burden of a life without an afterlife
 - B) The weight of moral responsibility for others
-- C) The pressure the thought places on every action
-- D) The accumulated regret of a long life
-**Answer:** C
+- C) The accumulated regret of a long life
+- D) The pressure the thought places on every action
+**Answer:** D
 **Why:** He calls the thought the greatest weight because, if it lodged in you, it would lie on every act as the question of whether you want it again.
 
 ## Q30
 **Stem:** You are asked for the single clearest behavioural sign that someone has amor fati rather than resignation. Which is it?
 - A) They rarely complain about circumstances
-- B) They speak of hardships without wishing them away
+- B) They plan less and improvise more
 - C) They forgive people who have wronged them
-- D) They plan less and improvise more
-**Answer:** B
+- D) They speak of hardships without wishing them away
+**Answer:** D
 **Why:** Resignation still wishes it had been otherwise while ceasing to protest, so the diagnostic is the absence of the counterfactual wish rather than the absence of complaint.

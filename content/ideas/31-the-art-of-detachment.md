@@ -260,9 +260,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLDYIfXLy1KUU
 **Stem:** You feel calm about a project only because you have quietly decided it will succeed. Why is this not detachment?
 - A) Calm should not precede the outcome
 - B) The prediction is unlikely to be accurate
-- C) Optimism and detachment are incompatible traditions
-- D) The grip on the outcome has been hidden by confidence
-**Answer:** D
+- C) The grip on the outcome has been hidden by confidence
+- D) Optimism and detachment are incompatible traditions
+**Answer:** C
 **Why:** The peace here is conditional on a result, so it will collapse the moment the result wavers, which is attachment maintained by an assumption rather than released.
 
 ## Q30

@@ -177,20 +177,20 @@ playlist_url: https://www.youtube.com/playlist?list=PLI1_O1ytxZ5k
 
 ## Q20
 **Stem:** What does Camus mean by saying the absurd must be "kept alive"?
-- A) It should be revisited in moments of crisis
+- A) It dies as soon as one term of the confrontation is dropped
 - B) It should be contemplated rather than acted on
-- C) It dies as soon as one term of the confrontation is dropped
+- C) It should be revisited in moments of crisis
 - D) It weakens if it is not shared with others
-**Answer:** C
+**Answer:** A
 **Why:** Both the demand for meaning and the world's silence must be maintained; any resolution — faith, suicide, or indifference — kills it.
 
 ## Q21
 **Stem:** A friend says a monotonous life is meaningless and therefore not worth living. Which Camusian objection is sharpest?
-- A) Meaning can be produced by choosing goals
+- A) Worth is not derived from meaning in the first place
 - B) Monotony is only a matter of perception
-- C) Worth is not derived from meaning in the first place
+- C) Meaning can be produced by choosing goals
 - D) Suffering guarantees eventual growth
-**Answer:** C
+**Answer:** A
 **Why:** Camus severs the two questions: he grants that no final meaning is available and argues that life can still be lived fully, so the inference from meaningless to not-worth-living is the error.
 
 ## Q22
@@ -205,37 +205,37 @@ playlist_url: https://www.youtube.com/playlist?list=PLI1_O1ytxZ5k
 ## Q23
 **Stem:** Camus says weariness at the end of a mechanical life is at once awful and good. Why good?
 - A) It signals that rest is needed
-- B) It begins consciousness
+- B) It reveals which activities were worthwhile
 - C) It ends attachment to the routine
-- D) It reveals which activities were worthwhile
-**Answer:** B
+- D) It begins consciousness
+**Answer:** D
 **Why:** The collapse of the routine is what first raises the question, and everything after — despair or revolt — depends on that awakening.
 
 ## Q24
 **Stem:** What is Camus's answer to the objection that revolt achieves nothing, since the rock always falls?
 - A) The rock will eventually stay in place
-- B) The value lies in the struggle, not the result
+- B) The gods are diminished by the defiance
 - C) Others will be inspired by the example
-- D) The gods are diminished by the defiance
-**Answer:** B
+- D) The value lies in the struggle, not the result
+**Answer:** D
 **Why:** He states directly that the struggle towards the heights is itself enough to fill a person's heart, which relocates value from outcome to activity.
 
 ## Q25
 **Stem:** How does Camus's Sisyphus differ from a person who has simply made peace with a bad situation?
 - A) Sisyphus expects the situation to change
-- B) Sisyphus keeps refusing the situation while continuing in it
+- B) Sisyphus believes his punishment was unjust
 - C) Sisyphus takes pleasure in the labour itself
-- D) Sisyphus believes his punishment was unjust
-**Answer:** B
+- D) Sisyphus keeps refusing the situation while continuing in it
+**Answer:** D
 **Why:** Resignation ends the tension; revolt sustains it, which is why Camus calls his hero happy without calling him reconciled.
 
 ## Q26
 **Stem:** You face a diagnosis you cannot change. Which response is closest to lucid revolt rather than resignation or denial?
 - A) Deciding it must have happened for a reason
 - B) Refusing to think about it so life stays normal
-- C) Seeing it fully and continuing to live deliberately
-- D) Trusting that medicine will find an answer
-**Answer:** C
+- C) Trusting that medicine will find an answer
+- D) Seeing it fully and continuing to live deliberately
+**Answer:** D
 **Why:** Revolt combines full acknowledgment with continued living; the other options each remove one term by supplying meaning, avoiding sight, or deferring to hope.
 
 ## Q27
@@ -250,19 +250,19 @@ playlist_url: https://www.youtube.com/playlist?list=PLI1_O1ytxZ5k
 ## Q28
 **Stem:** For Camus, what does the absurd forbid that many self-help readings of Sisyphus reintroduce?
 - A) Enjoying ordinary pleasures
-- B) A purpose that justifies the effort
+- B) Any judgment about how to live
 - C) Emotional attachment to other people
-- D) Any judgment about how to live
-**Answer:** B
+- D) A purpose that justifies the effort
+**Answer:** D
 **Why:** Reading the rock as secretly worthwhile restores a justification, which is precisely the consolation Camus refuses.
 
 ## Q29
 **Stem:** Camus's absurd reasoning treats death in a particular way. Which?
 - A) As the source of the absurd
-- B) As the limit that makes experience finite and non-transferable
+- B) As the one event that cannot be faced lucidly
 - C) As an argument for postponing judgment about meaning
-- D) As the one event that cannot be faced lucidly
-**Answer:** B
+- D) As the limit that makes experience finite and non-transferable
+**Answer:** D
 **Why:** Death supplies the horizon that makes quantity of lived experience matter and removes any appeal to a beyond, but the absurd itself arises from the confrontation, not from mortality alone.
 
 ## Q30

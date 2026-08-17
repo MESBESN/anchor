@@ -249,11 +249,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLUiLRsELCx-U
 
 ## Q28
 **Stem:** Which change would indicate that a people-pleasing pattern is genuinely shifting?
-- A) You say no more often to everyone
+- A) Your yes and your no both track what you actually intend
 - B) You feel less guilt after declining a request
-- C) Your yes and your no both track what you actually intend
+- C) You say no more often to everyone
 - D) You stop being asked for favours
-**Answer:** C
+**Answer:** A
 **Why:** The pathology is that agreement is uninformative, so recovery shows up as consent that means something rather than as a blanket increase in refusal.
 
 ## Q29
@@ -268,8 +268,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLUiLRsELCx-U
 ## Q30
 **Stem:** After a year of working on this, which marker best shows the goal has been reached?
 - A) Criticism no longer produces any emotional reaction
-- B) You seek less feedback than before
+- B) Disapproval registers without changing what you do
 - C) Approval and disapproval both stop mattering
-- D) Disapproval registers without changing what you do
-**Answer:** D
+- D) You seek less feedback than before
+**Answer:** B
 **Why:** The target is decoupling behaviour from approval rather than deleting the feeling, so the diagnostic is that you still notice the disapproval and act on your own judgment anyway.

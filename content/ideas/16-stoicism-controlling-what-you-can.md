@@ -250,10 +250,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLPAKwZr476Pk
 ## Q28
 **Stem:** Why does the popular slogan "control your reaction" understate the Stoic position?
 - A) Stoicism says reactions cannot be influenced at all
-- B) Stoicism denies that events matter to anyone
-- C) Stoicism revises the belief upstream rather than managing the reaction downstream
+- B) Stoicism revises the belief upstream rather than managing the reaction downstream
+- C) Stoicism denies that events matter to anyone
 - D) Stoicism holds that reactions are always first movements
-**Answer:** C
+**Answer:** B
 **Why:** Managing a reaction leaves the generating judgment intact, whereas the Stoic method changes the appraisal that produced it.
 
 ## Q29
@@ -267,9 +267,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLPAKwZr476Pk
 
 ## Q30
 **Stem:** A person applies "focus on what you can control" to a chronic illness and concludes the illness is therefore not distressing. Which correction fits Stoicism?
-- A) The illness is a dispreferred indifferent, and their response to it is what is theirs
+- A) The illness is within their control through sustained judgment
 - B) The illness is a genuine evil that must simply be borne
 - C) The illness becomes indifferent once it is accepted
-- D) The illness is within their control through sustained judgment
-**Answer:** A
+- D) The illness is a dispreferred indifferent, and their response to it is what is theirs
+**Answer:** D
 **Why:** Stoicism does not deny the illness is bad to have; it locates the person's own good in how they meet it.

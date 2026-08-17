@@ -249,11 +249,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLB1B3NxTgJ7E
 
 ## Q28
 **Stem:** A common objection holds that Sartre's "radical freedom" is psychologically implausible. What does the objection point to?
-- A) The evidence that habit, trauma and circumstance heavily shape action
+- A) The claim that anxiety accompanies freedom
 - B) The claim that essence precedes existence
-- C) The claim that anxiety accompanies freedom
+- C) The evidence that habit, trauma and circumstance heavily shape action
 - D) The claim that values require justification
-**Answer:** A
+**Answer:** C
 **Why:** Critics argue empirical constraints on behaviour make absolute freedom of response overstated.
 
 ## Q29
