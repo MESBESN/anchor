@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   BookIcon,
   CheckIcon,
+  IdeaIcon,
   PileIcon,
   ProfileIcon,
   QuoteIcon,
@@ -23,6 +24,7 @@ export const PRIMARY_NAV: NavEntry[] = [
   { href: "/lessons", label: "Lessons", icon: (p) => <BookIcon {...p} /> },
   { href: "/pile", label: "Pile", icon: (p) => <PileIcon {...p} /> },
   { href: "/habits", label: "Habits", icon: (p) => <CheckIcon {...p} /> },
+  { href: "/ideas", label: "Ideas", icon: (p) => <IdeaIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
 ];
 

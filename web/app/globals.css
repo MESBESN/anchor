@@ -2106,3 +2106,225 @@ label {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- Ideas ------------------------------------------------------------ */
+
+.idea-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.idea-ready-count {
+  color: var(--color-accent);
+  font-size: 13px;
+  margin-bottom: var(--space-3);
+}
+
+.idea-row {
+  align-items: baseline;
+  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-2);
+  text-decoration: none;
+}
+
+.idea-row:hover {
+  background: var(--color-surface-elevated);
+}
+
+.idea-row-title {
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+/* The state is the only thing the list says, so it must not shout. */
+.idea-row-state {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.idea-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 40rem;
+}
+
+.idea-back {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.idea-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.idea-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.idea-heading {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.idea-playlist {
+  color: var(--color-accent);
+  font-size: 14px;
+}
+
+.idea-videos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Undoing the global `label` rule, which is written for form captions:
+   uppercase, tiny and muted is right above a text field and wrong for a
+   line you are meant to read. */
+.idea-video {
+  align-items: flex-start;
+  color: var(--color-ink);
+  cursor: pointer;
+  display: flex;
+  font-size: 15px;
+  gap: var(--space-3);
+  letter-spacing: normal;
+  margin-bottom: 0;
+  text-transform: none;
+}
+
+/* Inputs are full-width by default here, which for a checkbox means it eats
+   the row and shoves the title off to the right. */
+.idea-video input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  width: auto;
+}
+
+.idea-video > span {
+  flex: 1 1 auto;
+}
+
+.idea-video a {
+  color: var(--color-ink);
+  display: block;
+  font-size: 15px;
+}
+
+.idea-video-channel {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: 12px;
+}
+
+.idea-notes p {
+  margin: 0 0 var(--space-3);
+}
+
+.idea-meta,
+.idea-muted {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.idea-error {
+  color: var(--color-error);
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ---- the test --------------------------------------------------------- */
+
+.idea-stem {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.idea-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Options are equal in weight on purpose: any styling that separates them
+   gives away more than the words do. */
+.idea-option {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--space-4);
+  text-align: left;
+  width: 100%;
+}
+
+.idea-option:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+
+.idea-option:disabled {
+  opacity: 0.5;
+}
+
+.idea-quit {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  text-align: left;
+}
+
+.idea-result {
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--space-4) 0;
+}
+
+.idea-result-stem {
+  margin: 0 0 var(--space-2);
+}
+
+.idea-result-yours {
+  color: var(--color-error);
+  font-size: 14px;
+  margin: 0 0 var(--space-1);
+}
+
+.idea-result-right {
+  color: var(--color-success);
+  font-size: 14px;
+  margin: 0 0 var(--space-2);
+}
+
+.idea-result-why {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  margin: 0;
+}
