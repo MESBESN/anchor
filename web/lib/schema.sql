@@ -390,3 +390,128 @@ CREATE INDEX IF NOT EXISTS work_notes_seq_idx ON work_notes (user_id, seq);
 CREATE INDEX IF NOT EXISTS work_goals_project_idx ON work_goals (user_id, project_client_id);
 CREATE INDEX IF NOT EXISTS work_goals_week_idx ON work_goals (user_id, week_start);
 CREATE INDEX IF NOT EXISTS work_notes_date_idx ON work_notes (user_id, local_date);
+
+-- ---- Ideas ---------------------------------------------------------------
+-- A subject you decided to actually understand: one curated playlist, its
+-- videos, a bank of questions, and the record of every test you have sat.
+--
+-- Nothing here stores a schedule. The next test's time is derived from the
+-- tests already completed and the ten questions from the answers already
+-- given, the same way the entry queue is replayed, so the phone and the
+-- website reach the same answer without agreeing on any state in between.
+
+CREATE TABLE IF NOT EXISTS ideas (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    -- Ordering in the list. The plan gives 1..40 a deliberate sequence.
+    position INTEGER NOT NULL DEFAULT 0,
+    playlist_url TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS idea_videos (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    -- The YouTube id. Deliberately not unique on its own: six videos sit in
+    -- more than one playlist, and idea 33 has no video of its own at all.
+    -- Watching one in its own idea must not tick it off in another, so
+    -- everything here is keyed by (idea, video) rather than by video.
+    video_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    channel TEXT NOT NULL DEFAULT '',
+    position INTEGER NOT NULL DEFAULT 0,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Ticking a video is an event, not a column, so unticking is a tombstone and
+-- the phone hears about both through the same seq cursor.
+CREATE TABLE IF NOT EXISTS idea_video_watches (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    video_id TEXT NOT NULL,
+    watched_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+
+-- Questions are immutable once seeded. A wording fix is a new client_id with
+-- the old one tombstoned, because idea_answers point at these rows: editing a
+-- question in place would leave the history describing a question that no
+-- longer exists, which is the one way this log can quietly lie.
+CREATE TABLE IF NOT EXISTS idea_questions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    stem TEXT NOT NULL,
+    -- Four options in order; the answer is an index into them rather than a
+    -- letter, so shuffling on screen never has to rewrite the record.
+    options JSONB NOT NULL,
+    answer_index INTEGER NOT NULL,
+    why TEXT NOT NULL DEFAULT '',
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One row per completed test. Kept apart from `reviews` on purpose: that
+-- table records whether you recalled a lesson and whether it fired, which is
+-- a different signal on a different clock, and joining them would drag the
+-- phone's existing queue into a schedule it does not need to know about.
+CREATE TABLE IF NOT EXISTS idea_reviews (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    -- 1 for the first test on this idea, counting up. The question clock is
+    -- measured in tests, so this is what "how long since I saw it" means.
+    test_index INTEGER NOT NULL,
+    score INTEGER NOT NULL,
+    completed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS idea_answers (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    review_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    test_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ideas_user_client_idx ON ideas (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idea_questions_user_client_idx ON idea_questions (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idea_reviews_user_client_idx ON idea_reviews (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idea_videos_idea_video_idx ON idea_videos (user_id, idea_client_id, video_id);
+
+-- A test completed on two devices must count once, not twice, or every later
+-- due time shifts.
+CREATE UNIQUE INDEX IF NOT EXISTS idea_reviews_index_idx ON idea_reviews (user_id, idea_client_id, test_index);
+CREATE UNIQUE INDEX IF NOT EXISTS idea_answers_once_idx ON idea_answers (user_id, review_client_id, question_client_id);
+
+CREATE INDEX IF NOT EXISTS ideas_seq_idx ON ideas (user_id, seq);
+CREATE INDEX IF NOT EXISTS idea_videos_seq_idx ON idea_videos (user_id, seq);
+CREATE INDEX IF NOT EXISTS idea_video_watches_seq_idx ON idea_video_watches (user_id, seq);
+CREATE INDEX IF NOT EXISTS idea_questions_seq_idx ON idea_questions (user_id, seq);
+CREATE INDEX IF NOT EXISTS idea_reviews_seq_idx ON idea_reviews (user_id, seq);
+CREATE INDEX IF NOT EXISTS idea_answers_seq_idx ON idea_answers (user_id, seq);
+
+CREATE INDEX IF NOT EXISTS idea_videos_idea_idx ON idea_videos (user_id, idea_client_id);
+CREATE INDEX IF NOT EXISTS idea_questions_idea_idx ON idea_questions (user_id, idea_client_id);
+CREATE INDEX IF NOT EXISTS idea_reviews_idea_idx ON idea_reviews (user_id, idea_client_id);
+CREATE INDEX IF NOT EXISTS idea_answers_idea_idx ON idea_answers (user_id, idea_client_id);

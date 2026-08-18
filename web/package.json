@@ -8,7 +8,9 @@
     "start": "next start",
     "init-db": "node --env-file=.env.local scripts/init-db.mjs",
     "generate-vapid": "node scripts/generate-vapid.mjs",
-    "check-schedule": "node --experimental-strip-types scripts/check-schedule.mjs"
+    "check-schedule": "node --experimental-strip-types scripts/check-schedule.mjs",
+    "check-ideas": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-ideas.mjs",
+    "seed-ideas": "node --env-file=.env.local scripts/seed-ideas.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",

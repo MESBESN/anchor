@@ -1072,3 +1072,228 @@ export async function randomQuote(
   `;
   return (rows[0] as { quote: string; author: string | null }) ?? null;
 }
+
+// ---- ideas ---------------------------------------------------------------
+
+export type IdeaRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  title: string;
+  position: number;
+  playlist_url: string;
+  notes: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type IdeaVideoRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  idea_client_id: string;
+  video_id: string;
+  title: string;
+  channel: string;
+  position: number;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type IdeaVideoWatchRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  idea_client_id: string;
+  video_id: string;
+  watched_at: string;
+  deleted_at: string | null;
+};
+
+export type IdeaQuestionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  idea_client_id: string;
+  client_id: string;
+  position: number;
+  stem: string;
+  options: string[];
+  answer_index: number;
+  why: string;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type IdeaReviewRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  idea_client_id: string;
+  client_id: string;
+  test_index: number;
+  score: number;
+  completed_at: string;
+};
+
+export type IdeaAnswerRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  idea_client_id: string;
+  review_client_id: string;
+  question_client_id: string;
+  test_index: number;
+  correct: boolean;
+  answered_at: string;
+};
+
+export async function listIdeas(userId: number): Promise<IdeaRow[]> {
+  const rows = await sql`
+    SELECT * FROM ideas
+    WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY position ASC, id ASC
+  `;
+  return rows as IdeaRow[];
+}
+
+export async function getIdea(userId: number, clientId: string): Promise<IdeaRow | null> {
+  const rows = await sql`
+    SELECT * FROM ideas
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  return (rows[0] as IdeaRow) ?? null;
+}
+
+export async function listIdeaVideos(userId: number): Promise<IdeaVideoRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_videos
+    WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY idea_client_id ASC, position ASC
+  `;
+  return rows as IdeaVideoRow[];
+}
+
+/** Live ticks only. A tombstoned row means the video was unticked. */
+export async function listIdeaVideoWatches(userId: number): Promise<IdeaVideoWatchRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_video_watches
+    WHERE user_id = ${userId} AND deleted_at IS NULL
+  `;
+  return rows as IdeaVideoWatchRow[];
+}
+
+/**
+ * Ticking is keyed by (idea, video) rather than by video, because six videos
+ * sit in more than one playlist. Watching one where it belongs must not mark
+ * it watched somewhere it also happens to appear.
+ */
+export async function setIdeaVideoWatched(
+  userId: number,
+  ideaClientId: string,
+  videoId: string,
+  watched: boolean,
+): Promise<void> {
+  if (watched) {
+    await sql`
+      INSERT INTO idea_video_watches (user_id, idea_client_id, video_id)
+      VALUES (${userId}, ${ideaClientId}, ${videoId})
+    `;
+  } else {
+    await sql`
+      UPDATE idea_video_watches SET deleted_at = now()
+      WHERE user_id = ${userId} AND idea_client_id = ${ideaClientId}
+        AND video_id = ${videoId} AND deleted_at IS NULL
+    `;
+  }
+}
+
+export async function listIdeaQuestions(
+  userId: number,
+  ideaClientId: string,
+): Promise<IdeaQuestionRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_questions
+    WHERE user_id = ${userId} AND idea_client_id = ${ideaClientId} AND deleted_at IS NULL
+    ORDER BY position ASC
+  `;
+  return rows as IdeaQuestionRow[];
+}
+
+export async function listIdeaReviews(userId: number): Promise<IdeaReviewRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_reviews WHERE user_id = ${userId} ORDER BY test_index ASC
+  `;
+  return rows as IdeaReviewRow[];
+}
+
+export async function listIdeaAnswers(
+  userId: number,
+  ideaClientId: string,
+): Promise<IdeaAnswerRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_answers
+    WHERE user_id = ${userId} AND idea_client_id = ${ideaClientId}
+    ORDER BY test_index ASC
+  `;
+  return rows as IdeaAnswerRow[];
+}
+
+/**
+ * Records a finished test and the ten answers behind it.
+ *
+ * ON CONFLICT DO NOTHING on both, so submitting the same test twice -- a
+ * retry, a double tap, the same session finished on two devices -- counts
+ * once. Counting it twice would move every later due time.
+ */
+export async function recordIdeaTest(params: {
+  userId: number;
+  ideaClientId: string;
+  reviewClientId: string;
+  testIndex: number;
+  score: number;
+  answers: { questionClientId: string; correct: boolean }[];
+}): Promise<void> {
+  const { userId, ideaClientId, reviewClientId, testIndex, score, answers } = params;
+  await sql`
+    INSERT INTO idea_reviews (user_id, idea_client_id, client_id, test_index, score)
+    VALUES (${userId}, ${ideaClientId}, ${reviewClientId}, ${testIndex}, ${score})
+    ON CONFLICT (user_id, idea_client_id, test_index) DO NOTHING
+  `;
+  for (const answer of answers) {
+    await sql`
+      INSERT INTO idea_answers
+        (user_id, idea_client_id, review_client_id, question_client_id, test_index, correct)
+      VALUES (${userId}, ${ideaClientId}, ${reviewClientId},
+              ${answer.questionClientId}, ${testIndex}, ${answer.correct})
+      ON CONFLICT (user_id, review_client_id, question_client_id) DO NOTHING
+    `;
+  }
+}
+
+export async function updateIdeaNotes(
+  userId: number,
+  clientId: string,
+  notes: string,
+): Promise<void> {
+  await sql`
+    UPDATE ideas SET notes = ${notes}, updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+export async function ideasAfterSeq(userId: number, seq: number): Promise<IdeaRow[]> {
+  const rows = await sql`
+    SELECT * FROM ideas WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as IdeaRow[];
+}
+
+export async function ideaReviewsAfterSeq(userId: number, seq: number): Promise<IdeaReviewRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_reviews WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as IdeaReviewRow[];
+}
