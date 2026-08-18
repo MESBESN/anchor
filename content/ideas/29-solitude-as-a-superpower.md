@@ -249,11 +249,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLC3Jnmbaas8k
 
 ## Q28
 **Stem:** Someone insists they are fine alone but feels flat and irritable after several weeks of it. Which reading fits the evidence?
-- A) They are an introvert whose needs are being met
+- A) Belonging needs go unmet whether or not solitude is enjoyed
 - B) They require a longer uninterrupted period alone
 - C) The stretch was too short to show its benefits
-- D) Belonging needs go unmet whether or not solitude is enjoyed
-**Answer:** D
+- D) They are an introvert whose needs are being met
+**Answer:** A
 **Why:** Enjoying solitude does not exempt anyone from the need for relatedness, so the deficit shows up in mood even when the person reports no wish for company.
 
 ## Q29

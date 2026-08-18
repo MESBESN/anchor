@@ -268,8 +268,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLJGe3HusCdyY
 ## Q30
 **Stem:** Someone finishes the book and concludes they should stop caring what anyone thinks at all. Which element of the framework have they dropped?
 - A) The separation of tasks
-- B) The teleological account of behaviour
-- C) Community feeling
+- B) Community feeling
+- C) The teleological account of behaviour
 - D) Horizontal relationships
-**Answer:** C
+**Answer:** B
 **Why:** Freedom from approval is only half the structure; without the orientation toward contributing to others it collapses into indifference, which Adler treats as its own life-lie.

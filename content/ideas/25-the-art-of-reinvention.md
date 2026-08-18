@@ -250,10 +250,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLG1fgDlnzaZ8
 ## Q28
 **Stem:** Why does changing your environment beat relying on willpower for identity change?
 - A) Willpower is a finite resource that depletes with use
-- B) Environments are simply easier to control than impulses
-- C) The old identity is held in place by surrounding cues and rewards
+- B) The old identity is held in place by surrounding cues and rewards
+- C) Environments are simply easier to control than impulses
 - D) A changed environment alters what other people expect of you
-**Answer:** C
+**Answer:** B
 **Why:** Willpower is spent fighting a structure that regenerates the old behaviour every day, whereas changing the structure removes the conflict rather than winning it.
 
 ## Q29

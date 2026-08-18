@@ -266,12 +266,12 @@ playlist_url: https://www.youtube.com/playlist?list=PLPWadATBWo7A
 
 ## Q27
 **Stem:** Why does the deprivation account strengthen this theme's practical claim?
-- A) It shows that fear of death is rational
-- B) It makes the value of remaining time explicit
+- A) It makes the value of remaining time explicit
+- B) It shows that fear of death is rational
 - C) It proves that longer lives are always better
 - D) It removes any reason to plan for the future
 
-**Answer:** B
+**Answer:** A
 **Why:** If death's badness lies in lost future goods, then the goods available now carry the whole weight, which is what makes postponing them a genuine loss rather than a rescheduling.
 
 ## Q28

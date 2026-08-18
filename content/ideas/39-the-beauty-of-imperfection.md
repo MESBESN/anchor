@@ -296,10 +296,10 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 
 ## Q30
 **Stem:** What boundary does this theme draw that its popular version tends to erase?
-- A) Between appreciating imperfection and excusing carelessness
+- A) Between handmade objects and mass-produced ones
 - B) Between Japanese and Western aesthetic traditions
-- C) Between handmade objects and mass-produced ones
+- C) Between appreciating imperfection and excusing carelessness
 - D) Between transience and physical deterioration
 
-**Answer:** A
+**Answer:** C
 **Why:** The stated practical outcome is appreciating imperfect work without using imperfection as an excuse, and the popular version loses precisely that second clause.

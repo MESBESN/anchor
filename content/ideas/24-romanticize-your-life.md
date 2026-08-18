@@ -267,9 +267,9 @@ playlist_url: https://www.youtube.com/playlist?list=PLYGrwYLrY9dk
 
 ## Q30
 **Stem:** What is the strongest critique of romanticizing your life as a cultural trend?
-- A) It requires disposable income to practise properly
+- A) It reframes conditions that should instead be changed
 - B) It makes people less productive in their working life
 - C) It encourages people to perform for an online audience
-- D) It reframes conditions that should instead be changed
-**Answer:** D
+- D) It requires disposable income to practise properly
+**Answer:** A
 **Why:** The serious objection is not aesthetic but political: making a bad arrangement feel tolerable dissolves the pressure that would otherwise go into changing it.

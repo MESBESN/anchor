@@ -246,12 +246,12 @@ playlist_url: https://www.youtube.com/playlist?list=PLYtslsg3o9_M
 
 ## Q25
 **Stem:** Someone meditates for an hour daily and treats it as their rest, but tracks streaks and rates each session. What has happened?
-- A) Meditation is not restorative for most people
-- B) Rest has been reabsorbed into performance
+- A) Rest has been reabsorbed into performance
+- B) Meditation is not restorative for most people
 - C) The sessions have become too long to sustain
 - D) Tracking interferes with attentional stability
 
-**Answer:** B
+**Answer:** A
 **Why:** Once the interval carries targets and scoring it acquires the evaluative demands of work, which is the specific way productivity culture neutralises practices meant to escape it.
 
 ## Q26

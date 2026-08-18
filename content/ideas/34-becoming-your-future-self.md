@@ -277,11 +277,11 @@ playlist_url: https://www.youtube.com/playlist?list=PLVvkXoCCwzH8
 ## Q28
 **Stem:** Which reframing converts this theme into an action rule rather than a mood?
 - A) Imagine your future self watching the decisions you make
-- B) Hold a clear picture of the person you want to become
+- B) Do one thing today whose benefit lands much later
 - C) Ask whether today's choice is one you could be proud of
-- D) Do one thing today whose benefit lands much later
+- D) Hold a clear picture of the person you want to become
 
-**Answer:** D
+**Answer:** B
 **Why:** Only the last names an observable present behaviour with a delayed beneficiary; the others describe states of mind that can be occupied fully without changing what gets done.
 
 ## Q29
@@ -298,8 +298,8 @@ playlist_url: https://www.youtube.com/playlist?list=PLVvkXoCCwzH8
 **Stem:** What does this theme identify as the reason a distant consequence feels like it belongs to somebody else?
 - A) Uncertainty about whether the consequence will occur
 - B) A general human inability to plan beyond one year
-- C) The unpleasantness of contemplating one's own ageing
-- D) Weak psychological connectedness to the self who receives it
+- C) Weak psychological connectedness to the self who receives it
+- D) The unpleasantness of contemplating one's own ageing
 
-**Answer:** D
+**Answer:** C
 **Why:** The strangeness of the future self is a matter of degraded psychological connection, which is why interventions target the felt relationship rather than information or intentions.
