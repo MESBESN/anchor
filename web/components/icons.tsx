@@ -223,3 +223,14 @@ export function MonitorIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/** A lamp: the idea you decided to actually go and understand. */
+export function IdeaIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M9 18h6" />
+      <path d="M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.4.3.6.7.6 1.2v.9h5.8v-.9c0-.5.2-.9.6-1.2A6 6 0 0 0 12 3Z" />
+    </svg>
+  );
+}
