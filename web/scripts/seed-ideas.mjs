@@ -71,10 +71,17 @@ function readBank(file) {
   const text = readFileSync(join(ideasDir, file), "utf8");
   const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!fm) throw new Error(`${file}: no frontmatter`);
+  // A title containing a colon has to be quoted to stay valid YAML, so the
+  // quotes are part of the file and not part of the name. Nine of the forty
+  // are like that, and leaving them in put `"Amor Fati: Love Your Fate"` on
+  // screen, quote marks and all.
+  const unquote = (value) =>
+    /^".*"$/.test(value) || /^'.*'$/.test(value) ? value.slice(1, -1) : value;
+
   const meta = Object.fromEntries(
     fm[1].split("\n").filter(Boolean).map((l) => {
       const i = l.indexOf(":");
-      return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
+      return [l.slice(0, i).trim(), unquote(l.slice(i + 1).trim())];
     }),
   );
 

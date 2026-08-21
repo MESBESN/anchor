@@ -213,6 +213,44 @@ interface AnchorDao {
     @Query("SELECT * FROM reviews WHERE entryId = :entryId ORDER BY appearanceIndex ASC")
     fun reviewsFor(entryId: Long): Flow<List<Review>>
 
+    // ---- ideas ---------------------------------------------------------
+    // Pull-only, like the Work tables, and for a stronger reason: the schedule
+    // that decides when a test opens is computed on the server, so there is
+    // nothing here for the phone to work out and nothing to disagree about.
+
+    @androidx.room.Upsert
+    suspend fun putIdea(idea: Idea)
+
+    @Query("SELECT * FROM ideas ORDER BY position ASC")
+    fun allIdeas(): Flow<List<Idea>>
+
+    @Query("SELECT * FROM ideas WHERE clientId = :clientId")
+    fun ideaFlow(clientId: String): Flow<Idea?>
+
+    @Query("SELECT * FROM ideas WHERE clientId = :clientId")
+    suspend fun idea(clientId: String): Idea?
+
+    /** Ready to be tested and not yet announced. Drives the notification. */
+    @Query(
+        "SELECT * FROM ideas WHERE nextAvailableAt IS NOT NULL AND nextAvailableAt <= :now " +
+            "AND (notifiedFor IS NULL OR notifiedFor <> nextAvailableAt) ORDER BY position ASC",
+    )
+    suspend fun ideasReadyUnannounced(now: Long): List<Idea>
+
+    @Query("SELECT COUNT(*) FROM ideas WHERE nextAvailableAt IS NOT NULL AND nextAvailableAt <= :now")
+    suspend fun readyIdeaCount(now: Long): Int
+
+    /** The soonest an idea opens after [now], for the alarm to wake on. */
+    @Query("SELECT MIN(nextAvailableAt) FROM ideas WHERE nextAvailableAt > :now")
+    suspend fun nextIdeaOpensAfter(now: Long): Long?
+
+    @Query("UPDATE ideas SET notifiedFor = :availableAt WHERE clientId = :clientId")
+    suspend fun markIdeaNotified(clientId: String, availableAt: Long)
+
+    /** An idea the website no longer has. Deleted outright, as Work rows are. */
+    @Query("DELETE FROM ideas WHERE clientId NOT IN (:keep)")
+    suspend fun deleteIdeasMissingFrom(keep: List<String>)
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

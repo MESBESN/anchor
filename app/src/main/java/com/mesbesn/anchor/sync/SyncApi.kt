@@ -89,6 +89,55 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         request("$baseUrl/api/sync/due", "POST", body)
     }
 
+    /**
+     * Every idea and the state the server worked out for it.
+     *
+     * Not part of pull, and deliberately so. Pull pages on a per-table cursor
+     * because entries and reviews are an append-only log the phone replays;
+     * an idea's state is a small computed summary that is cheaper to fetch
+     * whole than to rebuild from rows. Forty of them is one small response.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun ideas(): JSONObject =
+        request("$baseUrl/api/ideas", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /**
+     * The ten questions for an idea's next test, without their answers.
+     *
+     * The phone asks the server which ten rather than choosing for itself, for
+     * the same reason it does not compute the schedule: the choice is derived
+     * from the answer log, and two devices deriving it separately is a way for
+     * them to disagree with no way to notice.
+     *
+     * @throws SyncApiException on any failure, including a test that is not open.
+     */
+    suspend fun ideaTest(ideaClientId: String): JSONObject =
+        request("$baseUrl/api/ideas/$ideaClientId/test", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /**
+     * Marks a finished test. Grading happens on the server, so what comes back
+     * is the score, what was missed, and the idea's recomputed state.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun submitIdeaTest(
+        ideaClientId: String,
+        reviewClientId: String,
+        testIndex: Int,
+        answers: List<JSONObject>,
+    ): JSONObject {
+        val body = JSONObject().apply {
+            put("reviewClientId", reviewClientId)
+            put("testIndex", testIndex)
+            put("answers", JSONArray(answers))
+        }
+        return request("$baseUrl/api/ideas/$ideaClientId/test", "POST", body)
+            ?: throw SyncApiException("Server returned an empty response.")
+    }
+
     private suspend fun request(url: String, method: String, body: JSONObject?): JSONObject? =
         withContext(Dispatchers.IO) {
             val connection = try {

@@ -2,6 +2,7 @@ package com.mesbesn.anchor.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,9 @@ import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
 import com.mesbesn.anchor.ui.screens.HabitDetailScreen
 import com.mesbesn.anchor.ui.screens.HabitsScreen
+import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
+import com.mesbesn.anchor.ui.screens.IdeaTestFlow
+import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
@@ -77,8 +81,13 @@ object Routes {
     const val DETAIL = "detail/{id}"
     const val HABIT_DETAIL = "habit/{syncId}"
     const val WORK = "work"
+    const val IDEAS = "ideas"
+    const val IDEA_DETAIL = "idea/{clientId}"
+    const val IDEA_TEST = "idea/{clientId}/test"
     fun detail(id: Long) = "detail/$id"
     fun habitDetail(syncId: String) = "habit/$syncId"
+    fun idea(clientId: String) = "idea/$clientId"
+    fun ideaTest(clientId: String) = "idea/$clientId/test"
 }
 
 private val TABBED = setOf(Routes.ENTRIES, Routes.HABITS)
@@ -92,6 +101,8 @@ fun AnchorApp(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
+    val ideas by viewModel.ideas.collectAsStateWithLifecycle()
+    val now by viewModel.now.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
@@ -104,6 +115,10 @@ fun AnchorApp(
         when (startDestination) {
             Routes.REVIEW -> if (ui.state.pendingEntryId != null) nav.navigate(Routes.REVIEW)
             Routes.RETIREMENT -> if (ui.state.pendingRetirementId != null) nav.navigate(Routes.RETIREMENT)
+            // Unguarded, unlike the two above: those check that the thing the
+            // notification was about still exists, and the ideas list is
+            // always somewhere worth landing.
+            Routes.IDEAS -> nav.navigate(Routes.IDEAS)
         }
     }
 
@@ -198,6 +213,9 @@ fun AnchorApp(
                     ui = ui,
                     work = work,
                     onOpenWork = { nav.navigate(Routes.WORK) },
+                    ideas = ideas,
+                    now = now,
+                    onOpenIdeas = { nav.navigate(Routes.IDEAS) },
                     onBack = { nav.popBackStack() },
                 )
             }
@@ -207,6 +225,49 @@ fun AnchorApp(
                     onWeek = { viewModel.shiftWorkWeek(it) },
                     onBack = { nav.popBackStack() },
                 )
+            }
+            composable(Routes.IDEAS) {
+                // Asked for on arrival rather than on a timer: the state is
+                // only interesting while you are looking at it, and a stale
+                // countdown is the one thing this screen must not show.
+                LaunchedEffect(Unit) { viewModel.refreshIdeas() }
+                IdeasScreen(
+                    ideas = ideas,
+                    now = now,
+                    onOpen = { nav.navigate(Routes.idea(it)) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.IDEA_DETAIL) { backStackEntry ->
+                val clientId = backStackEntry.arguments?.getString("clientId")
+                val idea = ideas.firstOrNull { it.clientId == clientId }
+                if (idea == null) {
+                    LaunchedEffect(Unit) { nav.popBackStack() }
+                } else {
+                    IdeaDetailScreen(
+                        idea = idea,
+                        now = now,
+                        onStartTest = { nav.navigate(Routes.ideaTest(idea.clientId)) },
+                        onBack = { nav.popBackStack() },
+                        scroll = rememberScrollState(),
+                    )
+                }
+            }
+            composable(Routes.IDEA_TEST) { backStackEntry ->
+                val clientId = backStackEntry.arguments?.getString("clientId")
+                val idea = ideas.firstOrNull { it.clientId == clientId }
+                if (clientId == null || idea == null) {
+                    LaunchedEffect(Unit) { nav.popBackStack() }
+                } else {
+                    IdeaTestFlow(
+                        ideaClientId = clientId,
+                        title = idea.title,
+                        onFinished = {
+                            viewModel.refreshIdeas()
+                            nav.popBackStack()
+                        },
+                    )
+                }
             }
             composable(Routes.REVIEW) {
                 ReviewScreen(
