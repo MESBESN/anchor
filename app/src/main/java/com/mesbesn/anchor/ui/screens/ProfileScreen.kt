@@ -78,6 +78,9 @@ fun ProfileScreen(
     ui: AnchorUiState,
     work: WorkView,
     onOpenWork: () -> Unit,
+    ideas: List<com.mesbesn.anchor.data.Idea>,
+    now: Long,
+    onOpenIdeas: () -> Unit,
     onBack: () -> Unit,
 ) {
     val rated = ui.entries.filter { it.appearances > 0 }
@@ -126,6 +129,8 @@ fun ProfileScreen(
             // opens the picker — so Work needs a card of its own rather than
             // borrowing the avatar.
             WorkCard(work, onOpenWork)
+            Spacer(Modifier.height(12.dp))
+            IdeasCard(ideas, now, onOpenIdeas)
             Spacer(Modifier.height(28.dp))
         }
 
@@ -411,6 +416,68 @@ private fun ScoreRow(entry: Entry) {
  * dashboard. Empty is a legitimate state and says so plainly rather than
  * hiding: a week with nothing in it is information.
  */
+/**
+ * Ideas, reduced to the only question the profile needs to answer: is there
+ * anything to sit down to. The list itself says the rest.
+ */
+@Composable
+private fun IdeasCard(
+    ideas: List<com.mesbesn.anchor.data.Idea>,
+    now: Long,
+    onOpen: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Ideas", Modifier.weight(1f))
+            Text(
+                "${ideas.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+
+        val ready = ideas.filter { it.availableAt(now) }
+        if (ideas.isEmpty()) {
+            Text(
+                "Nothing here yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (ready.isEmpty()) {
+            val soonest = ideas.mapNotNull { it.nextAvailableAt }.filter { it > now }.minOrNull()
+            Text(
+                if (soonest == null) {
+                    "Nothing ready."
+                } else {
+                    "Next " + com.mesbesn.anchor.ideas.IdeaRepository.waitLabel(soonest - now) + "."
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(
+                if (ready.size == 1) "1 ready to answer for" else "${ready.size} ready to answer for",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Gold,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                ready.take(3).joinToString(" · ") { it.title },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 private fun WorkCard(work: WorkView, onOpen: () -> Unit) {
     Column(

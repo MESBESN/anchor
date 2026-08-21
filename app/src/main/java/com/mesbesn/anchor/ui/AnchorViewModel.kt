@@ -62,6 +62,31 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         workWeek.value = WorkRepository.shiftWeeks(workWeek.value, weeks)
     }
 
+    // ---- ideas -------------------------------------------------------
+
+    private val ideaRepository = com.mesbesn.anchor.ideas.IdeaRepository.get(app)
+
+    val ideas: StateFlow<List<com.mesbesn.anchor.data.Idea>> =
+        ideaRepository.ideas()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * Ticks while an Ideas screen is open so a countdown stays honest.
+     *
+     * A minute is as fine as the wait is ever shown, and a screen that is not
+     * being looked at should not be waking anything up — [SharingStarted] does
+     * that part, since nothing collects this unless a screen is subscribed.
+     */
+    val now: StateFlow<Long> = kotlinx.coroutines.flow.flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            kotlinx.coroutines.delay(60_000)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), System.currentTimeMillis())
+
+    /** Takes the server's view of the ideas. Quiet when offline: the copy stands. */
+    fun refreshIdeas() = viewModelScope.launch { ideaRepository.refresh() }
+
     val habits: StateFlow<List<HabitView>> =
         habitRepository.habits()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

@@ -25,13 +25,16 @@ object Notifier {
 
     const val CHANNEL_REVIEW = "review"
     private const val CHANNEL_RETIREMENT = "retirement"
+    const val CHANNEL_IDEAS = "ideas"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
+    private const val ID_IDEAS = 3
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
     const val DESTINATION_RETIREMENT = "retirement"
+    const val DESTINATION_IDEAS = "ideas"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -50,6 +53,13 @@ object Notifier {
                 "Retirements",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "When a lesson has become part of you." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_IDEAS,
+                "Ideas",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "When an idea is ready to be answered for." },
         )
     }
 
@@ -105,6 +115,40 @@ object Notifier {
 
     fun cancelReview(context: Context) {
         NotificationManagerCompat.from(context).cancel(ID_REVIEW)
+    }
+
+    /**
+     * One notification however many ideas are ready.
+     *
+     * The review reminder withholds the quote on purpose, and the question is
+     * whether the same restraint applies here. It does not: an idea's title is
+     * the retrieval cue, not the answer — "Stoicism" gives away nothing about
+     * what the ten questions ask. Naming it is what makes the notification
+     * worth acting on rather than one more thing to open and find out.
+     *
+     * Several at once collapse into a single line. This app is against
+     * stacking everywhere else — the entry queue holds itself to one an hour —
+     * and a shade with six of these in it is a thing to clear, not to answer.
+     */
+    fun ideasReady(context: Context, titles: List<String>) {
+        if (titles.isEmpty()) return
+        val heading = if (titles.size == 1) titles.first() else "${titles.size} ideas are ready"
+        val text = if (titles.size == 1) {
+            "Ten questions, when you have a minute."
+        } else {
+            titles.take(3).joinToString(", ") + if (titles.size > 3) " and more" else ""
+        }
+        notify(
+            context,
+            ID_IDEAS,
+            build(
+                context,
+                channel = CHANNEL_IDEAS,
+                title = heading,
+                text = text,
+                destination = DESTINATION_IDEAS,
+            ),
+        )
     }
 
     private fun build(

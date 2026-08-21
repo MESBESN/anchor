@@ -96,6 +96,10 @@ class MainActivity : ComponentActivity() {
         when (intent?.getStringExtra(Notifier.EXTRA_DESTINATION)) {
             Notifier.DESTINATION_REVIEW -> Routes.REVIEW
             Notifier.DESTINATION_RETIREMENT -> Routes.RETIREMENT
+            // The list rather than one idea: several can be ready at once, and
+            // the notification collapses them, so it cannot name a single one
+            // to open without guessing which was meant.
+            Notifier.DESTINATION_IDEAS -> Routes.IDEAS
             else -> null
         }
 }
