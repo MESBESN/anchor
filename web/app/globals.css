@@ -2328,3 +2328,325 @@ label {
   font-size: 13px;
   margin: 0;
 }
+
+/* ---- books --------------------------------------------------------------
+   The shelf, a book's page, and the section workout. Reuses .idea-option and
+   .idea-stem for the multiple choice, which is the same widget answering the
+   same kind of question, rather than duplicating it under a second name. */
+
+.book-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.book-error {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.book-active {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.book-active-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: inherit;
+  display: block;
+  padding: var(--space-5);
+  text-decoration: none;
+}
+
+.book-active-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+.book-active-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.book-active-author,
+.book-detail-author {
+  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0;
+}
+
+.book-active-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.book-progress {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.book-level {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.book-list,
+.book-section-list,
+.book-harvest-list,
+.book-commit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.book-row,
+.book-section-row {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+}
+
+.book-row-finished .book-row-title {
+  color: var(--color-text-muted);
+}
+
+.book-row-main,
+.book-section-main {
+  align-items: baseline;
+  color: inherit;
+  display: flex;
+  flex: 1;
+  gap: var(--space-3);
+  min-width: 0;
+  text-decoration: none;
+}
+
+.book-row-number,
+.book-section-label {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.5em;
+}
+
+.book-row-text,
+.book-section-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.book-row-title,
+.book-section-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.book-row-meta,
+.book-section-blurb {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.book-row-state,
+.book-section-state {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+.book-section-group {
+  padding: var(--space-4) 0 var(--space-1);
+}
+
+.book-section-group-label {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin-right: var(--space-2);
+  text-transform: uppercase;
+}
+
+.book-section-group-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+}
+
+.book-section-untouched,
+.book-section-pages {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.book-detail,
+.book-workout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.book-detail-head h1 {
+  margin: var(--space-1) 0 0;
+}
+
+.book-detail-note,
+.book-pending .text-meta {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.book-pending {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.book-stats {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.book-sections,
+.book-harvest,
+.book-commits,
+.book-finish,
+.book-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.book-harvest-row,
+.book-commit-row {
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: var(--space-3) 0;
+}
+
+.book-harvest-lesson {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  margin: 0;
+}
+
+.book-harvest-quote {
+  color: var(--color-text-muted);
+  font-style: italic;
+  margin: var(--space-1) 0 0;
+}
+
+.book-harvest-meta,
+.book-commit-anchor {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  margin: var(--space-1) 0 0;
+}
+
+.book-commit-row {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.book-commit-text {
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.book-input,
+.book-closing-input {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font: inherit;
+  padding: var(--space-3);
+  resize: vertical;
+  width: 100%;
+}
+
+.book-input:focus,
+.book-closing-input:focus,
+.book-number:focus {
+  border-color: var(--color-border-strong);
+  outline: none;
+}
+
+.book-number {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+.book-metrics {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.book-finish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.book-workout-head h1 {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.book-question {
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+}
+
+/* The key and the rationale appear only once a choice has been made. Reading
+   the explanation first would turn the check into a recognition exercise. */
+.book-option-key {
+  border-color: var(--color-border-strong);
+}
+
+.book-option-wrong {
+  opacity: 0.85;
+}
+
+.book-option-why {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: 13px;
+  margin-top: var(--space-2);
+}
+
+.book-done {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}

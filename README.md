@@ -277,3 +277,52 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
 | `sync/` | Website sync: push/pull, bookkeeping, due-review ping |
 | `ui/` | Compose screens and the theme |
 | `web/` | The companion website (Next.js on Vercel) |
+
+## Books
+
+A twenty-book curriculum, on the website only. Reading is a desk activity;
+reviewing is a phone activity, and the split follows that.
+
+One book is open at a time. You choose it in the app, and when its last section
+is done the app closes it — the lessons it left, how many have actually fired in
+life, the commitments still standing — and asks which book is next. A book you
+stop reading is *set aside* rather than finished, so the closing screen never
+has to lie about a book abandoned at chapter four.
+
+Each section is one pass, and the order is the point:
+
+1. **Before reading.** What do I expect this to answer, and what do I already
+   believe? The second question only works before the chapter overwrites it.
+2. **Read.** Anchor does not hold the text. Pages, minutes, difficulty 1–5.
+3. **From memory, closed book.** The central claim, the ideas, the strongest
+   passage in your own words, what you question, what it connects to.
+4. **Check.** Three multiple-choice questions, recorded rather than graded.
+   These come *after* the recall, never before: once three options have been
+   seen you can only find out whether you recognise the answer, not whether you
+   could have produced it, and recognition is the thing that feels like knowing
+   without being it.
+5. **The lesson.** One lesson and the quote that carries it, which becomes a
+   normal entry.
+6. **The commitment.** *When X, I do Y* for a practice book; *when X, I see it
+   as Y* for an interpretive one. Forcing a habit out of Camus produces a fake
+   habit, and letting Drucker off with a reframe wastes a chapter that had a
+   real instruction in it. Both forms carry a cue, because a commitment without
+   one is a resolution.
+
+The commitment is required. It is the only step that reaches past the page, and
+an optional last step is the step everyone skips.
+
+Nothing new was needed to make those lessons stick. A book lesson is a
+*borrowed* lesson — a sentence you agree with rather than a mistake you paid
+for — so it takes the path borrowed lessons already take: captured as a
+candidate, committed once it has a precedent and an if-then, then held at rung 4
+of the ladder until one review reports that the situation came up and the lesson
+met it. Rate it "part of me" twenty times and it still will not climb. The
+book's page reports that number, which is the only honest measure of what a book
+did to you.
+
+Content lives in `content/books/` and is carried in by `npm run seed-books`.
+Questions are authored a book at a time — 236 readable sections would be some
+seven hundred items, and distractors written before a book has been read are the
+transparent kind. A section with no questions yet runs its workout and skips the
+check, so all twenty books work from the first day.

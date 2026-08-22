@@ -515,3 +515,266 @@ CREATE INDEX IF NOT EXISTS idea_videos_idea_idx ON idea_videos (user_id, idea_cl
 CREATE INDEX IF NOT EXISTS idea_questions_idea_idx ON idea_questions (user_id, idea_client_id);
 CREATE INDEX IF NOT EXISTS idea_reviews_idea_idx ON idea_reviews (user_id, idea_client_id);
 CREATE INDEX IF NOT EXISTS idea_answers_idea_idx ON idea_answers (user_id, idea_client_id);
+
+-- ---- books ----------------------------------------------------------------
+-- The twenty-book curriculum, and the record of working through it.
+--
+-- The split that matters here is between the catalog -- books, their sections,
+-- their questions -- and the work. The catalog is reference material carried
+-- in from content/books by "npm run seed-books"; it is upserted and may be
+-- corrected in place. The work is history: sessions, answers, commitments and
+-- friction checks are appended and never rewritten, the same rule the rest of
+-- the system runs on, because a session that recorded what you believed in
+-- March must keep saying that in June.
+--
+-- Two exceptions to append-only, both deliberate and both about current state
+-- rather than history: books.status (which book you are reading now) and
+-- books.notes. A status is not a promise, the same argument that makes
+-- habits.position mutable.
+
+CREATE TABLE IF NOT EXISTS books (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    number INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    subtitle TEXT,
+    author TEXT NOT NULL,
+    translator TEXT,
+    topic TEXT NOT NULL,
+    level TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    unit TEXT NOT NULL DEFAULT 'chapter',
+    pages INTEGER,
+    isbn TEXT,
+    edition TEXT,
+    note TEXT,
+    pending_contents TEXT,
+    status TEXT NOT NULL DEFAULT 'unread',
+    status_updated_at TIMESTAMPTZ,
+    started_at TIMESTAMPTZ,
+    finished_at TIMESTAMPTZ,
+    notes TEXT NOT NULL DEFAULT '',
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- number is the position in the curriculum, 1 to 20. The reading order is
+-- chosen in the app, so this orders the shelf rather than dictating a sequence.
+-- level is foundation, intermediate or advanced.
+-- mode is practice or interpretive. A practice book closes a section with an
+-- Act commitment, an interpretive one with a Notice commitment. A section may
+-- override this; see book_sections.mode.
+-- unit is what this book calls its parts: chapter, book, essay, section.
+-- Displayed rather than assumed, because Meditations has books and Berger has
+-- essays.
+-- pending_contents is set when the edition's contents are not yet verified.
+-- Such a book still appears on the shelf but cannot be started, rather than
+-- being seeded with chapter titles that do not match the copy in hand.
+-- status is unread, reading, finished or set_aside.
+
+-- kind distinguishes a unit of reading from a part heading. Essentialism has
+-- four parts and Rovelli three; they have no pages and nothing to read, and
+-- without this they become empty workouts that can never be completed.
+
+CREATE TABLE IF NOT EXISTS book_sections (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    book_client_id TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'section',
+    label TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    blurb TEXT NOT NULL DEFAULT '',
+    page_start INTEGER,
+    page_end INTEGER,
+    mode TEXT,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- ordinal is the stable position within the book, counting group headings, so
+-- a section keeps its identity if a later one is split.
+-- page_start and page_end are edition-dependent and mostly unverified. Null is
+-- the normal case and nothing may depend on these being present.
+-- mode overrides the book's mode. Frankl is testimony through Part One and a
+-- working method in Part Two; saying so per section is cheaper than inventing
+-- a third book-level mode.
+
+-- Three questions a section, authored per book rather than all at once: 236
+-- readable sections would be some seven hundred questions, and distractors
+-- written before the book is read are the transparent kind. A section with no
+-- questions yet still runs its workout and simply skips the check.
+--
+-- Immutable once seeded, like idea_questions and for the same reason:
+-- book_answers point here, and rewording one in place would leave the record
+-- describing a question that no longer exists. To fix one, give it a new
+-- client_id and tombstone the old.
+
+CREATE TABLE IF NOT EXISTS book_questions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    book_client_id TEXT NOT NULL,
+    section_ordinal INTEGER NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    stem TEXT NOT NULL,
+    options TEXT[] NOT NULL,
+    answer_index INTEGER NOT NULL,
+    rationales TEXT[] NOT NULL DEFAULT '{}',
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- rationales holds one line per option saying why it is right or wrong, so a
+-- miss teaches instead of only scoring. Same length as options.
+
+-- One session is one pass through one section: the two questions asked before
+-- reading, then the seven answered from memory afterwards. The fields are the
+-- reading template as written, kept as separate columns rather than a blob so
+-- that a later screen can ask what you have been questioning lately.
+
+CREATE TABLE IF NOT EXISTS book_sessions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    book_client_id TEXT NOT NULL,
+    section_ordinal INTEGER NOT NULL,
+    local_date DATE NOT NULL,
+    planned_pages INTEGER,
+    completed_pages INTEGER,
+    reading_minutes INTEGER,
+    difficulty INTEGER,
+    expectation TEXT NOT NULL DEFAULT '',
+    prior_belief TEXT NOT NULL DEFAULT '',
+    central_claim TEXT NOT NULL DEFAULT '',
+    idea_one TEXT NOT NULL DEFAULT '',
+    idea_two TEXT NOT NULL DEFAULT '',
+    idea_three TEXT NOT NULL DEFAULT '',
+    strongest_passage TEXT NOT NULL DEFAULT '',
+    disagreement TEXT NOT NULL DEFAULT '',
+    connection TEXT NOT NULL DEFAULT '',
+    connection_entry_client_id TEXT,
+    practical_application TEXT NOT NULL DEFAULT '',
+    carried_question TEXT NOT NULL DEFAULT '',
+    entry_client_id TEXT,
+    read_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- local_date is computed on the device, like habit_completions.local_date:
+-- which day you read on must not depend on where the answer is read back.
+-- expectation and prior_belief are asked before reading; everything from
+-- central_claim to carried_question is answered afterwards, closed book.
+-- connection_entry_client_id records the connection when it points at
+-- something already in Anchor rather than at a memory. This is the cross-link
+-- between books.
+-- entry_client_id is the lesson and quote this section produced, once
+-- extracted. It is a normal entry: it enters the review queue with everything
+-- else.
+
+-- Every attempt, not the latest one. What you first believed is the record
+-- that makes the next round of distractors real rather than invented.
+
+CREATE TABLE IF NOT EXISTS book_answers (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    session_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    chosen_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- The step that makes a book do something. An Act commitment is "when X, I do
+-- Y"; a Notice commitment is "when X, I see it as Y". Both carry a cue,
+-- because a commitment without one is a resolution and dies in week two.
+--
+-- habit_client_id links to the habit this became, so a book's page can show
+-- what it caused rather than only what was read.
+
+CREATE TABLE IF NOT EXISTS book_commits (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    book_client_id TEXT NOT NULL,
+    section_ordinal INTEGER NOT NULL,
+    session_client_id TEXT,
+    kind TEXT NOT NULL,
+    cue TEXT NOT NULL,
+    response TEXT NOT NULL,
+    anchor TEXT NOT NULL DEFAULT '',
+    habit_client_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- kind is act or notice.
+
+-- There is deliberately no table here for "did it hold under pressure".
+-- reviews.fired already asks exactly that, and lib/schedule.ts already holds a
+-- borrowed lesson at rung 4 until one review reports the situation came up and
+-- the lesson met it. A book lesson is a borrowed lesson -- source "learned",
+-- with the book and section as its source_note -- so it inherits the whole
+-- mechanism: it circles close, the review asks whether it fired, and it climbs
+-- the ladder only on evidence. A second friction log beside that would ask the
+-- same question in a place the schedule could not hear the answer.
+
+-- The closing word on a finished book, written on the screen that also asks
+-- which book is next. Deliberately shaped like entry retirement.
+
+CREATE TABLE IF NOT EXISTS book_completions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    book_client_id TEXT NOT NULL,
+    closing_note TEXT NOT NULL DEFAULT '',
+    finished_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Brings a database created before the workout gained a read step up to date.
+
+ALTER TABLE book_sessions ADD COLUMN IF NOT EXISTS read_at TIMESTAMPTZ;
+
+CREATE UNIQUE INDEX IF NOT EXISTS books_user_client_idx ON books (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_sections_ordinal_idx ON book_sections (user_id, book_client_id, ordinal);
+CREATE UNIQUE INDEX IF NOT EXISTS book_questions_user_client_idx ON book_questions (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_sessions_user_client_idx ON book_sessions (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_commits_user_client_idx ON book_commits (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_completions_user_client_idx ON book_completions (user_id, client_id);
+
+-- One live session per section. A section re-read later reuses its session
+-- rather than starting a second, so the workout has one record to fill in
+-- across the days between starting and finishing it.
+
+CREATE UNIQUE INDEX IF NOT EXISTS book_sessions_section_idx ON book_sessions (user_id, book_client_id, section_ordinal);
+
+-- Answering the same question twice inside one session counts once, whichever
+-- landed first, matching how a rating is settled.
+
+CREATE UNIQUE INDEX IF NOT EXISTS book_answers_once_idx ON book_answers (user_id, session_client_id, question_client_id);
+
+-- One friction check per commitment per day.
+
+
+CREATE INDEX IF NOT EXISTS books_seq_idx ON books (user_id, seq);
+CREATE INDEX IF NOT EXISTS book_sections_seq_idx ON book_sections (user_id, seq);
+CREATE INDEX IF NOT EXISTS book_questions_seq_idx ON book_questions (user_id, seq);
+CREATE INDEX IF NOT EXISTS book_sessions_seq_idx ON book_sessions (user_id, seq);
+CREATE INDEX IF NOT EXISTS book_answers_seq_idx ON book_answers (user_id, seq);
+CREATE INDEX IF NOT EXISTS book_commits_seq_idx ON book_commits (user_id, seq);
+
+CREATE INDEX IF NOT EXISTS book_sections_book_idx ON book_sections (user_id, book_client_id);
+CREATE INDEX IF NOT EXISTS book_questions_section_idx ON book_questions (user_id, book_client_id, section_ordinal);
+CREATE INDEX IF NOT EXISTS book_sessions_book_idx ON book_sessions (user_id, book_client_id);
+CREATE INDEX IF NOT EXISTS book_commits_book_idx ON book_commits (user_id, book_client_id);

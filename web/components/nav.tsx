@@ -3,6 +3,7 @@ import {
   BookIcon,
   CheckIcon,
   IdeaIcon,
+  LibraryIcon,
   PileIcon,
   ProfileIcon,
   QuoteIcon,
@@ -25,6 +26,10 @@ export const PRIMARY_NAV: NavEntry[] = [
   { href: "/pile", label: "Pile", icon: (p) => <PileIcon {...p} /> },
   { href: "/habits", label: "Habits", icon: (p) => <CheckIcon {...p} /> },
   { href: "/ideas", label: "Ideas", icon: (p) => <IdeaIcon {...p} /> },
+  // Books sits beside Ideas rather than among Review, Quotes and Lessons:
+  // those are surfaces Anchor brings back to you, and these two are where
+  // material comes in.
+  { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
 ];
 
