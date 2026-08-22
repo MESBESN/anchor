@@ -1297,3 +1297,542 @@ export async function ideaReviewsAfterSeq(userId: number, seq: number): Promise<
   `;
   return rows as IdeaReviewRow[];
 }
+
+// ---- books ---------------------------------------------------------------
+//
+// The curriculum and the record of working through it. A book's client_id is
+// its slug, which is stable, readable in a URL, and unique per account without
+// a second identifier to carry around.
+
+export type BookRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  number: number;
+  title: string;
+  subtitle: string | null;
+  author: string;
+  translator: string | null;
+  topic: string;
+  level: string;
+  mode: string;
+  unit: string;
+  pages: number | null;
+  isbn: string | null;
+  edition: string | null;
+  note: string | null;
+  /** Set when the edition's contents are unverified. Such a book cannot start. */
+  pending_contents: string | null;
+  status: string;
+  status_updated_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  notes: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BookSectionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  book_client_id: string;
+  ordinal: number;
+  kind: string;
+  label: string;
+  title: string;
+  blurb: string;
+  page_start: number | null;
+  page_end: number | null;
+  mode: string | null;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type BookQuestionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  book_client_id: string;
+  section_ordinal: number;
+  position: number;
+  stem: string;
+  options: string[];
+  answer_index: number;
+  rationales: string[];
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export type BookSessionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  book_client_id: string;
+  section_ordinal: number;
+  local_date: string;
+  planned_pages: number | null;
+  completed_pages: number | null;
+  reading_minutes: number | null;
+  difficulty: number | null;
+  expectation: string;
+  prior_belief: string;
+  central_claim: string;
+  idea_one: string;
+  idea_two: string;
+  idea_three: string;
+  strongest_passage: string;
+  disagreement: string;
+  connection: string;
+  connection_entry_client_id: string | null;
+  practical_application: string;
+  carried_question: string;
+  entry_client_id: string | null;
+  read_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type BookAnswerRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  session_client_id: string;
+  question_client_id: string;
+  chosen_index: number;
+  correct: boolean;
+  answered_at: string;
+};
+
+export type BookCommitRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  book_client_id: string;
+  section_ordinal: number;
+  session_client_id: string | null;
+  kind: string;
+  cue: string;
+  response: string;
+  anchor: string;
+  habit_client_id: string | null;
+  created_at: string;
+};
+
+export type BookCompletionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  book_client_id: string;
+  closing_note: string;
+  finished_at: string;
+};
+
+export async function listBooks(userId: number): Promise<BookRow[]> {
+  const rows = await sql`
+    SELECT * FROM books
+    WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY number ASC
+  `;
+  return rows as BookRow[];
+}
+
+export async function getBook(userId: number, slug: string): Promise<BookRow | null> {
+  const rows = await sql`
+    SELECT * FROM books
+    WHERE user_id = ${userId} AND client_id = ${slug} AND deleted_at IS NULL
+  `;
+  return (rows[0] as BookRow) ?? null;
+}
+
+export async function listBookSections(
+  userId: number,
+  bookClientId: string,
+): Promise<BookSectionRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_sections
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId} AND deleted_at IS NULL
+    ORDER BY ordinal ASC
+  `;
+  return rows as BookSectionRow[];
+}
+
+/** Every section of every book, for the shelf's progress counts in one query. */
+export async function listAllBookSections(userId: number): Promise<BookSectionRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_sections
+    WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY book_client_id ASC, ordinal ASC
+  `;
+  return rows as BookSectionRow[];
+}
+
+export async function listBookQuestions(
+  userId: number,
+  bookClientId: string,
+  sectionOrdinal: number,
+): Promise<BookQuestionRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_questions
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+      AND section_ordinal = ${sectionOrdinal} AND deleted_at IS NULL
+    ORDER BY position ASC
+  `;
+  return rows as BookQuestionRow[];
+}
+
+export async function listBookSessions(
+  userId: number,
+  bookClientId: string,
+): Promise<BookSessionRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_sessions
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+    ORDER BY section_ordinal ASC
+  `;
+  return rows as BookSessionRow[];
+}
+
+export async function listAllBookSessions(userId: number): Promise<BookSessionRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_sessions WHERE user_id = ${userId} ORDER BY section_ordinal ASC
+  `;
+  return rows as BookSessionRow[];
+}
+
+export async function getBookSession(
+  userId: number,
+  bookClientId: string,
+  sectionOrdinal: number,
+): Promise<BookSessionRow | null> {
+  const rows = await sql`
+    SELECT * FROM book_sessions
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+      AND section_ordinal = ${sectionOrdinal}
+  `;
+  return (rows[0] as BookSessionRow) ?? null;
+}
+
+/**
+ * Opens the session for a section, or returns the one already open.
+ *
+ * One session per section, by unique index: a section read across three
+ * evenings fills in one record rather than starting a new one each time you
+ * come back to it.
+ */
+export async function openBookSession(params: {
+  userId: number;
+  clientId: string;
+  bookClientId: string;
+  sectionOrdinal: number;
+  localDate: string;
+}): Promise<BookSessionRow> {
+  const rows = await sql`
+    INSERT INTO book_sessions (user_id, client_id, book_client_id, section_ordinal, local_date)
+    VALUES (${params.userId}, ${params.clientId}, ${params.bookClientId},
+            ${params.sectionOrdinal}, ${params.localDate})
+    ON CONFLICT (user_id, book_client_id, section_ordinal) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as BookSessionRow;
+  const existing = await sql`
+    SELECT * FROM book_sessions
+    WHERE user_id = ${params.userId} AND book_client_id = ${params.bookClientId}
+      AND section_ordinal = ${params.sectionOrdinal}
+  `;
+  return existing[0] as BookSessionRow;
+}
+
+/**
+ * Saves whatever part of the workout has been written so far.
+ *
+ * Every field is optional and an omitted one is left alone, so the prime step
+ * can save without clearing the recall fields the reader has not reached yet.
+ * This is the one part of a session that is edited in place: it is a form
+ * being filled in, not a record of something that already happened, until
+ * completed_at is set.
+ */
+export async function updateBookSession(params: {
+  userId: number;
+  clientId: string;
+  plannedPages?: number | null;
+  completedPages?: number | null;
+  readingMinutes?: number | null;
+  difficulty?: number | null;
+  expectation?: string;
+  priorBelief?: string;
+  centralClaim?: string;
+  ideaOne?: string;
+  ideaTwo?: string;
+  ideaThree?: string;
+  strongestPassage?: string;
+  disagreement?: string;
+  connection?: string;
+  connectionEntryClientId?: string | null;
+  practicalApplication?: string;
+  carriedQuestion?: string;
+}): Promise<BookSessionRow | null> {
+  const p = params;
+  const rows = await sql`
+    UPDATE book_sessions SET
+      planned_pages = COALESCE(${p.plannedPages ?? null}, planned_pages),
+      completed_pages = COALESCE(${p.completedPages ?? null}, completed_pages),
+      reading_minutes = COALESCE(${p.readingMinutes ?? null}, reading_minutes),
+      difficulty = COALESCE(${p.difficulty ?? null}, difficulty),
+      expectation = COALESCE(${p.expectation ?? null}, expectation),
+      prior_belief = COALESCE(${p.priorBelief ?? null}, prior_belief),
+      central_claim = COALESCE(${p.centralClaim ?? null}, central_claim),
+      idea_one = COALESCE(${p.ideaOne ?? null}, idea_one),
+      idea_two = COALESCE(${p.ideaTwo ?? null}, idea_two),
+      idea_three = COALESCE(${p.ideaThree ?? null}, idea_three),
+      strongest_passage = COALESCE(${p.strongestPassage ?? null}, strongest_passage),
+      disagreement = COALESCE(${p.disagreement ?? null}, disagreement),
+      connection = COALESCE(${p.connection ?? null}, connection),
+      connection_entry_client_id =
+        COALESCE(${p.connectionEntryClientId ?? null}, connection_entry_client_id),
+      practical_application = COALESCE(${p.practicalApplication ?? null}, practical_application),
+      carried_question = COALESCE(${p.carriedQuestion ?? null}, carried_question),
+      updated_at = now()
+    WHERE user_id = ${p.userId} AND client_id = ${p.clientId}
+    RETURNING *
+  `;
+  return (rows[0] as BookSessionRow) ?? null;
+}
+
+/**
+ * Marks the reading done. Written once and never revised, like retirement:
+ * the moment you closed the book is a fact about a particular evening, and a
+ * re-tap days later must not move it.
+ */
+export async function markSectionRead(
+  userId: number,
+  clientId: string,
+  readAt = new Date().toISOString(),
+): Promise<void> {
+  await sql`
+    UPDATE book_sessions SET read_at = COALESCE(read_at, ${readAt}), updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+/** Attaches the entry this section produced. First write wins. */
+export async function setSessionEntry(
+  userId: number,
+  clientId: string,
+  entryClientId: string,
+): Promise<void> {
+  await sql`
+    UPDATE book_sessions
+    SET entry_client_id = COALESCE(entry_client_id, ${entryClientId}), updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+export async function completeBookSession(
+  userId: number,
+  clientId: string,
+  completedAt = new Date().toISOString(),
+): Promise<void> {
+  await sql`
+    UPDATE book_sessions
+    SET completed_at = COALESCE(completed_at, ${completedAt}), updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+export async function listBookAnswers(
+  userId: number,
+  sessionClientIds: string[],
+): Promise<BookAnswerRow[]> {
+  if (sessionClientIds.length === 0) return [];
+  const rows = await sql`
+    SELECT * FROM book_answers
+    WHERE user_id = ${userId} AND session_client_id = ANY(${sessionClientIds})
+    ORDER BY answered_at ASC
+  `;
+  return rows as BookAnswerRow[];
+}
+
+/**
+ * One answer, appended. Answering the same question twice in a session counts
+ * once, whichever landed first -- the same first-write-wins rule a rating
+ * follows, and the reason the record keeps what you first believed rather than
+ * what you settled on after seeing the rationale.
+ */
+export async function recordBookAnswer(params: {
+  userId: number;
+  clientId: string;
+  sessionClientId: string;
+  questionClientId: string;
+  chosenIndex: number;
+  correct: boolean;
+}): Promise<void> {
+  await sql`
+    INSERT INTO book_answers
+      (user_id, client_id, session_client_id, question_client_id, chosen_index, correct)
+    VALUES (${params.userId}, ${params.clientId}, ${params.sessionClientId},
+            ${params.questionClientId}, ${params.chosenIndex}, ${params.correct})
+    ON CONFLICT (user_id, session_client_id, question_client_id) DO NOTHING
+  `;
+}
+
+export async function listBookCommits(
+  userId: number,
+  bookClientId?: string,
+): Promise<BookCommitRow[]> {
+  const rows = bookClientId
+    ? await sql`
+        SELECT * FROM book_commits
+        WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+        ORDER BY section_ordinal ASC
+      `
+    : await sql`SELECT * FROM book_commits WHERE user_id = ${userId} ORDER BY created_at ASC`;
+  return rows as BookCommitRow[];
+}
+
+export async function insertBookCommit(params: {
+  userId: number;
+  clientId: string;
+  bookClientId: string;
+  sectionOrdinal: number;
+  sessionClientId?: string | null;
+  kind: string;
+  cue: string;
+  response: string;
+  anchor?: string;
+  habitClientId?: string | null;
+}): Promise<BookCommitRow> {
+  const rows = await sql`
+    INSERT INTO book_commits
+      (user_id, client_id, book_client_id, section_ordinal, session_client_id,
+       kind, cue, response, anchor, habit_client_id)
+    VALUES (${params.userId}, ${params.clientId}, ${params.bookClientId},
+            ${params.sectionOrdinal}, ${params.sessionClientId ?? null}, ${params.kind},
+            ${params.cue}, ${params.response}, ${params.anchor ?? ""},
+            ${params.habitClientId ?? null})
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as BookCommitRow;
+  const existing = await sql`
+    SELECT * FROM book_commits WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+  `;
+  return existing[0] as BookCommitRow;
+}
+
+/**
+ * Moves a book between unread, reading, finished and set_aside.
+ *
+ * Status is current state rather than history, so it is written in place --
+ * the same exception habits.position takes, and for the same reason: an
+ * arrangement is not a promise. What a book actually did to you lives in its
+ * sessions, commitments and entries, none of which this touches.
+ */
+export async function setBookStatus(params: {
+  userId: number;
+  slug: string;
+  status: string;
+  at?: string;
+}): Promise<BookRow | null> {
+  const at = params.at ?? new Date().toISOString();
+  const rows = await sql`
+    UPDATE books SET
+      status = ${params.status},
+      status_updated_at = ${at},
+      started_at = CASE
+        WHEN ${params.status} = 'reading' THEN COALESCE(started_at, ${at})
+        ELSE started_at
+      END,
+      finished_at = CASE
+        WHEN ${params.status} = 'finished' THEN COALESCE(finished_at, ${at})
+        ELSE finished_at
+      END,
+      updated_at = now()
+    WHERE user_id = ${params.userId} AND client_id = ${params.slug}
+    RETURNING *
+  `;
+  return (rows[0] as BookRow) ?? null;
+}
+
+/** The book currently being read, if any. At most one, enforced on the way in. */
+export async function activeBookRow(userId: number): Promise<BookRow | null> {
+  const rows = await sql`
+    SELECT * FROM books
+    WHERE user_id = ${userId} AND status = 'reading' AND deleted_at IS NULL
+    ORDER BY status_updated_at DESC NULLS LAST
+    LIMIT 1
+  `;
+  return (rows[0] as BookRow) ?? null;
+}
+
+export async function updateBookNotes(
+  userId: number,
+  slug: string,
+  notes: string,
+): Promise<void> {
+  await sql`
+    UPDATE books SET notes = ${notes}, updated_at = now()
+    WHERE user_id = ${userId} AND client_id = ${slug}
+  `;
+}
+
+export async function insertBookCompletion(params: {
+  userId: number;
+  clientId: string;
+  bookClientId: string;
+  closingNote: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO book_completions (user_id, client_id, book_client_id, closing_note)
+    VALUES (${params.userId}, ${params.clientId}, ${params.bookClientId}, ${params.closingNote})
+    ON CONFLICT (user_id, client_id) DO NOTHING
+  `;
+}
+
+export async function getBookCompletion(
+  userId: number,
+  bookClientId: string,
+): Promise<BookCompletionRow | null> {
+  const rows = await sql`
+    SELECT * FROM book_completions
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+    ORDER BY finished_at DESC LIMIT 1
+  `;
+  return (rows[0] as BookCompletionRow) ?? null;
+}
+
+/** Reviews for a set of entries, for the fired evidence a book page reports. */
+export async function reviewsForEntries(
+  userId: number,
+  entryClientIds: string[],
+): Promise<ReviewRow[]> {
+  if (entryClientIds.length === 0) return [];
+  const rows = await sql`
+    SELECT * FROM reviews
+    WHERE user_id = ${userId} AND entry_client_id = ANY(${entryClientIds})
+    ORDER BY created_at ASC
+  `;
+  return rows as ReviewRow[];
+}
+
+/** Entries by client id, for the harvest list on a book's page. */
+export async function entriesByClientIds(
+  userId: number,
+  clientIds: string[],
+): Promise<EntryRow[]> {
+  if (clientIds.length === 0) return [];
+  const rows = await sql`
+    SELECT * FROM entries
+    WHERE user_id = ${userId} AND client_id = ANY(${clientIds})
+    ORDER BY created_at ASC
+  `;
+  return rows as EntryRow[];
+}
