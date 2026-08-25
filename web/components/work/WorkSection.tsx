@@ -401,6 +401,7 @@ export function WorkSection() {
                 key={`${project.clientId}:${monday}`}
                 nodes={pruneToWeek(project.goals, monday)}
                 doneIds={doneIds}
+                monday={monday}
                 emptyLabel="Write the first goal"
                 onChange={outlineHandler(project.clientId)}
               />

@@ -323,9 +323,12 @@ CREATE TABLE IF NOT EXISTS projects (
 -- A goal tree, any depth: parent_client_id NULL means it is a main goal, and
 -- main goals belong to the project rather than to any one week.
 --
--- week_start is the Monday of the week the goal was placed in. Nothing rolls
--- forward when a week ends — working an older goal means deliberately pulling
--- it into the current week, which rewrites this column and nothing else.
+-- week_start is the Monday of the week the goal was placed in, and it is
+-- written once. A goal still open when its week ends is carried into every
+-- week after it until it is cleared, but the row never moves: the carry is
+-- derived on read (goalsForWeek in lib/work.ts), so the week you first meant
+-- to do it in stays readable and the outline can mark the line as borrowed
+-- rather than pretend it was always here.
 --
 -- There is no cleared flag on a parent. A parent is done when its last leaf
 -- is done, so the state is derived on read and can never disagree with itself.
