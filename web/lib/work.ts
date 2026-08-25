@@ -232,10 +232,10 @@ export function openLeaves(nodes: GoalNode[]): GoalNode[] {
 }
 
 /**
- * The week's slice of a project: goals placed in this week, plus the ancestors
- * they hang from. The ancestors come along dimmed rather than being dropped,
- * because a subgoal read without the goal it serves is a to-do item, which is
- * the thing this section is deliberately not.
+ * The week's slice of a project: goals placed in this week or carried into it,
+ * plus the ancestors they hang from. The ancestors come along dimmed rather
+ * than being dropped, because a subgoal read without the goal it serves is a
+ * to-do item, which is the thing this section is deliberately not.
  */
 export function pruneToWeek(nodes: GoalNode[], monday: string): GoalNode[] {
   const keep = goalsForWeek(nodes, monday);
@@ -246,10 +246,28 @@ export function pruneToWeek(nodes: GoalNode[], monday: string): GoalNode[] {
   return prune(nodes);
 }
 
+/** True when a goal is in this week because it was left open in an earlier one. */
+export function isCarried(node: GoalNode, monday: string): boolean {
+  return node.weekStart !== null && node.weekStart < monday && !node.done;
+}
+
+/**
+ * Which goals a week is about: the ones placed in it, and the ones carried in.
+ *
+ * A goal left open when its week ended does not stop being the work. It keeps
+ * appearing, in its own project, every week until it is cleared — and it keeps
+ * the week it was placed in, so the row is never rewritten and the week you
+ * first meant to do it in stays readable. Nothing moves; the question the week
+ * asks just got wider.
+ *
+ * `done` is derived, so a parent carries exactly when a leaf under it is still
+ * open, and a done subgoal is not dragged along to be read again. Only earlier
+ * weeks carry forward: a goal placed in a week yet to come stays there.
+ */
 export function goalsForWeek(nodes: GoalNode[], monday: string): Set<string> {
   const keep = new Set<string>();
   const walk = (node: GoalNode, ancestors: GoalNode[]) => {
-    if (node.weekStart === monday) {
+    if (node.weekStart === monday || isCarried(node, monday)) {
       keep.add(node.clientId);
       ancestors.forEach((a) => keep.add(a.clientId));
     }

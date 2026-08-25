@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { flattenTree, type GoalNode } from "@/lib/work";
+import { flattenTree, formatWeekRange, type GoalNode } from "@/lib/work";
 
 export type OutlineLine = {
   clientId: string;
@@ -57,15 +57,23 @@ function newId(): string {
  * updates a row instead of forking into two. Structure is worked out in the
  * browser and the whole outline is sent at once, which makes the save
  * idempotent and safe to fire on a debounce.
+ *
+ * A goal left open when its week ended is carried into this one and marked,
+ * because a week that quietly absorbs old work stops meaning anything. The
+ * mark says which week it came from, and the line keeps that week: it is read
+ * here, it did not move here.
  */
 export function GoalOutline({
   nodes,
   doneIds,
+  monday,
   onChange,
   emptyLabel,
 }: {
   nodes: GoalNode[];
   doneIds: Set<string>;
+  /** The Monday of the week being looked at, to tell carried lines from placed ones. */
+  monday: string;
   onChange: (lines: OutlineLine[], removed: string[]) => void;
   emptyLabel: string;
 }) {
@@ -195,10 +203,12 @@ export function GoalOutline({
     <ol className="goal-outline">
       {lines.map((line, index) => {
         const done = doneIds.has(line.clientId);
+        const carried = !done && line.weekStart !== null && line.weekStart < monday;
+        const from = carried ? `Carried over from ${formatWeekRange(line.weekStart!)}` : null;
         return (
           <li
             key={line.clientId}
-            className={`goal-line${done ? " is-done" : ""}`}
+            className={`goal-line${done ? " is-done" : ""}${carried ? " is-carried" : ""}`}
             style={{ "--depth": line.depth } as React.CSSProperties}
           >
             <span className="goal-rails" aria-hidden="true">
@@ -207,6 +217,13 @@ export function GoalOutline({
               ))}
             </span>
             <span className="goal-dot" aria-hidden="true" />
+            {from && (
+              // A real title and a real label: the week it came from has to be
+              // reachable by a reader who never hovers anything.
+              <span className="goal-carried" title={from} aria-label={from} role="img">
+                !
+              </span>
+            )}
             <input
               ref={(node) => {
                 if (node) inputs.current.set(line.clientId, node);
@@ -215,7 +232,9 @@ export function GoalOutline({
               className="goal-input"
               value={line.title}
               placeholder={line.depth === 0 ? "A goal" : "What it takes"}
-              aria-label={done ? `${line.title} — done` : line.title || "New goal"}
+              aria-label={
+                done ? `${line.title} — done` : from ? `${line.title} — ${from}` : line.title || "New goal"
+              }
               onChange={(event) => setTitle(index, event.target.value)}
               onKeyDown={(event) => onKeyDown(event, index)}
             />

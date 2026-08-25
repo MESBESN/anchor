@@ -1922,6 +1922,24 @@ label {
   text-decoration-thickness: 1px;
 }
 
+/* A goal carried in from an earlier week. The mark is a real character with a
+   title on it rather than a colour, because the one thing worth saying here —
+   which week it came from — is a sentence, and a tint cannot hold one. */
+.goal-carried {
+  flex: none;
+  width: 14px;
+  color: var(--color-accent-ink);
+  cursor: help;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.goal-line.is-carried .goal-input {
+  font-style: italic;
+}
+
 .work-invite {
   display: flex;
   flex-direction: column;
@@ -2124,6 +2142,9 @@ label {
 .idea-row {
   align-items: baseline;
   border-bottom: 1px solid var(--color-border-subtle);
+  /* Every row carries the rule, transparent until a state claims it, so
+     gaining one never nudges the title sideways. */
+  border-left: 2px solid transparent;
   display: flex;
   gap: var(--space-4);
   justify-content: space-between;
@@ -2146,6 +2167,33 @@ label {
   color: var(--color-text-muted);
   flex-shrink: 0;
   font-size: 12px;
+}
+
+/* The three states of a row. Colour is never the only difference — the label
+   already reads differently in each — but the shape is what lets you sort
+   forty rows without reading any of them.
+
+   Untouched recedes, active is ruled, caught-up is filled. */
+.idea-row.is-untouched .idea-row-title {
+  color: var(--color-text-muted);
+}
+
+.idea-row.is-active {
+  border-left-color: var(--color-accent-ink);
+}
+
+.idea-row.is-active .idea-row-state {
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.idea-row.is-rested {
+  background: var(--color-accent-muted);
+  border-left-color: var(--color-accent-border);
+}
+
+.idea-row.is-rested:hover {
+  background: var(--color-accent-muted);
 }
 
 .idea-detail {
