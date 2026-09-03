@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLecF8MO2-MtU
 ---
 
 ## Q1
-**Stem:** Two people both call themselves the main character: one narrates their day for an audience, the other picks which commitments to keep. What separates authorship from the narcissistic reading?
-- A) Whether the story is shared publicly or kept private
-- B) Whether the person is the origin of choices or the object of attention
-- C) Whether the person believes their life is unusually interesting
-- D) Whether the story has a clear long-term goal in it
+**Stem:** What core trait distinguishes genuine life authorship from narcissistic main character energy?
+- A) Public visibility of choices
+- B) Internal locus of control
+- C) High social media engagement
+- D) Complete freedom from obstacles
 **Answer:** B
-**Why:** Authorship is defined by agency over the plot, not by being watched, so the test is who is making the decisions rather than who is looking.
+**Why:** Authorship stems from internal agency and choices rather than seeking an external audience's approval.
 
 ## Q2
-**Stem:** A friend explains every disappointment of the last five years through what other people did to them. In authorship terms, what role are they occupying?
-- A) The antagonist of their own story
-- B) An unreliable narrator
-- C) A character in someone else's plot
-- D) A protagonist without a goal
+**Stem:** In narrative psychology, how does a passive mindset view life events?
+- A) As authored by personal choices
+- B) As opportunities for growth
+- C) As external forces happening to them
+- D) As predictable scripted sequences
 **Answer:** C
-**Why:** Explaining your life entirely through others' actions concedes the causal role to them, which is the passive position authorship is meant to replace.
+**Why:** Passivity frames the individual as a victim of circumstances rather than an active decision-maker.
 
 ## Q3
-**Stem:** Why does "everyone else is an NPC" fail as a version of main character energy, on its own terms rather than only morally?
-- A) It is unkind and will cost you friendships
-- B) It removes the other agents whose responses your choices must actually answer to
-- C) It makes you overconfident about your abilities
-- D) It confuses fiction with real life
-**Answer:** B
-**Why:** Authorship is exercised against a world of other authors; treating them as scenery deletes the feedback that makes a choice consequential.
+**Stem:** What mistake occurs when viewing other people as non-player characters?
+- A) Erasing their independent agency
+- B) Increasing personal self-confidence
+- C) Improving long-term focus
+- D) Accelerating goal achievement
+**Answer:** A
+**Why:** True authorship respects that others are also active authors of their own lives.
 
 ## Q4
-**Stem:** You take responsibility for a bad outcome that was genuinely half caused by circumstance. What distinguishes authorship from self-blame here?
-- A) Authorship claims the response, self-blame claims the cause
-- B) Authorship refuses responsibility for anything uncontrollable
-- C) Authorship assigns a fair percentage of fault to each party
-- D) Authorship postpones judgment until the outcome is clearer
-**Answer:** A
-**Why:** Taking authorship means owning what you do next, which is available regardless of who caused the situation, whereas self-blame fights over origins you cannot change.
+**Stem:** What does claiming responsibility for an outcome provide to an individual?
+- A) Immune status against failure
+- B) Approval from external observers
+- C) Complete elimination of regret
+- D) Agency to choose the next action
+**Answer:** D
+**Why:** Owning your role in a situation gives you power to decide what to do next.
 
 ## Q5
-**Stem:** You have drifted for two years with no decision you can point to. What does the authorship frame say actually happened?
-- A) You made no choices during that period
-- B) You lacked the motivation required to choose
-- C) Your defaults chose on your behalf and you ratified them
-- D) Circumstances denied you meaningful options
-**Answer:** C
-**Why:** Not deciding is a decision executed by habit and environment, so drift is authored too, just not deliberately.
+**Stem:** How does the author mindset interpret a period of unchosen life drift?
+- A) As an unavoidable external delay
+- B) As tacitly ratifying default choices
+- C) As proof of external sabotage
+- D) As a total lack of options
+**Answer:** B
+**Why:** Inaction is still a choice where defaults execute decisions on your behalf.
 
 ## Q6
-**Stem:** Someone builds an aesthetic morning routine, films it, and their actual work remains untouched. What has the main-character framing been converted into?
-- A) A ritual that will eventually change the behaviour
-- B) Costume rather than plot
-- C) An early stage of identity change
-- D) A harmless form of self-expression
-**Answer:** B
-**Why:** The imagery of a life is not its causal structure, and performing the look of agency substitutes for exercising it.
+**Stem:** What separates aesthetic self-presentation from actual agency?
+- A) Performing the look versus taking real action
+- B) Private journaling versus public speaking
+- C) Short-term plans versus long-term goals
+- D) High optimism versus emotional neutrality
+**Answer:** A
+**Why:** Curating an aesthetic mimics control without making substantive life choices.
 
 ## Q7
-**Stem:** A person insists they cannot start writing until they feel like an author. What does the authorship idea invert about that ordering?
-- A) Feeling follows the practice of choosing, not the reverse
-- B) Confidence must be built from smaller creative tasks first
-- C) Identity claims should be made publicly before privately
-- D) Feelings are unreliable and should be ignored entirely
-**Answer:** A
-**Why:** Authorship is a stance you take up by making and keeping choices, which then supplies the evidence the feeling was waiting for.
+**Stem:** According to agency theory, when does genuine confidence typically develop?
+- A) Before taking any initial action
+- B) After receiving public praise
+- C) After repeatedly making deliberate choices
+- D) When all risks are removed
+**Answer:** C
+**Why:** Confidence is built on evidence gathered through executed decisions, not prior feelings.
 
 ## Q8
-**Stem:** Why is "attention-seeking" the natural failure mode of main character energy rather than an unrelated vice?
-- A) Both involve high self-regard
-- B) Both are commonly associated with social media use
-- C) Both centre the self, but one seeks a verdict and the other exercises a choice
-- D) Both are ways of avoiding ordinary life
-**Answer:** C
-**Why:** They share the self-focus, which is why they are confused, but they differ in direction: one waits on an audience's judgment and the other does not need one.
+**Stem:** Why is validation-seeking considered a distortion of main character energy?
+- A) It encourages excessive long-term planning
+- B) It reduces genuine social connection
+- C) It demands too much sustained effort
+- D) It rents your worth to an audience
+**Answer:** D
+**Why:** Authorship focuses on self-directed decisions rather than performing for external approval.
 
 ## Q9
-**Stem:** You are offered a role that fits the story you say you want but that you would never have chosen unprompted. What does authorship ask you to check first?
-- A) Whether the opportunity is likely to come again
-- B) Whether you would endorse the story on reflection or only inherited it
-- C) Whether the role matches your current skills
-- D) Whether other people would approve of the change
-**Answer:** B
-**Why:** A story can be borrowed wholesale, so authorship requires testing whether the plot is one you endorse rather than one you absorbed.
+**Stem:** What question must an author ask before accepting an unexpected opportunity?
+- A) Does this reflect my endorsed values?
+- B) Will this guarantee immediate success?
+- C) Will others admire this path?
+- D) Is this option completely risk-free?
+**Answer:** A
+**Why:** Authorship requires evaluating whether choices align with self-determined principles rather than convenience.
 
 ## Q10
-**Stem:** In narrative-identity research, what distinguishes the life stories of people with better psychological outcomes?
-- A) The stories contain fewer adverse events
-- B) The stories are told with more vivid detail
-- C) Bad events are narrated as leading to some gain or growth
-- D) The stories are more chronologically ordered
-**Answer:** C
-**Why:** Redemptive sequences, where suffering is narrated as producing something, are the feature associated with generativity and wellbeing, not the absence of hardship.
+**Stem:** What feature characterizes redemptive narrative identity in psychological research?
+- A) Complete absence of past hardship
+- B) Extracting growth from past adversity
+- C) Blaming external factors for failure
+- D) Maintaining constant happiness
+**Answer:** B
+**Why:** Healthy narrative identity integrates struggles as meaningful sources of personal growth.
 
 ## Q11
-**Stem:** What is the honest limit of the redemptive-narrative finding when applied as advice?
-- A) It only holds for people over forty
-- B) It is correlational, and forcing a redemptive reading of fresh loss can be a form of denial
-- C) It has never been replicated outside the United States
-- D) It applies only to written rather than spoken stories
-**Answer:** B
-**Why:** The association does not license manufacturing meaning on demand, and premature redemption can suppress grief that has not been processed.
+**Stem:** What is a risk of prematurely forcing a redemptive story onto trauma?
+- A) Increasing internal agency too fast
+- B) Building excessive self-reliance
+- C) Suppressing unprocessed emotion and grief
+- D) Improving long-term decision making
+**Answer:** C
+**Why:** Rushing to find positive meaning can prevent genuine emotional processing after loss.
 
 ## Q12
-**Stem:** You keep waiting for the moment your real life begins. What structural mistake does the authorship frame identify in that waiting?
-- A) Treating the present as a prologue rather than the story
-- B) Setting goals that are too ambitious for now
-- C) Underestimating how long meaningful change takes
-- D) Failing to plan the next chapter in enough detail
-**Answer:** A
-**Why:** Casting the present as pre-story defers agency indefinitely, since the awaited moment is always constructed as still ahead.
+**Stem:** What cognitive trap occurs when treating the present as merely a prologue?
+- A) Overestimating daily progress
+- B) Making decisions too quickly
+- C) Seeking excessive feedback
+- D) Postponing active living indefinitely
+**Answer:** D
+**Why:** Viewing present life as temporary preparation defers meaningful agency into the future.
 
 ## Q13
-**Stem:** A person adopts "I am the main character" and becomes less able to hear criticism of their work. Which part of the idea did they drop?
-- A) The narrative element
-- B) The self-belief element
-- C) The responsibility element
-- D) The intentionality element
-**Answer:** C
-**Why:** Responsibility is what makes authorship answerable to results, and without it the frame collapses into immunity from feedback.
+**Stem:** What component of authorship is missing when self-expression rejects all criticism?
+- A) Responsibility for real-world impact
+- B) Emotional self-awareness
+- C) Long-term ambition
+- D) Creative independence
+**Answer:** A
+**Why:** Refusing feedback abandons accountability for outcomes, reducing agency to defensive ego protection.
 
 ## Q14
-**Stem:** Your job, city and friendships were all chosen by default. Which single change best converts that into authored life, according to this idea?
-- A) Change all three at once for a clean break
-- B) Re-decide one of them deliberately, keeping it if it survives
-- C) Write out the story you want to be living
-- D) Identify who is responsible for the drift
+**Stem:** How can someone begin transforming a passive routine into an authored life?
+- A) By waiting for major external changes
+- B) By intentionally re-evaluating one default habit
+- C) By demanding approval from peers
+- D) By ignoring all current obligations
 **Answer:** B
-**Why:** Authorship is established by making a choice knowingly, so consciously re-electing an existing arrangement counts, while re-narration alone changes nothing.
+**Why:** Re-electing or altering even one habit deliberately establishes conscious agency.
 
 ## Q15
-**Stem:** Under the authorship frame, what is the difference between a goal and a plot?
-- A) A plot has a deadline, a goal does not
-- B) A plot is public, a goal is private
-- C) A plot specifies what you will do about obstacles, a goal only names an end state
-- D) A plot is long-term, a goal is short-term
+**Stem:** How does a narrative plot differ from a simple goal statement?
+- A) Plots require financial investment
+- B) Goals focus on past achievements
+- C) Plots incorporate strategies for obstacles
+- D) Goals are always shared publicly
 **Answer:** C
-**Why:** The authored element is the sequence of responses to what interferes, which an end state by itself does not contain.
+**Why:** A plot outlines how an agent responds to challenges, not just an ideal end state.
 
 ## Q16
-**Stem:** Someone says being the main character means never apologising for who they are. Why does that reading undercut authorship?
-- A) It makes them harder to like
-- B) It forecloses revision, and an author revises
-- C) It conflicts with humility
-- D) It ignores the feelings of supporting characters
-**Answer:** B
-**Why:** An author holds the power to change the draft, so refusing revision surrenders the very control the frame claims.
+**Stem:** Why does refusing to revise one's behavior weaken personal agency?
+- A) It lowers your social popularity
+- B) It prevents any goal setting
+- C) It raises your financial costs
+- D) It surrenders the power to change course
+**Answer:** D
+**Why:** Authors retain the power to edit their actions; refusing revision locks one into rigidity.
 
 ## Q17
-**Stem:** You are in a situation you did not cause and cannot leave for six months. What does authorship still make available?
-- A) Reinterpreting the situation as secretly good for you
-- B) Choosing the stance, the standards and the conduct you hold inside it
-- C) Withholding effort until the situation changes
-- D) Establishing who is at fault so it does not recur
-**Answer:** B
-**Why:** When circumstances are fixed, the authored region shrinks to conduct and stance, which is still a real region rather than none.
+**Stem:** When external circumstances cannot be changed, where does authorship reside?
+- A) In choosing one's internal stance and response
+- B) In blaming external authorities
+- C) In abandoning all efforts entirely
+- D) In pretending the situation does not exist
+**Answer:** A
+**Why:** When external conditions are fixed, agency centers on controlling internal attitude and conduct.
 
 ## Q18
-**Stem:** Why does the idea insist on "author" rather than "hero" as the governing metaphor?
-- A) An author writes the other characters too, and so must answer for them
-- B) Heroes are unrealistic role models
-- C) Heroism implies conflict, which is not always present
-- D) Authors are more relatable to modern audiences
-**Answer:** A
-**Why:** The author metaphor carries responsibility for the whole world of the story, whereas the hero metaphor only guarantees that you are central.
+**Stem:** Why is the author metaphor preferred over the hero metaphor in agency models?
+- A) Heroes face too many obstacles
+- B) Authors assume responsibility for the whole context
+- C) Authors always work alone
+- D) Heroes lack clear motivations
+**Answer:** B
+**Why:** Authorship implies accountability for the broader system, whereas heroism focuses solely on central status.
 
 ## Q19
-**Stem:** A friend narrates their life as a series of things that "just happened" but makes detailed plans for holidays. What does the mismatch reveal?
-- A) That agency is being applied selectively rather than being absent
-- B) That they value leisure more than work
-- C) That they are more optimistic about the future than the past
-- D) That planning skills do not transfer between domains
-**Answer:** A
-**Why:** Demonstrated capacity for deliberate choice in one domain shows the passivity elsewhere is a stance rather than an incapacity.
+**Stem:** What does selective decision-making across different life domains reveal?
+- A) Total absence of agency
+- B) Superior intelligence in all areas
+- C) Passivity is a choice rather than an incapacity
+- D) Inability to make any future plans
+**Answer:** C
+**Why:** Exercising agency in select areas proves that passivity elsewhere is an adopted stance.
 
 ## Q20
-**Stem:** What does the authorship idea say about the role of supporting characters in your life?
-- A) They are authors of their own stories whose plots your choices must be answerable to
-- B) They should be selected for how well they advance your story
-- C) They should be kept peripheral to preserve focus
-- D) They matter mainly as sources of feedback on your progress
-**Answer:** A
-**Why:** Treating others as instruments is precisely the narcissistic misreading, and the frame requires reciprocal authorship rather than a cast.
+**Stem:** How should an authored perspective treat supporting people in one's life story?
+- A) As background props for self-promotion
+- B) As obstacles to be avoided
+- C) As spectators to be impressed
+- D) As equal authors with independent narratives
+**Answer:** D
+**Why:** Healthy agency respects other people as independent agents rather than tools for personal vanity.
 
 ## Q21
-**Stem:** You have written a compelling story about your future but taken no step toward it in a month. What does this idea say the story currently is?
-- A) A useful motivational tool that needs time to act
-- B) A form of preparation that precedes action
-- C) Fantasy, since a plot is constituted by what you do
-- D) Evidence that the goal is wrong for you
-**Answer:** C
-**Why:** Narrative is a way of organising action, so a story with no action attached is only imagined life rather than authored life.
+**Stem:** You have written detailed career plans and taken no action for six months. What does the authorship framework call those plans?
+- A) Fantasy rather than genuine authorship
+- B) Necessary preliminary mental preparation
+- C) Proof of strong internal agency
+- D) Successful short-term goal setting
+**Answer:** A
+**Why:** True authorship requires active choices and deeds rather than unexecuted imaginative planning.
 
 ## Q22
-**Stem:** Why does making a genuinely authored choice often feel worse in the short term than drifting?
-- A) You forfeit the excuse of circumstance and own the outcome
-- B) Authored choices are usually more difficult to execute
-- C) Other people tend to resist your decisions
-- D) Deliberate choices take longer to produce results
-**Answer:** A
-**Why:** Claiming the decision means the result is attributable to you, and that exposure is the cost drift was buying protection from.
+**Stem:** You take the bold project over the safe one and feel more anxious for it. Why does an authored choice feel uncomfortable at first?
+- A) Authored decisions always create external resistance
+- B) Ownership removes excuses and exposes personal responsibility
+- C) Autonomous choices take much longer to execute
+- D) Deliberate decisions guarantee immediate poor outcomes
+**Answer:** B
+**Why:** Making a conscious decision means accepting full accountability for whatever results follow.
 
 ## Q23
-**Stem:** Someone applies main character energy by cutting off anyone who does not support their vision. What is the diagnostic error?
-- A) Confusing criticism with opposition to the person
-- B) Underestimating the value of a social network
-- C) Overestimating how much support a project needs
-- D) Assuming disagreement always signals envy
-**Answer:** A
-**Why:** Feedback aimed at the work is treated as a threat to the self, which removes the correction an author depends on.
+**Stem:** You cut off everyone offering feedback because main characters ignore haters. What mistake about agency is that?
+- A) Overestimating social support needs
+- B) Failing to set long-term goals
+- C) Mistaking valuable feedback for hostile opposition
+- D) Underestimating personal technical skills
+**Answer:** C
+**Why:** Rejecting constructive feedback removes essential reality checks required to refine real work.
 
 ## Q24
-**Stem:** What is the practical first move the authorship frame recommends for a life that feels unchosen?
-- A) Change your environment so new choices are forced
-- B) Reduce commitments until only chosen ones remain
-- C) Draft a written narrative of the life you want
-- D) Identify one recurring default and decide it on purpose this week
+**Stem:** You feel buried under routines you never chose and want control back. What first step do agency models recommend?
+- A) Abandon all current commitments immediately
+- B) Draft a complex ten-year master plan
+- C) Relocate to a completely new environment
+- D) Consciously re-decide one small daily habit
 **Answer:** D
-**Why:** Authorship compounds from repeated deliberate decisions at ordinary scale, and one converted default is the smallest real instance of it.
+**Why:** Small deliberate choices establish the baseline habit of exercising intentional agency.
 
 ## Q25
-**Stem:** A person insists their story cannot start until a past injustice is acknowledged by the person who caused it. What does authorship identify as the trap?
-- A) Holding a grudge harms them more than the other person
-- B) Past events cannot be changed by present understanding
-- C) Acknowledgment rarely produces the closure people expect
-- D) The plot has been made conditional on an action only someone else can take
-**Answer:** D
-**Why:** Making progress contingent on another person's move hands them the pen, which is the passivity the frame exists to name.
+**Stem:** You will not start your business until a former partner apologises. How does that demand cost you authorship?
+- A) It makes future progress contingent on another person
+- B) It speeds up decision making unnecessarily
+- C) It guarantees financial failure for the venture
+- D) It reflects an overly aggressive strategy
+**Answer:** A
+**Why:** Conditioning your choices on someone else's actions surrenders control of your narrative to them.
 
 ## Q26
-**Stem:** What is the relationship between authorship and regret, according to this idea?
-- A) An author avoids regret by making better decisions
-- B) Regret is evidence that a choice was wrongly authored
-- C) Regret should be reframed as learning before it is felt
-- D) Regret is the ordinary cost of having genuinely chosen
-**Answer:** D
-**Why:** Real choices exclude alternatives, so regret is a signature of agency rather than a sign of failure to exercise it well.
+**Stem:** You regret a risky design choice that ran into unexpected delays. What does the authorship model say about that regret?
+- A) Regret proves the decision was improperly made
+- B) Regret is a natural byproduct of genuine choice
+- C) Regret indicates a complete lack of agency
+- D) Regret should be immediately suppressed through distraction
+**Answer:** B
+**Why:** Autonomous choices eliminate alternative paths, making occasional regret a natural sign of real decision-making.
 
 ## Q27
-**Stem:** Your life story currently has no antagonist and no obstacle, and you feel flat. What does the authorship reading suggest?
-- A) You should manufacture difficulty to create interest
-- B) You need a longer-term goal to organise the present
-- C) Flatness is a mood problem rather than a structural one
-- D) You have removed enough friction that no choice of yours is consequential
-**Answer:** D
-**Why:** Agency is only felt where a decision costs something, so a life engineered to be frictionless offers nothing for authorship to act on.
+**Stem:** You clear every challenge out of your schedule and feel empty. What structural problem explains that?
+- A) The consultant needs a longer vacation
+- B) Motivation depends entirely on external praise
+- C) Without meaningful friction choices lack real consequence
+- D) Setting goals causes psychological burnout
+**Answer:** C
+**Why:** Agency requires meaningful decisions where choices carry real stakes and consequences.
 
 ## Q28
-**Stem:** How does the authorship frame treat the distinction between how you appear and who you are?
-- A) Appearance eventually becomes reality through repetition
-- B) Appearance is irrelevant to the authored life
-- C) Appearance should be managed deliberately as part of the story
-- D) Appearance is a legitimate output of choices but a corrupting target for them
+**Stem:** You spend hours styling photos to look authoritative and neglect the actual work. How does authorship judge that?
+- A) Appearance is the primary component of agency
+- B) Styling photos guarantees long-term project success
+- C) Aesthetic curation builds internal locus of control
+- D) External image distracts from substantive action choices
 **Answer:** D
-**Why:** A life that looks a certain way because of what was chosen is authored, whereas choosing in order to look that way returns control to the audience.
+**Why:** Focusing on outward presentation surrenders agency to audience perception rather than meaningful action.
 
 ## Q29
-**Stem:** You made a deliberate choice a year ago and it went badly. What does authorship prescribe now?
-- A) Return to the default you departed from
-- B) Establish whether the failure was caused by the decision or by chance
-- C) Reaffirm the original choice to maintain consistency
-- D) Author the revision, treating the outcome as information rather than verdict
-**Answer:** D
-**Why:** Authorship is continuous rather than a single founding act, so the response to a failed choice is another deliberate choice rather than retreat or stubbornness.
+**Stem:** Your first self-published book gets poor reviews and few sales. On the author mindset, what comes next?
+- A) Author a deliberate revision based on feedback
+- B) Return to passive default employment immediately
+- C) Blame market algorithms for bad results
+- D) Insist the original draft was perfect
+**Answer:** A
+**Why:** Continuous authorship treats negative outcomes as informative data for the next deliberate choice.
 
 ## Q30
-**Stem:** After a month of practising authorship, which change most reliably indicates it is working?
-- A) You feel more confident about your direction
-- B) Other people comment on your presence
-- C) You have set clearer long-term goals
-- D) Your explanations of your week contain more of your own decisions
-**Answer:** D
-**Why:** The measurable shift is in the causal content of your own account, since authorship is about where the decisions sit rather than how you feel or appear.
+**Stem:** You have practised agency for a month and are taking stock. Which observation shows authorship has really taken root?
+- A) Peers compliment their outward confidence level
+- B) Personal explanations focus on self-determined decisions
+- C) Daily schedules are completely free of stress
+- D) All long-term goals have been fully achieved
+**Answer:** B
+**Why:** Genuine authorship manifests as attributing life events to internal decisions rather than external forces.

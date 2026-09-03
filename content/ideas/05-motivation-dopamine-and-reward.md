@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLZfOiPuf7Hz8
 ---
 
 ## Q1
-**Stem:** You crave a food, eat it, and find it disappointing. Which distinction does this illustrate?
-- A) Reward prediction differing from reward size
-- B) Wanting and liking being separable systems
-- C) Anticipation outlasting the reward itself
-- D) Tolerance developing to a repeated reward
-**Answer:** B
-**Why:** Dopamine drives the pursuit of a reward, while the pleasure of consuming it depends on other systems, so intense wanting can accompany little liking.
+**Stem:** Which neural signal drives reward seeking rather than hedonic pleasure?
+- A) Endogenous opioid release
+- B) Serotonin baseline level
+- C) Dopamine system activity
+- D) Endocannabinoid signaling
+**Answer:** C
+**Why:** Dopamine drives reward pursuit and motivation, whereas opioids and endocannabinoids mediate the sensory experience of pleasure.
 
 ## Q2
-**Stem:** Someone calls dopamine "the pleasure chemical." What does the evidence better support calling it?
-- A) The transmitter released on goal completion
-- B) The chemical basis of enjoyment intensity
-- C) A general marker of nervous system arousal
-- D) A signal for pursuing and predicting reward
-**Answer:** D
-**Why:** Dopamine tracks anticipation, prediction and the willingness to work, not the hedonic experience of the reward.
+**Stem:** What dopamine response occurs when an expected reward arrives as predicted?
+- A) A large baseline surge
+- B) No change from baseline
+- C) A sharp sustained drop
+- D) A temporary complete silence
+**Answer:** B
+**Why:** Reward prediction error is zero when outcome matches expectation, leaving dopamine at baseline.
 
 ## Q3
-**Stem:** A reward arrives exactly as expected. What happens to the dopamine response over repeated trials?
-- A) It grows with each successful repetition
-- B) It stays constant while the reward is valued
-- C) It shifts back to the cue that predicts the reward
-- D) It disappears once the behaviour is habitual
-**Answer:** C
-**Why:** The signal encodes prediction error, so it migrates to the earliest reliable predictor and falls silent at the fully expected outcome.
+**Stem:** How does dopamine respond to an unpredicted, unexpected reward?
+- A) It spikes above baseline
+- B) It remains completely unchanged
+- C) It dips below baseline
+- D) It shifts to punishment
+**Answer:** A
+**Why:** Unexpected rewards generate a positive prediction error, triggering a transient dopamine spike.
 
 ## Q4
-**Stem:** Following from prediction error, what happens when an expected reward fails to arrive?
-- A) The signal drops below baseline
-- B) The signal remains unchanged
-- C) The signal rises as if searching
-- D) The signal transfers to a different cue
-**Answer:** A
-**Why:** A worse-than-predicted outcome produces a negative prediction error, which is how the brain learns to devalue the action.
+**Stem:** What happens to dopamine when an expected reward fails to occur?
+- A) It spikes temporarily higher
+- B) It remains completely unchanged
+- C) It converts into serotonin
+- D) It dips below baseline
+**Answer:** D
+**Why:** Omission of expected reward produces a negative prediction error, dropping dopamine below baseline.
 
 ## Q5
-**Stem:** A friend plans a weekend "dopamine detox" of no food, music or conversation. What is wrong with the premise?
-- A) One weekend is too short for any reset
-- B) Dopamine is not depleted and cannot be reset this way
-- C) Abstinence raises dopamine rather than lowering it
-- D) The detox should target only digital rewards
-**Answer:** B
-**Why:** The system is not a reservoir that empties and refills; the popular framing borrows neuroscience vocabulary for what is really a change of habits.
+**Stem:** What typically follows a sharp spike in dopamine level?
+- A) A sustained peak state
+- B) Immediate receptor proliferation
+- C) A drop below baseline
+- D) Instantaneous physical fatigue
+**Answer:** C
+**Why:** High dopamine peaks are followed by a temporary dip below baseline due to opponent-process homeostatic regulation.
 
 ## Q6
-**Stem:** Setting aside the idea of resetting brain chemistry, which part of a "dopamine detox" can genuinely help?
-- A) Fasting from all pleasurable input for a period
-- B) Restoring the neurotransmitter to its baseline
-- C) Increasing receptor density through abstinence
-- D) Removing specific high-frequency easy rewards
-**Answer:** D
-**Why:** Cutting back the cheap, constantly available rewards reduces their pull and makes slower activities competitive again, without any resetting of chemistry.
+**Stem:** Why do variable reward schedules maintain high engagement?
+- A) They eliminate all effort requirements
+- B) They sustain high reward prediction uncertainty
+- C) They permanently elevate baseline dopamine
+- D) They eliminate negative prediction errors
+**Answer:** B
+**Why:** Continuous reward uncertainty keeps prediction errors non-zero, driving ongoing pursuit.
 
 ## Q7
-**Stem:** Short-video feeds are said to make ordinary work feel unbearable. What is the defensible version of this claim?
-- A) Dopamine receptors are downregulated by the videos
-- B) Effortful activity compares badly with easier rewards
-- C) The brain's reward baseline is permanently raised
-- D) Attention span is physically shortened by the feeds
-**Answer:** B
-**Why:** Relative comparison and habituation explain the effect without the stronger neurological claims, which the evidence does not currently support.
+**Stem:** What happens when extrinsic rewards are added to intrinsically motivating tasks?
+- A) Intrinsic motivation is often reduced
+- B) Intrinsic motivation increases permanently
+- C) Goal difficulty is perceived lower
+- D) Prediction error is permanently eliminated
+**Answer:** A
+**Why:** External rewards reframe the activity as work, often reducing intrinsic motivation once rewards stop.
 
 ## Q8
-**Stem:** A child who loved drawing is paid for each picture, then stops drawing when the payments end. What is this called?
-- A) The overjustification effect
-- B) Extinction of reinforced behaviour
-- C) Habituation to the reward
-- D) The abstinence-violation effect
-**Answer:** A
-**Why:** An expected tangible reward reframes an intrinsically enjoyable activity as work done for payment, so removing the payment removes the reason.
+**Stem:** What relationship does research show between action and motivation?
+- A) Motivation must precede any action
+- B) Motivation is independent of action
+- C) Action permanently depletes motivation
+- D) Action often generates subsequent motivation
+**Answer:** D
+**Why:** Taking initial action creates progress cues that trigger dopamine, generating feeling of motivation.
 
 ## Q9
-**Stem:** Where does the overjustification effect not apply?
-- A) Tasks the person had no intrinsic interest in
-- B) Rewards given to adults rather than children
-- C) Rewards that are small relative to the effort
-- D) Activities performed in a group setting
-**Answer:** A
-**Why:** There is no intrinsic motivation to displace on a dull task, which is why incentives work perfectly well for tedious work.
+**Stem:** Which three basic psychological needs underlie intrinsic motivation?
+- A) Wealth, status, and security
+- B) Discipline, habit, and focus
+- C) Autonomy, competence, and relatedness
+- D) Novelty, pleasure, and comfort
+**Answer:** C
+**Why:** Self-determination theory identifies autonomy, competence, and relatedness as core intrinsic needs.
 
 ## Q10
-**Stem:** You must reward someone for creative work without killing their interest. Which form is safest?
-- A) A bonus promised in advance per output
-- B) A fixed rate tied to hours worked
-- C) Unexpected recognition after the fact
-- D) A competition with a single winner
-**Answer:** C
-**Why:** Unanticipated rewards do not enter the person's reason for acting, so they inform rather than replace the intrinsic motive.
+**Stem:** How does temporal discounting affect immediate rewards versus delayed rewards?
+- A) Immediate rewards are discounted exponentially
+- B) Immediacy disproportionately inflates perceived value
+- C) Delayed rewards are valued higher
+- D) Time distance increases motivation linearly
+**Answer:** B
+**Why:** Hyperbolic discounting causes people to overvalue immediate rewards compared to larger delayed rewards.
 
 ## Q11
-**Stem:** Self-determination theory names three needs. Which of these is one of them?
-- A) A sense of security about the future
-- B) A sense of influence over how you work
-- C) A sense of fairness in what you receive
-- D) A sense of progress toward a goal
-**Answer:** B
-**Why:** Autonomy — experiencing your actions as self-chosen — is one of the three needs, alongside competence and relatedness.
+**Stem:** What is the primary psychological driver of procrastination?
+- A) Poor time management skill
+- B) Low baseline intelligence
+- C) Deficit in long-term memory
+- D) Avoidance of negative emotions
+**Answer:** D
+**Why:** Procrastination is primarily emotional regulation failure, avoiding short-term discomfort or anxiety.
 
 ## Q12
-**Stem:** An employee's task is meaningful and well paid but every step is dictated. Which need is being frustrated?
-- A) Competence
-- B) Relatedness
-- C) Purpose
-- D) Autonomy
-**Answer:** D
-**Why:** Being controlled in the details converts self-chosen action into compliance, which drains motivation even when the work is valued.
+**Stem:** Why is popular "dopamine detoxing" neuroscientifically inaccurate?
+- A) Dopamine cannot be depleted or reset
+- B) Detoxification requires medical hospitalization
+- C) Dopamine only exists in plants
+- D) Abstinence permanently destroys receptors
+**Answer:** A
+**Why:** Brain dopamine is not a reservoir that empties; abstinence alters habits, not chemical reserves.
 
 ## Q13
-**Stem:** You wait to feel motivated before beginning a hard task. What does the evidence suggest about that sequence?
-- A) Motivation reliably precedes sustained action
-- B) Motivation and action are largely independent
-- C) Motivation must be replaced by scheduling
-- D) Acting first tends to generate the feeling
-**Answer:** D
-**Why:** Starting produces progress and reinforcement, which is where the feeling of motivation actually comes from.
+**Stem:** How do friction-free, high-dopamine activities affect effortful work?
+- A) They permanently damage memory storage
+- B) They eliminate all baseline dopamine
+- C) They raise the relative friction threshold
+- D) They accelerate skill acquisition speeds
+**Answer:** C
+**Why:** Easy high-dopamine inputs make high-effort tasks feel comparatively unrewarding by contrast.
 
 ## Q14
-**Stem:** You put off a task you know is easy and important. What is the best-supported explanation for procrastination?
-- A) Avoidance of an unpleasant feeling about the task
-- B) A deficit of self-discipline as a trait
-- C) Poor estimation of how long tasks take
-- D) Insufficient value attached to the outcome
-**Answer:** A
-**Why:** Procrastination functions as short-term mood repair, which is why it targets tasks that provoke anxiety or boredom rather than merely hard ones.
+**Stem:** What mindset shift connects dopamine release directly to effort itself?
+- A) Attaching reward to outcome only
+- B) Valuing friction as proof of progress
+- C) Doubling financial incentives for success
+- D) Eliminating deadlines completely
+**Answer:** B
+**Why:** Reframing effort itself as the reward triggers dopamine during hard work rather than only upon completion.
 
 ## Q15
-**Stem:** If procrastination is avoidance of an unpleasant feeling, which intervention follows most directly?
-- A) Reducing the discomfort of the first step
-- B) Setting a stricter deadline for the task
-- C) Listing the consequences of not doing it
-- D) Increasing the reward for completing it
+**Stem:** What technique combines outcome visualization with identifying potential obstacles?
+- A) Mental contrasting
+- B) Positive affirmation loops
+- C) Vicarious reinforcement
+- D) Passive dreaming
 **Answer:** A
-**Why:** If the avoided thing is the feeling at the start, shrinking that first step attacks the actual trigger rather than raising the stakes.
+**Why:** Mental contrasting anchors outcome goals to realistic obstacles, converting passive fantasy into active pursuit.
 
 ## Q16
-**Stem:** You feel most excited the evening before a trip and slightly flat on arrival. What does this pattern reflect?
-- A) Adaptation to the new environment
-- B) Fatigue from the journey itself
-- C) The reward signal peaking at anticipation
-- D) Expectations set too high beforehand
-**Answer:** C
-**Why:** Once a cue reliably predicts a reward, the anticipatory response carries much of the charge, leaving the arrival comparatively muted.
+**Stem:** Why are pre-commitment mechanisms effective for long-term goal pursuit?
+- A) They eliminate all future effort requirements
+- B) They permanently raise baseline dopamine levels
+- C) They rely strictly on willpower execution
+- D) They lock in choices before temptation arrives
+**Answer:** D
+**Why:** Pre-commitment binds decisions in advance when prospective choices are not distorted by immediate temptation.
 
 ## Q17
-**Stem:** A slot machine pays out unpredictably. Why is that more compelling than a machine paying every third turn?
-- A) Predictable rewards create tolerance faster
-- B) Unpredictable rewards are perceived as larger
-- C) Random schedules pay out more frequently
-- D) Uncertain payoff keeps the anticipatory response high
-**Answer:** D
-**Why:** Maximal uncertainty sustains the pursuit signal, because the outcome never becomes fully predicted and so never stops surprising.
+**Stem:** After repeated conditioning, when does the peak dopamine surge occur?
+- A) Upon consuming the reward
+- B) Halfway through the reward delivery
+- C) Upon encountering the predictive cue
+- D) After the reward has ended
+**Answer:** C
+**Why:** As learning occurs, dopamine shifts from reward consumption to the earliest cue predicting reward.
 
 ## Q18
-**Stem:** You would take £50 today over £60 next month, but prefer £60 in thirteen months to £50 in twelve. What does this reveal?
-- A) Preferences are unstable in the long term
-- B) The near-term option is valued for certainty
-- C) Small amounts are discounted more steeply
-- D) Immediacy inflates value disproportionately
-**Answer:** D
-**Why:** Discounting is steepest close to the present, which is why the same one-month wait feels costly now and trivial a year out.
+**Stem:** How is reward prediction error mathematically defined in reinforcement learning?
+- A) Received reward minus expected reward
+- B) Expected reward divided by effort
+- C) Received reward plus baseline dopamine
+- D) Baseline dopamine minus expected reward
+**Answer:** A
+**Why:** Prediction error equals actual reward received minus expected reward.
 
 ## Q19
-**Stem:** Knowing that immediacy distorts choice, what best protects a long-term goal?
-- A) Reminding yourself of the goal's importance
-- B) Committing in advance while the choice is distant
-- C) Choosing rewards that are larger overall
-- D) Delaying every decision until the deadline
-**Answer:** B
-**Why:** Decisions made far from the moment of temptation are not distorted by immediacy, so binding yourself then beats deciding in the moment.
+**Stem:** According to self-determination theory, what satisfies the need for competence?
+- A) Complete freedom over schedules
+- B) Strong social bonds with peers
+- C) High monetary compensation rates
+- D) Feeling effective and seeing progress
+**Answer:** D
+**Why:** The competence need is satisfied by feeling effective and experiencing mastery through clear progress feedback.
 
 ## Q20
-**Stem:** Which condition makes someone willing to exert high effort for a modest reward?
-- A) The reward being novel rather than familiar
-- B) The reward being socially visible
-- C) A high perceived probability of succeeding
-- D) A long history of similar efforts
-**Answer:** C
-**Why:** Effort is weighed against expected payoff, so a low chance of success collapses motivation regardless of how much the reward is wanted.
+**Stem:** What environment design principle best protects focus against easy distraction?
+- A) Relying exclusively on self-control
+- B) Increasing friction for unwanted behaviors
+- C) Visualizing destination rewards continuously
+- D) Rewarding every minor distraction instantly
+**Answer:** B
+**Why:** Raising friction for distracting actions reduces impulse execution before conscious decision-making is needed.
 
 ## Q21
-**Stem:** A goal is important to you but you have no idea whether you are improving. Which motivational input is missing?
-- A) Evidence of competence
-- B) A sense of relatedness
-- C) An external incentive
-- D) A specific deadline
+**Stem:** You check notifications while studying and lose your thread each time. Which change addresses the dopamine trigger directly?
+- A) Placing phone in another room
+- B) Setting a louder notification ringtone
+- C) Rewarding every hour of studying
+- D) Studying while listening to music
 **Answer:** A
-**Why:** Motivation depends on feeling effective, and without feedback the sense of growing capability that sustains effort never arrives.
+**Why:** Removing cue visibility increases friction, stopping the anticipatory dopamine drive before habit loops start.
 
 ## Q22
-**Stem:** "Beat last week's total" versus "do your best." Why does the first usually produce more effort?
-- A) It defines a standard performance can be measured against
-- B) It creates competition with yourself
-- C) It shortens the time horizon of the goal
-- D) It attaches a reward to the outcome
-**Answer:** A
-**Why:** Specific, difficult goals outperform vague ones because they make the gap between current and required performance visible.
+**Stem:** Your motivation collapses in the weeks after you finally win something big. Which mechanism best explains that crash?
+- A) Sudden reduction in muscle mass
+- B) Permanent loss of movement skills
+- C) Dopamine baseline drop following peak
+- D) Complete depletion of brain glucose
+**Answer:** C
+**Why:** Achieving a massive goal creates a high dopamine peak, which is naturally followed by a trough below baseline.
 
 ## Q23
-**Stem:** Where does a specific, difficult goal backfire?
-- A) When the person lacks the skill to reach it
-- B) When the goal is set by someone else
-- C) When progress is reviewed too often
-- D) When the goal is publicly announced
-**Answer:** A
-**Why:** A target far beyond current ability produces repeated failure rather than effort, since the perceived chance of success is what carries the goal.
+**Stem:** You want to reward your team's creative work without killing their interest in it. Which way of delivering the reward is safest?
+- A) Promised payment for every idea
+- B) Public competition with one winner
+- C) Strict hourly pay bonuses upfront
+- D) Unexpected bonus after project completion
+**Answer:** D
+**Why:** Unanticipated rewards do not reframe the primary reason for acting, protecting intrinsic motivation from overjustification.
 
 ## Q24
-**Stem:** Vividly imagining having achieved a goal often reduces the effort people then invest. Why?
-- A) The imagined version sets an unreachable standard
-- B) Imagination reveals how difficult the goal is
-- C) Visualization competes for working memory
-- D) The fantasy substitutes for the anticipated satisfaction
-**Answer:** D
-**Why:** Enjoying the outcome in advance discharges some of the anticipation that would otherwise drive action.
+**Stem:** You wait each morning for inspiration before starting to write. What does the neuroscience say you should do instead?
+- A) Wait until strong inspiration strikes
+- B) Write for five minutes to initiate drive
+- C) Abandon manuscript for another project
+- D) Read motivational quotes for hours
+**Answer:** B
+**Why:** Initiating action creates early progress feedback, which releases dopamine and generates motivation.
 
 ## Q25
-**Stem:** To stop imagining a goal from draining the effort to pursue it, what should the outcome be paired with?
-- A) A public statement of the goal
-- B) A detailed image of the finished result
-- C) The specific obstacle in the way
-- D) A reward scheduled on completion
+**Stem:** You spend hours vividly picturing your successful business and take no concrete step. What mistake is that?
+- A) Underestimating total market size
+- B) Setting excessively specific weekly targets
+- C) Substituting fantasy for reward pursuit
+- D) Practicing mental contrasting too often
 **Answer:** C
-**Why:** Contrasting the wish with the real obstacle converts a fantasy into a plan and preserves the energy that pure imagining dissipates.
+**Why:** Pure outcome fantasy consumes anticipatory reward satisfaction without generating the friction needed for actual pursuit.
 
 ## Q26
-**Stem:** You have been highly motivated for two months and suddenly feel nothing for the project. What is the least mystical explanation to check first?
-- A) The goal no longer matches your values
-- B) The reward has become fully predicted
-- C) Sleep, stress and recovery have deteriorated
-- D) The initial motivation was extrinsic
-**Answer:** C
-**Why:** Motivation is strongly modulated by physical state, so exhaustion and chronic stress are the usual cause of a sudden flatness that feels psychological.
+**Stem:** You set out to learn a complex framework and quit after two days. What best restores your sense that success is possible?
+- A) Breaking framework into tiny daily steps
+- B) Increasing goal difficulty even further
+- C) Removing all progress feedback mechanisms
+- D) Working non-stop without taking breaks
+**Answer:** A
+**Why:** Small achievable micro-goals provide frequent positive feedback, keeping perceived probability of success and motivation high.
 
 ## Q27
-**Stem:** Two people run the same distance; one chose to, the other was told to. Why does the same activity motivate them differently?
-- A) The chosen run produces more physical reward
-- B) Being told creates an expectation of external reward
-- C) Choice makes the action self-endorsed
-- D) Instruction reduces attention to the activity
-**Answer:** C
-**Why:** Whether behaviour is experienced as coming from yourself changes its motivational quality even when the behaviour is identical.
+**Stem:** The same run feels tedious on a fixed track and exhilarating on an unplanned trail. Why does the trail engage you more?
+- A) Trail running requires zero effort
+- B) Fixed tracks permanently reduce baseline dopamine
+- C) Fixed schedules prevent muscle adaptation
+- D) Novelty provides unpredictable positive feedback
+**Answer:** D
+**Why:** Unpredictable terrain and novel stimuli generate ongoing prediction errors, keeping dopamine engagement high throughout the run.
 
 ## Q28
-**Stem:** You want daily writing to become self-sustaining rather than dependent on enthusiasm. What matters most?
-- A) Setting a large enough daily word target
-- B) Conditions that make starting nearly automatic
-- C) Recording how motivated you feel each day
-- D) Rewarding yourself after each session
+**Stem:** You are paid well and praised often, but every step of your work is dictated. Why does motivation stay flat?
+- A) Financial rewards are too small
+- B) Autonomy need is completely frustrated
+- C) Relatedness with colleagues is missing
+- D) Task competence cannot be measured
 **Answer:** B
-**Why:** Reliable behaviour comes from arranging the situation so that action does not depend on a fluctuating feeling.
+**Why:** Controlling every detail frustrates the fundamental psychological need for autonomy, diminishing self-determined drive despite external pay.
 
 ## Q29
-**Stem:** Someone insists they simply lack motivation to change anything. What is the most useful reframing?
-- A) Motivation is a trait that can be trained directly
-- B) Motivation depends on conditions they can change
-- C) Motivation should be replaced entirely by discipline
-- D) Motivation returns once the right goal is found
-**Answer:** B
-**Why:** Treating motivation as an output of environment, difficulty and feedback makes it addressable, whereas treating it as a personal quantity does not.
+**Stem:** You try a weekend dopamine detox alone in a dark room without food. Why will that not reset your chemistry?
+- A) Extreme deprivation lowers dopamine further
+- B) Dark rooms permanently destroy receptors
+- C) Dopamine is not a reservable asset
+- D) Chemistry can only reset through medication
+**Answer:** C
+**Why:** Dopamine is a dynamic signaling neurotransmitter rather than a tank of fluid that refills during sensory isolation.
 
 ## Q30
-**Stem:** Where does explaining behaviour by "dopamine hits" most mislead?
-- A) It exaggerates the role of anticipation
-- B) It implies each behaviour has one chemical cause
-- C) It understates the pleasure of consumption
-- D) It applies only to addictive behaviours
-**Answer:** B
-**Why:** The phrase reduces a learning system embedded in context, expectation and habit to a single substance, which is why it explains everything and predicts nothing.
+**Stem:** You cannot resist playing video games during work hours. Which pre-commitment best prevents it?
+- A) Installing app blockers before work starts
+- B) Relying solely on real-time willpower
+- C) Keeping game shortcuts on main desktop
+- D) Promising to work harder tomorrow morning
+**Answer:** A
+**Why:** Installing blockers in advance binds choices before immediate temptation skews decision-making toward instant gratification.

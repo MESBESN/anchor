@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLB1B3NxTgJ7E
 ---
 
 ## Q1
-**Stem:** Sartre's claim that existence precedes essence has what implication for someone asking "what am I really meant to do?"
-- A) There is no predetermined answer, only what they make of themselves
-- B) The answer is fixed by their temperament and must be discovered
-- C) The answer emerges once enough self-knowledge is acquired
-- D) The answer is set by the roles their society assigns
+**Stem:** What does Sartre's claim that existence precedes essence imply for human identity?
+- A) There is no predetermined nature to discover.
+- B) Human identity is fixed by biological temperament.
+- C) Purpose emerges automatically through self-knowledge.
+- D) Social roles permanently define human purpose.
 **Answer:** A
-**Why:** With no essence given in advance, the question has no pre-existing answer to uncover; it is settled by what one does.
+**Why:** With no essence given in advance, individuals must create their own identity through action.
 
 ## Q2
-**Stem:** A waiter performs his role with exaggerated precision, as if he were a waiter the way a stone is a stone. Sartre uses this to illustrate what?
-- A) Authentic commitment to a chosen project
-- B) Bad faith — hiding one's freedom behind a fixed role
-- C) The anxiety produced by unlimited options
-- D) The absurd gap between person and world
+**Stem:** Sartre's example of the overly theatrical waiter illustrates which concept?
+- A) Authentic commitment to a chosen career.
+- B) Bad faith by adopting a fixed role.
+- C) Anxiety produced by unlimited freedom.
+- D) The absurd gap between self and world.
 **Answer:** B
-**Why:** Sartre's café waiter denies his freedom by collapsing himself into a role, which is the structure of mauvaise foi.
+**Why:** The waiter denies his freedom by treating himself as an object fixed by his role.
 
 ## Q3
-**Stem:** You say "I couldn't have spoken up — that's just not who I am." An existentialist reads this sentence as what?
-- A) An honest report of a stable personality
-- B) A legitimate appeal to psychological limits
-- C) Bad faith, treating a chosen pattern as a fixed nature
-- D) A recognition of facticity that authenticity requires
+**Stem:** Dismissing your actions by claiming "that is just who I am" exemplifies what?
+- A) An honest report of stable personality.
+- B) A valid appeal to psychological limits.
+- C) Bad faith by mistaking choice for essence.
+- D) An authentic recognition of facticity.
 **Answer:** C
-**Why:** Converting a repeated choice into an essence disowns the freedom that produced it.
+**Why:** Treating a repeated choice as a fixed nature disowns the freedom that produced it.
 
 ## Q4
 **Stem:** Sartre says anguish arises not from fear of the world but from what?
-- A) The awareness that nothing determines one's next choice
-- B) The knowledge that death ends every project
-- C) The suspicion that others are judging one's conduct
-- D) The realisation that suffering is unevenly distributed
+- A) Realising nothing determines one's next choice.
+- B) Knowing that death ends every project.
+- C) Fearing that others judge one's actions.
+- D) Noticing that suffering is distributed unequally.
 **Answer:** A
-**Why:** Angst in Sartre attaches to one's own groundless freedom, not to any external threat.
+**Why:** Anguish stems from the burden of groundless freedom rather than external dangers.
 
 ## Q5
-**Stem:** Kierkegaard describes anxiety as "the dizziness of freedom". What is the dizziness a response to?
-- A) The certainty that one will choose wrongly
-- B) The unreliability of moral rules
-- C) The unpredictability of other people
-- D) The recognition that one could do otherwise
+**Stem:** According to Kierkegaard, what causes anxiety as the "dizziness of freedom"?
+- A) The certainty of making wrong choices.
+- B) The unreliability of moral laws.
+- C) The unpredictable actions of others.
+- D) The awareness that one could do otherwise.
 **Answer:** D
-**Why:** The vertigo comes from seeing possibility as genuinely open, not from any specific danger.
+**Why:** Vertigo arises from confronting the open possibilities of one's own freedom.
 
 ## Q6
-**Stem:** Someone delays committing to a career until they are certain it is the right one. Which existentialist diagnosis fits?
-- A) They are exercising the epoché appropriately
-- B) They have accepted facticity over transcendence
-- C) They are deferring, which is itself a choice already made
-- D) They are practising authentic openness to possibility
+**Stem:** Refusing to commit to a career until outcome certainty is reached exemplifies what?
+- A) A proper exercise of epoché.
+- B) Prioritising facticity over transcendence.
+- C) Delaying choice, which is itself a choice.
+- D) Practising authentic openness to possibility.
 **Answer:** C
-**Why:** Refusing to decide is not standing outside choice; the delay is chosen and its consequences are theirs.
+**Why:** Postponing a decision is not escaping freedom; the delay itself is a chosen action.
 
 ## Q7
-**Stem:** Sartre says we are "condemned to be free". Why the word condemned?
-- A) Because freedom is granted only under strict conditions
-- B) Because freedom cannot be refused and carries full responsibility
-- C) Because freedom is punished by society
-- D) Because freedom always leads to regret
+**Stem:** Why does Sartre describe human beings as "condemned to be free"?
+- A) Freedom requires meeting strict moral conditions.
+- B) Freedom cannot be refused and brings responsibility.
+- C) Freedom is regularly punished by society.
+- D) Freedom inevitably leads to personal regret.
 **Answer:** B
-**Why:** We did not choose to be free and cannot escape it, so every act is ours to answer for.
+**Why:** We did not create our freedom yet must answer for every choice we make.
 
 ## Q8
-**Stem:** A student asks Sartre whether to stay with his mother or join the Free French. What does Sartre's reply demonstrate?
-- A) That competing moral duties can be ranked by reason
-- B) That the greater good decides such cases
-- C) That family obligation outweighs political commitment
-- D) That no rule can decide for him; he must choose and own it
+**Stem:** What does Sartre's advice to his torn student demonstrate about moral choices?
+- A) Moral duties can be ranked logically.
+- B) The greater good settles ethical dilemmas.
+- C) Family obligations outweigh political duties.
+- D) No pre-existing rule decides; choice creates value.
 **Answer:** D
-**Why:** Sartre's point is that no ethical system delivers the answer, so the choice reveals the value rather than following from one.
+**Why:** Ethical theories cannot decide the case, so the student must choose and own it.
 
 ## Q9
 **Stem:** In Sartre's terms, what does facticity refer to?
-- A) The concrete givens — body, past, situation — one did not choose
-- B) The set of values one has explicitly endorsed
-- C) The future possibilities one projects
-- D) The objective facts about human nature
+- A) Unchosen given facts like body and past.
+- B) Values that one has explicitly endorsed.
+- C) Future possibilities that one projects forward.
+- D) Objective claims regarding essential human nature.
 **Answer:** A
-**Why:** Facticity is the situation one finds oneself in, the given side of the freedom/situation pair.
+**Why:** Facticity consists of the unchosen background circumstances framing human freedom.
 
 ## Q10
-**Stem:** Someone raised in poverty says existentialism ignores that his options were never equal. What does the concept of facticity concede and what does it not?
-- A) It concedes constrained options but not that his response is determined
-- B) It concedes his choices were unfree and denies responsibility applies
-- C) It denies constraints exist and insists all options are open
-- D) It concedes nothing, since freedom is absolute in every respect
+**Stem:** What does the existentialist concept of facticity acknowledge about individual limitations?
+- A) Options are constrained, but responses remain chosen.
+- B) Circumstances remove all freedom and personal responsibility.
+- C) External constraints are entirely imaginary illusions.
+- D) Freedom operates without any situational boundaries.
 **Answer:** A
-**Why:** Existentialism locates freedom in how one takes up a situation, not in the fantasy that situations are equal.
+**Why:** Facticity accepts that situations limit possibilities while preserving freedom in responding.
 
 ## Q11
-**Stem:** Which stance does Sartre call bad faith by over-emphasising transcendence rather than facticity?
-- A) Insisting your background made your conduct inevitable
-- B) Insisting your past commitments impose no claim on you at all
-- C) Accepting that a chosen role constrains what you may do
-- D) Recognising the body as a limit on possible action
+**Stem:** Which attitude reflects bad faith by overemphasising transcendence over facticity?
+- A) Claiming past actions dictated current choices.
+- B) Denying that past choices constrain current actions.
+- C) Accepting social roles as personal limits.
+- D) Viewing body traits as action boundaries.
 **Answer:** B
-**Why:** Bad faith runs both ways: denying one's situation entirely is as evasive as hiding behind it.
+**Why:** Bad faith includes ignoring actual situation facts as much as hiding behind them.
 
 ## Q12
-**Stem:** Heidegger's "das Man" (the they) names what everyday phenomenon?
-- A) The anonymous public standard that decides how one does things
-- B) The collective moral conscience of a community
-- C) The other people whose gaze objectifies us
-- D) The inherited traditions that give life meaning
+**Stem:** In Heidegger's philosophy, what does "das Man" (the they) represent?
+- A) Anonymous social norms dictating everyday behavior.
+- B) The collective moral conscience of society.
+- C) The objectifying gaze of other people.
+- D) Inherited traditions giving life ultimate meaning.
 **Answer:** A
-**Why:** Das Man is the impersonal "one does it this way" that quietly relieves us of choosing for ourselves.
+**Why:** Das Man refers to unexamined public conformity that replaces individual choice.
 
 ## Q13
-**Stem:** You take a law degree because "that's what people with your grades do". Heidegger would describe this as what?
-- A) Authentic resoluteness toward a chosen possibility
-- B) An honest acknowledgement of thrownness
-- C) A legitimate use of collective wisdom
-- D) Falling into das Man, letting the anonymous norm choose
+**Stem:** Choosing a degree simply because "that is what people do" exemplifies what?
+- A) Authentic resoluteness toward personal possibilities.
+- B) Honest acceptance of human thrownness.
+- C) Wise utilization of collective social intelligence.
+- D) Falling into das Man by conforming anonymously.
 **Answer:** D
-**Why:** The decision is handed to the impersonal public standard rather than owned as one's own possibility.
+**Why:** It surrenders personal decision-making to the anonymous public standard of das Man.
 
 ## Q14
-**Stem:** In Sartre's account of "the look", what happens when another person catches you at a keyhole?
-- A) You experience shame and become an object in their world
-- B) You realise your freedom is unlimited
-- C) You recognise the other as a fellow free subject only
-- D) You gain accurate knowledge of your own character
+**Stem:** In Sartre's account of "the look", what occurs when another person catches you eavesdropping?
+- A) You feel shame, becoming an object for them.
+- B) You realise your personal freedom is unlimited.
+- C) You view the other purely as a subject.
+- D) You gain objective knowledge of your character.
 **Answer:** A
-**Why:** The other's gaze constitutes you as an object with a nature, which is the source of shame in Sartre's example.
+**Why:** The look of the Other transforms a free subject into an observed object.
 
 ## Q15
-**Stem:** Why does Sartre say choosing for yourself is also choosing an image of what a person should be?
-- A) Because your values will be imitated by observers
-- B) Because society enforces conformity to majority choices
-- C) Because choosing something affirms it as worth choosing for anyone in that situation
-- D) Because moral rules are universal by definition
+**Stem:** Why does Sartre claim that choosing for oneself projects an image for all humanity?
+- A) Others automatically copy every personal choice.
+- B) Society forces compliance with majority choices.
+- C) Choosing a value affirms it as desirable universally.
+- D) Moral rules are universally pre-determined.
 **Answer:** C
-**Why:** In choosing, you endorse the value, which is why Sartre says responsibility extends to all humanity.
+**Why:** Endorsing a choice implies approving that action as valid for anyone in that situation.
 
 ## Q16
-**Stem:** Simone de Beauvoir's "one is not born, but rather becomes, a woman" makes what existentialist point?
-- A) That gender is biologically fixed at birth
-- B) That a social identity is constructed through situation and choice, not essence
-- C) That women lack freedom under patriarchy
-- D) That essence precedes existence in the human case
+**Stem:** Beauvoir's statement that one becomes a woman expresses which existentialist principle?
+- A) Gender is fixed biologically at birth.
+- B) Social identity is constructed through situation, not essence.
+- C) Women cannot possess freedom in society.
+- D) Human essence always precedes human existence.
 **Answer:** B
-**Why:** Beauvoir applies existence-precedes-essence to a category usually treated as a given nature.
+**Why:** Beauvoir applies existence-precedes-essence to social identity, rejecting innate feminine nature.
 
 ## Q17
 **Stem:** Beauvoir's ethics of ambiguity adds what to Sartre's account of freedom?
-- A) That my freedom depends on the freedom of others
-- B) That freedom is illusory under material constraint
-- C) That values can be derived from human nature
-- D) That anguish should be avoided rather than faced
+- A) Individual freedom requires willing freedom for others.
+- B) Freedom is impossible under material constraints.
+- C) Values stem directly from human nature.
+- D) Anguish must be avoided at all costs.
 **Answer:** A
-**Why:** Beauvoir argues freedom is not solitary: willing my own freedom commits me to willing others'.
+**Why:** Beauvoir argues that genuine freedom requires supporting the freedom of other human beings.
 
 ## Q18
-**Stem:** Someone says "existentialism means nothing matters, so do whatever you want." What has this misread?
-- A) That existentialism replaces meaning with pleasure
-- B) That the absence of given values increases rather than removes responsibility
-- C) That existentialists deny freedom exists
-- D) That existentialism asserts objective moral facts
+**Stem:** What misconception lies behind claiming existentialism removes all moral responsibility?
+- A) Existentialism encourages seeking maximum pleasure.
+- B) Absence of pre-given values increases personal responsibility.
+- C) Existentialists deny that human choice exists.
+- D) Existentialism asserts objective moral values.
 **Answer:** B
-**Why:** With nothing to appeal to, you cannot offload the choice, so accountability is heavier rather than lighter.
+**Why:** Lacking external moral rules means individuals bear total responsibility for creating meaning.
 
 ## Q19
-**Stem:** Which everyday move is the clearest example of bad faith by appeal to determinism?
-- A) "I was tired, so my judgment was probably off"
-- B) "The situation left me only two workable options"
-- C) "I decided to stay quiet and I regret it"
-- D) "I'm not the sort of person who confronts anyone"
+**Stem:** Which statement represents bad faith by falsely appealing to deterministic limits?
+- A) "I was tired, so my judgment failed."
+- B) "The situation limited my options."
+- C) "I chose to stay silent and regret it."
+- D) "I am simply not a courageous person."
 **Answer:** D
-**Why:** It converts a repeated choice into a fixed identity, which is precisely the evasion Sartre names.
+**Why:** Attributing a choice-based habit to a fixed personality trait exemplifies bad faith.
 
 ## Q20
-**Stem:** Camus and Sartre differ over whether the human situation supports what?
-- A) The reality of individual freedom
-- B) A programme of political commitment as its consequence
-- C) The claim that anxiety accompanies choice
-- D) The rejection of a given human essence
+**Stem:** Camus and Sartre primarily disagreed over whether existential absurdity justifies what?
+- A) The reality of individual freedom.
+- B) Committed political action and alignment.
+- C) The existence of human anxiety.
+- D) Rejection of fixed human essences.
 **Answer:** B
-**Why:** Sartre drew engaged political commitment from his position, while Camus resisted that step, which drove their break.
+**Why:** Sartre advocated committed revolutionary politics, whereas Camus rejected totalizing ideological commitments.
 
 ## Q21
 **Stem:** You have committed to a demanding degree and later feel trapped by it. What does an existentialist say about the commitment's hold on you?
-- A) It binds you until completion, since commitments create obligations
-- B) It has no hold, since past choices are void
-- C) It holds only through your continued choosing to sustain it
-- D) It reveals your essence, which you must now accept
+- A) It binds you completely until final completion.
+- B) It holds no weight as past choices reset.
+- C) It binds only through your ongoing daily choices.
+- D) It reveals your fixed essence needing acceptance.
 **Answer:** C
-**Why:** A past choice constrains as facticity but does not decide the present, which is re-chosen each day.
+**Why:** Past choices create facticity, but present commitment requires continuous re-choosing.
 
 ## Q22
-**Stem:** Which situation best shows Kierkegaard's "leap of faith" structure, as distinct from a calculated decision?
-- A) Comparing two offers and taking the higher salary
-- B) Delaying a commitment until the evidence is conclusive
-- C) Following the standard that everyone else follows
-- D) Committing to something the evidence cannot settle
+**Stem:** You face a life-altering choice and no evidence can promise it turns out well. Which action shows Kierkegaard's leap of faith?
+- A) Choosing the option offering highest financial returns.
+- B) Postponing the choice until evidence becomes definitive.
+- C) Following societal norms to ensure safe results.
+- D) Committing fully despite lack of objective proof.
 **Answer:** D
-**Why:** The leap is defined by commitment beyond what objective grounds can deliver, not by weak reasoning.
+**Why:** Kierkegaard's leap of faith requires committing without relying on objective certainty.
 
 ## Q23
-**Stem:** A person keeps a job they find meaningless "because there's no alternative in this economy". What would an existentialist press them on?
-- A) Whether the economy is genuinely as constrained as claimed
-- B) Whether their essence suits a different profession
-- C) Whether meaning could be found in leisure instead
-- D) Whether staying is chosen, with its costs owned, rather than merely suffered
+**Stem:** You stay in meaningless work because there is no alternative in this economy. What would an existentialist press you on?
+- A) Whether economic constraints are objectively real.
+- B) Whether another career better suits their essence.
+- C) Finding secondary fulfillment through hobbies instead.
+- D) Owning that staying is a chosen ongoing response.
 **Answer:** D
-**Why:** The point is not that leaving is easy but that remaining is a choice with reasons the person must own.
+**Why:** Existentialism emphasizes that remaining in a position is a continuous choice with owned consequences.
 
 ## Q24
-**Stem:** Why does existentialism regard "waiting to find your passion" as incoherent?
-- A) Passion is determined by temperament and cannot be found
-- B) Passions are socially assigned and so cannot be personal
-- C) There is nothing pre-existing to find; commitment produces the passion
-- D) Finding a passion requires more self-knowledge than anyone has
+**Stem:** You delay every career step until you have found your true passion. Why does existentialism call that waiting a mistake?
+- A) Passion is biologically fixed and unchangeable.
+- B) Passions are assigned purely by societal institutions.
+- C) Commitment creates passion rather than discovering it.
+- D) Self-knowledge is impossible for any human being.
 **Answer:** C
-**Why:** With no essence in advance, the direction is created by sustained choosing rather than discovered.
+**Why:** Without a pre-given essence, purpose and passion are generated through active commitment.
 
 ## Q25
-**Stem:** Nietzsche's eternal recurrence functions primarily as what?
-- A) A cosmological claim about time repeating
-- B) A test of whether you could affirm your life as lived
-- C) A proof that choices have no consequences
-- D) A doctrine of reincarnation with moral stakes
+**Stem:** Imagine a demon tells you that your life will repeat identically forever. In Nietzsche's philosophy, how does this thought experiment function?
+- A) As a cosmological model of physical time.
+- B) As a test for affirming one's choices.
+- C) As proof that individual actions lack impact.
+- D) As a literal theory of spiritual reincarnation.
 **Answer:** B
-**Why:** It works as a thought experiment about affirmation, whatever its cosmological status.
+**Why:** Eternal recurrence tests whether one can fully own and affirm every detail of life.
 
 ## Q26
-**Stem:** Which response to anxiety would an existentialist call inauthentic rather than healthy?
-- A) Handing the decision to whatever convention prescribes
-- B) Making the choice while acknowledging you might be wrong
-- C) Naming the anxiety as belonging to the openness of the choice
-- D) Narrowing the options after clarifying what you value
+**Stem:** Overwhelmed by open options, you decide to take whichever path your friends recommend. How would an existentialist judge that?
+- A) Inauthentic evasion of personal freedom and responsibility.
+- B) Authentic recognition of human social interdependence.
+- C) Rational reduction of unnecessary cognitive burden.
+- D) Proper alignment with historical cultural wisdom.
 **Answer:** A
-**Why:** Deferring to the anonymous standard removes the anxiety by disowning the freedom that caused it.
+**Why:** Surrendering decision-making to external consensus avoids anxiety by disowning freedom.
 
 ## Q27
-**Stem:** In Sartre's framework, what makes an excuse an excuse rather than an explanation?
-- A) It cites causes outside the agent
-- B) It uses a fact about the situation to deny that a choice was made
-- C) It appeals to emotion rather than reason
-- D) It is offered after the act rather than before
+**Stem:** You are late and say the traffic left you no choice. What turns that into bad faith for Sartre?
+- A) Traffic conditions are factually inaccurate or fabricated.
+- B) Using situational facts to deny personal choice.
+- C) Relying on emotional appeals instead of logic.
+- D) Offering reasons after completing the action.
 **Answer:** B
-**Why:** Facts about the situation are real; the bad faith enters when they are used to erase the choosing.
+**Why:** Bad faith occurs when genuine situational facts are used to deny underlying agency.
 
 ## Q28
-**Stem:** A common objection holds that Sartre's "radical freedom" is psychologically implausible. What does the objection point to?
-- A) The claim that anxiety accompanies freedom
-- B) The claim that essence precedes existence
-- C) The evidence that habit, trauma and circumstance heavily shape action
-- D) The claim that values require justification
+**Stem:** You object that Sartre's radical freedom is psychologically implausible. What is your objection pointing at?
+- A) The claim that anxiety accompanies choice.
+- B) The principle that existence precedes essence.
+- C) Psychological evidence that habits and trauma constrain actions.
+- D) The requirement that values need justification.
 **Answer:** C
-**Why:** Critics argue empirical constraints on behaviour make absolute freedom of response overstated.
+**Why:** Critics argue that psychological conditioning and trauma restrict human agency more than Sartre admits.
 
 ## Q29
-**Stem:** How does existentialism differ from nihilism about values?
-- A) Both deny values exist, differing only in tone
-- B) Nihilism holds values are created; existentialism holds they are discovered
-- C) Existentialism denies given values but holds we must create and stand behind them
-- D) Existentialism affirms objective values grounded in human nature
+**Stem:** You argue that since life has no built-in meaning, nothing you do matters. How does an existentialist separate their view from that?
+- A) Agreeing that moral choices are entirely meaningless.
+- B) Claiming moral values are objectively discovered naturally.
+- C) Rejecting given values while requiring individuals create meaning.
+- D) Asserting that traditional religious dogmas remain valid.
 **Answer:** C
-**Why:** The absence of pre-given values is a starting point for creation and responsibility, not a conclusion that nothing matters.
+**Why:** Existentialism views the absence of objective values as a call to create personal meaning.
 
 ## Q30
 **Stem:** You want to change careers but say you will decide "once things settle down". What is the existentialist reading of the postponement?
-- A) A reasonable deferral until the facticity is clearer
-- B) An authentic refusal to act without sufficient grounds
-- C) A suspension of freedom until circumstances permit it
-- D) A present choice to continue as you are, whose costs are yours
+- A) A prudent pause until situation details clarify.
+- B) An authentic refusal to act without evidence.
+- C) Temporary suspension of freedom caused by circumstances.
+- D) A chosen decision to maintain current status quo.
 **Answer:** D
-**Why:** There is no neutral gap outside choosing; waiting is an ongoing decision with its own consequences.
+**Why:** Postponing a decision is itself a chosen action that maintains current conditions.

@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLUdqP9TfvpP0
 ---
 
 ## Q1
-**Stem:** In Camus, the absurd is located where?
-- A) In the universe, which is meaningless in itself
-- B) In human beings, who are irrational by nature
-- C) In the confrontation between human demand for meaning and the world's silence
-- D) In the certainty that death cancels every achievement
+**Stem:** Where does Albert Camus locate the absurd?
+- A) In the indifferent physical universe
+- B) In human irrationality and flaws
+- C) In the conflict between human desire and silence
+- D) In the inevitability of human death
 **Answer:** C
-**Why:** Camus insists the absurd is a relation, not a property of either side alone, which is why removing either term dissolves it.
+**Why:** Camus defines the absurd as the relation between human demand for meaning and cosmic silence.
 
 ## Q2
-**Stem:** A reader concludes from Camus that life is meaningless and nothing is worth doing. Which step does Camus explicitly refuse?
-- A) That the world offers no given answer
-- B) That the desire for clarity is natural
-- C) That the absurd follows from their conjunction
-- D) That the absurd licenses giving up
-**Answer:** D
-**Why:** Camus treats the absurd as a starting point demanding revolt, and rejects the inference to resignation.
+**Stem:** What question does Camus call the only serious philosophical problem?
+- A) Whether God exists
+- B) Whether life is worth living
+- C) Whether free will is real
+- D) Whether objective knowledge exists
+**Answer:** B
+**Why:** The Myth of Sisyphus opens by framing suicide as the primary question of philosophy.
 
 ## Q3
-**Stem:** Camus opens The Myth of Sisyphus by naming which question the only serious philosophical problem?
-- A) Whether other minds exist
-- B) Whether life is worth living
-- C) Whether God exists
-- D) Whether knowledge is possible
-**Answer:** B
-**Why:** He begins with suicide because the absurd first presents itself as a question about whether to continue.
+**Stem:** Why does Camus reject physical suicide as an escape from the absurd?
+- A) It destroys human life instead of facing tension.
+- B) It assumes the universe will punish self-harm.
+- C) It requires a hidden leap of faith.
+- D) It proves that death has ultimate meaning.
+**Answer:** A
+**Why:** Suicide eliminates the human term of the relationship, evading the absurd rather than confronting it.
 
 ## Q4
-**Stem:** Camus calls the leap to religious faith "philosophical suicide". What is his objection?
-- A) It resolves the tension by abolishing one of its terms
-- B) It is intellectually dishonest about the evidence
-- C) It substitutes hope for despair without argument
-- D) It requires abandoning the desire for meaning
-**Answer:** A
-**Why:** For Camus the absurd must be kept alive; supplying a transcendent answer removes the confrontation rather than facing it.
+**Stem:** What does Camus mean by philosophical suicide?
+- A) Ending one's life due to despair
+- B) Denying the existence of physical reality
+- C) Rejecting logical reasoning entirely
+- D) Escaping tension through faith or transcendent hope
+**Answer:** D
+**Why:** Invoking transcendent meaning or faith abolishes the absurd tension through an unwarranted leap.
 
 ## Q5
-**Stem:** Which two escapes from the absurd does Camus reject, in his view for the same underlying reason?
-- A) Suicide and hedonism
-- B) Hedonism and asceticism
-- C) The leap of faith and political revolt
-- D) Suicide and the leap of faith
-**Answer:** D
-**Why:** Both dissolve the tension — one by removing the human term, the other by supplying an answer — instead of sustaining it.
+**Stem:** What similarity links physical suicide and philosophical suicide in Camus's view?
+- A) Both affirm objective moral values.
+- B) Both resolve the absurd tension by evasion.
+- C) Both require deep intellectual honesty.
+- D) Both lead directly to political rebellion.
+**Answer:** B
+**Why:** Both responses eliminate one side of the conflict rather than living within the unresolved tension.
 
 ## Q6
-**Stem:** Camus's three consequences of the absurd are revolt, freedom and what?
-- A) Passion
-- B) Solidarity
-- C) Serenity
-- D) Detachment
+**Stem:** What three consequences does Camus derive from accepting the absurd?
+- A) Revolt, freedom, and passion
+- B) Faith, hope, and charity
+- C) Despair, irony, and resignation
+- D) Isolation, duty, and stoicism
 **Answer:** A
-**Why:** Revolt, freedom and passion together describe living the absurd fully rather than escaping it.
+**Why:** Revolt, freedom, and passion describe living fully without surrendering to false hope or despair.
 
 ## Q7
-**Stem:** What does Camus mean by revolt in the absurdist sense?
-- A) Political insurrection against unjust regimes
-- B) Rage directed at the conditions of existence
-- C) Continuing to live and demand meaning without expecting an answer
-- D) Refusing to participate in ordinary social life
+**Stem:** What constitutes absurdist revolt according to Camus?
+- A) Armed insurrection against social structures
+- B) Complete emotional withdrawal from society
+- C) Persistent defiance without expecting final answers
+- D) Passive acceptance of cosmic injustice
 **Answer:** C
-**Why:** Absurd revolt is the sustained refusal to resolve the tension in either direction, kept up in daily living.
+**Why:** Absurdist revolt is the ongoing refusal to surrender to illusion or step into resignation.
 
 ## Q8
-**Stem:** Why does Camus say the absurd person is freer than someone living toward a final purpose?
-- A) Because they can act without moral constraint
-- B) Because they are no longer bound by an assumed future significance
-- C) Because they have escaped the demands of other people
-- D) Because they no longer experience anxiety
+**Stem:** Why does the absurd hero experience genuine freedom?
+- A) Absolute moral rules dictate all actions.
+- B) Purpose no longer constrains future choices.
+- C) Society grants them political immunity.
+- D) Death loses its physical reality.
 **Answer:** B
-**Why:** Dropping the hope that a purpose will vindicate the life removes the hierarchy that organised choices from outside.
+**Why:** Abandoning hope in ultimate justification frees one from living for external or promised goals.
 
 ## Q9
-**Stem:** Absurdism is often confused with nihilism. What does absurdism affirm that nihilism denies?
-- A) That living and acting remain worth doing without a final answer
-- B) That the search for meaning is irrational and should stop
-- C) That the universe supplies objective values
-- D) That some lives have more significance than others
-**Answer:** A
-**Why:** Nihilism concludes nothing is worth doing; Camus concludes life must be lived all the more fully.
+**Stem:** How does absurdism differ fundamentally from philosophical nihilism?
+- A) Nihilism claims the universe provides clear values.
+- B) Absurdism encourages total moral indifference.
+- C) Nihilism advocates religious leaps of faith.
+- D) Absurdism demands living fully despite no meaning.
+**Answer:** D
+**Why:** Nihilism concludes nothing matters so why bother, whereas absurdism insists on defiance and intense engagement.
 
 ## Q10
-**Stem:** How does Camus's position differ from Sartre's on where meaning comes from?
-- A) Sartre says meaning is created by choice; Camus emphasises living the tension without resolving it
-- B) Sartre says meaning is discovered; Camus says it is created
-- C) Both agree meaning is supplied by the universe
-- D) Camus says meaning comes from faith; Sartre from politics
-**Answer:** A
-**Why:** Sartre builds a constructive project of value creation, while Camus is more concerned with not escaping the absurd.
+**Stem:** How does Camus's view of meaning differ from Jean-Paul Sartre's?
+- A) Sartre embraces faith; Camus rejects reason.
+- B) Camus creates objective laws; Sartre denies choice.
+- C) Sartre invents meaning; Camus lives without resolution.
+- D) Both agree that God defines purpose.
+**Answer:** C
+**Why:** Sartre emphasizes creating personal essence, while Camus insists on maintaining awareness of the absurd gap.
 
 ## Q11
-**Stem:** Camus says we must imagine Sisyphus happy. What in the myth supports that claim?
-- A) The gods eventually pardon him
-- B) The boulder occasionally stays at the summit
-- C) He is conscious of his fate and does not deny it
-- D) The labour becomes easier with repetition
-**Answer:** C
-**Why:** Camus locates the victory in lucid consciousness of a fate that is owned rather than hoped away.
+**Stem:** Why does Camus consider Sisyphus the ultimate absurd hero?
+- A) He eventually escapes his underworld punishment.
+- B) He remains conscious of his endless struggle.
+- C) The gods reward his tireless dedication.
+- D) He discovers hidden meaning in labor.
+**Answer:** B
+**Why:** Sisyphus is aware of his futile task yet continues consciously without false hope or despair.
 
 ## Q12
-**Stem:** Which moment of the Sisyphus myth does Camus find most significant?
-- A) The push up the slope
-- B) The descent, when he is aware of his situation
-- C) The moment the boulder slips
-- D) The original crime that earned the punishment
-**Answer:** B
-**Why:** The descent is the hour of consciousness, where Sisyphus is superior to his fate precisely by knowing it.
+**Stem:** Which moment of Sisyphus's torment interests Camus the most?
+- A) The initial push up the mountain
+- B) The summit where the rock rests
+- C) The descent back down the hill
+- D) The original crime against the gods
+**Answer:** C
+**Why:** During the descent, Sisyphus is conscious of his destiny and owns his existence completely.
 
 ## Q13
-**Stem:** You feel your job is repetitive and pointless. Which response is absurdist rather than merely resigned?
-- A) Convincing yourself the work has cosmic significance
-- B) Waiting for a role that finally feels meaningful
-- C) Withdrawing effort since nothing you do will last
-- D) Doing the work with full attention while dropping the demand it be justified
-**Answer:** D
-**Why:** Absurd revolt keeps engagement and lucidity together, without either false justification or withdrawal.
+**Stem:** What does Camus target when criticizing hope?
+- A) Deferring present living for future redemption
+- B) Short-term optimism about practical daily plans
+- C) Emotional affection toward close family members
+- D) Confidence in scientific and technological progress
+**Answer:** A
+**Why:** Camus targets metaphysical hope that relies on a future state to justify current existence.
 
 ## Q14
-**Stem:** Camus says hope, in his sense, is an enemy of the absurd. What does he mean by hope here?
-- A) Optimism about ordinary outcomes
-- B) Confidence in other people's goodwill
-- C) The expectation that some future or beyond will redeem the present
-- D) The desire for a life free of suffering
-**Answer:** C
-**Why:** Camus targets the deferral that borrows meaning from a promised resolution, not everyday hopefulness.
+**Stem:** Why can the absurd not become a permanent settled doctrine?
+- A) It relies entirely on religious authority.
+- B) It is logically self-contradictory.
+- C) Science eventually disproves its premises.
+- D) It exists only as a continuous confrontation.
+**Answer:** D
+**Why:** Turning the absurd into a fixed dogma eliminates the very tension that defines it.
 
 ## Q15
-**Stem:** In The Myth of Sisyphus, why does Camus say the absurd cannot survive being fully accepted as a conclusion?
-- A) Because it must be lived as a constant confrontation, not settled as a doctrine
-- B) Because it is logically self-refuting
-- C) Because acceptance requires a leap of faith
-- D) Because it applies only to certain temperaments
-**Answer:** A
-**Why:** The absurd exists only in the ongoing tension, so turning it into a comfortable settled belief abolishes it.
+**Stem:** In The Plague, what makes Dr Rieux an example of absurdist revolt?
+- A) By seeking divine intervention for the sick
+- B) By fighting suffering without expecting ultimate victory
+- C) By fleeing the city to save himself
+- D) By accepting plague as deserved cosmic punishment
+**Answer:** B
+**Why:** Rieux acts with solidarity and care despite knowing death remains inevitable.
 
 ## Q16
-**Stem:** In The Plague, Rieux keeps treating patients he cannot save. What does his conduct exemplify?
-- A) Faith that suffering has a hidden purpose
-- B) Revolt expressed as solidarity and ordinary decency
-- C) Resignation to a fate that cannot be altered
-- D) The leap of faith Camus elsewhere rejects
-**Answer:** B
-**Why:** Camus's later work turns absurd revolt outward: acting for others without any guarantee of ultimate victory.
+**Stem:** How does Camus's essay The Rebel expand upon absurdism?
+- A) It justifies unlimited violence for political goals.
+- B) It encourages total withdrawal from public life.
+- C) It connects individual revolt to shared human value.
+- D) It abandons revolt in favor of stoic resignation.
+**Answer:** C
+**Why:** The Rebel argues that revolt against oppression affirms a common human dignity that limits violence.
 
 ## Q17
-**Stem:** How does The Rebel extend the absurdist starting point beyond the individual?
-- A) By deriving objective values from human nature
-- B) By concluding that revolt licenses any means
-- C) By arguing revolt affirms a value shared with others and so limits violence
-- D) By replacing revolt with resignation
-**Answer:** C
-**Why:** Camus argues the rebel asserts something worth defending in everyone, which sets bounds on what revolt may do.
+**Stem:** Why does Camus reject the claim that if nothing matters, anything is permitted?
+- A) Revolt itself asserts a value defending human life.
+- B) Religious commandments remain binding regardless of meaning.
+- C) State laws strictly enforce public order.
+- D) Logic dictates that actions carry equal weight.
+**Answer:** A
+**Why:** The act of rebelling against absurdity implicitly values human life, placing limits on destruction.
 
 ## Q18
-**Stem:** Someone justifies unlimited means by saying "if nothing has meaning, everything is permitted". What is Camus's response in The Rebel?
-- A) That the absurd does indeed permit everything
-- B) That the question cannot be settled philosophically
-- C) That morality must be restored by an appeal to God
-- D) That revolt itself affirms a value, which forbids treating people as expendable
+**Stem:** What does Camus mean by passion as an absurdist consequence?
+- A) Pursuing romantic devotion above all else
+- B) Expressing unrestrained anger against social rules
+- C) Accumulating physical wealth and personal status
+- D) Living present experiences with maximum intensity
 **Answer:** D
-**Why:** Camus explicitly rejects the inference, holding that the act of revolt presupposes a value it cannot then destroy.
+**Why:** Deprived of eternal significance, the absurd person prioritizes quantity and depth of lived experience.
 
 ## Q19
-**Stem:** A friend says absurdism is a pessimistic philosophy. Which feature most directly counts against that description?
-- A) Its rejection of religious consolation
-- B) Its insistence that the world is silent
-- C) Its demand to live more, not less, in response to the absurd
-- D) Its treatment of suicide as a serious question
-**Answer:** C
-**Why:** Camus prescribes quantity and intensity of experience rather than withdrawal, which is not a pessimist's conclusion.
+**Stem:** How does philosopher Thomas Nagel critique Camus's view of the absurd?
+- A) He proposes irony rather than heroic defiance.
+- B) He proves the universe has objective purpose.
+- C) He advocates religious faith to resolve doubt.
+- D) He denies that humans seek meaning.
+**Answer:** A
+**Why:** Nagel argues that since absurdity stems from internal human reflection, irony is more fitting than drama.
 
 ## Q20
-**Stem:** Why does Camus reject appeals to an afterlife as a solution rather than an answer?
-- A) Because he believes no afterlife exists
-- B) Because the appeal removes the confrontation instead of holding it
-- C) Because such beliefs make people passive citizens
-- D) Because they cannot be verified empirically
-**Answer:** B
-**Why:** His objection is structural: any transcendent resolution ends the tension the absurd consists in.
+**Stem:** Why is belief in an afterlife considered evasion in absurdist thought?
+- A) It demands empirical evidence that is missing.
+- B) It promotes political revolution in society.
+- C) It projects ultimate meaning into another world.
+- D) It forces people into total isolation.
+**Answer:** C
+**Why:** Deferring fulfillment to an afterlife erases the immediate tension between human longing and reality.
 
 ## Q21
-**Stem:** You have been treating a promotion as the thing that will finally make the work worthwhile. Which absurdist correction applies?
-- A) Deferring value onto a future outcome is the hope Camus warns against
-- B) The work is pointless and should be abandoned
-- C) The promotion will supply meaning once achieved
-- D) The absurd shows the promotion is objectively insignificant
-**Answer:** A
-**Why:** Camus's target is exactly the deferral that lets a future event carry the justification for the present.
+**Stem:** You realize your job lacks cosmic significance and feel tempted to quit everything in despair. What response reflects Camus's absurdist revolt?
+- A) Quit immediately because nothing has objective value.
+- B) Continue working fully while acknowledging the silence.
+- C) Pretend the work serves a divine plan.
+- D) Search endlessly for a perfectly meaningful career.
+**Answer:** B
+**Why:** Absurdist revolt requires full engagement in life without demanding cosmic justification.
 
 ## Q22
-**Stem:** Which stance is closest to what Camus calls the "absurd hero"?
-- A) A person convinced their cause will ultimately triumph
-- B) A person who acts fully while lucid that no guarantee exists
-- C) A person who has stopped wanting anything
-- D) A person who has replaced meaning with pleasure alone
-**Answer:** B
-**Why:** Lucidity plus continued full engagement, without guarantee, is the structure Camus admires.
+**Stem:** You conclude that because life is absurd, no moral rule binds you. What have you got wrong?
+- A) They made a leap of religious faith.
+- B) They adopted Sartre's existential view instead.
+- C) They accepted Nagel's ironical stance on life.
+- D) They confused absurdist revolt with active nihilism.
+**Answer:** D
+**Why:** Camus explicitly rejects nihilism, maintaining that revolt presupposes values of human life and solidarity.
 
 ## Q23
-**Stem:** How is Camus's "acceptance" of the absurd different from resignation to it?
-- A) Acceptance means expecting nothing while still acting fully
-- B) Acceptance means expecting a resolution eventually
-- C) Acceptance means reducing one's engagement to avoid disappointment
-- D) Acceptance means concluding the question is unanswerable and setting it aside
+**Stem:** You put up with mistreatment now because a future promotion will justify it. Which absurdist idea criticises that?
+- A) Philosophical suicide through deferred hope
+- B) Physical suicide through active despair
+- C) Living with absurd passion
+- D) Practicing absurdist revolt
 **Answer:** A
-**Why:** Resignation lowers engagement; Camus's acceptance keeps it at full intensity while dropping the guarantee.
+**Why:** Sacrificing present lucidity for promised future redemption relies on the hope Camus warns against.
 
 ## Q24
-**Stem:** Camus says the absurd would disappear if humans stopped wanting meaning. Why does he not recommend that route?
-- A) Because it is psychologically impossible for anyone
-- B) Because the universe would then supply meaning instead
-- C) Because it would be indistinguishable from faith
-- D) Because it would amount to abolishing the human side rather than living the tension
-**Answer:** D
-**Why:** Killing the demand for clarity is another way of escaping the confrontation Camus insists on keeping alive.
+**Stem:** Facing an incurable health diagnosis, you live each day consciously instead of seeking miracles or giving up. Which figure embodies this stance?
+- A) The passive nihilist
+- B) The religious martyr
+- C) The absurd hero like Sisyphus
+- D) The detached stoic
+**Answer:** C
+**Why:** Conscious awareness of inescapable struggle without false hope defines Camus's absurd hero.
 
 ## Q25
-**Stem:** A person adopts absurdism and stops keeping commitments, saying nothing is ultimately justified. What has gone wrong?
-- A) They have applied revolt too literally to institutions
-- B) They have slid from absurdism into the nihilism Camus rejects
-- C) They have confused the absurd with facticity
-- D) They have made a leap of faith without noticing
-**Answer:** B
-**Why:** Camus's conclusion is intensified living and solidarity, not the licence to withdraw from obligations.
+**Stem:** A friend tells you to kill your desire for meaning so the universe cannot disappoint you. Why would Camus object?
+- A) The universe would respond with real meaning.
+- B) It leads directly to religious conversion.
+- C) It violates political duties to society.
+- D) It destroys the human side of confrontation.
+**Answer:** D
+**Why:** Suppressing human longing for meaning evades the absurd tension rather than maintaining it courageously.
 
 ## Q26
-**Stem:** Which everyday attitude is the closest practical expression of absurd revolt?
-- A) Doing what you value fully, without needing it to be finally vindicated
-- B) Doing only what produces measurable results
-- C) Doing only what you would do if the universe cared
-- D) Doing as little as possible, since outcomes do not last
+**Stem:** You paint intently knowing every painting will decay and be forgotten. What makes that coherent in absurdist terms?
+- A) Living intensely in the present moment
+- B) Hoping for eternal fame after death
+- C) Escaping reality through philosophical suicide
+- D) Demonstrating passive resignation to fate
 **Answer:** A
-**Why:** Revolt is sustained engagement uncoupled from any demand for ultimate justification.
+**Why:** Deprived of ultimate permanence, the artist chooses quantity and intensity of experience right now.
 
 ## Q27
-**Stem:** Thomas Nagel agrees with Camus that life is absurd but disputes what?
-- A) That the absurd arises from a clash between seriousness and doubt
-- B) That heroic defiance is the fitting response, rather than irony
-- C) That human beings seek justification for their lives
-- D) That the universe supplies no answer
+**Stem:** In a crisis you work to reduce suffering while admitting you cannot end it for good. Which work of Camus models that?
+- A) The Myth of Sisyphus
+- B) The Plague
+- C) The Stranger
+- D) The Rebel
 **Answer:** B
-**Why:** Nagel argues the absurd calls for irony rather than the scorn and heroism Camus recommends.
+**Why:** Rieux in The Plague demonstrates solidarity and service without needing cosmic guarantees.
 
 ## Q28
-**Stem:** Why does Camus's absurdism give no ranking of which projects one should pursue?
-- A) Because it holds all projects equally valuable objectively
-- B) Because it denies that people have projects
-- C) Because it derives values from revolt alone
-- D) Because its concern is how one lives, not which ends are correct
+**Stem:** You expect absurdism to tell you which career is morally superior. Why is that expectation wrong?
+- A) Camus only wrote about ancient mythology.
+- B) Science determines all career values objectively.
+- C) Religious texts hold exclusive career guidance.
+- D) Absurdism dictates stance, not specific choices.
 **Answer:** D
-**Why:** The absurdist analysis concerns the stance toward meaning, leaving the content of a life largely open.
+**Why:** Absurdism addresses how one confronts existence, leaving specific life choices to individual freedom.
 
 ## Q29
-**Stem:** A student says "Camus proves the universe is meaningless." Which correction is accurate to his argument?
-- A) He argues the universe is meaningful but hides it
-- B) He argues meaning is created by human choice
-- C) He argues meaning exists only for those with faith
-- D) He claims only that it is silent to our demand, not that meaninglessness is proven
-**Answer:** D
-**Why:** Camus describes an experienced silence and confrontation rather than establishing a metaphysical verdict.
+**Stem:** You laugh quietly at the drama of human ambition while continuing your daily duties. Which philosopher's stance on absurdity matches your attitude?
+- A) Albert Camus's heroic defiance
+- B) Jean-Paul Sartre's radical freedom
+- C) Thomas Nagel's ironic perspective
+- D) Friedrich Nietzsche's fatalistic love
+**Answer:** C
+**Why:** Nagel argues that quiet irony fits the absurd better than dramatic defiance.
 
 ## Q30
-**Stem:** After a long illness a person says nothing matters any more and stops seeing friends. Which absurdist response fits Camus rather than caricature?
-- A) The withdrawal follows from the absurd
-- B) Meaning must be restored by belief in something transcendent
-- C) The absence of ultimate meaning is the reason to live and connect more, not less
-- D) The absurd applies only to healthy people with projects
-**Answer:** C
-**Why:** Camus's whole move is to answer the absence of guarantees with intensified living rather than retreat.
+**Stem:** Since life offers no final answer, you decide to spend your time on friendship and helping others. How would Camus judge that?
+- A) As genuine absurdist revolt and solidarity
+- B) As an unfortunate leap of faith
+- C) As a fall into hopeless nihilism
+- D) As physical suicide in disguise
+**Answer:** A
+**Why:** Camus sees absurd revolt blooming into human solidarity and lived connections without transcendent promises.

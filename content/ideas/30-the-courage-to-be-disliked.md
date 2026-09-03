@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLJGe3HusCdyY
 ---
 
 ## Q1
-**Stem:** A person says they cannot leave the house because of something that happened to them years ago. How does Adlerian psychology reframe this?
-- A) The past event caused the present behaviour
-- B) The behaviour serves a present goal the past is enlisted to justify
-- C) The past event must be processed before change is possible
-- D) The behaviour reflects an inherited temperament
-**Answer:** B
-**Why:** Adler replaces aetiology with teleology: the question is what the symptom is for now, not what produced it, so the past is recruited as a reason rather than acting as a cause.
+**Stem:** What determines human behavior according to Adlerian teleology?
+- A) Past traumatic experiences
+- B) Inborn biological instincts
+- C) Unconscious childhood repressed memories
+- D) Present goals and intentions
+**Answer:** D
+**Why:** Teleology holds that people act to achieve present goals rather than being driven by past causes.
 
 ## Q2
-**Stem:** What is the standard objection to Adler's rejection of aetiological explanation?
-- A) It has never been tested in clinical settings
-- B) It is more pessimistic than it appears
-- C) It leaves no room for unconscious motivation
-- D) It risks blaming people for the effects of real harm
-**Answer:** D
-**Why:** If the past is only a justification a person selects, the framework can slide into implying that lasting damage is chosen, which is where trauma researchers push back hardest.
+**Stem:** How does Adlerian psychology view psychological trauma?
+- A) It permanently damages personality development
+- B) It determines all future emotional responses
+- C) It does not exist as a deterministic cause
+- D) It must be relived to achieve healing
+**Answer:** C
+**Why:** Adlerian theory rejects trauma causing present behavior, focusing instead on the meaning assigned to past events.
 
 ## Q3
-**Stem:** Your adult child refuses to study. On the separation of tasks, whose task is it and what follows for you?
-- A) Yours, so you should impose consequences
-- B) Shared, so the two of you negotiate terms
-- C) Theirs, so you make help available without intervening
-- D) Theirs, so you withdraw from the matter entirely
-**Answer:** C
-**Why:** Separation removes your intervention, not your presence: you stay available as a resource while leaving the decision with the person who bears its outcome.
+**Stem:** How do you determine whose task a specific decision is?
+- A) By who originally proposed the idea
+- B) By who ultimately receives the direct consequences
+- C) By who holds authority in the relationship
+- D) By who cares more about the outcome
+**Answer:** B
+**Why:** The owner of a task is always the person who bears the ultimate outcome of the decision.
 
 ## Q4
-**Stem:** How does Adler say you determine whose task something is?
-- A) By who ultimately bears the consequences of it
-- B) By which person originally raised the issue
-- C) By which person cares about it more
-- D) By who has the power to act on it
-**Answer:** A
-**Why:** The consequence test is the whole apparatus, and it is what makes the boundary decidable in cases where responsibility feels emotionally shared.
+**Stem:** What is the core rule regarding another person's task?
+- A) Intervene only when asked directly
+- B) Solve it if they lack ability
+- C) Share equal responsibility for the outcome
+- D) Do not intrude or take it over
+**Answer:** D
+**Why:** Intruding on other people's tasks causes interpersonal conflict and prevents individual independence.
 
 ## Q5
-**Stem:** In Adlerian terms, whose task is it whether another person likes you?
-- A) Yours, since your behaviour produces the reaction
-- B) Shared between the two of you
-- C) Theirs, and not yours to manage
-- D) Neither person's, since liking is involuntary
-**Answer:** C
-**Why:** Their evaluation is produced and borne by them, so treating it as your task is what converts every action into an attempt at approval management.
+**Stem:** What is the main danger of constantly seeking approval from others?
+- A) You end up living other people's lives
+- B) You become overly competitive at work
+- C) You develop severe social anxiety disorder
+- D) You lose the ability to make decisions
+**Answer:** A
+**Why:** Seeking validation forces you to satisfy external expectations instead of living according to your own values.
 
 ## Q6
-**Stem:** Someone invokes the separation of tasks to justify ignoring a friend in crisis. What have they misunderstood?
-- A) That the friend's task was to ask for help directly
-- B) That tasks become shared during an emergency
-- C) That the principle applies only within families
-- D) That it removes control over others, not care for them
-**Answer:** D
-**Why:** Separation is a limit on interference and on demanding a particular response; withdrawing contribution altogether contradicts the community feeling the doctrine is built toward.
+**Stem:** What does having the courage to be disliked provide a person?
+- A) Superior social standing among peers
+- B) Exemption from all social obligations
+- C) True interpersonal freedom and authenticity
+- D) Complete immunity from emotional distress
+**Answer:** C
+**Why:** Accepting that others may dislike you is necessary to act freely without seeking constant approval.
 
 ## Q7
-**Stem:** Why does Adler reject the desire for recognition?
-- A) It makes you live according to other people's expectations
-- B) It is a demand that can never be fully satisfied
-- C) It is a form of vanity that damages character
-- D) It depends on circumstances outside your control
-**Answer:** A
-**Why:** Seeking recognition installs someone else's standard as the governor of your behaviour, which is the specific mechanism by which freedom is surrendered.
+**Stem:** What type of relationship structure does Adlerian psychology advocate?
+- A) Vertical relationships based on hierarchy
+- B) Horizontal relationships based on equality
+- C) Dependent relationships based on mutual reliance
+- D) Competitive relationships based on achievement
+**Answer:** B
+**Why:** Horizontal relationships treat everyone as equal partners regardless of age, status, or position.
 
 ## Q8
-**Stem:** Adlerian practice says neither praise nor rebuke. Why is praise rejected?
-- A) It creates dependence on external rewards
-- B) It is a judgement passed downward, making the relationship vertical
-- C) It inflates self-esteem beyond what performance supports
-- D) It is frequently insincere and is detected as such
-**Answer:** B
-**Why:** Praise presupposes the standing to evaluate, so however kindly meant it establishes the hierarchy Adler treats as the source of interpersonal trouble.
+**Stem:** Why does Adlerian psychology advise against praising other people?
+- A) Praise creates a vertical relationship of judgment
+- B) Praise makes people overly arrogant and lazy
+- C) Praise reduces intrinsic motivation over time
+- D) Praise causes envy among surrounding peers
+**Answer:** A
+**Why:** Praise implies a higher authority passing judgment on a lower subordinate, reinforcing vertical hierarchy.
 
 ## Q9
-**Stem:** What does Adler put in the place of praise?
-- A) Deliberate silence about the achievement
-- B) Constructive criticism offered privately
-- C) Rewards proportioned to effort rather than result
-- D) Thanks, which registers a contribution between equals
-**Answer:** D
-**Why:** Gratitude is spoken from the same level and tells the person they were useful, which supports worth through contribution rather than through being judged favourably.
+**Stem:** How does self-acceptance differ from self-affirmation?
+- A) Self-acceptance requires success while self-affirmation requires failure
+- B) Self-acceptance is passive while self-affirmation is active
+- C) Self-acceptance accepts reality while self-affirmation pretends perfection
+- D) Self-acceptance ignores flaws while self-affirmation fixes them
+**Answer:** C
+**Why:** Self-affirmation uses fake positivity, whereas self-acceptance acknowledges current limitations while moving forward.
 
 ## Q10
-**Stem:** What makes a relationship vertical in Adlerian terms?
-- A) An imbalance in the power the two hold
-- B) One person needing the other more than the reverse
-- C) Evaluation of one person by the other as higher or lower
-- D) A difference in age, rank, or formal status
-**Answer:** C
-**Why:** Verticality is constituted by the act of evaluation, not by the distribution of power, which is why praise and criticism are treated as the operative moves.
+**Stem:** What turns a normal feeling of inferiority into an inferiority complex?
+- A) Comparing oneself to superior public figures
+- B) Experiencing severe failure in early childhood
+- C) Feeling constant jealousy toward close friends
+- D) Using inferiority as an excuse for inaction
+**Answer:** D
+**Why:** An inferiority complex occurs when someone uses perceived flaws as a reason why they cannot succeed.
 
 ## Q11
-**Stem:** A manager and a junior colleague can still have a horizontal relationship. What would make it so?
-- A) Different roles without a hierarchy of worth
-- B) An equal share in the decisions being made
-- C) Informal address and a relaxed manner
-- D) The manager declining to give any feedback
-**Answer:** A
-**Why:** Function can differ while standing does not; equality in Adler is equality of worth, so an organisational chart does not by itself create a vertical relationship.
+**Stem:** What is the primary purpose of displaying a superiority complex?
+- A) To motivate others toward higher achievement
+- B) To mask a deep feeling of inferiority
+- C) To establish dominance in team settings
+- D) To demonstrate genuine personal excellence
+**Answer:** B
+**Why:** A superiority complex is an exaggerated bluff meant to hide underlying feelings of inadequacy.
 
 ## Q12
-**Stem:** What separates a feeling of inferiority from an inferiority complex in Adler?
-- A) The intensity with which it is experienced
-- B) The complex uses the inferiority as a reason not to act
-- C) The complex operates outside conscious awareness
-- D) The feeling is accurate while the complex is imagined
-**Answer:** B
-**Why:** Feelings of inferiority are the ordinary engine of striving; they become a complex only when they are converted into an excuse that removes the need to try.
+**Stem:** How does Adlerian psychology define a person's lifestyle?
+- A) Their daily habits and income level
+- B) Their genetic temperament and physical health
+- C) Their social status and career track
+- D) Their chosen worldview and personality disposition
+**Answer:** D
+**Why:** Lifestyle refers to the chosen mindset and way of viewing oneself and the world.
 
 ## Q13
-**Stem:** Someone constantly mentions their connection to a powerful person. How does Adler read this?
-- A) As healthy striving expressed socially
-- B) As an expression of community feeling
-- C) As a superiority complex compensating for inferiority
-- D) As a vertical relationship entered into by choice
-**Answer:** C
-**Why:** Borrowed authority produces the appearance of superiority without any advance by the person, which is the standard Adlerian sign of an unresolved inferiority underneath.
+**Stem:** What distinguishes unconditional trust from conditional reliance in relationships?
+- A) Trust expects nothing in return from others
+- B) Trust requires verified proof of creditability
+- C) Reliance creates deeper long-term emotional intimacy
+- D) Reliance avoids putting faith in strangers
+**Answer:** A
+**Why:** Trust is given without demanding guarantees, whereas reliance depends on conditions and collateral.
 
 ## Q14
-**Stem:** In Adler, what does striving for superiority mean in its healthy form?
-- A) Outperforming the people you are competing with
-- B) Achieving status that others recognise
-- C) Becoming someone others admire and imitate
-- D) Moving forward from where you currently stand
-**Answer:** D
-**Why:** The comparison is with your own earlier position rather than with other people, which is what keeps the striving from generating vertical relationships.
+**Stem:** How is a genuine sense of contribution to others achieved?
+- A) By receiving public recognition for work
+- B) By sacrificing personal needs for others
+- C) By feeling useful without demanding external reward
+- D) By achieving financial independence and security
+**Answer:** C
+**Why:** Contribution is a subjective feeling of worth derived from helping the community, regardless of external feedback.
 
 ## Q15
-**Stem:** Where does Adler locate a person's sense of their own worth?
-- A) In the felt sense of contributing to others
-- B) In accepting themselves as they currently are
-- C) In achieving the goals they have chosen
-- D) In independence from other people's opinions
-**Answer:** A
-**Why:** Worth comes from being of use to the community, which is the substitute Adler offers for recognition and the reason he is not simply preaching indifference.
+**Stem:** How does Adlerian psychology describe the temporal structure of life?
+- A) A continuous line from past to future
+- B) A series of present moments like dancing
+- C) A predetermined path set by upbringing
+- D) A ladder of progressive career milestones
+**Answer:** B
+**Why:** Life is lived entirely in the present moment, rather than as a journey toward a distant destination.
 
 ## Q16
-**Stem:** Why does contribution solve the recognition problem where approval-seeking cannot?
-- A) Contribution is easier to accomplish reliably
-- B) Contribution can be felt subjectively without others' verdict
-- C) Other people notice contribution more readily than effort
-- D) Contribution generates reciprocity from those around you
-**Answer:** B
-**Why:** The sense of being useful is available to you directly, so worth stops depending on a judgement that belongs to someone else's task.
+**Stem:** What are the three main categories of life tasks in Adlerian theory?
+- A) Work, friendship, and love
+- B) Money, status, and health
+- C) Past, present, and future
+- D) Mind, body, and spirit
+**Answer:** A
+**Why:** Adler categorizes all human challenges into the tasks of work, friendship, and love.
 
 ## Q17
-**Stem:** Adler claims all problems are interpersonal relationship problems. What is the claim?
-- A) That other people are the source of most distress
-- B) That problems can generally be resolved by talking
-- C) That distress arises in comparison and relation to others
-- D) That withdrawing from others would remove the problems
+**Stem:** According to Adlerian psychology, what is the ultimate source of all interpersonal problems?
+- A) Financial instability and poverty
+- B) Lack of proper self-discipline
+- C) Interpersonal relationships themselves
+- D) Suppressed childhood emotional trauma
 **Answer:** C
-**Why:** Concerns like inferiority and worth only have content against other people, so the interpersonal dimension is constitutive rather than an aggravating factor.
+**Why:** Adler states that all human problems are fundamentally interpersonal relationship problems.
 
 ## Q18
-**Stem:** What is a life-lie in Adlerian terms?
-- A) Inventing reasons that let you avoid a life task
-- B) Misrepresenting your past to other people
-- C) A self-image that nobody else recognises
-- D) A distorted memory of your own childhood
+**Stem:** Why does Adlerian psychology reject viewing human relationships as a competition?
+- A) Competition makes everyone feel like an enemy
+- B) Competition reduces productivity in the workplace
+- C) Competition prevents people from setting goals
+- D) Competition destroys physical health over time
 **Answer:** A
-**Why:** The lie is functional, not factual: reasons are manufactured after the decision to avoid, which is why refuting them changes nothing while the goal stays in place.
+**Why:** Seeing life as a competition frames other people as rivals, leading to constant anxiety and distrust.
 
 ## Q19
-**Stem:** You avoid a friendship by cataloguing everything wrong with the person. What are those flaws, on Adler's account?
-- A) Genuine reasons that justify the distance
-- B) Evidence that the two of you are poorly matched
-- C) Qualities of yours being projected onto them
-- D) Material produced to justify a decision already made
+**Stem:** What is the Adlerian concept of community feeling?
+- A) Conforming to local societal rules and norms
+- B) Organizing group activities for neighborhood benefit
+- C) Dependent reliance on family members for support
+- D) Viewing others as comrades and feeling belonging
 **Answer:** D
-**Why:** Teleology reverses the order: the goal of not relating comes first and the faults are then noticed and assembled to make the avoidance look reasoned.
+**Why:** Community feeling means shifting focus from self-interest to seeing others as partners and contributing to the group.
 
 ## Q20
-**Stem:** Why does Adler say that freedom means being disliked by someone?
-- A) Independent people irritate those around them
-- B) Living by your own tasks guarantees some disapproval
-- C) Popularity can only be maintained through conformity
-- D) Being disliked strengthens character over time
-**Answer:** B
-**Why:** Disapproval is the cost of not organising your choices around others' expectations, so its presence is evidence of freedom rather than an unfortunate side effect.
+**Stem:** What does expressing gratitude instead of praise foster in relationships?
+- A) Higher expectation of future performance
+- B) Submissive obedience from younger family members
+- C) Horizontal relationships built on equal respect
+- D) Complete independence without social connection
+**Answer:** C
+**Why:** Saying thank you acknowledges contribution equality, whereas praise establishes a superior position.
 
 ## Q21
-**Stem:** Which behaviour does the courage to be disliked specifically NOT license?
-- A) Disregarding how your actions affect other people
-- B) Declining a request that is not your task
-- C) Accepting that some people will disapprove of you
-- D) Acting on your values without seeking approval
-**Answer:** A
-**Why:** The doctrine releases you from needing approval, not from community feeling, so carelessness with others is the opposite of what it is aiming at.
+**Stem:** You are anxious because your parents disapprove of your career. How does the separation of tasks address that?
+- A) She should change careers to keep peace
+- B) Her parents' feelings are their own task
+- C) She must convince them before moving forward
+- D) Career decisions are a joint family task
+**Answer:** B
+**Why:** How parents react to her career is their task to manage, not hers to solve.
 
 ## Q22
-**Stem:** What does Adler say about the goal of being disliked by nobody?
-- A) It is achievable with sufficient social effort
-- B) It is a reasonable if demanding social aim
-- C) It requires lying to yourself and living unfree
-- D) It results eventually in isolation from everyone
-**Answer:** C
-**Why:** Satisfying everyone's expectations means constantly acting against your own tasks, so the price of universal approval is paid in dishonesty and lost freedom.
+**Stem:** You avoid public speaking, claiming a childhood mistake ruined your confidence. What does Adlerian teleology say is your actual motivation?
+- A) You use past embarrassment to avoid failing now
+- B) Childhood trauma destroyed your public speaking ability
+- C) You lack the inherent talent needed for speaking
+- D) Your anxiety is an uncontrollable biological response
+**Answer:** A
+**Why:** Teleology reveals that you pull up past embarrassment to justify avoiding the risk of speaking today.
 
 ## Q23
-**Stem:** Adler separates self-affirmation from self-acceptance. What does self-acceptance involve?
-- A) Convincing yourself you can do what you cannot
-- B) Accepting the sixty you scored and asking how to approach a hundred
-- C) Judging your shortcomings with greater kindness
-- D) Treating your present limits as fixed and final
+**Stem:** You work late only to be praised by your manager. Which Adlerian warning applies to you?
+- A) Overtime inevitably leads to physical burnout
+- B) Seeking praise traps him in external expectations
+- C) Managers rarely give sincere feedback to workers
+- D) Hard work should be kept completely secret
 **Answer:** B
-**Why:** Self-acceptance is honest about the current figure and keeps the movement forward, whereas affirmation inflates the figure and quietly abandons the effort.
+**Why:** Working for praise subjects your self-worth to other people's judgment rather than your own standards.
 
 ## Q24
-**Stem:** Why does Adler advocate unconditional confidence in others rather than trust extended on evidence?
-- A) Most people are in fact worthy of that confidence
-- B) Suspicion is an unpleasant state to maintain
-- C) Trust is usually reciprocated when offered first
-- D) Whether you are betrayed is the other person's task
-**Answer:** D
-**Why:** Their conduct belongs to them, so withholding trust to prevent betrayal is an attempt to control another person's task at the cost of any deep relationship.
+**Stem:** You say good job whenever your child tidies their room. Why does Adlerian psychology object?
+- A) Praise reinforces a vertical relationship of control
+- B) Children should clean rooms without parental awareness
+- C) Rewards should be financial instead of verbal
+- D) Praise damages childhood cognitive development speed
+**Answer:** A
+**Why:** Praising positions the parent as a superior judge rather than an equal partner expressing gratitude.
 
 ## Q25
-**Stem:** Adler describes life as a series of moments, like dancing. What does the image assert?
-- A) The act of living is complete now, not justified by a destination
-- B) Planning ahead is of little practical use
-- C) Enjoyment is the proper aim of a life
-- D) The future is too uncertain to be prepared for
-**Answer:** A
-**Why:** He treats life as energeia rather than kinesis: the dancing is the point in itself, so a life is not a journey validated only by where it arrives.
+**Stem:** You fail your driving test and tell yourself you are perfect and will pass easily next time. Which approach is that?
+- A) Healthy self-acceptance of current skills
+- B) Useful community contribution thinking
+- C) Superficial self-affirmation ignoring present reality
+- D) Unconditional trust in personal driving ability
+**Answer:** C
+**Why:** Pretending perfection is self-affirmation; self-acceptance means admitting current failure and practicing to improve.
 
 ## Q26
-**Stem:** Why does Adler regard elaborate life plans as unnecessary?
-- A) Because circumstances change too fast to plan around
-- B) Because long-range goals reliably produce anxiety
-- C) Because living earnestly now is what shapes the course
-- D) Because freedom consists in acting spontaneously
-**Answer:** C
-**Why:** If each moment is complete, the direction of a life is set by how seriously the present is lived, not by a route decided in advance and then executed.
+**Stem:** You decline a weekend party invitation because you need rest, knowing some friends might be annoyed. What does this decision reflect?
+- A) A selfish refusal to support community feeling
+- B) The courage to risk being disliked for authenticity
+- C) An inferiority complex regarding social situations
+- D) Intrusive intervention in your friends' tasks
+**Answer:** B
+**Why:** True freedom requires prioritizing authentic choices over trying to keep everyone satisfied with you.
 
 ## Q27
-**Stem:** What does the courage to be normal mean in this framework?
-- A) Lowering your ambitions to a realistic level
-- B) Not needing to be special in order to have worth
-- C) Fitting in with the group you belong to
-- D) Avoiding attention and public visibility
-**Answer:** B
-**Why:** The push to be special, and the fallback of being specially bad, are both bids for recognition; ordinariness is what you can accept once worth comes from contribution.
+**Stem:** You will not apply for the promotion because your degree is not elite enough. What is that behaviour?
+- A) An inferiority complex using background as an excuse
+- B) A realistic assessment of corporate hiring norms
+- C) A healthy expression of task separation
+- D) A horizontal relationship with company management
+**Answer:** A
+**Why:** Transforming an apparent disadvantage into an absolute reason for avoiding effort defines an inferiority complex.
 
 ## Q28
-**Stem:** A child misbehaves persistently for attention. What goal does Adler attribute to the behaviour?
-- A) Securing a place in the group, even by being disliked
-- B) Discharging frustration that has no other outlet
-- C) Testing where the adults' limits actually are
-- D) Copying behaviour observed in peers
-**Answer:** A
-**Why:** Being noticed unfavourably still establishes a position within the group, and Adler reads it as a choice of an easier route to belonging once praise seems unavailable.
+**Stem:** You work endlessly and neglect your family, sure that life begins after retirement. How would Adler see that?
+- A) As a prudent long-term life strategy
+- B) As a life lie ignoring the present moment
+- C) As effective focus on work life tasks
+- D) As high self-acceptance of temporary hardship
+**Answer:** B
+**Why:** Treating the present as merely a waiting room for the future is a lie that misses actual life.
 
 ## Q29
-**Stem:** Why does Adlerian psychology say change is frightening even when the present situation is painful?
-- A) Because change demands sustained effort
-- B) Because people close to you resist your changing
-- C) Because the past cannot be undone by it
-- D) Because the current way of living is predictable
-**Answer:** D
-**Why:** An unhappy but known lifestyle carries no uncertainty, so people keep choosing it; Adler therefore treats change as a matter of courage rather than of ability.
+**Stem:** You check your partner's location constantly because you fear betrayal. What does Adlerian psychology say you lack?
+- A) Proper risk management skills
+- B) Superiority complex in relationships
+- C) Unconditional trust in his partner
+- D) Clear boundaries around personal tasks
+**Answer:** C
+**Why:** Trusting conditionally based on monitoring relies on fear rather than unconditional Adlerian trust.
 
 ## Q30
-**Stem:** Someone finishes the book and concludes they should stop caring what anyone thinks at all. Which element of the framework have they dropped?
-- A) The separation of tasks
-- B) Community feeling
-- C) The teleological account of behaviour
-- D) Horizontal relationships
+**Stem:** You clean the office kitchen and feel satisfied that colleagues can work comfortably. Which Adlerian concept is that?
+- A) Submission to vertical corporate hierarchy
+- B) Genuine sense of contribution to others
+- C) Overstepping boundaries into others' tasks
+- D) Self-affirmation to compensate for low pay
 **Answer:** B
-**Why:** Freedom from approval is only half the structure; without the orientation toward contributing to others it collapses into indifference, which Adler treats as its own life-lie.
+**Why:** Feeling useful to others provides subjective self-worth without needing high status or public praise.

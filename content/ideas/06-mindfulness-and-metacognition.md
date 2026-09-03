@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLCBRcjpEVMTE
 ---
 
 ## Q1
-**Stem:** The thought "I am going to embarrass myself" arises before a presentation. Which response is defusion rather than suppression or restructuring?
-- A) Push the thought aside and reread the slides
-- B) Repeat an affirmation until the thought fades
-- C) Note "I am having the thought that I will embarrass myself"
-- D) List evidence that past presentations went fine
-**Answer:** C
-**Why:** Defusion changes the relationship to the thought by seeing it as a mental event, while suppression fights it and restructuring argues with its content.
+**Stem:** What are the two core components of metacognition?
+- A) Monitoring and control
+- B) Memory and attention
+- C) Perception and action
+- D) Emotion and logic
+**Answer:** A
+**Why:** Metacognition consists of monitoring one's own mental processes and exerting control over them.
 
 ## Q2
-**Stem:** Someone spends an hour mindfully noting anxious thoughts about a task and never starts the task. What has gone wrong?
-- A) Observing has become a way of avoiding the action
-- B) The noting labels used were insufficiently specific
-- C) The anxious thoughts were never tested for accuracy
-- D) The anchor was chosen before the emotion settled
-**Answer:** A
-**Why:** Mindfulness is meant to create a choice point, so when noticing substitutes for the chosen action it has been turned into avoidance.
+**Stem:** What structural change in the brain does meditation produce in the amygdala?
+- A) Increased cell density
+- B) Reduced gray matter volume
+- C) Faster neural connections
+- D) Complete neural shutdown
+**Answer:** B
+**Why:** Structural neuroimaging shows that meditation practice reduces gray matter volume in the amygdala, lowering stress reactivity.
 
 ## Q3
-**Stem:** Cognitive restructuring and mindful defusion both reduce the grip of a negative thought, but they work on different targets. What does defusion leave untouched?
-- A) The emotional intensity attached to the thought
-- B) The frequency with which the thought recurs
-- C) The behaviour that follows the thought
-- D) The believed content of the thought itself
-**Answer:** D
-**Why:** Defusion changes how tightly a thought is held rather than whether it is true, so the content can remain unchallenged.
+**Stem:** Which brain region involved in executive function thickens after long-term meditation practice?
+- A) Occipital lobe
+- B) Cerebellum
+- C) Prefrontal cortex
+- D) Basal ganglia
+**Answer:** C
+**Why:** Meditation strengthens executive control by increasing gray matter thickness in the prefrontal cortex.
 
 ## Q4
-**Stem:** A student rereads their notes, feels completely on top of the material, then blanks in the exam. Where did the confidence come from?
-- A) Retrieval strength that decayed unusually fast
-- B) Processing fluency mistaken for the ability to recall
-- C) A mismatch between the study and exam environments
-- D) Anxiety suppressing otherwise intact memory traces
-**Answer:** B
-**Why:** Rereading makes material feel easy to process, and that ease is misread as evidence of recall the learner has never actually attempted.
+**Stem:** What does metacognitive monitoring measure during a learning task?
+- A) Total time spent reading
+- B) Emotional stability under pressure
+- C) Absolute speed of recall
+- D) Awareness of one's own comprehension
+**Answer:** D
+**Why:** Metacognitive monitoring assesses how accurately a person tracks their own current state of understanding.
 
 ## Q5
-**Stem:** A learner's judgments of their own understanding are consistently too optimistic. Which change corrects the calibration most directly?
-- A) Study each topic for a fixed longer period
-- B) Rate confidence carefully before each study block
-- C) Predict performance, then test and compare
-- D) Review only the topics that feel weakest
-**Answer:** C
-**Why:** Calibration improves only when a self-prediction is checked against objective retrieval results, which is feedback that confidence ratings alone cannot supply.
+**Stem:** How does cognitive defusion alter a person's relationship to thoughts?
+- A) Views thoughts as mental events
+- B) Eliminates negative mental content
+- C) Proves thoughts are logically false
+- D) Suppresses unwanted mental images
+**Answer:** A
+**Why:** Defusion separates the observer from the thought, viewing it as a passing mental event rather than reality.
 
 ## Q6
-**Stem:** A beginner counts roughly forty episodes of mind-wandering in a ten-minute sit and concludes they are bad at meditation. Why is that conclusion wrong?
-- A) Beginners typically wander far more than forty times
-- B) Counting wandering episodes disrupts the practice itself
-- C) Wandering frequency reflects sleep rather than skill
-- D) Each noticed return was a repetition of the trained skill
-**Answer:** D
-**Why:** The skill being trained is noticing and returning, so forty returns is forty repetitions rather than forty failures.
+**Stem:** What brain region involved in body awareness thickens with regular meditation?
+- A) Visual cortex
+- B) Insula
+- C) Thalamus
+- D) Hypothalamus
+**Answer:** B
+**Why:** The insula processes internal somatic sensations, and meditation increases gray matter in this region.
 
 ## Q7
-**Stem:** Focusing on the breath reliably escalates a person's panic symptoms during practice. What is the appropriate adjustment?
-- A) Continue with the breath until the panic habituates
-- B) Switch the anchor to external or grounding sensations
-- C) Analyse the thoughts that appear alongside the panic
-- D) Lengthen sessions so the arousal has time to fall
-**Answer:** B
-**Why:** Breath monitoring is coupled to arousal and can amplify it, so an anchor outside the threat-linked signal keeps attention trainable.
+**Stem:** What defines metacognitive control in learning?
+- A) Measuring performance after an exam
+- B) Feeling confident before beginning study
+- C) Adapting study strategies based on monitoring
+- D) Memorising factual details through repetition
+**Answer:** C
+**Why:** Metacognitive control involves actively changing strategies when monitoring reveals a gap in understanding.
 
 ## Q8
-**Stem:** A person urge-surfs a strong craving and finds it still present after two minutes. What should they expect from the technique?
-- A) That the urge disappears once it is fully accepted
-- B) That the urge weakens only if attention is diverted
-- C) That the urge peaks and subsides without being obeyed
-- D) That the urge returns unchanged unless it is satisfied
-**Answer:** C
-**Why:** Urge surfing works because urges follow a rising and falling course, not because observation removes them on demand.
+**Stem:** How does affect labeling reduce emotional reactivity in the brain?
+- A) It distracts attention using physical movement
+- B) It convinces the brain the threat is fake
+- C) It suppresses neural activity in all brain areas
+- D) Prefrontal activation downregulates amygdala activity
+**Answer:** D
+**Why:** Naming an emotion engages the prefrontal cortex, which dampens the stress response in the amygdala.
 
 ## Q9
-**Stem:** After an argument, someone repeatedly asks themselves "why am I always like this". Which feature marks this as rumination rather than reflection?
-- A) It focuses on the self rather than the other person
-- B) It occurs after the event rather than during it
-- C) It produces an emotional response while thinking
-- D) It repeats abstractly and yields no new information
-**Answer:** D
-**Why:** Rumination is defined by abstract, repetitive self-questioning that does not resolve, whereas reflection produces something usable and stops.
+**Stem:** What key effect did Sara Lazar observe in older long-term meditators?
+- A) Improved distant spatial vision
+- B) Preserved prefrontal cortical thickness
+- C) Complete prevention of cell loss everywhere
+- D) Permanent reduction in heart rate
+**Answer:** B
+**Why:** Meditation offset normal age-related cortical thinning, leaving 50-year-old meditators with prefrontal cortex thickness similar to 25-year-olds.
 
 ## Q10
-**Stem:** Which way of naming an emotion best matches what affect labelling research supports?
-- A) A brief, specific word such as "disappointed"
-- B) A general label such as "feeling bad right now"
-- C) A written analysis of what caused the emotion
-- D) A label paired with an instruction to relax
-**Answer:** A
-**Why:** Brief, granular naming is what reliably accompanies reduced reactivity; vague labels and extended analysis do not do the same work.
+**Stem:** What is metacognitive calibration?
+- A) The speed of retrieving stored memories
+- B) The duration of focused concentration
+- C) Alignment between self-assessed and actual performance
+- D) The ability to block emotional distractions
+**Answer:** C
+**Why:** Calibration measures how accurately a person's judgment of their knowledge matches their actual performance on a test.
 
 ## Q11
-**Stem:** A person labels their anxiety each time it appears, specifically to make it go away, and finds it worsening. Why does the technique fail here?
-- A) Repeated labelling strengthens the memory of the anxiety
-- B) The label is applied before the emotion has fully formed
-- C) Naming an emotion requires calm to be effective
-- D) It has become avoidance, so non-disappearance reads as failure
+**Stem:** How does focused attention meditation differ from open monitoring meditation?
+- A) Focused attention requires complete physical immobility
+- B) Open monitoring focuses strictly on breathing
+- C) Focused attention eliminates all stray thoughts
+- D) Focused attention anchors on one target
 **Answer:** D
-**Why:** Using a labelling technique as a control tactic reintroduces the struggle with the emotion, which is the thing that maintains it.
+**Why:** Focused attention directs mind to a single anchor, whereas open monitoring observes all arising experiences without attachment.
 
 ## Q12
-**Stem:** A reader realises halfway down a page that they have understood nothing, and keeps reading anyway. Which metacognitive component is present and which is missing?
-- A) Monitoring is present and control is missing
-- B) Control is present and monitoring is missing
-- C) Both are present but poorly calibrated
-- D) Neither is present, as reading is automatic
+**Stem:** What is the primary function of neuroplasticity in brain rewiring?
+- A) Structural reorganization based on experience
+- B) Fixed genetic expression of mental skill
+- C) Permanent replacement of damaged neurons
+- D) Instant elimination of old memories
 **Answer:** A
-**Why:** They accurately read their own comprehension state but failed to act on that reading by changing strategy.
+**Why:** Neuroplasticity allows neural circuits to strengthen, weaken, or reorganize in response to repeated practice and experience.
 
 ## Q13
-**Stem:** A confident beginner badly overrates their own work. Which intervention most reliably improves their self-assessment?
-- A) Telling them that beginners typically overrate themselves
-- B) Teaching them the underlying skill to a higher standard
-- C) Asking them to lower their confidence estimates
-- D) Comparing their output with a peer's output
+**Stem:** What error occurs when a learner relies solely on processing fluency?
+- A) They forget information immediately after testing
+- B) Ease of reading is mistaken for mastery
+- C) Reading speed slows down significantly
+- D) Anxiety disrupts accurate memory retrieval
 **Answer:** B
-**Why:** Judging quality requires the same competence as producing it, so accurate self-assessment arrives with genuine skill rather than with instructions to be modest.
+**Why:** Processing fluency creates an illusion of competence because easy reading is misread as actual retrieval ability.
 
 ## Q14
-**Stem:** Someone says: "I noticed the thought that I am lazy, so it clearly is not true." What is the error?
-- A) Defusion makes no claim about a thought's truth
-- B) Noticing a thought reliably increases its recurrence
-- C) Self-referential thoughts cannot be defused
-- D) Truth judgments require restructuring the emotion first
-**Answer:** A
-**Why:** Defusion loosens identification with a thought, and a defused thought may still be accurate — that is why the practice does not depend on disproving it.
+**Stem:** Why does thought suppression often increase the frequency of unwanted thoughts?
+- A) Suppression damages long-term storage circuits
+- B) Brain activity stops during suppression
+- C) Monitoring for the thought keeps it active
+- D) Suppressed thoughts convert directly into physical pain
+**Answer:** C
+**Why:** Attempting to push a thought away requires the brain to search for it, causing a rebound effect.
 
 ## Q15
-**Stem:** A colleague makes a cutting remark, and the person spends the evening rehearsing what they should have said. In the two-arrows framing, which part is the second arrow?
-- A) The colleague's decision to make the remark
-- B) The immediate sting felt when it was said
-- C) The evening spent rehearsing the reply
-- D) The intention to avoid the colleague tomorrow
-**Answer:** C
-**Why:** The first arrow is the unavoidable sting; the second is the self-generated elaboration afterwards, which is the part practice can drop.
+**Stem:** What mental practice involves noticing mind-wandering and gently returning to an anchor?
+- A) Mindfulness meditation practice
+- B) Cognitive restructuring
+- C) Free association exercise
+- D) Analytical problem solving
+**Answer:** A
+**Why:** Noticing that attention has strayed and returning to the anchor is the fundamental rep of mindfulness training.
 
 ## Q16
-**Stem:** Someone highly scattered wants to build the capacity to catch subtle urges early. Which practice order fits how the two styles work?
-- A) Open monitoring first, since it surveys everything at once
-- B) Alternate randomly, since neither builds on the other
-- C) Open monitoring only, since focus is a different skill
-- D) Focused attention first, since open monitoring needs stability
+**Stem:** How does metacognition differ from simple cognition?
+- A) Cognition is emotional while metacognition is logical
+- B) Metacognition occurs only during sleep
+- C) Cognition regulates brain anatomy directly
+- D) Metacognition involves reflecting on cognitive processes
 **Answer:** D
-**Why:** Open monitoring requires enough attentional stability to notice without being swept away, so focused practice usually has to come first.
+**Why:** Cognition processes information, whereas metacognition reflects upon and evaluates that processing.
 
 ## Q17
-**Stem:** Someone has practised for months, still feels the same anger, but shouts at their partner far less. Why is that consistent with how mindfulness works?
-- A) Anger has become weaker without being consciously noticed
-- B) The trained change is the gap between urge and action
-- C) Anger is now redirected into a different behaviour
-- D) The trigger has been removed rather than the response
+**Stem:** What brain network is active during mind-wandering and self-referential thought?
+- A) Salience network
+- B) Default mode network
+- C) Central executive network
+- D) Somatosensory network
 **Answer:** B
-**Why:** Mindfulness targets the interval between impulse and response, so the felt emotion can be unchanged while behaviour differs sharply.
+**Why:** The default mode network engages when attention drifts to daydreaming, past memories, or self-focused rumination.
 
 ## Q18
-**Stem:** A person waits each morning to feel like working before starting. Which move applies mindfulness rather than misapplying it?
-- A) Meditate until the reluctance subsides, then start
-- B) Note the reluctance as present and begin anyway
-- C) Reframe the work as something they enjoy
-- D) Postpone until a time when energy is naturally higher
-**Answer:** B
-**Why:** The practice separates an internal state from the action that follows it, so the reluctance can be fully present while the work starts.
+**Stem:** How does cognitive reappraisal alter an emotional response?
+- A) It suppresses physical symptoms of arousal
+- B) It ignores the emotional trigger completely
+- C) It changes the interpretation of the situation
+- D) It forces immediate behavioral action
+**Answer:** C
+**Why:** Reappraisal modifies emotional output by reframing the meaning of the triggering situation before full emotional escalation.
 
 ## Q19
-**Stem:** A person stops meditating because sessions have become uncomfortable rather than calming. Which assumption is driving the decision?
-- A) That practice should be judged by how pleasant it feels
-- B) That discomfort during practice indicates poor technique
-- C) That calm arrives only after many months of sitting
-- D) That unpleasant sessions undo the benefit of good ones
+**Stem:** What role does feedback play in improving metacognitive calibration?
+- A) It reveals mismatches between confidence and accuracy
+- B) It eliminates the need for future self-monitoring
+- C) It increases confidence regardless of performance
+- D) It reduces the effort required for study
 **Answer:** A
-**Why:** Mindfulness aims at clear awareness rather than relaxation, so pleasantness is a side effect and a poor measure of whether practice is working.
+**Why:** Objective feedback allows learners to correct overconfidence by showing actual test results against predictions.
 
 ## Q20
-**Stem:** Someone meditates daily for a month but notices no change in how they react at work. What is most likely missing?
-- A) A longer daily session to reach a threshold dose
-- B) A quieter environment during the formal sitting
-- C) Deliberate noticing practised in ordinary situations
-- D) A teacher to correct the posture and anchor
-**Answer:** C
-**Why:** Transfer to daily life is not automatic; the noticing has to be practised in the situations where it is meant to be used.
+**Stem:** What is the main goal of observing thoughts without judgment?
+- A) To force positive thinking patterns
+- B) To blank the mind entirely
+- C) To analyze childhood origins of thoughts
+- D) To create space before choosing actions
+**Answer:** D
+**Why:** Observing thoughts neutrally breaks automatic reactivity, opening a gap to choose intentional behavior.
 
 ## Q21
-**Stem:** How can an observer tell mindful observation of an emotion from emotional numbing that resembles it?
-- A) Mindful observation is accompanied by a calm mood
-- B) Numbing is possible only with negative emotions
-- C) Mindful observation requires the eyes to be closed
-- D) Mindful observation keeps vivid contact with the feeling
-**Answer:** D
-**Why:** Mindfulness increases contact with experience while reducing reactivity, whereas numbing reduces contact — the same outward stillness with opposite mechanisms.
+**Stem:** Anxious before a presentation, you say to yourself: I am experiencing anxiety. Which strategy is that?
+- A) Affect labeling
+- B) Thought suppression
+- C) Cognitive restructuring
+- D) Mind wandering
+**Answer:** A
+**Why:** Stating an emotional state plainly uses affect labeling to engage prefrontal regulation and quiet emotional reactivity.
 
 ## Q22
-**Stem:** Someone argues that non-judgmental awareness means they should stop calling their own behaviour a mistake. What has been conflated?
-- A) Evaluating an experience with holding a standard
-- B) Awareness of thought with awareness of sensation
-- C) Formal practice with informal daily practice
-- D) Acceptance of emotion with expression of emotion
-**Answer:** A
-**Why:** Non-judgment drops the running commentary on experience; it does not dissolve the values by which actions are assessed.
+**Stem:** You reread your notes three times, feel certain, then fail the mock test. Which metacognitive flaw produced that confidence?
+- A) Lack of effort during initial reading
+- B) Mistaking processing fluency for retrieval strength
+- C) Low emotional resilience under testing pressure
+- D) Inadequate physical sleep before the exam
+**Answer:** B
+**Why:** Repeated reading creates smooth processing fluency, which Mark misread as genuine memory recall ability.
 
 ## Q23
-**Stem:** A practitioner sits each day trying to reach the calm state they had once. Why does that aim undermine the practice itself?
-- A) Chasing a past state exhausts attentional resources
-- B) Aiming at a state trains striving instead of noticing
-- C) Calm states cannot be reproduced after the first time
-- D) Recalling a past session interferes with its consolidation
-**Answer:** B
-**Why:** Making a state the goal turns each session into an evaluation of outcome, which is the opposite of the observing stance being trained.
+**Stem:** Interrupted at work, you feel the annoyance rise and watch it instead of reacting. What did that pause create?
+- A) It completely erased the emotional feeling
+- B) It proved her coworker was wrong
+- C) It uncoupled the impulse from automatic action
+- D) It forced her to suppress all thoughts
+**Answer:** C
+**Why:** Observing the impulse creates a break between emotion and action, allowing a reasoned response instead of an outburst.
 
 ## Q24
-**Stem:** Someone counts to ten before replying to a provocative message and still sends something cutting. Why did the delay not deliver what mindfulness offers?
-- A) Ten seconds is too short for arousal to fall
-- B) The delay should have been paired with slow breathing
-- C) Delay alone postpones the reaction without seeing the urge
-- D) Counting occupies working memory needed for the reply
-**Answer:** C
-**Why:** The gap is useful only if the urge is observed inside it, otherwise the same impulse simply drives the behaviour a few seconds later.
+**Stem:** You notice your attention drifting to social media every few minutes while studying. What would metacognitive control look like here?
+- A) Ignore his drifting focus and continue reading
+- B) Rate his confidence higher for motivation
+- C) Assume he lacks the capability to focus
+- D) Move his phone to another room
+**Answer:** D
+**Why:** Metacognitive control requires altering the environment or approach when monitoring identifies an obstacle to learning.
 
 ## Q25
-**Stem:** After three months of practice, which change is the more credible sign of progress?
-- A) Fewer thoughts appear during a typical session
-- B) Sessions consistently produce a pleasant state
-- C) Sessions can be sustained for much longer periods
-- D) Reactions are noticed earlier in the sequence
-**Answer:** D
-**Why:** Progress shows as earlier detection, since thought volume and pleasantness are not what the practice trains.
+**Stem:** You have meditated daily for eight weeks and go in for a brain scan. Which structural change would researchers expect?
+- A) Increased gray matter in the hippocampus
+- B) Enlargement of the amygdala volume
+- C) Shrinkage of the prefrontal cortex
+- D) Reduced thickness of the insula
+**Answer:** A
+**Why:** Regular meditation increases gray matter concentration in brain structures like the hippocampus and prefrontal cortex.
 
 ## Q26
-**Stem:** A learner is starting an unfamiliar, poorly structured subject. Which metacognitive move fits that specific situation?
-- A) Build a rough map first, then test against it
-- B) Study in longer blocks to maintain immersion
-- C) Rely on the strategy that worked for the last subject
-- D) Postpone self-testing until coverage is complete
-**Answer:** A
-**Why:** Metacognitive control means matching strategy to the task, and unstructured material needs an organising structure before retrieval practice has something to hang on.
+**Stem:** The thought I will fail this keeps returning, and you try to force it away. Why does that fail?
+- A) Thoughts cannot be observed during stressful projects
+- B) Direct suppression causes a rebound of thoughts
+- C) The thought is logically accurate and unchangeable
+- D) Forcing focus damages long-term prefrontal connections
+**Answer:** B
+**Why:** Fighting unwanted thoughts engages monitoring processes that paradoxically bring those thoughts back into active focus.
 
 ## Q27
-**Stem:** Which claim about mindfulness training is best supported by the evidence as it currently stands?
-- A) Eight weeks of practice reliably restructures brain anatomy
-- B) Modest attention and stress effects that depend on continued practice
-- C) Benefits accrue equally whether or not practice is maintained
-- D) Effects match or exceed established treatments for most conditions
-**Answer:** B
-**Why:** The defensible reading is modest, practice-dependent effects in specific domains, with stronger anatomical and clinical claims still contested.
+**Stem:** In ten minutes of meditation your mind wanders forty times. How should you judge that session?
+- A) As a total failure of concentration
+- B) As evidence she cannot practice mindfulness
+- C) As forty successful mental awareness reps
+- D) As proof that meditation increases stress
+**Answer:** C
+**Why:** Mind-wandering is normal; noticing the drift and returning attention is the core exercise that trains mindfulness.
 
 ## Q28
-**Stem:** During noting practice, a person labels a feeling and then follows it with an explanation of its cause. What does the added explanation cost them?
-- A) It reduces the accuracy of the original label
-- B) It shortens the time the emotion remains present
-- C) It re-enters the content and restores identification
-- D) It prevents the label being remembered afterwards
-**Answer:** C
-**Why:** Noting works by touching experience lightly, so elaborating into the story pulls attention back inside the thought it had just stepped outside of.
+**Stem:** You are stuck on a bug and getting more frustrated by the minute. How does metacognitive monitoring help you right now?
+- A) By guaranteeing an immediate technical solution
+- B) By proving the problem is impossible
+- C) By forcing him to code faster
+- D) By recognizing his current strategy is failing
+**Answer:** D
+**Why:** Monitoring helps Alex recognize frustration and ineffective problem solving early, prompting a shift in strategy.
 
 ## Q29
-**Stem:** In the moment after noticing an impulse, what should determine the response chosen?
-- A) The values and intention held for that situation
-- B) The strength of the impulse that was noticed
-- C) The response that was chosen most recently
-- D) How quickly the impulse was detected
-**Answer:** A
-**Why:** Noticing only buys the choice point, and what fills it has to come from a deliberate reference to what the person cares about.
+**Stem:** You predicted ninety percent on the test and scored sixty-five. Which change best improves your calibration?
+- A) Spending more total hours passively reading
+- B) Using practice tests to verify recall
+- C) Increasing her confidence before studying
+- D) Avoiding challenging study topics entirely
+**Answer:** B
+**Why:** Self-testing provides objective feedback that aligns confidence ratings with actual performance levels over time.
 
 ## Q30
-**Stem:** Someone claims to be mindful of their phone habit yet checks it just as often. What does that pattern indicate about noticing alone?
-- A) Noticing is ineffective for habits with digital cues
-- B) Noticing after the action leaves the sequence unchanged
-- C) Noticing requires the environment to be modified first
-- D) Noticing works only when the habit is recently formed
-**Answer:** B
-**Why:** Awareness has to arrive before the behaviour to open a choice point; noticing afterwards is commentary on an action already completed.
+**Stem:** You feel a strong sugar craving and stay with the sensation without eating. Which technique is that?
+- A) Cognitive restructuring
+- B) Emotional suppression
+- C) Urge surfing
+- D) Habitual avoidance
+**Answer:** C
+**Why:** Urge surfing involves observing cravings as rising and falling waves without giving in to the impulse.

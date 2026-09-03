@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLP4R2zhNXKS8
 ---
 
 ## Q1
-**Stem:** Someone waits until they are fully enraged before trying to reinterpret the situation, and it barely helps. Why is reappraisal weaker at that point?
-- A) Anger is the one emotion reappraisal cannot address
-- B) The emotion has been generated and is already driving behaviour
-- C) Reappraisal requires the trigger to still be present
-- D) Intense states erase the memory of the reinterpretation
-**Answer:** B
-**Why:** Reappraisal works on the appraisal that builds an emotion, so its leverage is largest before the response has fully unfolded.
+**Stem:** What does the DBT model call factors that lower emotional resistance?
+- A) Vulnerability factors
+- B) Prompting events
+- C) Action urges
+- D) Post-trigger aftereffects
+**Answer:** A
+**Why:** Vulnerability factors like fatigue or illness increase baseline emotional reactivity before triggers occur.
 
 ## Q2
-**Stem:** A manager hides visible irritation throughout a long meeting. What does the research on expressive suppression predict about the outcome?
-- A) The felt emotion drops while physiological arousal stays high
-- B) Both felt emotion and arousal fall over the meeting
-- C) Arousal stays high and recall of the meeting is worse
-- D) The emotion is stored and surfaces intact hours later
-**Answer:** C
-**Why:** Suppression changes the outward display without lowering the internal state, and the effort consumes resources that would otherwise support memory.
+**Stem:** In the DBT model, what initiates an emotion generation sequence?
+- A) A vulnerability factor
+- B) A prompting event
+- C) A behavioral aftereffect
+- D) An autonomic response
+**Answer:** B
+**Why:** Prompting events are the triggers that set off emotional processing.
 
 ## Q3
-**Stem:** One person declines the party; another goes but stays in the kitchen away from an ex-partner. In the process model of emotion regulation, what are these two moves respectively?
-- A) Situation selection and situation modification
-- B) Situation modification and attentional deployment
-- C) Attentional deployment and situation selection
-- D) Situation selection and cognitive change
-**Answer:** A
-**Why:** Choosing whether to enter a situation is selection, while altering the situation once inside it is modification.
+**Stem:** Which emotion regulation strategy acts earliest in Gross's process model?
+- A) Expressive suppression
+- B) Cognitive reappraisal
+- C) Situation selection
+- D) Attentional deployment
+**Answer:** C
+**Why:** Situation selection shapes trigger exposure before an emotion begins building.
 
 ## Q4
-**Stem:** For which case is distraction the better regulation strategy than reappraisal?
-- A) A mild recurring worry about a project deadline
-- B) A very intense emotion that must be got through now
-- C) A grievance that keeps returning over several weeks
-- D) A situation the person expects to face repeatedly
-**Answer:** B
-**Why:** Reappraisal needs cognitive room that very high intensity removes, so distraction handles the peak while reappraisal handles the recurring, lower-intensity case.
+**Stem:** How does hiding outward facial expressions affect internal physiological arousal?
+- A) It eliminates internal arousal rapidly
+- B) It converts arousal into focus
+- C) It steadily decreases heart rate
+- D) It maintains elevated physiological arousal
+**Answer:** D
+**Why:** Expressive suppression hides outward displays without reducing underlying nervous system activation.
 
 ## Q5
-**Stem:** After harsh feedback, which reinterpretation counts as reappraisal rather than defensive rationalisation?
-- A) "He only said that because he is threatened by me"
-- B) "That was unfair, and unfair criticism does not count"
-- C) "It stung, and it points at a gap I can close"
-- D) "Nobody's opinion on my work really matters much"
-**Answer:** C
-**Why:** Reappraisal reframes the meaning without discarding the information, whereas rationalisation protects the self by rejecting the content.
+**Stem:** Why does suppressing emotional expressions impair memory for an event?
+- A) Inhibiting expression requires continuous cognitive effort
+- B) Suppression destroys sensory receptors in skin
+- C) Memory formation requires intense vocal expression
+- D) Emotional arousal erases previous long-term memories
+**Answer:** A
+**Why:** The self-monitoring required by suppression consumes executive capacity needed for encoding details.
 
 ## Q6
-**Stem:** Someone says they have "accepted" their social anxiety and therefore stopped attending gatherings. Why is that acceptance in name only?
-- A) Acceptance requires the emotion to lessen over time
-- B) Acceptance applies to sensations but not to social fear
-- C) Acceptance is a temporary measure before exposure
-- D) Acceptance concerns the feeling, not surrender of the action
-**Answer:** D
-**Why:** Acceptance means allowing the emotion while still doing what matters; when it licenses withdrawal it has become avoidance wearing the word.
+**Stem:** When is cognitive reappraisal most effective during emotion generation?
+- A) After full behavioral action occurs
+- B) Before emotional responses fully unfold
+- C) During peak physiological panic states
+- D) Long after aftereffects have ended
+**Answer:** B
+**Why:** Reappraisal alters early cognitive evaluation before intense physiological arousal peaks.
 
 ## Q7
-**Stem:** A person feels sudden anger when a colleague reassigns part of their project. What is the emotion most likely reporting?
-- A) That a goal or boundary of theirs has been obstructed
-- B) That they have lost social status among the team
-- C) That the colleague intended personal harm
-- D) That their assessment of the situation is accurate
-**Answer:** A
-**Why:** Anger typically signals a blocked goal or a violated boundary, which is information about what mattered rather than proof about the other person's motives.
+**Stem:** What neural change occurs when putting an emotion into words?
+- A) Amygdala activation sharply increases
+- B) Cerebellar blood flow stops completely
+- C) Prefrontal cortex reduces amygdala reactivity
+- D) Visual cortex activity triples instantly
+**Answer:** C
+**Why:** Affect labeling engages prefrontal regions that inhibit amygdala emotional responses.
 
 ## Q8
-**Stem:** Why does distinguishing "resentful" from "hurt" change what a person does next?
-- A) More precise labels reduce the emotion's intensity to zero
-- B) The two labels point toward different repair actions
-- C) Precise labels are remembered longer than vague ones
-- D) Naming an emotion precisely prevents it from returning
-**Answer:** B
-**Why:** Granular labels carry different action implications — resentment points at an unspoken boundary, hurt points at a need for repair.
+**Stem:** Which breathing technique activates parasympathetic calming most effectively?
+- A) Inhaling for six seconds, exhaling two
+- B) Rapid chest breathing without pausing
+- C) Holding breath for thirty seconds
+- D) Exhaling longer than the inhalation
+**Answer:** D
+**Why:** Extended exhalation stimulates the vagus nerve to slow heart rate.
 
 ## Q9
-**Stem:** Before a job interview, someone reinterprets their racing heart as readiness rather than trying to calm down. Why does that work better?
-- A) Excitement is a more accurate reading of the situation
-- B) Trying to calm down suppresses the outward signs of nerves
-- C) Reinterpreting arousal reduces the physiological response fastest
-- D) Shifting meaning within high arousal is easier than lowering it
-**Answer:** D
-**Why:** Anxiety and excitement share a high-arousal profile, so relabelling is a short move while forcing arousal down fights the body directly.
+**Stem:** What is emotional granularity?
+- A) Distinguishing specific emotional states precisely
+- B) Suppressing feelings until they disappear
+- C) Experiencing only positive emotional reactions
+- D) Expressing emotions through physical exertion
+**Answer:** A
+**Why:** Emotional granularity is the capacity to identify and differentiate distinct feelings accurately.
 
 ## Q10
-**Stem:** A person snaps at their partner over a trivial remark after a long, food-free workday. What best explains the reaction?
-- A) The remark revealed a genuine underlying grievance
-- B) Suppressed irritation from work has surfaced intact
-- C) Bodily state is being attributed to the remark
-- D) Fatigue lowers the threshold for expressing true feelings
-**Answer:** C
-**Why:** Emotion is built partly from current physiological state, so hunger and fatigue get read as being about whatever is in front of the person.
+**Stem:** When does DBT recommend applying the opposite action skill?
+- A) When emotions match objective facts
+- B) When emotion urges are unjustified
+- C) When triggers are totally absent
+- D) When physiological arousal is zero
+**Answer:** B
+**Why:** Opposite action alters unhelpful emotional states by acting counter to unjustified urges.
 
 ## Q11
-**Stem:** Which way of reflecting on a painful event reduces rumination rather than deepening it?
-- A) Reliving the scene in first person to understand it fully
-- B) Reviewing it from a distanced, third-person vantage point
-- C) Repeatedly asking why it happened to them specifically
-- D) Recalling the moment of greatest emotional intensity
-**Answer:** B
-**Why:** Self-distanced reflection lets a person analyse the event without re-triggering it, whereas immersed replay reactivates the emotion each time.
+**Stem:** What effect does aggressive venting have on anger?
+- A) It rapidly drains emotional energy
+- B) It permanently eliminates angry urges
+- C) It rehearses and prolongs anger
+- D) It speeds up cognitive reappraisal
+**Answer:** C
+**Why:** Physical venting maintains high arousal and reinforces aggressive emotional patterns.
 
 ## Q12
-**Stem:** An emotional reaction that started this morning is still going strong at night. What is most likely sustaining it?
-- A) The original trigger continuing to act on the body
-- B) Neurochemical release that persists for many hours
-- C) Slow decay in the strength of the initial appraisal
-- D) Repeated mental re-triggering by rehearsing the event
+**Stem:** What core feature distinguishes emotional acceptance from avoidance?
+- A) Eliminating uncomfortable internal sensations completely
+- B) Escaping situations whenever anxiety arises
+- C) Denying that distress is occurring
+- D) Allowing feelings while taking action
 **Answer:** D
-**Why:** The physiological wave of an emotion is brief, so an all-day emotion is being regenerated by thought rather than lasting on its own.
+**Why:** Acceptance means experiencing emotions fully without letting them dictate avoidant actions.
 
 ## Q13
-**Stem:** Someone becomes skilled at reappraising away the dread they feel before every shift at a genuinely exploitative job. What is the cost?
-- A) Regulation is making an actionable signal easier to ignore
-- B) Reappraisal will eventually stop working on that emotion
-- C) The suppressed dread will return more intensely later
-- D) Repeated reappraisal reduces empathy toward colleagues
+**Stem:** Which pathway drives cognitive emotion regulation in the brain?
+- A) Prefrontal cortex inhibiting the amygdala
+- B) Amygdala controlling the prefrontal cortex
+- C) Cerebellum overriding the motor cortex
+- D) Hippocampus suppressing the parietal lobe
 **Answer:** A
-**Why:** Emotions carry information, and regulating one away without addressing a changeable situation removes the pressure that would prompt action.
+**Why:** Executive signals from prefrontal cortex down-regulate emotional reactivity in the amygdala.
 
 ## Q14
-**Stem:** Punching a pillow to "let anger out" is a popular recommendation. What does the evidence indicate it does?
-- A) Discharges arousal so anger falls faster than waiting
-- B) Rehearses the anger and tends to keep it elevated
-- C) Has no measurable effect in either direction
-- D) Lowers anger but raises later irritability
+**Stem:** How does sleep loss compromise emotion regulation capability?
+- A) It increases prefrontal cognitive bandwidth
+- B) It weakens prefrontal control over amygdala
+- C) It shuts down all emotional reactivity
+- D) It optimizes parasympathetic nervous tone
 **Answer:** B
-**Why:** Aggressive venting practises the angry response and keeps the appraisal active, so catharsis makes anger more available rather than draining it.
+**Why:** Sleep deprivation disrupts top-down connectivity between the prefrontal cortex and amygdala.
 
 ## Q15
-**Stem:** A person's stress comes from a workload they have real authority to change. Which response is misapplied here?
-- A) Renegotiating deadlines with the people involved
-- B) Removing the lowest-value commitments from the week
-- C) Practising acceptance of the stress each morning
-- D) Restructuring the working day around fewer tasks
+**Stem:** Which perspective reduces distress when reflecting on past conflicts?
+- A) Immersed first-person reliving
+- B) Repetitive why-focused rumination
+- C) Distanced third-person observation
+- D) Immediate emotional expression
 **Answer:** C
-**Why:** Acceptance and reappraisal are for what cannot be changed; when the situation is controllable, changing it is the higher-leverage move.
+**Why:** Adopting a self-distanced perspective enables processing without re-triggering peak emotional distress.
 
 ## Q16
-**Stem:** Fear of a harmless but unfamiliar social event is telling someone to stay home. What does the opposite-action principle recommend?
-- A) Wait until the fear falls, then attend
-- B) Attend while feeling the fear, engaging fully
-- C) Attend briefly and leave before the fear peaks
-- D) Attend only if a trusted friend is present
-**Answer:** B
-**Why:** When an emotion does not fit the facts, acting against its urge while fully engaged is what updates the response; a partial or hedged attendance preserves the avoidance.
+**Stem:** Why can physical fatigue lead to unexpected emotional outbursts?
+- A) Fatigue eliminates all cognitive appraisals
+- B) Exhaustion speeds up emotional recovery
+- C) Muscle tiredness strengthens self-regulation reserves
+- D) Physiological state is misattributed to triggers
+**Answer:** D
+**Why:** Bodily discomfort lowers thresholds and gets interpreted as anger toward immediate situations.
 
 ## Q17
-**Stem:** How should a person decide whether to act on an emotion or act against it?
-- A) By whether the emotion fits the facts of the situation
-- B) By how intense the emotion feels at the time
-- C) By whether the emotion is pleasant or unpleasant
-- D) By how often that emotion has arisen before
+**Stem:** Why do some emotional reactions persist for entire days?
+- A) Mental rehearsal continuously re-triggers emotion
+- B) Initial neurochemical bursts last twelve hours
+- C) Autonomic nerve impulses cannot decay naturally
+- D) Original triggers remain physically present constantly
 **Answer:** A
-**Why:** Intensity says nothing about accuracy, so the usable test is whether the emotion's appraisal matches the actual situation and its demands.
+**Why:** The physiological wave of emotion is brief, so persistent feelings are sustained by repetitive thoughts.
 
 ## Q18
-**Stem:** Someone consistently short on sleep finds themselves overreacting to minor setbacks. What is the mechanism?
-- A) Sleep loss raises baseline circulating stress hormones
-- B) Fatigue increases the number of daily triggering events
-- C) Weakened prefrontal control over limbic reactivity
-- D) Poor sleep impairs recognition of others' emotions
-**Answer:** C
-**Why:** Sleep deprivation reduces prefrontal regulation of the amygdala, so the same trigger produces a larger and less-restrained response.
+**Stem:** What is the cost of over-using reappraisal in harmful situations?
+- A) Reappraisal causes permanent memory loss
+- B) It dulls signals that prompt necessary action
+- C) It increases physiological heart rate instantly
+- D) It forces immediate aggressive behavior
+**Answer:** B
+**Why:** Reappraising valid distress away can suppress motivation to modify unsafe or unfair conditions.
 
 ## Q19
-**Stem:** A person regulates well all day and loses their temper every evening at home. Which intervention targets the actual cause?
-- A) Practising reappraisal techniques in the evening
-- B) Reducing the regulatory demand earlier in the day
-- C) Apologising promptly after each evening incident
-- D) Scheduling difficult conversations for the evening
-**Answer:** B
-**Why:** Regulation draws on limited capacity, so the fix belongs upstream where the demand accumulates rather than at the point of failure.
+**Stem:** How does a calm listener assist a distressed individual?
+- A) By explaining cognitive errors logically
+- B) By suppressing the speaker's facial cues
+- C) By soothing arousal through social presence
+- D) By enforcing immediate behavioral choices
+**Answer:** C
+**Why:** Co-regulation works through social presence to calm nervous system arousal before discussing solutions.
 
 ## Q20
-**Stem:** A distressed friend calms noticeably just from being listened to without advice. What accounts for the change?
-- A) Listening supplies a reappraisal the friend had missed
-- B) Talking discharges the emotion through expression
-- C) Advice would have been rejected while distressed
-- D) A calm, attuned other regulates arousal directly
+**Stem:** How does guilt differ from shame in driving behavior?
+- A) Guilt prompts hiding while shame prompts repair
+- B) Shame increases social connection instantly
+- C) Guilt eliminates all self-reflection entirely
+- D) Guilt targets behavior, motivating repair effort
 **Answer:** D
-**Why:** Co-regulation works through the social nervous system, so another person's steadiness lowers arousal before any content is discussed.
+**Why:** Guilt focuses on specific behaviors needing repair, whereas shame attacks core identity and prompts withdrawal.
 
 ## Q21
-**Stem:** Two people receive the same rejection email and feel completely different emotions. Where does the difference sit?
-- A) In their appraisal of what the email means for them
-- B) In the baseline reactivity of their nervous systems
-- C) In how much attention each paid to the wording
-- D) In the regulation strategies each applied afterwards
+**Stem:** You get anxious every night after scrolling news apps in bed. Which move applies situation selection to that trigger?
+- A) Deleting news apps from the phone
+- B) Reappraising headline severity while reading
+- C) Deep breathing after reading stressful news
+- D) Suppressing facial expressions during scrolling
 **Answer:** A
-**Why:** Emotions follow from the evaluation of an event relative to one's goals, which is why identical events produce different emotions in different people.
+**Why:** Removing the app alters situation exposure before the emotional cycle begins.
 
 ## Q22
-**Stem:** Someone worries in detail about a presentation for days and reports it "helps them prepare", yet they have not rehearsed once. What is the worry actually doing?
-- A) Generating usable predictions about likely questions
-- B) Maintaining arousal at a level useful for performance
-- C) Substituting mental activity for the exposure they avoid
-- D) Consolidating the material through repeated retrieval
-**Answer:** C
-**Why:** Worry feels productive because it is effortful, but as verbal avoidance it prevents contact with the thing feared and produces nothing usable.
+**Stem:** Your irritation at a colleague builds through a long meeting. Which response is reappraisal rather than suppression?
+- A) Clenching jaws while maintaining a calm smile
+- B) Viewing comments as constructive feedback attempts
+- C) Staring silently at the meeting agenda paper
+- D) Leaving the conference room without speaking
+**Answer:** B
+**Why:** Reappraisal reframes the meaning of the situation rather than masking outward reactions.
 
 ## Q23
-**Stem:** Why does deliberately lengthening the exhale relative to the inhale reduce acute arousal?
-- A) It increases blood oxygen and lowers heart rate
-- B) It shifts attention away from the emotional trigger
-- C) It slows the metabolic rate for several minutes
-- D) It biases autonomic balance toward parasympathetic activity
-**Answer:** D
-**Why:** Heart rate falls during exhalation, so a longer exhale increases vagal influence and brings arousal down through a physiological route rather than a cognitive one.
+**Stem:** You are anxious about a networking dinner and want to stay home. What does opposite action ask of you?
+- A) Stay home and practice relaxation exercises
+- B) Attend briefly, avoiding conversation with strangers
+- C) Attend the dinner and engage actively
+- D) Wait until anxiety vanishes before going
+**Answer:** C
+**Why:** Opposite action requires fully engaging in the feared activity when fear does not fit the facts.
 
 ## Q24
-**Stem:** Compared with habitual reappraisers, what do habitual suppressors typically show?
-- A) Lower well-being and weaker social relationships
-- B) Lower physiological arousal in emotional situations
-- C) Better memory for emotionally charged conversations
-- D) Equivalent outcomes with a different subjective style
-**Answer:** A
-**Why:** Suppression carries an ongoing physiological and cognitive cost and reduces authentic connection, which shows up as poorer well-being and relationships.
+**Stem:** Minutes before an interview your heart is racing and your breath is shallow. Which physical move best engages the calming branch?
+- A) Inhaling deeply and holding breath repeatedly
+- B) Breathing rapidly into a paper bag
+- C) Tensing shoulder muscles as tightly as possible
+- D) Exhaling slowly for longer than each inhale
+**Answer:** D
+**Why:** Lengthening exhalations stimulates vagal tone to decrease physiological arousal.
 
 ## Q25
-**Stem:** After a mistake at work, one person thinks "that was careless of me" and another thinks "I am hopeless". What do these two responses predict about behaviour?
-- A) Both lead to similar amounts of corrective action
-- B) The first prompts repair, the second prompts hiding
-- C) The second produces faster improvement through pressure
-- D) The first prompts hiding, the second prompts repair
-**Answer:** B
-**Why:** Guilt targets the behaviour and motivates repair, whereas shame targets the self and motivates concealment and withdrawal.
+**Stem:** After vague negative feedback you feel a wash of distress you cannot name. How does precise affect labeling help?
+- A) Identifying specific feelings guides precise solutions
+- B) Naming emotions forces immediate public expression
+- C) Labeling guarantees the feedback becomes positive
+- D) Precise terms erase all bodily sensations instantly
+**Answer:** A
+**Why:** Precise labeling differentiates emotions like disappointment from anger, pointing to constructive steps.
 
 ## Q26
-**Stem:** A person is at peak intensity and cannot think straight. Which sequence of strategies fits the situation?
-- A) Reappraise first, then reduce arousal, then act
-- B) Suppress the display, then reappraise once alone
-- C) Change situation or attention first, then reappraise
-- D) Analyse the trigger first, then decide on an action
+**Stem:** You feel sharp disappointment after missing a workout goal. What does genuine acceptance of that feeling look like?
+- A) Abandoning the training plan entirely today
+- B) Insisting that disappointment does not exist
+- C) Noticing disappointment while continuing planned activities
+- D) Ruminating continuously on the missed target
 **Answer:** C
-**Why:** Cognitive strategies need working memory that peak arousal takes away, so the physiological and situational moves have to come first.
+**Why:** Acceptance involves acknowledging uncomfortable feelings without allowing them to stop valued behaviors.
 
 ## Q27
-**Stem:** A person wants fewer evenings ruined by doomscrolling-induced anxiety. Which strategy sits earliest in the emotion-generation sequence?
-- A) Reappraising the news as beyond their control
-- B) Accepting the anxiety when it appears
-- C) Labelling the anxiety accurately each evening
-- D) Removing the app from the phone entirely
+**Stem:** Ten hours in with no lunch, you snap at a family member over a small mess. What drove that mainly?
+- A) Deep hatred for family domestic habits
+- B) Expressive suppression executed perfectly all day
+- C) A sudden drop in emotional granularity
+- D) Bodily fatigue misattributed to the mess
 **Answer:** D
-**Why:** Situation selection acts before the emotion is generated at all, which makes it cheaper than any strategy applied once the anxiety exists.
+**Why:** Physiological vulnerability from hunger and exhaustion amplifies emotional reactivity to minor triggers.
 
 ## Q28
-**Stem:** Someone insists they have "no feelings about" a major loss and functions normally. Which reading is most consistent with the research?
-- A) Some people genuinely show resilient, low-distress trajectories
-- B) The emotion is being expressed through unrelated behaviour
-- C) The absence of emotion proves successful regulation
-- D) Delayed grief is inevitable and will surface later
-**Answer:** A
-**Why:** A substantial proportion of people follow a genuinely resilient trajectory after loss, so low distress is not automatic evidence of suppression or delayed grief.
+**Stem:** Mid-argument and furious, you attempt reappraisal and cannot calm down. Why did it not work?
+- A) Reappraisal only works on mild sadness
+- B) High arousal overloads executive cognitive resources
+- C) Reappraisal requires written notes to work
+- D) Arguments permanently block all brain function
+**Answer:** B
+**Why:** High emotional intensity consumes the cognitive bandwidth needed for reappraisal, requiring earlier deployment.
 
 ## Q29
-**Stem:** In the middle of an argument, which use of emotional labelling actually helps?
-- A) Naming one's own state briefly and continuing
-- B) Naming the other person's emotion for them
-- C) Cataloguing every feeling that arose since it began
-- D) Delaying all naming until after the argument ends
+**Stem:** You keep reliving a costly mistake in the first person, feeling ashamed each time. How does self-distanced reflection help?
+- A) Observing the event from a third-person viewpoint
+- B) Repeating the mistake scene fifty times
+- C) Blaming colleagues publicly for the error
+- D) Ignoring the mistake and suppressing feelings
 **Answer:** A
-**Why:** A brief self-directed label engages regulatory processing without adding content to argue about, which naming the other person's state would do.
+**Why:** Viewing the event from a distanced vantage point allows analytical evaluation without emotional re-traumatization.
 
 ## Q30
-**Stem:** Which measure best indicates that a person's emotional regulation has genuinely improved?
-- A) They report feeling negative emotions less often
-- B) They avoid situations that once upset them
-- C) They can describe their emotions in more detail
-- D) They recover and act on their intentions faster
-**Answer:** D
-**Why:** The goal is working with emotions rather than eliminating them, so recovery speed and intact behaviour are the real markers of skill.
+**Stem:** You shouted during a disagreement and the guilt lingers for hours. In the DBT model, what is that guilt?
+- A) Vulnerability factors
+- B) Prompting events
+- C) Emotional aftereffects
+- D) Attentional deployment
+**Answer:** C
+**Why:** Emotional aftereffects include subsequent secondary emotions and consequences following an initial reaction.

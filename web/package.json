@@ -12,7 +12,8 @@
     "check-ideas": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-ideas.mjs",
     "check-books": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-books.mjs",
     "seed-ideas": "node --env-file=.env.local scripts/seed-ideas.mjs",
-    "seed-books": "node --env-file=.env.local scripts/seed-books.mjs"
+    "seed-books": "node --env-file=.env.local scripts/seed-books.mjs",
+    "check-banks": "node scripts/check-idea-banks.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",

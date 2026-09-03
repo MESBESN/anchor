@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLMzp8m-CVuQM
 ---
 
 ## Q1
-**Stem:** The three major normative theories differ mainly in what they treat as the primary bearer of moral evaluation. For consequentialism, what is it?
-- A) The character of the agent
-- B) The outcomes produced by the act
-- C) The maxim on which the agent acts
-- D) The social role the agent occupies
-**Answer:** B
-**Why:** Consequentialism evaluates acts solely by the states of affairs they bring about.
+**Stem:** What primary factor determines whether an action is morally right in consequentialism?
+- A) The character of the actor
+- B) The rules followed by the actor
+- C) The outcomes produced by the action
+- D) The intentions behind the action
+**Answer:** C
+**Why:** Consequentialism evaluates the morality of an action purely by the overall outcomes it produces.
 
 ## Q2
-**Stem:** For deontology, what is the primary bearer of moral evaluation?
-- A) The agent's settled dispositions
-- B) The aggregate welfare produced
-- C) The act's conformity to a duty or rule
-- D) The agent's emotional response
-**Answer:** C
-**Why:** Duty-based ethics assesses whether the act itself is permitted or required, independent of its results.
+**Stem:** What does Bentham's principle of utility seek to maximize?
+- A) Individual freedom of choice
+- B) Aggregate pleasure and well-being
+- C) Strict obedience to moral laws
+- D) Development of personal virtues
+**Answer:** B
+**Why:** Bentham defined utility as the net sum of pleasure and well-being across all affected individuals.
 
 ## Q3
-**Stem:** A doctor could save five patients by removing the organs of one healthy visitor. What is the standard objection this case raises against simple consequentialism?
-- A) It cannot calculate the outcomes accurately
-- B) It relies on an implausible theory of character
-- C) It requires knowing the patients' preferences
-- D) It permits using a person merely as a means when the numbers favour it
-**Answer:** D
-**Why:** Aggregation alone offers no barrier to sacrificing an innocent, which is why constraints are the deontologist's central complaint.
+**Stem:** How did John Stuart Mill modify Bentham's version of utilitarianism?
+- A) He rejected calculating consequences
+- B) He prioritized intentions over outcomes
+- C) He introduced higher and lower pleasures
+- D) He made utility apply only locally
+**Answer:** C
+**Why:** Mill argued that intellectual and moral pleasures hold higher value than purely physical pleasures.
 
 ## Q4
-**Stem:** What is the most common consequentialist reply to the transplant case?
-- A) That the numbers do not actually favour the transplant
-- B) That killing is intrinsically wrong regardless of outcome
-- C) That a rule permitting it would produce worse consequences overall
-- D) That the doctor's character would be unaffected
-**Answer:** C
-**Why:** Rule consequentialism and indirect versions argue the practice, not the single act, is what must be evaluated.
+**Stem:** What does rule utilitarianism evaluate when determining moral rightness?
+- A) The specific result of each isolated action
+- B) The virtuous character of the rule maker
+- C) The intrinsic duty to obey established laws
+- D) Long-term consequences of following a rule
+**Answer:** D
+**Why:** Rule utilitarianism assesses whether general adherence to a rule maximizes overall long-term utility.
 
 ## Q5
-**Stem:** Kant's formula of humanity forbids what?
-- A) Treating a person merely as a means, never also as an end
-- B) Using another person's labour for one's own benefit
-- C) Acting from inclination rather than reason
-- D) Producing worse outcomes than one could have
-**Answer:** A
-**Why:** The prohibition is on treating rational beings merely instrumentally, not on all use of others.
+**Stem:** What primary factor determines moral duty in deontological ethics?
+- A) The net happiness generated
+- B) Intrinsic adherence to moral rules
+- C) Cultivation of virtuous habits
+- D) Approval from the community
+**Answer:** B
+**Why:** Deontology holds that actions are inherently right or wrong based on duty, regardless of outcomes.
 
 ## Q6
-**Stem:** You hire a plumber purely to fix a leak. Why is this not a violation of Kant's formula of humanity?
-- A) Because the outcome is good for both parties
-- B) Because payment offsets the instrumental use
-- C) Because economic transactions fall outside morality
-- D) Because the plumber consents and is also treated as an end
-**Answer:** D
-**Why:** Kant forbids using someone *merely* as a means, and rational consent is what makes ordinary cooperation permissible.
+**Stem:** How does a categorical imperative differ from a hypothetical imperative in Kantian ethics?
+- A) Unconditional duty regardless of personal desires
+- B) It applies conditionally based on personal goals
+- C) It focuses on outcomes rather than duties
+- D) It changes based on cultural context
+**Answer:** A
+**Why:** Categorical imperatives bind all rational beings absolutely, whereas hypothetical imperatives apply only if one has specific desires.
 
 ## Q7
-**Stem:** A murderer asks where your friend is hiding. Kant's notorious position on this case is what?
-- A) Lying is permissible because the murderer forfeits rights
-- B) Lying remains impermissible even here
-- C) Lying is required by the duty of beneficence
-- D) The case falls outside the categorical imperative
-**Answer:** B
-**Why:** Kant argued the duty not to lie holds without exception, which is the case most used to press absolutist deontology.
+**Stem:** What test does Kant's Formula of Universal Law use to judge maxims?
+- A) Whether acting on it creates a contradiction
+- B) Whether it produces the greatest happiness
+- C) Whether it aligns with local traditions
+- D) Whether it promotes economic growth
+**Answer:** A
+**Why:** A maxim fails universalizability if willing it as a universal law creates a logical or practical contradiction.
 
 ## Q8
-**Stem:** How does a threshold deontologist differ from an absolutist about the murderer-at-the-door case?
-- A) They deny constraints exist at all
-- B) They treat lying as always permissible
-- C) They evaluate the agent's character instead
-- D) They allow constraints to be overridden when the stakes are extreme
+**Stem:** What does Kant's Formula of Humanity forbid doing to other people?
+- A) Giving them unsolicited advice on personal choices
+- B) Disagreeing with their personal moral judgments
+- C) Prioritizing their happiness over your own duties
+- D) Treating them merely as a means
 **Answer:** D
-**Why:** Threshold views keep constraints as genuine but concede they yield once the consequences pass a high bar.
+**Why:** Kant argued that rational agents have intrinsic dignity and must always be respected as ends in themselves.
 
 ## Q9
-**Stem:** Aristotle's account locates virtue as a mean between what?
-- A) Pleasure and pain
-- B) Reason and emotion
-- C) Excess and deficiency, relative to the person and situation
-- D) Self-interest and altruism
+**Stem:** What is the main focus of virtue ethics compared to other moral theories?
+- A) Quantifying total net utility
+- B) Codifying absolute moral rules
+- C) Developing moral character and wisdom
+- D) Analyzing societal contracts
 **Answer:** C
-**Why:** The doctrine of the mean is a claim about correct calibration in feeling and action, not a numerical midpoint.
+**Why:** Virtue ethics evaluates what kind of person one should become rather than focusing solely on isolated actions.
 
 ## Q10
-**Stem:** Two people give the same amount to charity; one gives gladly, one grudgingly and only to avoid criticism. Which theory treats this difference as central to moral assessment?
-- A) Act consequentialism
-- B) Virtue ethics
-- C) Rule consequentialism
-- D) Preference utilitarianism
+**Stem:** What does the ancient Greek term eudaimonia mean in Aristotle's ethics?
+- A) Temporary emotional pleasure
+- B) Human flourishing and living well
+- C) Strict obedience to social duty
+- D) Freedom from all physical pain
 **Answer:** B
-**Why:** Virtue ethics assesses the agent's character and motivation, which the identical outcome leaves untouched.
+**Why:** Eudaimonia refers to long-term human flourishing achieved through living virtuously in accordance with reason.
 
 ## Q11
-**Stem:** How does Kant assess the person who gives grudgingly, purely from duty?
-- A) Their act lacks moral worth without the right feeling
-- B) Their act has moral worth precisely because it was done from duty
-- C) Their act is wrong because motivation matters most
-- D) Their act is neutral, since motives are unknowable
-**Answer:** B
-**Why:** For Kant acting from duty rather than inclination is what confers moral worth, reversing the virtue ethicist's emphasis.
+**Stem:** According to Aristotle, how is a moral virtue defined?
+- A) As an absolute rule with no exceptions
+- B) As the maximum possible emotional output
+- C) As an innate trait requiring no effort
+- D) As a mean between deficiency and excess
+**Answer:** D
+**Why:** Aristotle viewed virtues as balanced middle states between two extreme vices of excess and deficiency.
 
 ## Q12
-**Stem:** What is phronesis in Aristotle's ethics?
-- A) Theoretical knowledge of the good
-- B) The habituation process by which virtue is acquired
-- C) The emotional disposition toward the mean
-- D) Practical wisdom — judging what the situation requires
-**Answer:** D
-**Why:** Phronesis is the perceptual and deliberative skill that determines the right action in particular circumstances.
+**Stem:** According to Aristotle, how do humans acquire moral virtues?
+- A) Through repeated practice and habit formation
+- B) Through innate genetic inheritance at birth
+- C) Through memorizing formal ethical codes
+- D) Through sudden moments of intellectual insight
+**Answer:** A
+**Why:** Virtues are developed through habitual practice, just as skills are built through repeated action.
 
 ## Q13
-**Stem:** A student asks how a virtue ethicist decides a hard case without a rule. What is the standard answer?
-- A) By calculating expected welfare
-- B) By checking whether the maxim can be universalised
-- C) By asking what a person of practical wisdom would do here
-- D) By deferring to social convention
+**Stem:** What role does phronesis play in virtue ethics?
+- A) Calculating exact numerical consequences
+- B) Enforcing legal rules through public sanctions
+- C) Applying virtues appropriately in specific situations
+- D) Eliminating all emotional responses during choices
 **Answer:** C
-**Why:** Virtue ethics is agent-centred: the exemplar with phronesis serves as the standard rather than an algorithm.
+**Why:** Phronesis, or practical wisdom, enables a person to discern how to act virtuously in real-life contexts.
 
 ## Q14
-**Stem:** What is the "codifiability" objection to virtue ethics?
-- A) That it offers no action-guiding rules for someone lacking virtue
-- B) That it cannot explain why character matters
-- C) That it collapses into consequentialism
-- D) That it requires a theory of universal duties
-**Answer:** A
-**Why:** Critics argue pointing to the virtuous person's judgment gives little guidance to the person who needs it most.
+**Stem:** Why is the organ transplant dilemma a classic objection to act utilitarianism?
+- A) It shows utilitarianism ignores long-term utility calculations
+- B) Harming an innocent person for aggregate gain
+- C) It relies on impossible virtue standards for doctors
+- D) It fails to account for medical technology advances
+**Answer:** B
+**Why:** Act utilitarianism can justify sacrificing one innocent person if doing so maximizes overall happiness for others.
 
 ## Q15
-**Stem:** Which feature of act utilitarianism generates the "demandingness" objection?
-- A) It permits breaking promises when useful
-- B) It cannot aggregate different people's welfare
-- C) It requires maximising, so ordinary personal spending is always suboptimal
-- D) It ignores the agent's intentions entirely
-**Answer:** C
-**Why:** If you must always produce the most good, nearly every ordinary choice becomes a moral failure.
+**Stem:** What common criticism is raised against rigid Kantian deontology?
+- A) It cannot resolve conflicts between competing duties
+- B) It overemphasizes numerical consequences
+- C) It rejects the concept of human dignity
+- D) It relies entirely on subjective feelings
+**Answer:** A
+**Why:** Kantian deontology struggles when absolute duties conflict, such as the duty to tell the truth versus saving a life.
 
 ## Q16
-**Stem:** Bernard Williams's "integrity" objection charges consequentialism with what?
-- A) Being unable to compare pleasures
-- B) Alienating agents from their own deepest projects and commitments
-- C) Producing rules that cannot be followed
-- D) Ignoring the welfare of future people
-**Answer:** B
-**Why:** Williams argued impartial maximisation makes the agent a conduit for the best outcome rather than an author of their life.
+**Stem:** What is a common objection raised against virtue ethics?
+- A) It focuses too heavily on calculating consequences
+- B) It ignores the role of character in decision-making
+- C) It demands absolute universal rules for every situation
+- D) It lacks clear rules for resolving dilemmas
+**Answer:** D
+**Why:** Critics argue that virtue ethics describes good character traits but offers little concrete guidance when choosing between conflicting actions.
 
 ## Q17
-**Stem:** You promised to help a friend move, then discover you could do slightly more good volunteering instead. How do act consequentialism and deontology diverge here?
-- A) Both require keeping the promise
-- B) Deontology weighs the promise as one factor among aggregated goods
-- C) Act consequentialism treats the promise as generating no independent reason
-- D) Act consequentialism requires keeping the promise regardless of outcomes
+**Stem:** How does utilitarianism treat the interests of family members versus strangers?
+- A) Family members receive double weight in calculations
+- B) Strangers receive priority to ensure social equity
+- C) All individuals receive equal weight without favoritism
+- D) Family obligations override all public consequences
 **Answer:** C
-**Why:** For act consequentialism only the outcome counts, while deontology treats the promise as a duty with force of its own.
+**Why:** Utilitarianism requires strict impartiality, treating every person's well-being as equally valuable regardless of personal relationships.
 
 ## Q18
-**Stem:** Mill's distinction between higher and lower pleasures was introduced to answer which objection to utilitarianism?
-- A) That it cannot handle promises
-- B) That it ignores the distribution of welfare
-- C) That it is too demanding on ordinary agents
-- D) That it is a doctrine worthy only of swine
-**Answer:** D
-**Why:** Mill responded to the charge that hedonic utilitarianism reduces the good life to the pursuit of base pleasures.
+**Stem:** In Kantian ethics, what distinguishes a perfect duty from an imperfect duty?
+- A) Perfect duties allow flexibility in execution
+- B) Perfect duties admit no exceptions
+- C) Imperfect duties are optional for moral agents
+- D) Imperfect duties apply only to civic laws
+**Answer:** B
+**Why:** Perfect duties, like not lying, apply without exception, while imperfect duties, like helping others, leave room for discretion.
 
 ## Q19
-**Stem:** What is the standard objection to Mill's use of "competent judges" to rank pleasures?
-- A) It smuggles in a non-hedonic standard of value
-- B) It makes pleasure impossible to measure
-- C) It contradicts the greatest happiness principle's aggregation
-- D) It applies only to intellectual pursuits
+**Stem:** In Aristotle's Golden Mean, which two vices frame the virtue of courage?
+- A) Cowardice and recklessness
+- B) Greed and generosity
+- C) Sloth and ambition
+- D) Envy and pride
 **Answer:** A
-**Why:** If the preference of experienced judges settles the ranking, something beyond quantity of pleasure is doing the work.
+**Why:** Courage is the virtuous middle ground between the deficiency of cowardice and the excess of reckless foolishness.
 
 ## Q20
-**Stem:** Nozick's experience machine is designed to test which claim?
-- A) That morality requires impartiality
-- B) That virtue is acquired by habituation
-- C) That duties can conflict
-- D) That wellbeing consists only in pleasurable experience
+**Stem:** What was the purpose of Jeremy Bentham's hedonic calculus?
+- A) To measure the moral purity of personal character
+- B) To deduce universal duties from pure logic
+- C) To identify non-physical spiritual virtues
+- D) To quantify aggregate pleasure from actions
 **Answer:** D
-**Why:** The intuition that we would decline the machine is offered as evidence that we value more than experiential states.
+**Why:** Bentham designed the hedonic calculus to measure pleasure by factors like intensity, duration, and certainty.
 
 ## Q21
-**Stem:** A hospital administrator must allocate one ventilator between two patients. Which framing is characteristically consequentialist?
-- A) Which patient has the stronger prior claim on care
-- B) Which allocation produces the greater expected survival benefit
-- C) Which choice a compassionate physician would make
-- D) Which choice respects both patients as ends in themselves
+**Stem:** You must split a limited bonus pool between two teams. Which decision is the consequentialist one?
+- A) Split the pool equally to remain fair
+- B) Reward the team with higher total output
+- C) Give bonuses based on length of service
+- D) Follow the established corporate policy strictly
 **Answer:** B
-**Why:** Consequentialism resolves the case by comparing outcomes rather than claims, character or dignity.
+**Why:** Consequentialism evaluates choices by the total beneficial outcomes produced, such as overall productivity and team output.
 
 ## Q22
-**Stem:** In the same ventilator case, what does a deontologist find inadequate about pure outcome comparison?
-- A) That expected survival cannot be estimated
-- B) That it treats both patients identically
-- C) That it fails to consider the administrator's virtues
-- D) That it may ignore claims and fair procedures owed to each patient
-**Answer:** D
-**Why:** Duty-based views hold that persons have claims not exhausted by their contribution to the aggregate.
+**Stem:** You notice a minor defect in a shipped product that customers will likely never detect. Why would Kant prohibit hiding this defect?
+- A) Hiding it might reduce long-term customer trust
+- B) The cost of recall exceeds potential sales profits
+- C) Deceiving customers fails the universal law test
+- D) Fixing it demonstrates superior professional skill
+**Answer:** C
+**Why:** Kant argues deception cannot be universalized without logical contradiction, making deceit wrong regardless of outcome.
 
 ## Q23
-**Stem:** A manager considers a small deception that would spare everyone distress and harm nobody detectably. Which theory most readily permits it, and why?
-- A) Act consequentialism, because only the resulting states of affairs count
-- B) Kantian deontology, because the maxim is universalisable
-- C) Virtue ethics, because honesty admits of a mean
-- D) Rule consequentialism, because deception maximises in each case
+**Stem:** A colleague asks for feedback on a flawed draft. How does Aristotle's Golden Mean guide your response regarding honesty and tact?
+- A) Offer balanced criticism with constructive guidance
+- B) Cruelly list every flaw without restraint
+- C) Falsely praise the draft to protect feelings
+- D) Refuse to read or review the document
 **Answer:** A
-**Why:** With no independent constraint on lying, an act consequentialist assessment turns entirely on the net effects.
+**Why:** Virtue lies in the mean between brutal bluntness and dishonest flattery, delivering constructive truth with appropriate care.
 
 ## Q24
-**Stem:** How would a virtue ethicist most likely object to that same small deception?
-- A) It fails the universalisability test
-- B) It lowers aggregate welfare in the long run
-- C) It expresses and entrenches a dishonest disposition
-- D) It uses the listeners merely as means
+**Stem:** You lead a project and take full credit for a quiet teammate's work to secure a promotion. Which ethical framework directly condemns this act?
+- A) Act utilitarianism
+- B) Hedonistic egoism
+- C) Kantian deontology
+- D) Cultural relativism
 **Answer:** C
-**Why:** Virtue ethics assesses what the act does to and expresses about character, not just its effects or its rule.
+**Why:** Taking credit uses your colleague purely as a tool for your own advancement, violating Kant's Formula of Humanity.
 
 ## Q25
-**Stem:** What does the doctrine of double effect distinguish?
-- A) Harm intended as a means or end from harm merely foreseen
-- B) Acts from omissions
-- C) Duties to self from duties to others
-- D) Higher from lower pleasures
-**Answer:** A
-**Why:** Double effect permits some foreseen side-effect harms that would be impermissible if intended.
+**Stem:** You want to become a disciplined runner but cannot hold the motivation. How would Aristotle tell you to build the trait?
+- A) Wait until strong motivation arises naturally
+- B) Study running theory before starting workouts
+- C) Hire a coach to handle all decisions
+- D) Run consistently until discipline becomes a habit
+**Answer:** D
+**Why:** Aristotle taught that virtues like discipline are built through regular practice rather than passive waiting or theory.
 
 ## Q26
-**Stem:** Trolley cases pair switching a train (usually judged permissible) with pushing a person off a bridge (usually judged impermissible). What do these cases probe?
-- A) Whether people can calculate outcomes accurately
-- B) Whether purely outcome-based reasoning captures our moral judgments
-- C) Whether virtue is teachable
-- D) Whether pleasure can be measured
+**Stem:** You are late for an appointment and tempted to cut in line. How does rule utilitarianism evaluate line cutting?
+- A) Cutting line when in a hurry
+- B) Universal line cutting destroys social order
+- C) Asking everyone in line for permission
+- D) Checking local laws rather than consequences
 **Answer:** B
-**Why:** The outcomes are matched at one death versus five, so the divergent judgments point to factors outcomes alone cannot explain.
+**Why:** Rule utilitarianism rejects line cutting because widespread adoption of that rule destroys general order and aggregate utility.
 
 ## Q27
-**Stem:** Which criticism is most often made of drawing normative conclusions from trolley intuitions?
-- A) Intuitions in artificial cases may not track morally relevant features
-- B) They rely on the doctrine of double effect being true
-- C) The outcomes are not held constant across cases
-- D) The cases are too realistic to generalise
+**Stem:** Your weekends of easy pleasure leave you feeling empty. How would Aristotle explain that emptiness?
+- A) Passive pleasure alone does not produce eudaimonia
+- B) Hedonistic pleasure must be increased in volume
+- C) Physical comfort naturally replaces long-term purpose
+- D) Solitary activities always destroy moral virtues
 **Answer:** A
-**Why:** Critics argue contrived scenarios can elicit responses driven by salience or framing rather than principle.
+**Why:** Aristotle argued that eudaimonia requires active realization of human potential through virtue, not mere passive sensory gratification.
 
 ## Q28
-**Stem:** How does rule consequentialism differ from act consequentialism in what it evaluates?
-- A) It evaluates rules by the consequences of their general acceptance
-- B) It evaluates each act by its individual consequences
-- C) It evaluates the agent's motives rather than results
-- D) It rejects consequences as morally relevant
-**Answer:** A
-**Why:** Rule versions shift the object of evaluation from single acts to the code whose adoption would produce best results.
+**Stem:** You can work late fixing a minor bug or go to your child's school play. Which concept guides balancing those duties?
+- A) Categorical imperative algorithms
+- B) Hedonic pleasure counters
+- C) Phronesis or practical wisdom
+- D) Strict rule enforcement
+**Answer:** C
+**Why:** Phronesis enables an individual to weigh competing contextual values and determine the appropriate virtuous response in a specific situation.
 
 ## Q29
-**Stem:** What is the "collapse" objection to rule consequentialism?
-- A) That it cannot specify which consequences matter
-- B) That refining rules to cover exceptions turns it back into act consequentialism
-- C) That rules cannot be assessed by their consequences
-- D) That it is more demanding than act consequentialism
-**Answer:** B
-**Why:** Adding exception clauses to maximise in each case eventually reproduces act-by-act evaluation.
+**Stem:** You are hiring for a role and must choose between a qualified friend and a slightly more qualified stranger. What does utilitarianism require?
+- A) Hire the friend to build personal loyalty
+- B) Flip a coin to avoid personal bias
+- C) Cancel the hiring process to remain neutral
+- D) Hire the stranger to maximize overall performance
+**Answer:** D
+**Why:** Utilitarianism demands impartial decision-making, selecting the outcome that generates the highest net benefit regardless of personal ties.
 
 ## Q30
-**Stem:** Someone insists the three theories must be rivals, one of which is correct. What do many contemporary ethicists say instead about using them in ordinary judgment?
-- A) That each highlights a genuine consideration — outcomes, constraints, character — that judgment must weigh
-- B) That only virtue ethics survives serious scrutiny
-- C) That the disagreement has been empirically settled
-- D) That all three yield identical verdicts in practice
+**Stem:** You return a lost wallet only because a camera might have caught you. For Kant, does that act have moral worth?
+- A) No, because it stemmed from self-interest, not duty
+- B) Yes, because the correct outcome was achieved
+- C) Yes, because avoiding punishment shows practical wisdom
+- D) No, because wallets should not be returned unrewarded
 **Answer:** A
-**Why:** The theories foreground different real features of cases, and the disagreement between them remains live rather than resolved.
+**Why:** Kant argued that actions have moral worth only when performed out of respect for moral duty, not self-interested inclination.

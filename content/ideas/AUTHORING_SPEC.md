@@ -85,45 +85,47 @@ disagreement, not about one side of it. Do not manufacture false precision.
 If a popular claim is shaky (dopamine myths, simple forgetting-curve models),
 the question should test knowing that it is shaky.
 
-## Difficulty bar (overrides anything softer above)
+## The mix (overrides anything softer above)
 
-These questions are for someone who has watched the material and wants to know
-whether they can **use** it. They are not a comprehension check.
+A bank is **twenty plain recall questions, then ten applied ones**, in that
+order — Q1..Q20 plain, Q21..Q30 applied. This is not a suggestion about
+balance; it is the shape of the file, and the checker enforces it.
 
-**Target: hard, core, applied.** A question that a reasonably informed person
-could answer without ever watching the videos has failed. So has a question
-that only tests whether a definition was memorised.
+**Plain (Q1–Q20).** One sentence, no situation, aimed straight at a mechanism,
+a distinction, a boundary, or a cause. "Why does spacing work?" — not a puzzle
+to solve, a thing to remember. These are the bulk of the bank and they should
+read plainly.
 
-Write for the moment of use, not the moment of reading:
+**Applied (Q21–Q30).** An ordinary moment from the reader's own life, then
+what the idea says about it. Written in the second person: *you* missed the
+fourth session, *you* are three hours into a feed. Not a named third party
+with a case history, and not a study-design puzzle — a person recognises their
+own Tuesday evening faster than they recognise Sarah's.
 
-- **Scenario-first.** Most questions should present a concrete, ordinary
-  situation and ask what the idea implies about it. "You have just missed the
-  fourth session in a row and feel like starting over on Monday — what does
-  the research on habit formation say the actual cost of the missed sessions
-  is?" beats "What is a habit loop?"
-- **Test the discriminating judgment.** The valuable question is the one where
-  two options both look like the idea, and only one actually is. Distractors
-  should be the plausible-but-wrong application — what someone who half-learned
-  the idea would do.
-- **Test the boundary.** When does this idea *not* apply, or backfire? Where
-  does the popular version of it get it wrong? That is where understanding
-  lives.
-- **Test the mechanism, not the label.** Not "what is this called" but "why
-  does it work", "what breaks it", "what happens if you change this one thing".
-- **Second-order over first-order.** Prefer questions whose answer requires
-  combining two facts from the material over questions answerable from one.
+## Length
 
-Reject a question if:
+Checked mechanically. Over the limit is rework, not style.
 
-- Someone who has never studied the subject could get it right by general
-  reasoning or common sense.
-- It asks only for a definition, a name, a date, or a term.
-- The right answer is obvious because the distractors are weak.
-- It tests recognition of vocabulary rather than the ability to act.
+| | limit |
+|---|---|
+| Plain stem | 15 words |
+| Applied stem | 2 sentences, 35 words |
+| Any option | 8 words |
+| Why | 1 sentence, 25 words |
 
-Roughly: aim for at least two-thirds of each bank to be applied or scenario
-questions, with the remainder testing mechanism and boundary conditions. Purely
-declarative questions should be rare and should carry real weight when used.
+## Why this replaced the difficulty bar
 
-Keep stems short even when they carry a scenario — a scenario is two sentences,
-not a paragraph. The stand-alone rule still holds.
+An earlier version of this file asked for the opposite: scenario-first,
+second-order, hard, at least two-thirds applied. The banks written to it were
+sat six times and scored 5, 4, 4, 6, 4 and 2 out of ten against a pass mark
+that was then nine. Nothing ever passed, so the review interval never widened
+and the feature stalled at its first rung.
+
+The failure was not difficulty. It was that a question requiring you to reason
+your way to the answer is no longer testing whether you remember the idea —
+and remembering is the entire purpose of the bank. Difficulty that displaces
+retrieval is not rigour, it is a different exercise wearing its clothes.
+
+So: ask for the idea. If someone who never watched the material can answer
+from general reasoning the question is too easy, but if the person who *did*
+watch it has to reason rather than recall, the question is wrong.

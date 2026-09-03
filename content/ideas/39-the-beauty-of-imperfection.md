@@ -5,54 +5,54 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 ---
 
 ## Q1
-**Stem:** Wabi-sabi's aesthetic centres on which three qualities of things?
-- A) Symmetry, permanence and refinement
-- B) Rarity, expense and craftsmanship
-- C) Simplicity, brightness and abundance
-- D) Impermanence, incompleteness and imperfection
+**Stem:** What core Japanese aesthetic values the beauty of impermanence and imperfection?
+- A) Wabi-sabi
+- B) Kintsugi
+- C) Ikigai
+- D) Kaizen
 
-**Answer:** D
-**Why:** The standard formulation of wabi-sabi is beauty in what is impermanent, incomplete and imperfect, which is what sets it against classical ideals of finish and symmetry.
+**Answer:** A
+**Why:** Wabi-sabi is the traditional philosophy centered on accepting impermanence and natural flaw.
 
 ## Q2
-**Stem:** A tea bowl valued in the wabi-sabi tradition typically shows what relationship between flaw and value?
+**Stem:** What relationship between flaw and value defines a traditional wabi-sabi tea bowl?
 - A) The irregularity is part of what is valued
-- B) The flaw is tolerated for the sake of history
+- B) The flaw is tolerated only for historical reasons
 - C) The value survives the flaw despite it
 - D) The flaw lowers value but raises interest
 
 **Answer:** A
-**Why:** The tradition does not price beauty despite the irregularity; the mark of the hand and the kiln is the carrier of the aesthetic, which is why deliberate uniformity reads as lifeless.
+**Why:** The mark of the hand and kiln carries the aesthetic, so irregularity is valued directly rather than merely tolerated.
 
 ## Q3
 **Stem:** What distinguishes kintsugi from an ordinary invisible repair?
 - A) It uses materials stronger than the original
-- B) It makes the break visible and part of the object
+- B) It makes the break a visible feature
 - C) It restores the object to its original appearance
 - D) It is performed only on ceremonial vessels
 
 **Answer:** B
-**Why:** Gold-seamed repair records the history of the break rather than concealing it, so the object's damage becomes a legible part of what it now is.
+**Why:** Gold-seamed repair highlights the break rather than concealing it, incorporating the object's history into its present form.
 
 ## Q4
-**Stem:** Someone calls a chipped mass-produced mug kintsugi-like without repairing it. What has been missed?
+**Stem:** What does calling an unrepaired chipped mug kintsugi-like miss?
 - A) That kintsugi requires actual gold lacquer
 - B) That the object must be handmade to qualify
 - C) That the metaphor implies work, not just damage
 - D) That the chip must be caused accidentally
 
 **Answer:** C
-**Why:** The image turns on repair being undertaken and made visible; damage alone supplies the break without the labour that gives the metaphor its meaning.
+**Why:** Kintsugi requires deliberate repair work, whereas un-repaired damage lacks the intentional labor that gives the metaphor meaning.
 
 ## Q5
 **Stem:** Why does wabi-sabi not straightforwardly endorse leaving work unfinished?
-- A) Incompleteness in the tradition is a quality of made things
+- A) Incompleteness applies only to carefully made objects
 - B) The tradition applies only to natural objects
 - C) Unfinished work cannot be impermanent
 - D) Japanese aesthetics prize completion above all
 
 **Answer:** A
-**Why:** The incompleteness admired is the openness of something carefully made, not the absence of effort, so abandonment produces neglect rather than the aesthetic.
+**Why:** Admired incompleteness reflects the openness of something crafted, whereas abandonment produces simple neglect.
 
 ## Q6
 **Stem:** In perfectionism research, which pairing describes the maladaptive form?
@@ -62,7 +62,7 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 - D) High standards with strong social support
 
 **Answer:** C
-**Why:** The distinction is between striving and evaluative concerns; it is the harsh self-scrutiny about falling short, not the height of the standard, that predicts poor outcomes.
+**Why:** Harsh self-scrutiny over falling short, rather than high standards alone, predicts psychological distress and poor outcomes.
 
 ## Q7
 **Stem:** Which perfectionism dimension is most consistently linked to depression and burnout?
@@ -72,37 +72,37 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 - D) High expectations held for other people
 
 **Answer:** B
-**Why:** Frost's evaluative-concerns dimensions, especially concern over mistakes, carry the association with distress, while personal standards alone show weak or positive relations to outcomes.
+**Why:** Concern over mistakes and evaluative self-doubt drive psychological distress, whereas personal standards alone do not.
 
 ## Q8
 **Stem:** Socially prescribed perfectionism differs from self-oriented perfectionism in what respect?
-- A) It concerns standards believed to be imposed by others
+- A) It involves standards believed imposed by others
 - B) It applies to social rather than technical tasks
 - C) It involves imposing standards on other people
 - D) It emerges only in adolescence and later fades
 
 **Answer:** A
-**Why:** Hewitt and Flett define it as the belief that others demand perfection of you, and it is the dimension most strongly linked to distress because the standards feel neither chosen nor satisfiable.
+**Why:** It stems from the belief that others demand perfection, creating uncontrollable pressure linked strongly to distress.
 
 ## Q9
-**Stem:** A designer says perfectionism is what makes their work good. What does the research suggest is doing the useful work?
+**Stem:** What research-backed factor drives quality when someone credits perfectionism for good work?
 - A) The fear of being judged for mistakes
 - B) The belief that others require flawlessness
 - C) The tendency to postpone until conditions are right
 - D) High standards, separable from self-criticism
 
 **Answer:** D
-**Why:** Adaptive striving and evaluative concern come apart empirically, so the quality attributed to perfectionism is attributable to standards, not to the punishment attached to missing them.
+**Why:** High performance comes from maintaining elevated standards, distinct from the punitive self-criticism characteristic of perfectionism.
 
 ## Q10
 **Stem:** Why does perfectionism often produce procrastination rather than exceptional output?
 - A) Perfectionists have poorer time-estimation skills
-- B) Starting exposes work to a standard that feels unreachable
+- B) Starting exposes work to unreachable standards
 - C) High standards make each task objectively longer
 - D) Perfectionists prefer collaborative to solo work
 
 **Answer:** B
-**Why:** When beginning risks confirming inadequacy, delay protects the self-image, so the avoidance is defensive rather than a shortfall in motivation or planning.
+**Why:** Delay protects self-worth when starting risks confirming failure, making procrastination defensive rather than motivational.
 
 ## Q11
 **Stem:** In the classroom study contrasting quantity and quality grading, which group produced the better pots?
@@ -112,77 +112,77 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 - D) The group given no grading criterion
 
 **Answer:** A
-**Why:** The often-cited account has the quantity group improving through repeated attempts while the quality group theorised about perfection, illustrating that iteration teaches what deliberation cannot.
+**Why:** The quantity group improved through repeated practice, proving that iterative trial teaches more than theoretical deliberation.
 
 ## Q12
 **Stem:** What is the honest caveat about that pottery-class story?
 - A) It was later replicated with much larger samples
 - B) It concerned painting rather than ceramics
 - C) The effect held only for beginner students
-- D) It is an anecdote from a book, not a controlled study
+- D) It is an anecdote, not controlled research
 
 **Answer:** D
-**Why:** The story comes from *Art and Fear* and has no published experimental basis, so it illustrates the iteration argument rather than evidencing it.
+**Why:** Originating as an anecdote in *Art and Fear*, the story illustrates the value of iteration without empirical proof.
 
 ## Q13
-**Stem:** Someone ships obviously careless work and calls it embracing imperfection. What is the specific error?
+**Stem:** What error is calling careless work an embrace of imperfection?
 - A) Confusing tolerance of flaws with indifference to them
 - B) Applying an aesthetic idea to professional work
 - C) Failing to iterate enough times before shipping
 - D) Misunderstanding what wabi-sabi objects look like
 
 **Answer:** A
-**Why:** Appreciating imperfection presumes care was taken and the result still falls short; without the care there is nothing for the acceptance to be about.
+**Why:** Meaningful acceptance of imperfection presupposes effort, whereas careless work reflects indifference rather than aesthetic appreciation.
 
 ## Q14
 **Stem:** Which question best tests whether an imperfection should be accepted or fixed?
 - A) Would anyone else notice this flaw?
-- B) Does the flaw affect what the work is for?
+- B) Does the flaw impair functional utility?
 - C) How long would fixing the flaw take?
 - D) Does the flaw make the work more distinctive?
 
 **Answer:** B
-**Why:** Function supplies the non-arbitrary line: a mark that does not impair the purpose can be left, while one that does is a defect regardless of how it reads aesthetically.
+**Why:** Functional utility determines necessity: flaws impairing purpose require fixing, whereas harmless aesthetic marks can remain.
 
 ## Q15
 **Stem:** Why is the deliberate flaw added to some handwoven textiles not an example of carelessness?
-- A) It is too small for a viewer to detect
+- A) It is too small to be noticed
 - B) It is added after the work is inspected
-- C) It is a chosen mark within a controlled craft
+- C) It is a deliberate mark in skilled craft
 - D) It is required by the materials themselves
 
 **Answer:** C
-**Why:** An intentional irregularity produced by someone capable of uniformity is an act of authorship, which is precisely what a flaw arising from lack of skill or attention is not.
+**Why:** An intentional irregularity crafted by a skilled artisan represents deliberate authorship rather than a lack of skill.
 
 ## Q16
-**Stem:** Someone abandons an instrument after two months, saying perfection is not the goal. Where has the idea been misapplied?
+**Stem:** How is rejecting perfection misapplied when used to justify quitting an instrument early?
 - A) Standards were too low from the start
 - B) Instruments require perfectionism to learn
 - C) Two months is too short to judge progress
-- D) It was used to license quitting, not to sustain practice
+- D) It licensed quitting instead of sustaining practice
 
 **Answer:** D
-**Why:** The theme's function is to keep a person working while their output is bad; deployed as permission to stop, it removes the repetition on which any improvement depends.
+**Why:** Accepting imperfection should encourage ongoing practice despite flawed output, not serve as an excuse to stop trying.
 
 ## Q17
-**Stem:** In self-compassion research, what happens to motivation after failure when people take a self-compassionate stance?
+**Stem:** How does adopting self-compassion after failure affect a person's subsequent motivation?
 - A) It tends to be maintained or increased
 - B) It falls because standards are relaxed
 - C) It is unchanged but performance drops
 - D) It rises only for unimportant tasks
 
 **Answer:** A
-**Why:** Breines and Chen found self-compassion after failure raised time spent studying and willingness to improve, contradicting the assumption that self-criticism is what drives effort.
+**Why:** Self-compassion increases effort and willingness to improve after failure, disproving the belief that self-criticism drives progress.
 
 ## Q18
 **Stem:** Why does self-criticism after a mistake often reduce later performance?
 - A) It consumes time that could be spent practising
 - B) It permanently lowers a person's standards
-- C) It shifts attention from the task to the threatened self
+- C) It distracts attention toward self-defense
 - D) It causes people to forget what went wrong
 
 **Answer:** C
-**Why:** Threat to self-worth recruits defensive processing, so attention goes to managing the feeling rather than diagnosing the error the mistake actually revealed.
+**Why:** Threats to self-worth trigger emotional self-defense, diverting focus away from diagnosing and correcting errors.
 
 ## Q19
 **Stem:** Mono no aware names which response to transience?
@@ -192,7 +192,7 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 - D) Relief that difficulty will not last
 
 **Answer:** B
-**Why:** The phrase names a poignant awareness of impermanence, where the feeling of loss is inseparable from the appreciation rather than an obstacle to it.
+**Why:** It describes a poignant awareness of impermanence, where appreciation of an object is heightened by its transience.
 
 ## Q20
 **Stem:** Why does the cherry blossom serve as the standard image for this idea?
@@ -202,104 +202,104 @@ playlist_url: https://www.youtube.com/playlist?list=PLXFeEqur_Hcg
 - D) It reappears identically every single year
 
 **Answer:** A
-**Why:** The blossom is admired at the point of falling, making duration itself part of the aesthetic rather than a condition the object must survive to be valued.
+**Why:** The blossom is celebrated at the moment of falling, making brief duration central to its aesthetic value.
 
 ## Q21
-**Stem:** How does wabi-sabi differ from nostalgia as a response to age and wear?
+**Stem:** You stand before a weathered old bowl and feel drawn to it. How does wabi-sabi differ from nostalgia here?
 - A) Nostalgia concerns objects, wabi-sabi concerns people
-- B) Nostalgia values the present state of the worn thing
+- B) Nostalgia values an object's current worn state
 - C) Wabi-sabi requires the object to still be usable
-- D) Wabi-sabi values wear now, not a lost earlier state
+- D) Wabi-sabi values present wear over past states
 
 **Answer:** D
-**Why:** Nostalgia locates value in a vanished condition and reads the present as diminished, whereas the wabi-sabi response finds the current, weathered state to be the beautiful one.
+**Why:** Nostalgia longs for a vanished past state, whereas wabi-sabi appreciates the aesthetic value of present weathering.
 
 ## Q22
-**Stem:** Why is "perfectly imperfect" branding a distortion of the idea rather than an expression of it?
-- A) It restages imperfection as a new standard to meet
+**Stem:** A brand sells you a mug marketed as perfectly imperfect. Why is that a distortion of the idea?
+- A) It turns imperfection into another standard
 - B) It applies an aesthetic category to consumer goods
 - C) It misattributes the concept to Western thought
 - D) It confuses transience with physical damage
 
 **Answer:** A
-**Why:** Once irregularity becomes a look to achieve, it is evaluated and curated like any other finish, so the evaluative pressure the idea was meant to relieve simply changes target.
+**Why:** Curating irregularity as a target style recreates evaluative pressure, turning imperfection into just another standard.
 
 ## Q23
-**Stem:** A writer keeps revising a chapter and never submits it. Which reframe follows from this theme rather than merely encouraging them?
+**Stem:** You keep revising one chapter and never submit it. Which reframe does this theme offer you?
 - A) The chapter is probably better than they think
 - B) Submitting builds the confidence to revise better
 - C) Further revision has stopped changing the chapter
 - D) Perfect writing does not exist for anyone
 
 **Answer:** C
-**Why:** Naming the point at which additional work stops improving the object gives a checkable stopping rule, whereas reassurance and slogans leave the endless loop intact.
+**Why:** Identifying when additional revision yields diminishing returns provides a practical stopping rule to break perfectionist delay.
 
 ## Q24
-**Stem:** For a surgeon or a bridge engineer, why does this theme apply differently?
+**Stem:** You work in surgery, where a flaw can kill. Why must your tolerance for error be treated differently?
 - A) Aesthetic ideas never apply to technical fields
-- B) In safety-critical work the tolerance for error is genuinely near zero
+- B) Safety-critical fields require near-zero error tolerance
 - C) Perfectionism is beneficial in medicine and engineering
 - D) These fields already accept their own imperfection
 
 **Answer:** B
-**Why:** The idea addresses the self-evaluation attached to falling short, not the required tolerance of the work itself, which remains set by consequences rather than by attitude.
+**Why:** Real-world consequences dictate error tolerance in critical fields, whereas this theme specifically addresses internal self-evaluation.
 
 ## Q25
-**Stem:** What does the theme suggest about the cost of a home kept in showroom condition?
+**Stem:** You keep your home in pristine showroom condition. On wabi-sabi, what does that cost you?
 - A) It requires more expensive materials to maintain
 - B) It becomes harder to sell to future buyers
-- C) It leaves no trace of having been lived in
+- C) It erases all signs of daily living
 - D) It ages faster than a less tidy home
 
 **Answer:** C
-**Why:** The wabi-sabi reading treats marks of use as the record of a life happening there, so eliminating them removes the evidence that gives ordinary objects their weight.
+**Why:** Wabi-sabi views marks of use as authentic evidence of living, which immaculate maintenance erases.
 
 ## Q26
-**Stem:** Which practice most directly implements this theme in daily work?
+**Stem:** You want to apply imperfection to your daily creative work. Which practical strategy actually does that?
 - A) Setting a lower standard for each task
 - B) Deciding in advance what "finished enough" means
 - C) Waiting until motivation is high to begin
 - D) Asking others to review work before completion
 
 **Answer:** B
-**Why:** A stated completion criterion converts an open-ended pursuit of flawlessness into a decidable endpoint, without lowering the standard that the criterion encodes.
+**Why:** Defining clear completion criteria creates an objective endpoint, preventing endless refinement without sacrificing quality.
 
 ## Q27
-**Stem:** Why can an appreciation of imperfection coexist with genuinely high standards?
+**Stem:** You hold high professional standards and want to value imperfection honestly. How do both hold together?
 - A) High standards are lowered gradually by the practice
-- B) The standard governs the work; the acceptance governs the self
-- C) Standards apply to finished work but not to drafts
+- B) Standards govern work while acceptance governs self
+- C) Standards apply to work, not early drafts
 - D) Appreciation of imperfection applies only to old objects
 
 **Answer:** B
-**Why:** Separating evaluation of the output from evaluation of the person is what lets someone keep demanding standards without the self-attack that makes them destructive.
+**Why:** Separating work evaluation from self-worth enables high standards without the destructive psychological toll of self-criticism.
 
 ## Q28
-**Stem:** A person adopts wabi-sabi language but still ruminates for days over small errors. What does this reveal?
+**Stem:** You speak fluent wabi-sabi and still agonise for days over small mistakes. What does that reveal about perfectionism?
 - A) Their standards remain far too high
 - B) Wabi-sabi is ineffective as a psychological tool
 - C) Rumination is unrelated to perfectionism
-- D) The aesthetic vocabulary has not touched the evaluative concern
+- D) Aesthetic language has not resolved underlying self-criticism
 
 **Answer:** D
-**Why:** Concern over mistakes is the dimension that carries distress, and it is not addressed by adopting a vocabulary that describes objects rather than changing how failure is judged.
+**Why:** Adopting aesthetic terminology does not reduce distress if underlying fears of mistakes and self-criticism remain unchanged.
 
 ## Q29
-**Stem:** Which of these is the strongest argument that flawless finish can impoverish an object?
+**Stem:** You insist on a flawless finish for the piece you are making. What is the argument that this lowers its value?
 - A) Flawless objects are more expensive to produce
 - B) Uniformity is harder to achieve by hand
 - C) Machine production is a recent development
-- D) It erases the evidence of how the thing was made
+- D) It erases traces of the crafting process
 
 **Answer:** D
-**Why:** The irregularities are the record of process and material, so removing them removes the information that lets a viewer perceive the object as made rather than merely present.
+**Why:** Irregularities reflect process and material, whereas flawless surfaces erase evidence of how the object was created.
 
 ## Q30
-**Stem:** What boundary does this theme draw that its popular version tends to erase?
+**Stem:** You have only met the popular version of embracing imperfection. Which distinction does it obscure from you?
 - A) Between handmade objects and mass-produced ones
 - B) Between Japanese and Western aesthetic traditions
 - C) Between appreciating imperfection and excusing carelessness
 - D) Between transience and physical deterioration
 
 **Answer:** C
-**Why:** The stated practical outcome is appreciating imperfect work without using imperfection as an excuse, and the popular version loses precisely that second clause.
+**Why:** The theme promotes accepting imperfect effort, whereas popular versions often misuse it to justify lack of care.

@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLU2NUMVpDVNo
 ---
 
 ## Q1
-**Stem:** You accepted a job offer after careful comparison and it turned out badly. What should the review of that decision focus on?
-- A) Whether the rejected offer would have been better
-- B) Whether the information and reasoning available at the time supported the choice
-- C) How much worse the outcome was than expected
-- D) Which warning signs the outcome revealed
-**Answer:** B
-**Why:** Under uncertainty only the process was in your control, so decision quality is scored against what was knowable then, not against the result.
+**Stem:** What defines decision-making under uncertainty compared to decision-making under risk?
+- A) Known probabilities are completely unavailable
+- B) Potential outcomes are entirely unknown
+- C) Payoffs are guaranteed to be negative
+- D) Decisions cannot be reversed later
+**Answer:** A
+**Why:** Uncertainty occurs when outcome probabilities are unknown, whereas risk involves known outcome probabilities.
 
 ## Q2
-**Stem:** A friend doubled down on a risky trade, won, and now calls it a smart move. Which flaw does that reasoning show?
-- A) Anchoring on the entry price
-- B) Treating a good outcome as evidence of a good decision
-- C) Loss aversion after a win
-- D) Overestimating a rare event's probability
-**Answer:** B
-**Why:** Resulting infers process quality from a single realized outcome, which luck can produce either way.
+**Stem:** How is the expected value of an uncertain decision calculated?
+- A) Sum of all possible payoff values
+- B) Average of highest and lowest payoffs
+- C) Sum of each payoff multiplied by probability
+- D) Highest payoff minus lowest payoff value
+**Answer:** C
+**Why:** Expected value equals the sum of each potential outcome multiplied by its probability of occurrence.
 
 ## Q3
-**Stem:** A candidate is described as quiet and detail-obsessed, so you conclude they are more likely a data analyst than a salesperson. What is the reasoning error?
-- A) Ignoring how many more salespeople than analysts exist
-- B) Over-weighting a small sample of interviews
-- C) Confusing correlation with causation
-- D) Anchoring on the first description given
-**Answer:** A
-**Why:** A matching stereotype feels diagnostic but is worthless without the prior frequency of each category.
+**Stem:** What error occurs when prior statistical frequencies are ignored in probability estimates?
+- A) Sunk cost fallacy
+- B) Base rate fallacy
+- C) Confirmation bias
+- D) Hindsight bias
+**Answer:** B
+**Why:** The base rate fallacy occurs when general background probabilities are neglected in favor of specific details.
 
 ## Q4
-**Stem:** A test with a 5% false-positive rate flags you for a disease affecting 1 in 10,000. Why is your probability of having it still low?
-- A) The huge healthy group generates far more positives than the tiny sick group
-- B) The test's accuracy is unverified in the general population
-- C) False positives are re-tested automatically
-- D) A 5% error rate means the test is right only 5% of the time
-**Answer:** A
-**Why:** Applying a small error rate to a very large negative population produces many more false positives than there are true cases.
+**Stem:** What does opportunity cost represent in a decision between competing choices?
+- A) Total financial expenditure required
+- B) Value of the best foregone alternative
+- C) Unexpected losses from bad outcomes
+- D) Sunk costs that cannot be recovered
+**Answer:** B
+**Why:** Opportunity cost is defined as the value of the next best alternative given up when making a choice.
 
 ## Q5
-**Stem:** You have spent two years and considerable money on a degree you now dislike. What should determine whether you continue?
-- A) How much has already been invested
-- B) Whether quitting would waste the money spent
-- C) The value of finishing versus the best alternative use of the remaining time
-- D) How close you are to the halfway point
-**Answer:** C
-**Why:** The two years cannot be recovered by either option, so only the forward-looking difference between the remaining paths can decide it.
+**Stem:** What characterizes a reversible or "two-way door" decision?
+- A) It can be undone at low cost
+- B) It guarantees maximum financial profit
+- C) It requires unanimous team consensus
+- D) It takes months of deep analysis
+**Answer:** A
+**Why:** Reversible decisions can be quickly reversed if results are poor, requiring less up-front deliberation.
 
 ## Q6
-**Stem:** A team keeps funding a failing product because cancelling would "waste" what was spent. Which correction most directly counters that?
-- A) Asking whether they would start this project today with the money remaining
-- B) Reminding them of the original business case
-- C) Estimating the total spent so far more accurately
-- D) Setting a larger budget to give it a fair chance
-**Answer:** A
-**Why:** Reframing as a fresh decision strips out the unrecoverable past spend that is doing the persuading.
+**Stem:** Why do irreversible "one-way door" decisions require slow and careful evaluation?
+- A) They involve zero financial cost
+- B) They always result in negative payoffs
+- C) Information is completely unavailable
+- D) Their consequences cannot be easily undone
+**Answer:** D
+**Why:** High exit costs make errors permanent, so thorough analysis is necessary before committing resources.
 
 ## Q7
-**Stem:** You are choosing between two roughly equal café orders while a colleague waits. Why is extended deliberation here a mistake?
-- A) The options are impossible to compare
-- B) Snap judgments are generally more accurate
-- C) Deliberation biases the choice toward the familiar
-- D) The stakes are low and the delay costs more than the better choice gains
-**Answer:** D
-**Why:** Deliberation is scarce and its return scales with the consequences of being wrong, which are near zero here.
+**Stem:** In a decision tree diagram, what do square nodes typically represent?
+- A) Chance events or uncertain outcomes
+- B) Final financial payoff values
+- C) Points of choice for decision makers
+- D) Expected values of branches
+**Answer:** C
+**Why:** In standard decision tree notation, square nodes signify decision points and circular nodes signify chance events.
 
 ## Q8
-**Stem:** Which decision most deserves slow deliberation and a search for disconfirming evidence?
-- A) Trying a new gym class this week
-- B) Picking which of two similar suppliers to trial
-- C) Choosing a book to read next
-- D) Signing a five-year non-refundable lease
-**Answer:** D
-**Why:** Irreversibility removes the option to correct an error, so the extra cost of caution is justified.
+**Stem:** What do circle nodes represent in a standard decision tree structure?
+- A) Choice points controlled by managers
+- B) Uncertain events with probabilistic outcomes
+- C) Ultimate terminal node payoffs
+- D) Total sunk costs of projects
+**Answer:** B
+**Why:** Circle nodes in decision trees mark chance nodes where uncertain events branch out into outcomes.
 
 ## Q9
-**Stem:** You are agonising over which of two easily cancellable software tools to adopt. What does the reversibility of the choice imply?
-- A) Wait until a clear analytical winner emerges
-- B) Decide fast and let use reveal which is better
-- C) Choose the more expensive tool as a quality proxy
-- D) Run both indefinitely to avoid committing
-**Answer:** B
-**Why:** With a cheap undo, trying is a faster and better source of information than more analysis.
+**Stem:** What is the cognitive error known as "resulting"?
+- A) Judging decision quality solely by outcome
+- B) Ignoring all statistical probabilities
+- C) Delaying decisions until data arrives
+- D) Choosing options with equal expected values
+**Answer:** A
+**Why:** Resulting erroneously evaluates the quality of a decision based on its result rather than its process.
 
 ## Q10
-**Stem:** You said you were "fairly confident" the launch would hit the date, and it slipped. Why does that phrasing block learning?
-- A) It was stated too late in the project
-- B) It was not shared widely enough
-- C) It described the team rather than the date
-- D) It cannot be checked against outcomes because it names no frequency
+**Stem:** What defines the sunk cost fallacy in decision-making?
+- A) Estimating future profits with high accuracy
+- B) Rejecting choices with high expected returns
+- C) Reversing decisions when new data arrives
+- D) Factoring unrecoverable past costs into choices
 **Answer:** D
-**Why:** Verbal confidence terms mean different numbers to different people, so no forecast can be scored afterwards.
+**Why:** The sunk cost fallacy occurs when past unrecoverable investments improperly influence future forward-looking decisions.
 
 ## Q11
-**Stem:** You review predictions where you said 90% and find you were right 60% of the time. What should change?
-- A) Make fewer predictions
-- B) Widen your ranges and lower your stated confidence
-- C) Stop using numeric probabilities
-- D) Predict only outcomes you can influence
-**Answer:** B
-**Why:** Systematic overconfidence is corrected by moving stated probabilities toward observed hit rates.
+**Stem:** Why might a rational decision-maker reject a positive expected value gamble?
+- A) Risk of ruin threatens overall survival
+- B) Positive expected value implies guaranteed loss
+- C) The probabilities are always unknown
+- D) Expected value ignores all financial payoffs
+**Answer:** A
+**Why:** Potential catastrophic downside can cause ruin, making expected value averages secondary to risk aversion.
 
 ## Q12
-**Stem:** You remember being "always uneasy" about a project that later failed, but your notes at the time show enthusiasm. Which record protects against that distortion?
-- A) A post-mortem written after the failure
-- B) A record of who approved the project
-- C) A pre-outcome journal of reasoning and confidence
-- D) A summary of the final outcome
+**Stem:** What does it mean for a forecaster to be well-calibrated?
+- A) Predictions are always one hundred percent accurate
+- B) Forecasts never change after receiving data
+- C) Stated probabilities match long-term actual frequencies
+- D) Confidence levels are kept near fifty percent
 **Answer:** C
-**Why:** Memory of reasoning is rewritten by hindsight, so only a contemporaneous record can be scored honestly.
+**Why:** Good calibration means that when events are assigned an 80% probability, they occur 80% of the time.
 
 ## Q13
-**Stem:** A bet offers a 90% chance to double your savings and a 10% chance to lose all of them. Why can positive expected value still make it a bad bet?
-- A) The 90% figure is probably overstated
-- B) Losing everything ends your ability to make future bets
-- C) Expected value does not apply to personal finances
-- D) The upside is capped while the downside is not
+**Stem:** What is the primary purpose of conducting a project pre-mortem?
+- A) To calculate total sunk costs incurred
+- B) To identify potential failure modes before launching
+- C) To assign blame after a project fails
+- D) To guarantee maximum outcome profitability
 **Answer:** B
-**Why:** Expected value describes an average over many repetitions, which ruin prevents you from ever reaching.
+**Why:** A pre-mortem assumes failure has occurred in advance to uncover risks and blind spots beforehand.
 
 ## Q14
-**Stem:** Your team is unanimously optimistic about a plan. Which exercise most reliably surfaces its weaknesses?
-- A) Ask each member to rate their confidence
-- B) Assume it has already failed a year from now and explain why
-- C) List the plan's advantages and rank them
-- D) Assign one member to approve the final draft
-**Answer:** B
-**Why:** Presupposing failure licenses concrete criticism that optimism and group harmony otherwise suppress.
+**Stem:** When does acquiring additional information have value in a decision process?
+- A) Whenever information is freely available online
+- B) When it confirms existing team beliefs
+- C) Only when outcomes are completely guaranteed
+- D) When it can change the chosen action
+**Answer:** D
+**Why:** Additional information has positive value only if it can alter the decision maker's ultimate choice.
 
 ## Q15
-**Stem:** You are about to spend three weeks researching a choice you have already effectively made. What question best tests whether that research is worth it?
-- A) Is more information available than I currently have?
-- B) Will the research make me feel more confident?
-- C) Have I researched comparable decisions this thoroughly?
-- D) Could any finding actually change which option I pick?
-**Answer:** D
-**Why:** Information that cannot change the action adds cost without improving the decision.
+**Stem:** What is the "outside view" in decision forecasting?
+- A) Relying on internal project plans
+- B) Using historical outcomes of similar past projects
+- C) Asking competitors for strategic guidance
+- D) Ignoring all external market data
+**Answer:** B
+**Why:** The outside view grounds forecasts in the base rate distributions of a reference class of similar past cases.
 
 ## Q16
-**Stem:** Your team estimates a new system will take four months because the plan has four one-month stages. Which check corrects that estimate best?
-- A) Adding a fixed 20% contingency buffer
-- B) Breaking each stage into smaller tasks
-- C) Asking the most experienced engineer to confirm
-- D) How long comparable past projects actually took
-**Answer:** D
-**Why:** The outside view supplies base-rate durations that a plan's internal step-by-step logic systematically omits.
+**Stem:** In financial logic, what is the expected return of an asset portfolio?
+- A) Weighted average return across probability scenarios
+- B) Maximum return achieved in past years
+- C) Guaranteed interest rate offered by banks
+- D) Lowest return possible in bad scenarios
+**Answer:** A
+**Why:** Finance logic defines expected return as the sum of scenario payoffs weighted by their respective probabilities.
 
 ## Q17
-**Stem:** Two founders forecast their startup's odds. One reasons from their unique team and product, the other from survival rates of similar startups. Why is the second forecast usually better calibrated?
-- A) It incorporates the base rate of comparable ventures
-- B) It requires less optimism from the founders
-- C) It uses a larger number of variables
-- D) It removes uncertainty from the estimate
-**Answer:** A
-**Why:** Reference-class frequencies capture the failure modes the inside view's narrative cannot see.
+**Stem:** Why is maintaining optionality valuable in uncertain environments?
+- A) It guarantees zero financial capital expenditure
+- B) It eliminates the need for any decision-making
+- C) It allows flexibility as new information arrives
+- D) It locks in fixed long-term prices
+**Answer:** C
+**Why:** Optionality permits decision-makers to adapt choices to favorable developments while mitigating downside risks.
 
 ## Q18
-**Stem:** You plan to decide "in the moment" whether to accept extra work when asked. Why does a rule set in advance usually serve you better?
-- A) In-the-moment judgment is distorted by pressure, framing, and mood
-- B) Rules are based on more information than judgment
-- C) Rules make outcomes more certain
-- D) Judgment in the moment takes longer overall
+**Stem:** What role does Bayes' Theorem play in decision-making under uncertainty?
+- A) Updating prior probabilities using new evidence
+- B) Eliminating all future financial risks
+- C) Calculating exact sunk project costs
+- D) Standardizing decision tree symbol shapes
 **Answer:** A
-**Why:** Pre-commitment fixes criteria while you are calm, before situational pressure reshapes them.
+**Why:** Bayes' Theorem provides the mathematical framework for updating probability beliefs in light of new incoming evidence.
 
 ## Q19
-**Stem:** A new market could develop in several ways nobody can assign probabilities to. Which strategy fits that condition?
-- A) Choose the plan with the highest payoff in the most likely future
-- B) Choose the plan that performs acceptably across most of the possible futures
-- C) Wait until reliable probabilities emerge
-- D) Copy the strategy of the largest competitor
+**Stem:** What criterion prioritizes the choice with the best worst-case outcome?
+- A) Maximax rule
+- B) Maximin rule
+- C) Expected value rule
+- D) Laplace rule
 **Answer:** B
-**Why:** Under deep uncertainty, robustness protects against model error because no probability estimate can be trusted.
+**Why:** The maximin decision rule selects the alternative that offers the highest payoff among the worst-case scenarios.
 
 ## Q20
-**Stem:** Two contracts have the same expected profit, but one can be exited yearly and the other locks you in for five years. Why is the exitable one worth more?
-- A) It has lower administrative cost
-- B) Its outcomes are less variable
-- C) It lets you act on information that arrives later
-- D) It removes opportunity cost
-**Answer:** C
-**Why:** Retained optionality lets you exploit good news and limit bad news, which a locked path cannot.
+**Stem:** Why is maintaining a decision journal effective for improving judgment?
+- A) It guarantees immediate promotion at work
+- B) It eliminates all future operational mistakes
+- C) It removes uncertainty from complex choices
+- D) It prevents hindsight bias during reviews
+**Answer:** D
+**Why:** Recording reasoning before outcomes occur preserves accurate records of initial beliefs, preventing hindsight revision.
 
 ## Q21
-**Stem:** A forecast states the project will earn £2m. Why is a range from £0.5m to £4m more useful for the decision?
-- A) It is more likely to contain the true value
-- B) It exposes whether the bad tail is survivable
-- C) It is easier for stakeholders to approve
-- D) It avoids committing the forecaster
-**Answer:** B
-**Why:** Choices depend on the spread of outcomes and the worst case you must absorb, not only on the center.
+**Stem:** A test with a five percent false-positive rate flags a condition affecting one in ten thousand. Why is your positive result probably wrong?
+- A) Healthy individuals vastly outnumber true positive cases
+- B) False-positive rates double in large populations
+- C) Diagnostic tools fail when conditions are rare
+- D) Base rates automatically rise after testing
+**Answer:** A
+**Why:** Because the healthy population is huge, five percent false positives easily outnumber the few true cases.
 
 ## Q22
-**Stem:** You are convinced a strategy will work and want to guard against fooling yourself. What should you specify before the results come in?
-- A) How much you expect to gain if it works
-- B) Who is responsible for executing it
-- C) What evidence would count as the strategy failing
-- D) When you will next review the numbers
-**Answer:** C
-**Why:** Naming the falsifier in advance blocks the flexible reinterpretation that otherwise rescues a favoured belief.
+**Stem:** Your launch has a seventy percent chance of making one million and thirty percent of losing a hundred thousand. What is its expected value?
+- A) $600,000
+- B) $670,000
+- C) $700,000
+- D) $900,000
+**Answer:** B
+**Why:** Multiply 0.70 by $1,000,000 and subtract 0.30 times $100,000 to get $670,000 expected value.
 
 ## Q23
-**Stem:** After a crash, commentators say the warning signs were obvious all along. Which bias does that judgement illustrate?
-- A) Hindsight bias
-- B) Confirmation bias
-- C) Availability bias
-- D) Sunk cost effect
-**Answer:** A
-**Why:** Once the outcome is known it feels inevitable, which erases the genuine uncertainty present beforehand.
+**Stem:** You can ship a cancellable trial today or survey users for six weeks first. Which fits the principle for reversible decisions?
+- A) Delay launch until surveys confirm success
+- B) Cancel the feature entirely to avoid risk
+- C) Launch the trial immediately to gather data
+- D) Hire consultants to analyze survey findings
+**Answer:** C
+**Why:** Reversible choices should be executed quickly because real-world testing yields better information at low risk.
 
 ## Q24
-**Stem:** You turn down a well-paid contract to finish your own project. What is the opportunity cost of the contract you declined?
-- A) The value of the project work the contract would have displaced
-- B) The fee you gave up by declining
-- C) The time already invested in your project
-- D) The difference between the fee and your expenses
+**Stem:** You turn down fifty thousand of client work to build a course that might earn a hundred thousand. What is the opportunity cost?
+- A) $50,000 foregone consulting revenue
+- B) $100,000 potential course income
+- C) $50,000 net profit difference
+- D) Zero cost since the course makes more
 **Answer:** A
-**Why:** Opportunity cost is always the value of the best alternative forgone by the option you actually take.
+**Why:** The opportunity cost equals the $50,000 value of the best alternative project sacrificed to build the course.
 
 ## Q25
-**Stem:** A safety upgrade is expensive and the failure it prevents is rare. Which consideration makes the spend rational anyway?
-- A) The upgrade is a one-off cost
-- B) Competitors have made the same upgrade
-- C) Rare events are usually underestimated
-- D) The failure would be unrecoverable if it occurred
+**Stem:** You have spent two million on a prototype now undercut by cheaper rivals. What should decide whether you keep funding it?
+- A) Recovering the $2M already spent
+- B) Total historical expenditures on the project
+- C) Matching the competitor's original development timeline
+- D) Expected future profits relative to remaining costs
 **Answer:** D
-**Why:** Low-probability outcomes still dominate when their consequence removes the ability to continue at all.
+**Why:** Prior spend of $2M is sunk, so only expected future profits versus remaining future costs matter.
 
 ## Q26
-**Stem:** A colleague argues that because outcomes are uncertain, careful analysis is pointless. What is wrong with that conclusion?
-- A) Careful analysis eliminates uncertainty in most cases
-- B) Outcomes are predictable in the majority of business decisions
-- C) Better process shifts the distribution of outcomes even when no result is guaranteed
-- D) Analysis is valuable mainly for justifying decisions afterwards
+**Stem:** You can take two hundred thousand at forty percent odds, or seventy thousand for certain. Which has the higher expected value?
+- A) Option Y because its outcome is guaranteed
+- B) Both options yield equal expected values
+- C) Option X because its expected value is $80,000
+- D) Option X because maximum profit is $200,000
 **Answer:** C
-**Why:** Uncertainty prevents guarantees, not improvement; good process raises the odds across many decisions.
+**Why:** Option X yields an expected value of $80,000 (0.4 times $200,000), which exceeds Option Y's $70,000.
 
 ## Q27
-**Stem:** You must choose between a small guaranteed gain and a gamble with a clearly higher expected value, repeated weekly for years. Which reasoning supports the gamble?
-- A) Guaranteed gains are usually mispriced
-- B) Variance is irrelevant to repeated choices
-- C) Repetition lets the average outcome actually materialise
-- D) Gambles carry an inherent optionality premium
-**Answer:** C
-**Why:** Expected value is a long-run average, so many independent repetitions with survivable losses is exactly the case where it applies.
+**Stem:** You buy a token on a rumour, make five hundred percent, and call it a brilliant strategy. What does that reveal?
+- A) Base rate neglect in crypto markets
+- B) Loss aversion following portfolio gains
+- C) Sunk cost bias from holding assets
+- D) Resulting by mistaking luck for good process
+**Answer:** D
+**Why:** Judging a decision solely by its lucky outcome rather than the quality of the underlying process is resulting.
 
 ## Q28
-**Stem:** Two hiring managers each interview one candidate and reach opposite conclusions with equal confidence. What does that most likely reveal?
-- A) One manager is systematically biased
-- B) Interviews should be longer
-- C) The candidate performed inconsistently
-- D) A single interview carries little signal relative to the confidence it produces
-**Answer:** D
-**Why:** Small, noisy samples generate strong subjective impressions without a corresponding gain in predictive accuracy.
+**Stem:** You plan four months for a project; similar past projects averaged eight. Which forecast should you trust?
+- A) The eight-month historical base rate estimate
+- B) The four-month internal plan estimate
+- C) A three-month estimate assuming perfect performance
+- D) A twelve-month estimate to guarantee buffer
+**Answer:** A
+**Why:** The outside view's base rate accounts for unforeseen delays that internal project plans systematically ignore.
 
 ## Q29
-**Stem:** You keep delaying a hiring decision "until you are sure". What is the main cost of that stance?
-- A) The money spent on further interviews
-- B) The reputational risk of a slow process
-- C) The forgone value of the weeks the role sits empty
-- D) The chance that the best candidate is rejected
+**Stem:** Before launching a payment system you ask your team to imagine it failed and say why. Which technique is that?
+- A) Post-mortem review
+- B) Root cause post-analysis
+- C) Pre-mortem analysis
+- D) Sensitivity benchmarking
 **Answer:** C
-**Why:** Delay is itself a choice that forfeits value while further information yields diminishing returns.
+**Why:** Assuming future failure in advance enables team members to surface hidden risks without fear of sounding unsupportive.
 
 ## Q30
-**Stem:** A decision worked out well but you now see your reasoning contained a clear error. What is the right response?
-- A) Record the process error so it is not repeated despite the good result
-- B) Keep the reasoning since it produced a good outcome
-- C) Treat the result as evidence the error was harmless
-- D) Discount the error because outcomes are what matter
-**Answer:** A
-**Why:** Lucky wins reinforce faulty processes unless the error is separated from the outcome and logged.
+**Stem:** An expansion doubles your revenue ninety-five percent of the time and bankrupts you the rest. Why might you still refuse it?
+- A) The expected monetary value is negative
+- B) The risk of total ruin is unacceptable
+- C) The probability of success is too low
+- D) Expansion decisions are always easily reversible
+**Answer:** B
+**Why:** Even with high positive expected value, a non-zero chance of bankruptcy creates unrecoverable ruin.

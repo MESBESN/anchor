@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLEEjs8LipuXw
 ---
 
 ## Q1
-**Stem:** An advert claims that because the brain is plastic, anyone can become exceptional at anything. What is wrong with that inference?
-- A) Plasticity applies only to motor skills
-- B) Plasticity ends after childhood
-- C) Plasticity describes capacity to change within constraints, not unlimited change
-- D) Plasticity requires medical intervention to activate
-**Answer:** C
-**Why:** Genetics, age, prior wiring, and biological limits bound what experience can reshape, so "trainable" does not mean "unbounded".
+**Stem:** What term describes the brain's ability to reorganize structural and functional connections?
+- A) Neuroplasticity
+- B) Neurogenesis
+- C) Myelination
+- D) Synaptogenesis
+**Answer:** A
+**Why:** Neuroplasticity is the overarching term for structural and functional changes in neural pathways.
 
 ## Q2
-**Stem:** You practise a piece on autopilot while watching television for an hour. Why does this produce little change?
-- A) Plastic change depends on focused attention during practice
-- B) An hour is too short a session
-- C) Practice must be spaced across days to have any effect
-- D) Music engages regions with limited plasticity
-**Answer:** A
-**Why:** Attention gates the neuromodulatory signals that mark an experience as worth encoding, so inattentive repetition changes little.
+**Stem:** What structural change increases the transmission speed of signals along an axon?
+- A) Synaptic pruning
+- B) Dendritic regression
+- C) Axonal myelination
+- D) Chemical diffusion
+**Answer:** C
+**Why:** Myelin acts as an insulating sheath that speeds electrical conduction along neural axons.
 
 ## Q3
-**Stem:** Someone practises a difficult skill daily but sleeps four hours a night and progress stalls. What is the most likely mechanism?
-- A) Practice sessions are too long for the schedule
-- B) Fatigue reduces the number of repetitions performed
-- C) Sleep-dependent consolidation of the practised changes is being cut short
-- D) Sleep loss prevents attention only during practice
-**Answer:** C
-**Why:** Much of the structural change triggered by practice is stabilised during sleep, so restricted sleep truncates the consolidation phase.
+**Stem:** What state is required during practice to trigger neuromodulators driving neuroplastic change?
+- A) Passive exposure
+- B) Focused attention
+- C) Physical rest
+- D) Automatic repetition
+**Answer:** B
+**Why:** Focused attention releases neuromodulators like acetylcholine that gate synaptic modification.
 
 ## Q4
-**Stem:** A learner practises only what they can already do comfortably. Why does that limit plastic change?
-- A) Comfortable practice is too fast to encode
-- B) Errors and difficulty are the signal that drives change
-- C) Repetition without variation causes forgetting
-- D) Easy practice recruits fewer muscle groups
-**Answer:** B
-**Why:** The nervous system changes in response to a performance gap, so practice at the edge of ability is what carries the signal.
+**Stem:** When are structural neural modifications primarily consolidated after intense practice?
+- A) During physical exercise
+- B) During conscious reflection
+- C) During high stress
+- D) During deep sleep
+**Answer:** D
+**Why:** Sleep consolidates physical changes in synapses initiated during intense practice sessions.
 
 ## Q5
-**Stem:** A student says "neurons that fire together wire together" proves any two repeated events become linked. What does the principle actually require?
-- A) Physical contact between the neurons involved
-- B) Emotional significance in every pairing
-- C) Reliable, appropriately timed co-activation, not mere co-occurrence
-- D) At least one full night of sleep between events
-**Answer:** C
-**Why:** Hebbian strengthening depends on precise timing and repeated correlation, and connections also weaken when that correlation fails.
+**Stem:** What happens to neural connections that remain inactive over long periods?
+- A) They undergo synaptic pruning
+- B) They double in size
+- C) They convert to glia
+- D) They expand into axons
+**Answer:** A
+**Why:** The brain prunes unused synaptic connections to optimize neural efficiency.
 
 ## Q6
-**Stem:** A skill practised intensively for months is then abandoned for a year. What typically happens?
-- A) The change is permanent once consolidated
-- B) The skill is lost as completely as if never learned
-- C) Performance degrades but relearning is faster than initial learning
-- D) The change is retained only if practised in sleep
-**Answer:** C
-**Why:** Plasticity runs both ways, so unused representations weaken, though residual traces make reacquisition quicker.
+**Stem:** What signal during practice alerts the nervous system that adaptation is needed?
+- A) Perfect execution
+- B) Error feedback
+- C) Rapid movement
+- D) Comfortable ease
+**Answer:** B
+**Why:** Making errors flags a performance gap, triggering neuromodulators that drive structural adaptation.
 
 ## Q7
-**Stem:** Why does chronic anxiety involve the same mechanism as learning a skill?
-- A) Anxiety damages neurons in a way learning does not
-- B) Anxiety uses only subcortical structures
-- C) Anxiety involves no attention
-- D) Repeated activation of a pattern strengthens it regardless of whether it is useful
-**Answer:** D
-**Why:** Plasticity is value-neutral, so rehearsed unhelpful patterns are consolidated by the same mechanisms as useful ones.
+**Stem:** Which cellular mechanism persistently strengthens synapses when connected neurons fire together?
+- A) Long-term depression
+- B) Synaptic regression
+- C) Long-term potentiation
+- D) Axonal sprouting
+**Answer:** C
+**Why:** Long-term potentiation persistently strengthens synapses based on recent patterns of correlated activity.
 
 ## Q8
-**Stem:** An adult claims they are too old to learn a language because plasticity ends in childhood. What is the accurate correction?
-- A) Adult plasticity is equal to that of children
-- B) Adult plasticity persists but is more constrained and effortful than in critical periods
-- C) Plasticity in adults is limited to the motor cortex
-- D) Adults change only through medication
-**Answer:** B
-**Why:** Critical periods offer heightened, less selective change; adults retain real but narrower and attention-dependent plasticity.
+**Stem:** How does adult neuroplasticity fundamentally differ from neuroplasticity in early childhood?
+- A) Adult brains cannot form synapses
+- B) Childhood brains lack myelin
+- C) Adult plasticity happens faster
+- D) Adult plasticity requires focused effort
+**Answer:** D
+**Why:** Children absorb environment passively, whereas adult plasticity demands focused attention and deliberate effort.
 
 ## Q9
-**Stem:** What most distinguishes a developmental critical period from adult learning?
-- A) Only critical periods involve synaptic change
-- B) Adults require more repetitions but no attention
-- C) In critical periods the brain changes readily without requiring focused effort
-- D) Critical periods depend entirely on genetics
-**Answer:** C
-**Why:** Early plasticity is opened broadly by development, while adult change must be gated by attention and behavioural relevance.
+**Stem:** In which adult brain region is neurogenesis well-documented to occur?
+- A) Prefrontal cortex
+- B) Hippocampus
+- C) Motor cortex
+- D) Cerebellum
+**Answer:** B
+**Why:** Adult neurogenesis is largely restricted to specific regions like the dentate gyrus of the hippocampus.
 
 ## Q10
-**Stem:** After a stroke, some function returns as other regions take over. What does that show and what does it not?
-- A) It shows functional reorganisation, not that any region can do any job
-- B) It shows the brain is fully redundant
-- C) It shows damaged neurons regenerate
-- D) It shows recovery is independent of rehabilitation
-**Answer:** A
-**Why:** Reorganisation exploits existing connectivity and nearby capability, which is why recovery is partial and region-dependent.
+**Stem:** Why is neuroplasticity described as value-neutral rather than inherently beneficial?
+- A) It stops after childhood
+- B) It operates only in sleep
+- C) It reinforces unwanted habits too
+- D) It requires medical intervention
+**Answer:** C
+**Why:** Neuroplasticity reinforces any repeated neural activity, including maladaptive behaviors and pain pathways.
 
 ## Q11
-**Stem:** Intensive rehabilitation after brain injury usually outperforms rest. Why?
-- A) Rest allows damaged neurons to die
-- B) Repeated, demanding use of the affected function drives the reorganisation
-- C) Effort increases the number of neurons generated
-- D) Rehabilitation prevents scar tissue forming
-**Answer:** B
-**Why:** Plastic change is use-dependent, so the affected system must be repeatedly and effortfully engaged to be rewired.
+**Stem:** Which glial cells form myelin sheaths around central nervous system axons?
+- A) Oligodendrocytes
+- B) Schwann cells
+- C) Astrocytes
+- D) Microglia
+**Answer:** A
+**Why:** Oligodendrocytes wrap around axons in the central nervous system to form myelin insulation.
 
 ## Q12
-**Stem:** After stroke, a patient favours the unaffected hand and the affected one worsens. What explains that?
-- A) The injury continues to spread
-- B) The unaffected hemisphere is suppressing recovery permanently
-- C) Compensation always speeds recovery
-- D) Disuse causes the affected representation to weaken further
+**Stem:** What happens to old neural circuits when a replacement habit is formed?
+- A) They instantly dissolve
+- B) They change original functions
+- C) They relocate to cerebellum
+- D) They remain dormant nearby
 **Answer:** D
-**Why:** Competitive, use-dependent plasticity means unused representations lose territory to those in active use.
+**Why:** Old pathways rarely disappear; new circuits compete with and overwrite their outward expression.
 
 ## Q13
-**Stem:** A brain-training app claims its games make you smarter overall. What does the evidence generally show?
-- A) Improvements are largely specific to the trained tasks
-- B) Improvements generalise broadly to daily reasoning
-- C) The games produce no measurable change at all
-- D) Improvements appear only after a year of use
+**Stem:** Which neuromodulator heightens focus and gates plastic change during active learning?
+- A) Acetylcholine
+- B) Melatonin
+- C) Insulin
+- D) Cortisol
 **Answer:** A
-**Why:** Plastic change tracks what is actually practised, so far transfer to unrelated abilities is weak and inconsistent.
+**Why:** Acetylcholine heightens cortical focus and marks active synapses for structural modification.
 
 ## Q14
-**Stem:** Given how narrowly training transfers, what does that imply for practising a real-world skill?
-- A) Practise the underlying cognitive components in isolation
-- B) Practise under conditions resembling where the skill will be used
-- C) Practise a wide variety of unrelated tasks
-- D) Practise only in a distraction-free environment
-**Answer:** B
-**Why:** Specificity of learning means the encoded change includes the context and demands under which it was practised.
+**Stem:** Why does distracted, mindless repetition produce minimal structural brain change?
+- A) Axons refuse electrical current
+- B) Synapses permanently lock up
+- C) Inattention skips key neuromodulation
+- D) Muscle fatigue prevents growth
+**Answer:** C
+**Why:** Without active attention, the brain does not release chemical signals required to modify synapses.
 
 ## Q15
-**Stem:** Adult neurogenesis is often cited as proof the brain constantly regrows itself. What is the honest state of the evidence?
-- A) It occurs uniformly throughout the adult cortex
-- B) It has been definitively ruled out in humans
-- C) It replaces neurons lost to injury anywhere in the brain
-- D) It is limited to a few regions and its extent in adult humans is contested
-**Answer:** D
-**Why:** Findings concentrate on the hippocampus and remain disputed in adult humans, so broad regeneration claims outrun the data.
+**Stem:** What imposes the primary boundary on adult neuroplastic adaptation?
+- A) Complete absence of glia
+- B) Existing wiring and genetics
+- C) Fixed total brain weight
+- D) Inability to form synapses
+**Answer:** B
+**Why:** Plasticity allows change within boundaries set by genetic blueprints and established neural architecture.
 
 ## Q16
-**Stem:** Which change underlies most everyday learning in the adult brain?
-- A) Modification of synaptic strength and connectivity
-- B) Growth of large numbers of new neurons
-- C) Increase in total brain volume
-- D) Replacement of damaged brain regions
+**Stem:** Which mechanism weakens synaptic connections when neural activity is uncorrelated?
+- A) Long-term depression
+- B) Long-term potentiation
+- C) Neural sprouting
+- D) Axonal elongation
 **Answer:** A
-**Why:** Learning mainly reweights and rewires existing circuits rather than adding new cells.
+**Why:** Long-term depression weakens connections between neurons that do not fire in synchronized patterns.
 
 ## Q17
-**Stem:** Which practice schedule generally produces more durable change for the same total hours?
-- A) One long session per week
-- B) Shorter sessions distributed across many days
-- C) A single intensive multi-day block
-- D) Sessions of steadily increasing length
-**Answer:** B
-**Why:** Distributed practice provides repeated consolidation opportunities, especially across sleep, which massed practice lacks.
+**Stem:** Why does sleep loss impair long-term skill retention?
+- A) It erases existing memories
+- B) It halts all respiration
+- C) It destroys oligodendrocyte cells
+- D) It disrupts synaptic consolidation
+**Answer:** D
+**Why:** Sleep deprivation interrupts cellular processes that stabilize plastic changes initiated during practice.
 
 ## Q18
-**Stem:** Why does deliberately correcting errors during practice matter more than volume of repetition?
-- A) Error signals direct which connections are adjusted
-- B) Errors increase the emotional salience of practice
-- C) Repetition without error causes fatigue
-- D) Errors prolong the practice session usefully
-**Answer:** A
-**Why:** Change is driven by the mismatch between intended and actual outcome, which is what feedback supplies.
+**Stem:** How does intense physical practice alter motor pathway architecture?
+- A) It shortens axonal length
+- B) It hardens the skull
+- C) It thickens myelin sheaths
+- D) It reduces synapse count
+**Answer:** C
+**Why:** Repeated activation prompts oligodendrocytes to lay down thicker layers of insulating myelin.
 
 ## Q19
-**Stem:** A person insists they can rewire a deep habit in 21 days. What is the accurate response?
-- A) Habits require exactly 66 days to rewire
-- B) Timelines vary widely with the behaviour and no fixed number applies
-- C) Deep habits cannot be changed in adulthood
-- D) Rewiring depends only on total repetitions, not time
+**Stem:** What combination drives effective long-term neuroplastic adaptation in adults?
+- A) High stress and isolation
+- B) Focused effort and rest
+- C) High sugar and fasting
+- D) Passive watching and caffeine
 **Answer:** B
-**Why:** Popular fixed-day figures come from averages over highly variable behaviours and were never a biological constant.
+**Why:** Lasting plastic change requires deliberate effort, performance challenge, and rest for consolidation.
 
 ## Q20
-**Stem:** Chronic stress is often described as damaging plasticity. What is the more precise picture?
-- A) It halts all plastic change
-- B) It uniformly increases plasticity
-- C) It reshapes some circuits while impairing flexibility in others
-- D) It affects only the motor system
-**Answer:** C
-**Why:** Prolonged stress strengthens threat-related circuitry while degrading hippocampal and prefrontal flexibility, which is a redistribution rather than a shutdown.
+**Stem:** What principle states that synchronized neural firing strengthens synaptic connections?
+- A) Hebbian learning
+- B) Synaptic pruning
+- C) Axonal degeneration
+- D) Reticular activation
+**Answer:** A
+**Why:** Hebbian theory explains how simultaneous activation of connected neurons strengthens their synaptic link.
 
 ## Q21
-**Stem:** Aerobic exercise is linked to better learning. What is the defensible claim?
-- A) It directly encodes the skills being learned
-- B) It substitutes for practice of the target skill
-- C) It supports conditions favourable to plasticity rather than causing skill gains itself
-- D) It permanently raises intelligence
+**Stem:** You practise guitar with videos playing on your phone and make no progress. Why has the practice not rewired anything?
+- A) Guitar practice bypasses motor circuits entirely
+- B) Hand muscles cannot undergo plastic adaptation
+- C) Divided attention prevents proper neuromodulator release
+- D) Screen light permanently damages synaptic receptors
 **Answer:** C
-**Why:** Exercise improves the substrate — vascular, neurotrophic, and sleep-related — but the specific change still requires practising the thing.
+**Why:** Plastic change requires focused attention to trigger chemical signals that mark synapses for modification.
 
 ## Q22
-**Stem:** Someone reads that a musician's brain differs structurally from a non-musician's and concludes practice caused it. What is the limitation?
-- A) Cross-sectional differences cannot separate training effects from pre-existing differences
-- B) Structural imaging cannot detect real differences
-- C) Musicians' brains do not actually differ
-- D) Structural change is always reversible
-**Answer:** A
-**Why:** Without longitudinal data, self-selection into the activity is an equally good explanation of the observed difference.
+**Stem:** You drill serves two hours a day and sleep four hours a night, and accuracy stalls. Why?
+- A) Cortisol destroys her arm muscles
+- B) Inadequate sleep truncates synaptic consolidation
+- C) Tennis serves bypass central neural pathways
+- D) Late nights erase motor neurons
+**Answer:** B
+**Why:** Structural changes initiated during practice require sleep to consolidate into lasting neural connections.
 
 ## Q23
-**Stem:** A therapy asks a patient to repeatedly approach a feared situation. In plasticity terms, what is happening?
-- A) New learning is built that competes with the original fear association
-- B) The original fear memory is erased
-- C) The fear circuit is physically removed
-- D) The patient's attention to the fear is reduced
+**Stem:** You try to fix your golf swing by reading about it rather than swinging. Why does the old swing survive?
+- A) Conceptual reading skips motor pathway rewiring
+- B) Old habits block new visual inputs
+- C) Golf swings rely only on reflexes
+- D) Visual learning destroys existing motor memory
 **Answer:** A
-**Why:** Extinction creates a new inhibitory learning that suppresses the old association, which is why fear can return under new contexts.
+**Why:** Building motor circuits requires physical practice and error signals, not just conceptual understanding.
 
 ## Q24
-**Stem:** Why can a fear return months after successful exposure therapy?
-- A) The therapy was applied for too short a period
-- B) The patient's plasticity has declined
-- C) New neurons replaced the extinction learning
-- D) The original association persists beneath the newer competing learning
+**Stem:** You use a brain-training app expecting sharper work, and only get better at the app. What explains that?
+- A) Mobile apps reduce prefrontal cortex volume
+- B) Digital screens block all synaptic changes
+- C) App usage disables adult neurogenesis entirely
+- D) Plasticity adaptations strictly mirror trained tasks
 **Answer:** D
-**Why:** Extinction adds learning rather than deleting it, so context change or time can allow the original association to re-express.
+**Why:** Neuroplastic changes strictly mirror the specific demands and actions practiced during training.
 
 ## Q25
-**Stem:** A meditation app claims eight weeks of use "physically rewires your brain." What is the fair assessment?
-- A) No brain changes have ever been reported from meditation
-- B) The changes are as large as those from years of training
-- C) The claim is confirmed by large replicated trials
-- D) Some measurable changes are reported, but effect sizes and replication are modest
-**Answer:** D
-**Why:** Reported findings are real but small and inconsistently replicated, so the marketing language outruns the evidence.
+**Stem:** Recovering from a stroke, you work the weak arm daily under constraint-induced therapy. Which neural process drives the recovery?
+- A) Regeneration of destroyed brain tissue
+- B) Automatic growth of new nerves
+- C) Reorganization of surviving brain pathways
+- D) Permanent reduction in muscle tension
+**Answer:** C
+**Why:** Intensive forced use encourages adjacent brain regions to take over functions of damaged areas.
 
 ## Q26
-**Stem:** Why does the popular phrase "rewire your brain" mislead even though plasticity is real?
-- A) It implies a fast, deliberate redesign rather than slow, incremental, use-driven change
-- B) It denies that adults can change
-- C) It overstates the role of sleep
-- D) It confuses learning with memory
-**Answer:** A
-**Why:** The metaphor suggests intentional reconfiguration, whereas actual change is gradual, constrained, and driven by repeated behaviour.
+**Stem:** You fear a week of heavy gaming has permanently wrecked your attention span. Why is that overstated?
+- A) Video games do not engage neurons
+- B) Attention networks re-adapt through focused habits
+- C) Short-term habits cannot alter firing
+- D) Attention span is fixed by genetics
+**Answer:** B
+**Why:** Neuroplasticity works bidirectionally, allowing attention networks to recover strength through sustained focus.
 
 ## Q27
-**Stem:** Which situation best explains why a bad technique practised for years is hard to correct?
-- A) Plasticity does not operate on motor skills
-- B) The old pattern must first be forgotten completely
-- C) Motor learning cannot be modified after consolidation
-- D) The existing pattern is strongly encoded and competes with the new one
-**Answer:** D
-**Why:** New learning competes with rather than deletes the established pattern, so the old one re-emerges under speed, stress, or fatigue.
+**Stem:** You practise Spanish by repeating phrases you already say fluently. Why does fluency barely move?
+- A) Familiar phrases generate no error signals
+- B) Language processing bypasses synaptic change
+- C) Repetition reduces total brain blood flow
+- D) Easy practice destroys stored vocabulary
+**Answer:** A
+**Why:** Neural adaptation requires difficulty at the edge of ability to signal a need for structural change.
 
 ## Q28
-**Stem:** Under stress or fatigue a newly learned technique reverts to the old habit. What does this indicate?
-- A) The new learning was never encoded
-- B) The old pattern has been permanently restored
-- C) Stress erases recent plastic change
-- D) The new pattern is not yet consolidated enough to dominate under load
+**Stem:** You relearn your running form, then revert to the old gait once exhausted. Why does it come back?
+- A) Exhaustion causes permanent axonal destruction
+- B) Running stride is controlled by bone
+- C) Fatigue converts motor memory into fat
+- D) The old pathway remains heavily myelinated
 **Answer:** D
-**Why:** Well-consolidated patterns are the default under reduced cognitive resources until the new one is trained past that threshold.
+**Why:** Deeply myelinated old pathways compete with newer, less consolidated pathways, especially under high fatigue.
 
 ## Q29
-**Stem:** Someone wants to design a practice routine that maximises plastic change. Which combination matters most?
-- A) High total volume with minimal difficulty
-- B) Focused attention, difficulty at the edge of ability, and adequate sleep
-- C) Long unbroken sessions with varied content
-- D) Passive exposure to expert performances
-**Answer:** B
-**Why:** These are the levers the evidence supports: attention gates encoding, error drives adjustment, and sleep consolidates it.
+**Stem:** After months of chronic stress you feel anxious over trivial things. How does neuroplasticity explain that?
+- A) Stress circuits strengthened through repeated activation
+- B) Chronic stress permanently halts brain plasticity
+- C) Anxiety destroys the prefrontal cortex entirely
+- D) Stress changes skull bone density over time
+**Answer:** A
+**Why:** Neuroplasticity reinforces frequently active threat circuits, making them fire more readily over time.
 
 ## Q30
-**Stem:** What is the practical stance that follows from taking plasticity seriously without exaggerating it?
-- A) Assume any trait can be changed with enough belief
-- B) Treat abilities as trainable over time while accepting real constraints and slow rates
-- C) Treat current abilities as fixed to avoid disappointment
-- D) Rely on general brain-health activities rather than specific practice
-**Answer:** B
-**Why:** The evidence supports meaningful, effortful, specific change within biological limits, which rules out both fatalism and the hype.
+**Stem:** You take up violin as an adult and progress far slower than a child would. What explains the difference?
+- A) Adults lack all capacity for myelination
+- B) Children have twice as many brains
+- C) Adult plasticity demands deliberate focus and effort
+- D) Adult motor neurons cannot conduct impulses
+**Answer:** C
+**Why:** Adult neuroplasticity demands conscious attention and high effort, whereas young brains adapt effortlessly.

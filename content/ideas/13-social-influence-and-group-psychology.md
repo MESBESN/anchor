@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLOqXjFzT1Oy8
 ---
 
 ## Q1
-**Stem:** In a meeting you privately disagree with a unanimous group but say nothing. Which kind of conformity is that?
-- A) Internalisation, where the group's view is genuinely adopted
-- B) Identification, based on liking the group
-- C) Compliance, where public behaviour changes but private belief does not
-- D) Obedience to a legitimate authority
-**Answer:** C
-**Why:** Compliance is outward agreement driven by social pressure while the private judgement is unchanged.
+**Stem:** What drives normative social influence in group decisions?
+- A) Desire for social acceptance and approval
+- B) Search for accurate objective factual information
+- C) Direct fear of physical law enforcement
+- D) Respect for official organizational hierarchy
+**Answer:** A
+**Why:** Normative social influence is driven by the desire to fit in and avoid social rejection.
 
 ## Q2
-**Stem:** You are unsure which queue is correct at an unfamiliar station and follow the crowd. Which influence process is operating?
-- A) Informational influence, treating others' behaviour as evidence
-- B) Normative influence, avoiding disapproval
-- C) Obedience to authority
-- D) Reciprocity toward strangers
-**Answer:** A
-**Why:** In ambiguous situations others' behaviour is used as information about reality, not as social pressure.
+**Stem:** When does informational social influence most strongly affect behavior?
+- A) In routine and familiar daily tasks
+- B) In ambiguous or completely unfamiliar situations
+- C) When clear written rules are posted
+- D) Under direct commands from supervisors
+**Answer:** B
+**Why:** People look to others as sources of information when they are uncertain how to act.
 
 ## Q3
-**Stem:** In conformity experiments, adding just one person who dissents from the majority has what effect?
-- A) It slightly increases conformity through polarisation
-- B) It sharply reduces conformity by the remaining participant
-- C) It has little effect unless the dissenter is high-status
-- D) It only matters when the majority is small
-**Answer:** B
-**Why:** Unanimity is the key ingredient; a single break in it releases others from the pressure to agree.
+**Stem:** What drastically reduces group conformity in Asch line experiments?
+- A) Increasing task difficulty significantly
+- B) Enlarging group size beyond eight
+- C) One dissenter breaking group unanimity
+- D) Offering cash rewards for speed
+**Answer:** C
+**Why:** A single dissenting voice breaks unanimity and frees others to give accurate responses.
 
 ## Q4
-**Stem:** Famous obedience and prison studies are now heavily criticised. What is the responsible conclusion to draw from them?
-- A) The findings are fabricated and teach nothing
-- B) The original obedience rates are accurate and generalise widely
-- C) Personality, not situation, explains the results
-- D) Situational pressures shape behaviour more than intuition suggests, but the dramatic numbers are unreliable
+**Stem:** What factor most reduces obedience in Milgram shock experiments?
+- A) Moving experiments to a prestigious university
+- B) Having authority figures wear lab coats
+- C) Providing explicit written procedural rules
+- D) Placing the victim in close proximity
 **Answer:** D
-**Why:** Methodological and ethical problems undermine the precise figures while the broader situational effect survives in better-controlled work.
+**Why:** Seeing or touching the victim makes consequences immediate, significantly reducing willing obedience.
 
 ## Q5
-**Stem:** Which change most reduces obedience to an instruction to harm someone, according to the variations tested?
-- A) Increasing the physical or psychological proximity of the victim
-- B) Increasing the authority's formal rank
-- C) Repeating the instruction more firmly
-- D) Reducing the participant's fatigue
-**Answer:** A
-**Why:** Obedience falls as the consequences of the act become concrete and immediate to the person performing it.
+**Stem:** What primary mechanism causes the bystander effect in emergencies?
+- A) Complete absence of personal empathy
+- B) Diffusion of responsibility among onlookers
+- C) Fear of strict legal prosecution
+- D) Physical inability to render aid
+**Answer:** B
+**Why:** As group size increases, each individual feels less personal responsibility to take action.
 
 ## Q6
-**Stem:** Someone collapses on a busy street and nobody helps. Which mechanism best explains the inaction?
-- A) Bystanders are generally indifferent to strangers
-- B) Responsibility feels divided and everyone's inaction signals that no help is needed
-- C) People fear legal liability above all else
-- D) Large crowds reduce the visibility of the emergency
-**Answer:** B
-**Why:** Diffusion of responsibility plus pluralistic ignorance combine so that each onlooker's hesitation reinforces the others'.
+**Stem:** What defines pluralistic ignorance during an ambiguous emergency?
+- A) Onlookers competing for group authority roles
+- B) Total ignorance of basic first aid
+- C) Onlookers misinterpreting collective inaction as safety
+- D) Refusal to obey emergency authority figures
+**Answer:** C
+**Why:** Individuals look at calm bystanders and falsely conclude that no emergency exists.
 
 ## Q7
-**Stem:** You witness a collapse in a crowd and want to be helped or to help effectively. What single move most improves the odds?
-- A) Address one specific person directly with a specific request
-- B) Shout for help to the crowd generally
-- C) Wait until someone with medical training appears
-- D) Ask several people at once to call an ambulance
-**Answer:** A
-**Why:** Naming one person destroys the diffusion of responsibility that keeps a group frozen.
+**Stem:** Which condition is a primary trigger for groupthink?
+- A) Diverse background among team members
+- B) Open encouragement of critical feedback
+- C) Absence of urgent project deadlines
+- D) High cohesion under strong directive leadership
+**Answer:** D
+**Why:** High cohesion combined with a strong directive leader suppresses dissenting opinions and reality testing.
 
 ## Q8
-**Stem:** Most people in a dorm believe heavy drinking is normal there, though most privately dislike it. What is this called?
-- A) Groupthink
-- B) Pluralistic ignorance
-- C) Social loafing
-- D) Deindividuation
-**Answer:** B
-**Why:** Everyone misreads everyone else's public conformity as private endorsement, so a norm nobody holds persists.
+**Stem:** How can a leader effectively prevent groupthink during decisions?
+- A) Withhold personal opinions until others speak
+- B) Demand immediate unanimous team agreement
+- C) Exclude external experts from meetings
+- D) Reward teams for fast consensus
+**Answer:** A
+**Why:** Withholding early opinions prevents anchoring the group to the leader's preferred view.
 
 ## Q9
-**Stem:** A campaign tells students that most of their peers drink less than they assume, and drinking falls. Why does that work?
-- A) Correcting the perceived norm removes the pressure to match an imagined majority
-- B) It makes drinking seem legally risky
-- C) It shames heavy drinkers into changing
-- D) It replaces informational influence with obedience
-**Answer:** A
-**Why:** Behaviour tracks the perceived descriptive norm, so correcting the perception changes the behaviour.
+**Stem:** What happens to group views after discussing a shared belief?
+- A) Group views become moderate and neutral
+- B) Group members adopt opposing extreme views
+- C) The majority position becomes more extreme
+- D) Views remain completely static and unchanged
+**Answer:** C
+**Why:** Group polarization strengthens pre-existing attitudes through shared persuasive arguments and social comparison.
 
 ## Q10
-**Stem:** A hotel sign saying "most guests in this room reuse their towels" outperforms an environmental appeal. Which principle explains it?
-- A) Guests dislike environmental messaging
-- B) Specific rooms create a sense of surveillance
-- C) Descriptive norms guide behaviour more strongly than abstract values
-- D) Reciprocity toward the hotel is activated
-**Answer:** C
-**Why:** People imitate what similar others actually do, especially in the immediate context.
+**Stem:** Why do individuals exert less effort in group tasks?
+- A) Task difficulty exceeds personal skill level
+- B) Group members hold conflicting goals
+- C) Time limits are overly strict
+- D) Individual contributions are unidentifiable and pooled
+**Answer:** D
+**Why:** Social loafing occurs when pooled effort hides individual contributions and reduces personal accountability.
 
 ## Q11
-**Stem:** A public health message says "far too many people are still ignoring this advice." Why can such messaging backfire?
-- A) It shifts responsibility to the government
-- B) It uses fear rather than reason
-- C) It is too abstract to act on
-- D) It advertises the unwanted behaviour as the descriptive norm
-**Answer:** D
-**Why:** Stating how common a behaviour is normalises it, working against the injunctive message.
+**Stem:** What is the most effective way to eliminate social loafing?
+- A) Make individual output distinct and measurable
+- B) Increase overall team size significantly
+- C) Eliminate performance evaluation metrics completely
+- D) Lower collective group performance goals
+**Answer:** A
+**Why:** Identifiability makes individuals accountable for their own contribution to collective work.
 
 ## Q12
-**Stem:** A discussion group of moderately pro-policy members ends up strongly pro-policy. What is this shift called, and what drives it?
-- A) Groupthink, driven by pressure from a leader
-- B) Conformity, driven by fear of exclusion
-- C) Group polarisation, driven by exposure to same-side arguments and social comparison
-- D) Deindividuation, driven by anonymity
-**Answer:** C
-**Why:** Discussion among like-minded people supplies new supporting arguments and rewards positioning slightly ahead of the group.
+**Stem:** What psychological state causes aggressive behavior in anonymous crowds?
+- A) High cognitive load during decision-making
+- B) Deindividuation from reduced self-awareness
+- C) Strong normative influence from authorities
+- D) Extreme group polarization on values
+**Answer:** B
+**Why:** Anonymity inside a crowd lowers self-awareness and weakens social restraints against harmful behavior.
 
 ## Q13
-**Stem:** A leadership team suppresses doubts and reaches a fast unanimous decision on a risky plan. What condition most encourages this?
-- A) A group with a wide range of expertise
-- B) A cohesive group with a directive leader and no external review
-- C) A group under no time pressure
-- D) A group with conflicting incentives
-**Answer:** B
-**Why:** Cohesion plus early leader commitment and insulation from outside scrutiny suppress dissent and reality-testing.
+**Stem:** What does the minimal group paradigm demonstrate about bias?
+- A) Favoritism requires competition for tangible resources
+- B) Group bias requires long shared history
+- C) Mere arbitrary categorization creates in-group favor
+- D) Stereotypes develop only from active conflict
+**Answer:** C
+**Why:** Arbitrary assignment into groups is sufficient to trigger in-group favoritism and out-group discrimination.
 
 ## Q14
-**Stem:** Which structural change best protects a cohesive team from groupthink?
-- A) Increase the group's cohesion and trust
-- B) Reduce the group size to speed agreement
-- C) Have the leader withhold their view until others have spoken
-- D) Require a unanimous vote before proceeding
-**Answer:** C
-**Why:** A leader stating a preference early anchors the group, so withholding it preserves independent judgement.
+**Stem:** According to contact theory, what reduces prejudice between groups?
+- A) Casual unguided contact in public spaces
+- B) Working together toward shared superordinate goals
+- C) Competitive tournament games between groups
+- D) Enforced separation during structured meetings
+**Answer:** B
+**Why:** Cooperative interdependence on equal terms is required for contact to reduce intergroup bias.
 
 ## Q15
-**Stem:** Six people work on a joint task and total effort drops relative to working alone. What most reliably reduces that effect?
-- A) Increasing the group's size further
-- B) Making each person's individual contribution identifiable
-- C) Adding a group-level bonus
-- D) Setting a harder collective target
-**Answer:** B
-**Why:** Social loafing depends on the individual's output being hidden inside the group's total.
+**Stem:** Why does the foot-in-the-door technique increase compliance?
+- A) Agreement commits self-image to remaining consistent
+- B) Initial requests create heavy financial obligation
+- C) Small requests trigger fear of authority
+- D) Contrast makes subsequent requests feel small
+**Answer:** A
+**Why:** Agreeing to a small initial request commits the person's self-image to being helpful.
 
 ## Q16
-**Stem:** A normally mild person behaves aggressively in an anonymous online mob. Which process is most relevant?
-- A) Deindividuation, where anonymity weakens self-monitoring against personal standards
-- B) Obedience to an online authority
-- C) Informational influence about the facts
-- D) Reciprocity toward other commenters
-**Answer:** A
-**Why:** Anonymity and immersion in a group reduce self-awareness and accountability that normally restrain behaviour.
+**Stem:** What drives compliance in the door-in-the-face technique?
+- A) Long-term habituation to extreme demands
+- B) Fear of strict formal authority
+- C) Perceived concession prompting a reciprocal concession
+- D) Desire to maintain internal self-consistency
+**Answer:** C
+**Why:** Scaling down an extreme request is viewed as a concession that prompts reciprocal compliance.
 
 ## Q17
-**Stem:** Two arbitrarily assigned teams quickly develop rivalry and favouritism. What does the minimal group finding show?
-- A) Competition over resources is required for bias
-- B) Mere categorisation into groups is enough to produce in-group bias
-- C) Bias requires pre-existing cultural differences
-- D) Bias only forms when groups interact repeatedly
-**Answer:** B
-**Why:** Identity attaches to arbitrary categories, so favouritism arises before any real conflict of interest exists.
+**Stem:** How does the reciprocity principle influence human compliance?
+- A) Authority figures command obedience directly
+- B) People imitate behaviors seen in majorities
+- C) Limited availability creates artificial urgency
+- D) Unsolicited gifts create obligation to give back
+**Answer:** D
+**Why:** People feel a strong psychological obligation to respond to favors with concessions or gifts.
 
 ## Q18
-**Stem:** Contact between hostile groups sometimes reduces prejudice and sometimes worsens it. Which condition matters most?
-- A) Increasing the frequency of casual contact
-- B) Working toward a shared goal on equal footing
-- C) Keeping the groups' identities unmentioned
-- D) Having an authority mandate the contact
-**Answer:** B
-**Why:** Cooperative interdependence with equal status is what converts contact into changed attitudes rather than reinforced stereotypes.
+**Stem:** What is a descriptive social norm?
+- A) Perception of what people actually do
+- B) Official rule enforced by organizational leaders
+- C) Moral belief about how people should act
+- D) Private value held without public disclosure
+**Answer:** A
+**Why:** Descriptive norms describe actual common behavior, whereas injunctive norms state what is socially approved.
 
 ## Q19
-**Stem:** A charity encloses a small free gift with its donation request and response rates rise. Which principle is being used?
-- A) Scarcity
-- B) Commitment and consistency
-- C) Social proof
-- D) Reciprocity
-**Answer:** D
-**Why:** An unsolicited gift creates felt obligation to return the favour, even when the gift is unwanted.
+**Stem:** What is the fundamental attribution error in social judgment?
+- A) Assuming group consensus without checking opinions
+- B) Overestimating internal traits over situational factors
+- C) Blaming personal failures on bad luck
+- D) Expecting others to share personal values
+**Answer:** B
+**Why:** People systematically attribute others' actions to character rather than powerful external situations.
 
 ## Q20
-**Stem:** A salesperson gets you to agree to a tiny request first, then a large one. Why does the large request succeed more often?
-- A) The first request creates a debt to be repaid
-- B) The small request establishes the salesperson's authority
-- C) The contrast makes the large request seem small
-- D) The first agreement shifts your self-image toward being the kind of person who agrees
+**Stem:** What key behavior allows a minority to influence majorities?
+- A) Using aggressive public emotional outbursts
+- B) Continuously compromising on core points
+- C) Appealing exclusively to high authority figures
+- D) Maintaining a consistent stance over time
 **Answer:** D
-**Why:** Foot-in-the-door works through the drive to stay consistent with an identity your prior action implied.
+**Why:** Consistent minority stances force majorities to rethink positions, creating genuine private conversion.
 
 ## Q21
-**Stem:** After you agree a price, the seller adds fees they say they forgot. Why do buyers often accept anyway?
-- A) The commitment already made makes withdrawal feel costly and inconsistent
-- B) The fees seem small compared with the total
-- C) The seller has established authority
-- D) Scarcity makes the deal seem urgent
+**Stem:** You see someone collapse on a crowded train platform while onlookers stare without moving. What single move best prompts someone to help?
+- A) Point at one commuter with clear instructions
+- B) Shout loudly for help to the crowd
+- C) Wait for platform staff to take action
+- D) Address several commuters at the same time
 **Answer:** A
-**Why:** Low-balling exploits consistency pressure after a public or effortful commitment has been made.
+**Why:** Assigning a task to a specific person eliminates the diffusion of responsibility keeping bystanders inactive.
 
 ## Q22
-**Stem:** You want to resist a high-pressure sales pitch. Which tactic works best in the moment?
-- A) Argue point by point with the seller
-- B) Ask for a better price to regain control
-- C) Delay the decision and leave the situation
-- D) Focus on evaluating the product's features
-**Answer:** C
-**Why:** Influence tactics operate through immediate situational pressure, which time and distance dissolve.
+**Stem:** A seller agrees to sell you a bike for a low price, but adds extra fees right before payment. Why do you feel compelled to complete the purchase?
+- A) You fear strict legal penalties for walking away
+- B) Prior commitment creates pressure to remain consistent
+- C) The seller demonstrated superior professional expertise
+- D) Public pressure forces compliance with local norms
+**Answer:** B
+**Why:** Low-balling works because initial commitment creates internal pressure to follow through despite added costs.
 
 ## Q23
-**Stem:** A conspiracy theory spreads faster in a tightly bonded online community than a diffuse one. What best explains that?
-- A) Dense in-group ties filter evidence through identity and repeat the same sources
-- B) Members of tight communities are less educated
-- C) Tight communities receive more information overall
-- D) Diffuse communities have stronger moderation
-**Answer:** A
-**Why:** When belief signals belonging, disconfirming evidence carries a social cost and rarely circulates.
+**Stem:** Your team agrees fast on a risky plan because the manager wants it and shuts down debate. What is putting the project at risk?
+- A) Social loafing among team members
+- B) Deindividuation from anonymous voting
+- C) Groupthink driven by directive leadership
+- D) Pluralistic ignorance about technical facts
+**Answer:** C
+**Why:** Directive leadership in cohesive teams suppresses debate, causing members to censor doubts and risk failure.
 
 ## Q24
-**Stem:** Someone changes their political views after moving cities and gaining new friends. What does this best illustrate?
-- A) Political views are inherently unstable
-- B) Geographic factors determine ideology
-- C) Beliefs track the reference group whose approval matters
-- D) Persuasion works best through argument quality
-**Answer:** C
-**Why:** Belief maintenance is social, so changing the reference group changes what is easy to believe.
+**Stem:** You share one grade across a four-person project and effort quietly drops. How do you fix that?
+- A) Increase total group size to eight members
+- B) Eliminate all project deadlines completely
+- C) Require unanimous agreement on final decisions
+- D) Assign and grade specific individual sections
+**Answer:** D
+**Why:** Making individual contributions identifiable restores personal accountability and stops social loafing.
 
 ## Q25
-**Stem:** A minority in a committee eventually shifts the majority's view. Which minority behaviour most predicts that success?
-- A) A position adjusted to stay close to the majority
-- B) Strong emotional expression during disagreement
-- C) Frequent appeals to outside authority
-- D) A consistent position held over time without rigidity
-**Answer:** D
-**Why:** Consistency signals conviction and forces genuine reconsideration, which is how minority influence changes private attitudes.
+**Stem:** You want colleagues to switch off the lights when they leave. Which sign changes behaviour most?
+- A) Saving energy is a noble moral duty
+- B) Eight in ten colleagues turn off lights
+- C) Violators will face official manager reprimands
+- D) Electricity costs are rising this year
+**Answer:** B
+**Why:** Social proof showing what most peers actually do drives behavior more effectively than moral appeals.
 
 ## Q26
-**Stem:** Minority influence and majority influence tend to produce different kinds of change. What is the difference?
-- A) Minorities produce faster change than majorities
-- B) Majorities produce deeper attitude change
-- C) Minorities work only in ambiguous situations
-- D) Minorities produce private conversion, majorities produce public compliance
-**Answer:** D
-**Why:** Majority pressure buys outward agreement, while minority consistency prompts the deeper processing that changes belief.
+**Stem:** You and others who mildly favour a policy talk only to each other for a month. What happens to your view?
+- A) Their opinions will become moderate and neutral
+- B) Members will abandon their original views entirely
+- C) Their support for the policy will intensify
+- D) Disagreements will split the group in half
+**Answer:** C
+**Why:** Discussing shared opinions with like-minded people reinforces arguments and pushes group views to extreme ends.
 
 ## Q27
-**Stem:** Someone attributes a stranger's rudeness to their character, but their own rudeness to a bad day. What is this asymmetry called?
-- A) Pluralistic ignorance
-- B) The fundamental attribution error
-- C) In-group bias
-- D) The false consensus effect
-**Answer:** B
-**Why:** Others' behaviour is explained by disposition while one's own is explained by situation, which also underlies underestimating social pressure.
+**Stem:** A coworker snaps at you during a busy morning, and you immediately decide they are an ill-tempered person. What cognitive tendency guided your judgment?
+- A) Pluralistic ignorance of workplace norms
+- B) In-group favoritism toward team members
+- C) Social loafing under workplace stress
+- D) Fundamental attribution error regarding character
+**Answer:** D
+**Why:** The fundamental attribution error leads people to blame behavior on personality while ignoring situational pressure.
 
 ## Q28
-**Stem:** Why do people consistently predict they would resist social pressure more than they actually do?
-- A) Situational forces are invisible in imagination but powerful in the moment
-- B) People deliberately overstate their independence to others
-- C) Predictions are made about unusual situations
-- D) Self-knowledge improves only with age
+**Stem:** A vendor sends your firm a free box of premium coffee gifts, then asks for a contract renewal call. Why does declining feel difficult?
+- A) Reciprocity norms create felt obligation to return favors
+- B) Low-balling techniques make contract prices seem cheap
+- C) Authority figures compel compliance with company guidelines
+- D) Groupthink prevents independent financial evaluation
 **Answer:** A
-**Why:** Imagining a scenario recruits values and identity, while the real situation supplies pressure those predictions never model.
+**Why:** Receiving an unsolicited gift triggers an implicit obligation to respond with cooperation or concessions.
 
 ## Q29
-**Stem:** Given how strongly environments shape behaviour, what is the most effective practical response?
-- A) Practise resisting pressure through repeated exposure
-- B) Learn to identify influence tactics by name
-- C) Choose environments and relationships deliberately rather than relying on willpower
-- D) Reduce social contact to limit influence
-**Answer:** C
-**Why:** Since influence works largely outside awareness, selecting the surrounding norms beats trying to out-argue them in the moment.
+**Stem:** After you decline a request to coach a sports team for two years, the recruiter asks for a one-hour clinic. Why do you agree to the smaller request?
+- A) You feel bound by foot-in-the-door consistency
+- B) You perceive their concession as requiring a concession
+- C) Informational influence convinces you of the need
+- D) Authority pressure forces immediate public compliance
+**Answer:** B
+**Why:** Scaling down an extreme demand feels like a concession, triggering reciprocal willingness to accept the smaller request.
 
 ## Q30
-**Stem:** A colleague dismisses all social psychology because several classic studies failed to replicate. What is the flaw in that dismissal?
-- A) Replication failures are rare in the field
-- B) The original studies were never intended as evidence
-- C) Effect sizes matter less than the direction of the effect
-- D) Replication problems affect particular findings, not the existence of situational influence
-**Answer:** D
-**Why:** Weak specific studies should lower confidence in those claims, while well-replicated norm and conformity effects still stand.
+**Stem:** You are split at random into a colour team for one workshop and immediately favour your own. What mechanism is that?
+- A) Realistic conflict over scarce office resources
+- B) Deindividuation caused by wearing uniform colors
+- C) Minimal group paradigm generating instant in-group favor
+- D) Groupthink resulting from directive leadership
+**Answer:** C
+**Why:** Even arbitrary social categorization is enough to spark in-group favoritism and preference over out-groups.

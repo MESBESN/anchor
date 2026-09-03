@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLJ5In8WXBTNw
 ---
 
 ## Q1
-**Stem:** You have run every morning for three weeks and it still feels effortful. What does the research on habit formation say?
-- A) Three weeks is enough, so something is wrong with the routine
-- B) Automaticity typically takes far longer and varies widely
-- C) Effort persists until the behaviour is enjoyable
-- D) Morning habits form more slowly than evening ones
+**Stem:** Which brain structure automates habit execution after repetition?
+- A) Prefrontal cortex
+- B) Basal ganglia
+- C) Amygdala
+- D) Hippocampus
 **Answer:** B
-**Why:** Time to automaticity averaged around two months in the main study and ranged from a few weeks to most of a year, so the twenty-one-day figure is a myth.
+**Why:** The basal ganglia store procedural memories and execute habits automatically.
 
 ## Q2
-**Stem:** You missed one day of a daily habit in week three. What is the evidence-based cost?
-- A) The habit resets to its starting point
-- B) Roughly a week of progress is undone
-- C) Little, provided the sequence resumes
-- D) It depends on how motivated you feel afterwards
-**Answer:** C
-**Why:** A single lapse did not measurably disrupt the growth of automaticity; what harms it is abandoning the sequence.
+**Stem:** What is the correct order of the four habit loop components?
+- A) Cue, craving, response, reward
+- B) Craving, cue, reward, response
+- C) Cue, response, craving, reward
+- D) Reward, cue, craving, response
+**Answer:** A
+**Why:** A cue triggers craving, leading to a response and a reward.
 
 ## Q3
-**Stem:** Your gym habit survived for a year and collapsed after moving city. What broke it?
-- A) The routine lost its motivating goal
-- B) The reward became less satisfying over time
-- C) Motivation had been carrying it all along
-- D) The cues that triggered it are gone
-**Answer:** D
-**Why:** Habits are bound to their context, so relocating removes the environmental triggers that were doing the work.
+**Stem:** What defines the precontemplation stage of behavior change?
+- A) Planning specific upcoming action steps
+- B) Actively practicing new daily habits
+- C) Unawareness or denial of a problem
+- D) Sustaining changes beyond six months
+**Answer:** C
+**Why:** In precontemplation, individuals do not intend to change because they lack problem awareness.
 
 ## Q4
-**Stem:** Knowing that habits are context-bound, when is the best moment to install a difficult new one?
-- A) When motivation is at its highest
-- B) During a change of home, job or schedule
-- C) At the start of a calendar year
-- D) After the old competing habit has faded
-**Answer:** B
-**Why:** Disruption removes existing cue–behaviour links, making the period around a life change an unusually open window for new ones.
+**Stem:** What characterizes the contemplation stage of behavior change?
+- A) Complete refusal to acknowledge problem
+- B) Taking immediate action without planning
+- C) Long-term maintenance of new habits
+- D) Weighing pros and cons of changing
+**Answer:** D
+**Why:** Contemplation involves recognizing a problem and considering change, but feeling ambivalent.
 
 ## Q5
-**Stem:** "I will exercise more" versus "after I drop the kids at school I will walk for twenty minutes." What makes the second more effective?
-- A) It specifies a cue that triggers the action
-- B) It sets a measurable and modest target
-- C) It commits to a specific form of exercise
-- D) It links the action to a family routine
+**Stem:** What occurs during the preparation stage of behavior change?
+- A) Setting intentions and gathering resources
+- B) Sustaining habits for several years
+- C) Denying that any behavior change is needed
+- D) Experiencing habit extinction bursts
 **Answer:** A
-**Why:** Implementation intentions work by handing control to a situational trigger rather than to a decision you must make each time.
+**Why:** Preparation involves forming plans, setting dates, and gathering tools before taking action.
 
 ## Q6
-**Stem:** You want to floss nightly. Which pairing best exploits habit stacking?
-- A) Floss when you notice your teeth feel unclean
-- B) Floss at exactly 10 p.m. each night
-- C) Floss immediately after brushing your teeth
-- D) Floss before checking your phone in bed
+**Stem:** How long must a new behavior be sustained to enter maintenance?
+- A) Two weeks
+- B) One month
+- C) Six months
+- D) Two years
 **Answer:** C
-**Why:** Anchoring to an already automatic behaviour supplies a reliable cue, which an internal sensation or a clock time cannot.
+**Why:** Behavior change models define maintenance as sustaining the new behavior for at least six months.
 
 ## Q7
-**Stem:** You keep chocolate in a cupboard and rely on willpower. What does the self-control research suggest instead?
-- A) Allow a scheduled portion to prevent bingeing
-- B) Practise resisting to strengthen self-control
-- C) Replace it with a healthier snack in the same place
-- D) Stop keeping it in the house at all
-**Answer:** D
-**Why:** People who appear high in self-control mostly arrange their lives to face fewer temptations, rather than winning more struggles.
+**Stem:** According to Dr Jud, what is a Bigger Better Offer?
+- A) A larger financial incentive for goal completion
+- B) A more satisfying, intrinsic reward than habit
+- C) A harsher punishment for breaking a habit
+- D) A stricter schedule for routine execution
+**Answer:** B
+**Why:** Dr Jud suggests replacing bad habit rewards with superior intrinsic feelings like curiosity or relief.
 
 ## Q8
-**Stem:** A new habit rewards you only with health benefits years away. What does this predict?
-- A) It will form once the benefits become visible
-- B) It will form slowly, lacking immediate reinforcement
-- C) It will form normally if the goal matters enough
-- D) It will form only if tracked precisely
-**Answer:** B
-**Why:** Repetition is reinforced by consequences felt now, so distant payoffs need an immediate satisfying signal attached to keep the loop going.
+**Stem:** How does mindfulness help hack the reward system?
+- A) By suppressing cravings through brute willpower
+- B) By eliminating all emotional triggers completely
+- C) By delaying habit execution by several days
+- D) By updating brain value estimates of habit rewards
+**Answer:** D
+**Why:** Mindfulness reveals the true unrewarding nature of bad habits, updating the brain's reward value.
 
 ## Q9
-**Stem:** What is the most useful thing to attach to a habit whose payoff is years away?
-- A) A monthly review of long-term progress
-- B) A financial penalty for missing a day
-- C) A public commitment to the goal
-- D) Something enjoyable at the moment of completion
-**Answer:** D
-**Why:** Attaching an immediate reward supplies the reinforcement the delayed outcome cannot deliver in time to shape the behaviour.
+**Stem:** What impact does adding friction have on an unwanted behavior?
+- A) It increases automaticity of the behavior
+- B) It decreases the probability of behavior occurrence
+- C) It shifts control to the basal ganglia
+- D) It strengthens the cue-reward association
+**Answer:** B
+**Why:** Extra physical or cognitive effort creates friction, reducing the likelihood of performing an unwanted habit.
 
 ## Q10
-**Stem:** You resolve to stop biting your nails by sheer suppression. Why does substitution usually work better?
-- A) The cue still fires and needs a response
-- B) Suppression makes the urge more frequent
-- C) Substitution is less demanding of attention
-- D) Nail biting is a physical rather than learned act
+**Stem:** What structure does an implementation intention follow?
+- A) If trigger X happens, perform action Y
+- B) Perform action Y when motivated enough
+- C) Practice action Y for thirty minutes
+- D) Avoid trigger X at all costs
 **Answer:** A
-**Why:** The trigger remains in place, so giving it a competing response is more workable than leaving the loop with nothing to complete it.
+**Why:** Implementation intentions link a specific situational cue to a concrete target response.
 
 ## Q11
-**Stem:** You want to read more and set a target of an hour a night, then quit in week two. What went wrong mechanically?
-- A) The target was not connected to a goal
-- B) An hour is too long to be enjoyable
-- C) The size of the action made repetition unreliable
-- D) Reading is inherently difficult to habituate
+**Stem:** What serves as the cue in habit stacking?
+- A) A fixed time on the clock
+- B) A feeling of high motivation
+- C) An already established daily habit
+- D) A random phone notification alert
 **Answer:** C
-**Why:** Automaticity is built by consistent repetition, so an action too large to repeat daily never accumulates the reps.
+**Why:** Habit stacking anchors a new routine onto an existing, automatic habit acting as the cue.
 
 ## Q12
-**Stem:** Starting with "read one page" has a known failure mode. What is it?
-- A) The habit stays at one page and never grows
-- B) One page feels too trivial to be motivating
-- C) The behaviour never becomes automatic
-- D) The action is too small to leave a cue
-**Answer:** A
-**Why:** A tiny start reliably establishes the trigger, but without deliberately raising the dose the routine can settle at a level too small to matter.
+**Stem:** Which neurotransmitter drives the craving and anticipation phase of habits?
+- A) Serotonin
+- B) Dopamine
+- C) Cortisol
+- D) Endorphin
+**Answer:** B
+**Why:** Dopamine spikes during anticipation of reward, fueling craving and driving action execution.
 
 ## Q13
-**Stem:** Someone says "I am trying to quit smoking" and someone else says "I am not a smoker." Which mechanism favours the second?
-- A) Positive phrasing avoids priming the behaviour
-- B) It removes the option from consideration each time
-- C) It signals commitment to other people
-- D) It reduces the guilt attached to lapses
-**Answer:** B
-**Why:** An identity claim settles the decision in advance, whereas "trying" reopens a negotiation at every cue.
+**Stem:** What does research show about the average time needed to form a habit?
+- A) Exactly 21 days
+- B) Exactly 30 days
+- C) Approximately 66 days on average
+- D) Always over 365 days
+**Answer:** C
+**Why:** Research by Lally found habit formation averages around 66 days, ranging from 18 to 254 days.
 
 ## Q14
-**Stem:** Where does identity-based framing backfire?
-- A) When the identity is adopted before any evidence supports it
-- B) When the identity applies to more than one habit
-- C) When the identity is stated to other people
-- D) When the identity conflicts with a long-term goal
-**Answer:** A
-**Why:** An identity claim contradicted by your actual behaviour is unstable, so it needs small wins that make the claim true rather than aspiration alone.
+**Stem:** What is the primary focus of environment design in habit change?
+- A) Boosting internal willpower and self-discipline
+- B) Altering physical space to modify cues
+- C) Visualizing long-term goals repeatedly each day
+- D) Memorizing the stages of behavior change
+**Answer:** B
+**Why:** Environment design manipulates physical cues and friction to make good habits easy and bad habits hard.
 
 ## Q15
-**Stem:** You break a 90-day streak and abandon the habit entirely. Which effect describes this reaction?
-- A) Extinction of the reinforced behaviour
-- B) Loss of the context cue for the habit
-- C) Treating one lapse as total failure
-- D) Decay of automaticity after the break
+**Stem:** What type of reward schedule creates the most persistent habits?
+- A) Fixed-ratio reinforcement
+- B) Continuous reinforcement
+- C) Variable-ratio reinforcement
+- D) Fixed-interval reinforcement
 **Answer:** C
-**Why:** The abstinence-violation reaction turns a single slip into a reason to quit, which does far more damage than the slip itself.
+**Why:** Variable rewards deliver unpredictable reinforcement, making behaviors highly resistant to extinction.
 
 ## Q16
-**Stem:** Streak counters can help, but what is their structural weakness?
-- A) They reward consistency over quality
-- B) They make the reward dependent on the app
-- C) They lose motivating power over time
-- D) They make one miss feel catastrophic
-**Answer:** D
-**Why:** By making the record the reward, they convert an ordinary lapse into the destruction of something valuable.
+**Stem:** What is the main role of the prefrontal cortex during early habit learning?
+- A) Conscious decision-making and active goal control
+- B) Storing automated motor routines permanently
+- C) Suppressing all dopamine release in brain
+- D) Regulating basic autonomic physiological functions
+**Answer:** A
+**Why:** The prefrontal cortex manages conscious control when learning new behaviors before basal ganglia take over.
 
 ## Q17
-**Stem:** Temptation bundling means pairing a task you avoid with —
-- A) a reward given after completing it
-- B) something enjoyable done only during it
-- C) a fixed time of day you already keep
-- D) another task you are already doing
+**Stem:** Why is substituting a habit routine more effective than trying to suppress it?
+- A) Suppression removes the environmental cue permanently
+- B) The cue still triggers craving needing a response
+- C) Suppression requires zero effort from prefrontal cortex
+- D) Substitution eliminates the need for rewards
 **Answer:** B
-**Why:** The pleasure has to be exclusive to the moment of the task, otherwise it no longer pulls you into starting.
+**Why:** Triggers still generate craving, so providing an alternative routine satisfies the loop far better than suppression.
 
 ## Q18
-**Stem:** You always order takeaway on Friday. What is the highest-leverage change?
-- A) Deciding in advance not to order
-- B) Buying ingredients on Thursday
-- C) Tracking how often you order
-- D) Setting a monthly takeaway budget
-**Answer:** B
-**Why:** Removing the friction from the alternative and adding it to the habit acts on the situation, which is what actually drives the behaviour.
+**Stem:** How is relapse viewed in modern behavior change theory?
+- A) A total failure requiring starting from scratch
+- B) Proof that permanent behavior change is impossible
+- C) Evidence of permanent basal ganglia damage
+- D) A normal, expected part of the learning cycle
+**Answer:** D
+**Why:** Relapse is recognized as a natural learning stage that provides valuable feedback for future attempts.
 
 ## Q19
-**Stem:** A behaviour needs judgment about which action fits each situation. Why is habit the wrong tool here?
-- A) Habits require the same response to the same cue
-- B) Habits are slower to form for complex behaviours
-- C) Habits are undermined by conscious deliberation
-- D) Habits cannot be maintained without rewards
+**Stem:** Why do immediate rewards reinforce habits more effectively than delayed rewards?
+- A) Dopamine signals require close temporal proximity
+- B) Delayed rewards bypass the prefrontal cortex
+- C) Immediate rewards eliminate the need for cues
+- D) Delayed rewards permanently destroy habit memory
 **Answer:** A
-**Why:** Habits deliver a fixed response, so they suit stable, repeated actions and fail where the right move varies.
+**Why:** Neural learning mechanisms require immediate reinforcement to connect a specific action with dopamine release.
 
 ## Q20
-**Stem:** In the first days of removing a habitual reward, the behaviour often intensifies before it fades. What should you conclude?
-- A) The cue has not yet been removed
-- B) The substitution chosen was too weak
-- C) This burst is the normal course of extinction
-- D) The habit has become an addiction
-**Answer:** C
-**Why:** An extinction burst is a temporary escalation when an established response stops paying, and misreading it as failure is the usual reason people give up.
+**Stem:** What does research indicate about missing a single day of a habit?
+- A) It resets automaticity progress to zero
+- B) It doubles the time needed to form habits
+- C) It permanently destroys the cue-response association
+- D) It has minimal impact on long-term automaticity
+**Answer:** D
+**Why:** Studies show that an occasional missed rep does not materially affect overall automaticity accumulation.
 
 ## Q21
-**Stem:** You track your habit daily and the tracking alone changes your behaviour. Which mechanism explains that?
-- A) Tracking creates an immediate reward for each entry
-- B) Tracking builds an identity around the behaviour
-- C) Tracking substitutes for external accountability
-- D) Self-monitoring makes the gap to your standard visible
-**Answer:** D
-**Why:** Recording forces comparison between what you did and what you intended, and that feedback shifts behaviour before any reward is added.
+**Stem:** You know late-night scrolling wrecks your sleep, and you have done nothing about it yet. Which stage of change is that?
+- A) Precontemplation
+- B) Contemplation
+- C) Action
+- D) Maintenance
+**Answer:** B
+**Why:** Sarah recognizes her problem but remains ambivalent without taking concrete preparation or action steps.
 
 ## Q22
-**Stem:** A friend waits to feel motivated before starting. What is the more accurate ordering?
-- A) Motivation follows from starting and progress
-- B) Motivation is a stable trait rather than a state
-- C) Motivation must be replaced by discipline
-- D) Motivation precedes action for durable habits
+**Stem:** You want to stop checking social media at your desk. Which change applies the principle of adding friction?
+- A) Placing his phone in another room locked away
+- B) Writing down why social media is bad
+- C) Checking his phone only every twenty minutes
+- D) Rewarding himself with snacks after studying
 **Answer:** A
-**Why:** Action generates the progress and reinforcement that produce the feeling, so waiting for it inverts the causal order.
+**Why:** Moving the phone to another room increases physical effort required to check it, disrupting automaticity.
 
 ## Q23
-**Stem:** You do the same workout at home and at the gym. Which detail most determines whether it becomes habitual?
-- A) How much you enjoy each session
-- B) Whether it happens in a consistent setting
-- C) Whether the workout is progressively harder
-- D) How long each session lasts
-**Answer:** B
-**Why:** Automaticity is built on a stable cue–response pairing, and a varying context prevents the trigger from ever forming.
+**Stem:** You want to journal every morning. How would habit stacking give that intention a reliable cue?
+- A) Journal whenever she feels inspired to write
+- B) Set a daily alarm for 8:00 AM
+- C) Journal right after pouring her morning coffee
+- D) Journal for one hour every Sunday evening
+**Answer:** C
+**Why:** Pouring morning coffee is an established daily routine that serves as an immediate cue for journaling.
 
 ## Q24
-**Stem:** The claim that certain "keystone habits" reliably transform other behaviours should be treated how?
-- A) Established for exercise and sleep specifically
-- B) Confirmed by intervention studies in workplaces
-- C) Refuted by research on habit specificity
-- D) A plausible but weakly evidenced generalization
+**Stem:** Stress sets off an intense craving for sugary snacks. On Jud Brewer's approach, what should you do as the craving arrives?
+- A) Forcefully distract himself with hard physical exercise
+- B) Criticize himself for lacking adequate willpower
+- C) Immediately indulge the craving to reduce stress
+- D) Mindfully observe the physical sensations of craving
 **Answer:** D
-**Why:** Spillover between habits happens sometimes and is real for some people, but the strong claim rests more on anecdote than on controlled evidence.
+**Why:** Mindfully attending to craving sensations unbiases the habit loop without automatically triggering the routine.
 
 ## Q25
-**Stem:** You return from a two-week holiday and the habit has vanished. What is the most effective response?
-- A) Recommit to the original full-sized version
-- B) Wait until the schedule stabilizes again
-- C) Restart at a reduced size with the old cue
-- D) Choose a new cue to avoid the association
-**Answer:** C
-**Why:** The cue–behaviour link persists but has weakened, so reinstating the trigger with an easy action rebuilds it faster than a full restart.
+**Stem:** You keep forgetting your daily medication. Which implementation intention best structures the habit?
+- A) "I will remember to take my medicine daily."
+- B) "When I brush teeth, I take my medicine."
+- C) "Taking medicine is important for my health."
+- D) "I will try taking medicine every morning."
+**Answer:** B
+**Why:** Linking the action to a specific situational trigger creates a clear, automated implementation intention.
 
 ## Q26
-**Stem:** Two people share a household and one wants to cut alcohol. What most affects the outcome?
-- A) The strength of the individual's stated commitment
-- B) Whether the habit is replaced with an alternative
-- C) Whether progress is tracked over time
-- D) The other person's drinking and what is in the house
-**Answer:** D
-**Why:** Shared environments supply both the cues and the norms, so a habit that the household keeps triggering is not an individual problem.
+**Stem:** You move to a new apartment and your evening TV bingeing quietly disappears. What mechanism explains that?
+- A) Disruption of environmental cues triggering old habit
+- B) Increased willpower from moving to new home
+- C) Complete elimination of dopamine in brain pathways
+- D) Rapid transition into the maintenance change stage
+**Answer:** A
+**Why:** Relocating removes the environmental context cues that previously triggered the automatic habit routine.
 
 ## Q27
-**Stem:** You have taken the same route home for years and drove it today despite intending to stop at a shop. What does this show?
-- A) Habitual responses run without checking current goals
-- B) Habits override goals only under fatigue
-- C) The intention was too vague to be actionable
-- D) Route learning is a different kind of memory
-**Answer:** A
-**Why:** Once a context-cued response is established it executes automatically, which is why habits must be redirected by changing cues rather than by intending harder.
+**Stem:** You scroll news after work for relief and end up more anxious. How would a bigger better offer apply here?
+- A) Force himself to read dense academic papers instead
+- B) Punish himself financially whenever he opens news apps
+- C) Replace scrolling with a deeply restful stretch routine
+- D) Scroll news faster to finish reading quicker
+**Answer:** C
+**Why:** A restful stretch provides genuine relaxation, offering a superior reward that satisfies the underlying craving.
 
 ## Q28
-**Stem:** A rewards app pays out unpredictably rather than every time. Why is that design chosen?
-- A) Unpredictable rewards are cheaper to administer
-- B) Unpredictable rewards sustain the behaviour longer
-- C) Unpredictable rewards feel more generous
-- D) Unpredictable rewards avoid habituation to the size
-**Answer:** B
-**Why:** Intermittent reinforcement produces responses that persist far longer once rewards thin out, which is why such schedules are so hard to escape.
+**Stem:** You have exercised four days a week for five months. Which stage of behavior change are you in?
+- A) Contemplation
+- B) Preparation
+- C) Action
+- D) Maintenance
+**Answer:** C
+**Why:** Nina is in action stage because maintenance requires sustaining behavior change for over six months.
 
 ## Q29
-**Stem:** You want an honest early signal that a habit is taking hold. What should you look for?
-- A) Enjoying the activity more than at the start
-- B) A rising total count of completed sessions
-- C) Needing less deliberation to begin
-- D) Feeling guilty when you skip a day
-**Answer:** C
-**Why:** Automaticity shows up as a drop in the decision cost of starting, not as enjoyment or accumulated totals.
+**Stem:** You stop checking your phone at bedtime and the urge grows stronger for three nights. What should you do?
+- A) Resume checking because phone habit is permanent
+- B) Switch to checking social media on laptop
+- C) Conclude that friction methods fail for him
+- D) Recognize this as a temporary extinction burst
+**Answer:** D
+**Why:** Extinction bursts cause temporary spikes in habit cravings before the unreinforced behavior begins to fade.
 
 ## Q30
-**Stem:** You want one change to your surroundings that does most for a habit you are trying to drop. Which is it?
-- A) Removing the cue that starts the sequence
-- B) Removing the reward at the end
-- C) Making the routine physically harder
-- D) Adding a reminder of your reasons
+**Stem:** You want to run before work but never get out the door. How would you redesign the environment to lower friction?
+- A) Lay out running clothes next to bed tonight
+- B) Promise herself to run faster each morning
+- C) Pay a friend ten dollars whenever she skips
+- D) Read articles about running benefits at night
 **Answer:** A
-**Why:** If the trigger never fires, the sequence is not initiated at all, whereas the later links still require you to intervene mid-behaviour.
+**Why:** Preparing clothing in advance eliminates morning decision friction and puts the visual cue in plain sight.

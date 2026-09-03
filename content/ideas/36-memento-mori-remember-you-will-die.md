@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLWcGczm_3ybQ
 ---
 
 ## Q1
-**Stem:** Seneca opens *On the Shortness of Life* by rejecting the usual complaint about time. What does he claim instead?
-- A) Life is short but art outlasts it
-- B) Life is long enough if it is not squandered
-- C) Nature allots each person unequal time
-- D) Only the wise perceive time accurately
+**Stem:** What does Seneca claim about life's length in *On the Shortness of Life*?
+- A) Life is naturally too brief for wisdom
+- B) Life is long if used wisely
+- C) Nature distributes time unequally to people
+- D) Only philosophers perceive time correctly
 **Answer:** B
-**Why:** His argument is that we are not given a short life but make it short, so the fault lies in expenditure rather than in the allotment.
+**Why:** Seneca argues life is sufficiently long when allocated to meaningful pursuits rather than squandered on trivialities.
 
 ## Q2
-**Stem:** A friend keeps a skull image on his desk and reports feeling anxious and low all week. By Stoic standards, what has gone wrong with his practice?
-- A) He is contemplating death too infrequently to habituate
-- B) He should use a written maxim instead of an image
-- C) He is dwelling on the fact rather than using it to choose
-- D) He needs to pair the reminder with a gratitude list
+**Stem:** What is the main psychological purpose of practicing memento mori?
+- A) To eliminate all emotional attachment to others
+- B) To cultivate passive acceptance of failure
+- C) To clarify priorities and act with urgency
+- D) To generate constant anxiety about physical danger
 **Answer:** C
-**Why:** Memento mori is instrumental: the reminder is supposed to terminate in a revised priority or action, and rumination that never reaches a decision is the failure mode.
+**Why:** Reminding oneself of mortality strips trivial distractions, forcing focus on essential values and purposeful action.
 
 ## Q3
-**Stem:** Epicurus argued death is nothing to us. What is the structure of that argument?
-- A) Death is painless because it is instantaneous
-- B) The soul survives and so is not harmed
-- C) Death is a natural event and nature is good
-- D) While we exist death is absent; when death is present we are not
+**Stem:** According to Epicurus, why is death not a harm to the dying person?
+- A) Physical pain ends immediately at death
+- B) The soul survives in an ethereal state
+- C) Death is a natural physical transition
+- D) We exist only when death is absent
 **Answer:** D
-**Why:** The claim is that harm requires a subject to experience it, and death removes the subject, so there is no time at which the harm is suffered.
+**Why:** Epicurus argued that harm requires consciousness, so where death exists, the conscious individual no longer does.
 
 ## Q4
-**Stem:** What is the strongest objection to Epicurus's "death is nothing to us"?
-- A) It ignores the pain of the dying process
-- B) Deprivation can be a harm without being experienced
-- C) It presupposes a materialist view of the soul
-- D) It cannot account for grief felt by survivors
-**Answer:** B
-**Why:** The deprivation account holds that death is bad because it removes goods the person would otherwise have had, and that badness does not require a moment of felt suffering.
+**Stem:** What is the philosophical deprivation account of death's harm?
+- A) Death deprives one of future good experiences
+- B) Death inflicts continuous conscious suffering after dying
+- C) Death reduces a person's posthumous material wealth
+- D) Death harms family members exclusively through grief
+**Answer:** A
+**Why:** The deprivation account holds that death is bad because it robs a person of goods they would have enjoyed.
 
 ## Q5
-**Stem:** You rehearse in the morning that your commute could be your last. What does the Stoic *praemeditatio malorum* claim this does?
-- A) Reduces the shock and grip of the event if it comes
-- B) Makes the feared event statistically less likely
-- C) Trains you to feel nothing when loss occurs
-- D) Substitutes a manageable fear for an unmanageable one
-**Answer:** A
-**Why:** Premeditation works by removing the element of surprise and the false assumption of permanence, not by eliminating feeling or altering probability.
+**Stem:** What does the Stoic technique *praemeditatio malorum* prepare a practitioner to do?
+- A) Prevent external catastrophes through positive visualization
+- B) Avoid all dangerous activities and travel
+- C) Reduce emotional shock by anticipating adversity
+- D) Suppress natural grief when loved ones die
+**Answer:** C
+**Why:** Anticipating loss removes surprise, allowing a rational and composed response when hardship or mortality strikes.
 
 ## Q6
-**Stem:** Seneca says the "preoccupied" waste life most. Who is his central example of preoccupation?
-- A) The person consumed by grief for the dead
-- B) The pleasure-seeker who lives for the moment
-- C) The busy person postponing life until retirement
-- D) The philosopher lost in abstract speculation
-**Answer:** C
-**Why:** His target is the person who defers living to a future date, since deferral converts a finite life into an anticipated one that is never inhabited.
+**Stem:** In Seneca's view, who squanders life most recklessly?
+- A) Those postponing living until distant retirement
+- B) Those spending money on luxury goods
+- C) Those engaging in public political debate
+- D) Those studying nature without practical application
+**Answer:** A
+**Why:** Seneca targeted the preoccupied who defer living to an uncertain future date that rarely arrives.
 
 ## Q7
-**Stem:** Terror management research predicts what response when mortality is made salient without any buffer?
-- A) Increased short-term risk aversion across all domains
-- B) Reduced group identification and more independence
-- C) Immediate reprioritisation toward intrinsic goals
-- D) Stronger defence of one's own worldview and in-group
-**Answer:** D
-**Why:** The experimental finding is defensive: reminders of death tend to intensify commitment to the cultural structures that supply symbolic permanence, which is close to the opposite of the reflective use memento mori intends.
+**Stem:** What occurs when Terror Management Theory triggers mortality cues without reflection?
+- A) Immediate adoption of intrinsic life goals
+- B) Defensive reinforcement of cultural worldviews
+- C) Total abandonment of personal financial security
+- D) Increased empathy toward ideological opponents
+**Answer:** B
+**Why:** Unconscious death cues trigger self-protective defense of in-group norms and symbolic structures of permanence.
 
 ## Q8
-**Stem:** Given that finding, what distinguishes a memento mori practice from a bare mortality reminder?
-- A) The reminder is deliberately reflected on rather than merely flashed
-- B) The reminder is repeated daily rather than occasionally
-- C) The reminder is visual rather than verbal
-- D) The reminder is paired with a religious framework
-**Answer:** A
-**Why:** Sustained conscious reflection tends to produce the value-directed effects, whereas fleeting or subliminal salience produces the defensive ones.
+**Stem:** How does conscious memento mori reflection differ from subliminal death cues?
+- A) Subliminal cues inspire deep personal gratitude
+- B) Subliminal cues increase tolerance for ambiguity
+- C) Conscious reflection triggers defensive tribalism
+- D) Conscious reflection shifts focus to intrinsic values
+**Answer:** D
+**Why:** Deliberate reflection fosters intrinsic reprioritization, whereas unconscious cues evoke defensive psychological reactions.
 
 ## Q9
-**Stem:** A colleague says memento mori has taught him to stop planning beyond a year. What is the Stoic reply?
-- A) Planning is a preoccupation Seneca warns against
-- B) Long plans are fine if their outcome is not counted on
-- C) He should plan only for things fully within his control
-- D) Mortality makes long plans irrational for anyone
-**Answer:** B
-**Why:** The Stoic move is the reserve clause: you act and plan fully while holding the outcome as not owed to you, so mortality qualifies attachment rather than forbidding projects.
+**Stem:** Why did Marcus Aurelius reflect on dead emperors in his *Meditations*?
+- A) To deflate his desire for fame
+- B) To justify his political dominance over citizens
+- C) To prove historical events repeat predictably
+- D) To mourn the decline of Roman power
+**Answer:** A
+**Why:** Observing that famous rulers were forgotten helped him release attachment to posthumous reputation.
 
 ## Q10
-**Stem:** Marcus Aurelius repeatedly notes that emperors and their courts are all long dead. What work is that observation doing in the *Meditations*?
-- A) Consoling him about his own approaching death
-- B) Arguing that history has no discernible pattern
-- C) Deflating the reputational stakes he is tempted by
-- D) Establishing that all lives have equal value
-**Answer:** C
-**Why:** He uses the vanishing of posthumous fame to strip the pull from status and honour, which is the specific desire mortality is meant to correct in his case.
+**Stem:** What error occurs when memento mori is used to justify reckless hedonism?
+- A) Overestimating the value of long-term planning
+- B) Confusing meaningful urgency with impulsive indulgence
+- C) Ignoring the inevitability of physical aging
+- D) Prioritizing duty over personal emotional health
+**Answer:** B
+**Why:** Finitude demands intentional choice, not sacrificing one's future self for immediate physical pleasure.
 
 ## Q11
-**Stem:** Which decision is the clearest legitimate use of a mortality lens?
-- A) Skipping a dull compliance course to enjoy the day
-- B) Quitting a job that pays for your dependents' housing
-- C) Spending savings now rather than leaving an estate
-- D) Having a delayed difficult conversation with your father
-**Answer:** D
-**Why:** Mortality bites hardest on things that become permanently impossible once someone dies, which is precisely the class of postponed relational repair.
+**Stem:** What was the main purpose of the medieval *ars moriendi* literature?
+- A) Instructing doctors on palliative care techniques
+- B) Guiding souls through post-death spiritual realms
+- C) Teaching people how to live well continuously
+- D) Prescribing funeral rituals for noble families
+**Answer:** C
+**Why:** The art of dying was conceived as a lifelong practice of living virtuously, not a last-minute preparation.
 
 ## Q12
-**Stem:** "Life is finite, so I'm putting the credit card holiday on now." Which misuse of memento mori is this?
-- A) Confusing urgency with impulsivity
-- B) Treating the future as certain rather than open
-- C) Over-weighting other people's expectations
-- D) Applying the lens to trivia instead of essentials
-**Answer:** A
-**Why:** Finitude argues for choosing what matters, and a future self who still exists and must pay the bill is exactly what the impulsive reading forgets.
+**Stem:** According to Heidegger, what is the effect of treating death as public gossip?
+- A) It eliminates irrational fear of mortality
+- B) It encourages deep philosophical inquiry
+- C) It strengthens community solidarity among citizens
+- D) It evades personal ownership of finitude
+**Answer:** D
+**Why:** Distancing death as something that happens to others conceals the urgent necessity of living authentically.
 
 ## Q13
-**Stem:** In the medieval *ars moriendi* tradition, dying well was understood mainly as what?
-- A) A private matter settled between the soul and God
-- B) A medical process to be eased by physicians
-- C) A skill prepared for across the whole of life
-- D) A final test passed or failed in the last hour
-**Answer:** C
-**Why:** The tradition treats dying as the culmination of a practised life rather than a discrete event, which is why the literature is addressed to the healthy.
+**Stem:** What function did the slave whispering to victorious Roman generals serve?
+- A) Reminding the general of fallen soldiers
+- B) Checking hubris during peak victory acclaim
+- C) Signaling the official end of battle
+- D) Instructing the general on religious rites
+**Answer:** B
+**Why:** Warning the general that he is mortal counteracted arrogance at the height of public praise.
 
 ## Q14
-**Stem:** You catch yourself checking whether a slow queue is "worth" your finite life. What does the Stoic use of finitude actually recommend here?
-- A) Leave the queue, since time is the scarcest good
-- B) Accept the wait and drop the resentment about it
-- C) Use the wait for premeditation of adversity
-- D) Reschedule to a time when queues are shorter
-**Answer:** B
-**Why:** The scarcity of time is an argument against wasting it on resentment about what cannot be changed, not a licence to treat every unavoidable delay as theft.
+**Stem:** How does finitude create value in human choices?
+- A) Unlimited time makes every option valuable
+- B) Value depends entirely on post-death rewards
+- C) Scarcity makes choices mutually exclusive and costly
+- D) Finitude renders human actions inherently meaningless
+**Answer:** C
+**Why:** Time scarcity forces trade-offs, giving weight and meaning to what one chooses to pursue.
 
 ## Q15
-**Stem:** Heidegger's "being-towards-death" adds what to the ordinary observation that everyone dies?
-- A) That death is the possibility that individualises you
-- B) That death should be feared rather than denied
-- C) That death is the only genuinely shared human fact
-- D) That anxiety about death is pathological avoidance
-**Answer:** A
-**Why:** His point is that death cannot be delegated or averaged into "one dies", and owning it as your own possibility is what pulls a life out of anonymous convention.
+**Stem:** What cognitive bias makes long-term priority planning under memento mori vulnerable to error?
+- A) Confirmation bias regarding personal health
+- B) Sunk cost fallacy in career choices
+- C) Availability heuristic for historical mortality
+- D) The end-of-history illusion about future values
+**Answer:** D
+**Why:** People misjudge how much their future desires and values will change over time.
 
 ## Q16
-**Stem:** What does Heidegger call the everyday chatter that death is "something that happens, eventually, to people"?
-- A) Authentic resoluteness
-- B) Thrownness
-- C) Fallenness into the they-self
-- D) Care as the structure of existence
-**Answer:** C
-**Why:** Absorbing death into anonymous public talk is exactly how the "they" defuses it into an event with no bearing on how I choose now.
+**Stem:** According to Seneca, how does reading historical philosophy expand a person's life?
+- A) It annexes past centuries to one's lifespan
+- B) It reduces the physical need for sleep
+- C) It guarantees financial independence from state work
+- D) It prevents all physical illnesses of aging
+**Answer:** A
+**Why:** Engaging deeply with ancient thinkers allows one to inherit and live through centuries of accumulated wisdom.
 
 ## Q17
-**Stem:** Two people adopt memento mori. One becomes gentler with others, one becomes contemptuous of their concerns. What has the second one lost?
-- A) The recognition that others are equally finite
-- B) The practice of daily rather than occasional reflection
-- C) The distinction between control and non-control
-- D) The link between mortality and gratitude
-**Answer:** A
-**Why:** The lens applies symmetrically; used only on yourself it licenses dismissing other people's stakes, which the Stoics tie directly to seeing them as fellow mortals.
+**Stem:** What did Montaigne conclude in his mature essays regarding preparation for death?
+- A) Constant intense rehearsal is indispensable for virtue
+- B) Philosophy cannot assist in facing physical pain
+- C) Nature guides dying without excessive intellectual rehearsal
+- D) Death should be feared as absolute annihilation
+**Answer:** C
+**Why:** Montaigne eventually believed uneducated peasants died calmly, showing elaborate mental rehearsal is often unnecessary.
 
 ## Q18
-**Stem:** A Roman triumph reportedly included a slave repeating a mortality reminder to the general. What was the reminder for?
-- A) Reassuring the crowd of the general's humility
-- B) Restraining the general's honours from becoming impiety
-- C) Reminding soldiers of comrades lost in the campaign
-- D) Marking the formal end of the military campaign
-**Answer:** B
-**Why:** The function was corrective to hubris at the exact moment of maximum acclaim, which is why it belonged in the triumph rather than in mourning.
+**Stem:** How does Stoic memento mori transform fear of rejection into personal courage?
+- A) By proving social opinions are factually false
+- B) By promising ultimate victory over all rivals
+- C) By demonstrating that others lack moral judgment
+- D) By contrasting minor social risks against absolute loss
+**Answer:** D
+**Why:** Weighing small social risks against guaranteed mortality reveals embarrassment to be trivial.
 
 ## Q19
-**Stem:** Someone reports that thinking about death makes everything feel pointless. Which reframe is faithful to the tradition rather than a platitude?
-- A) Death is far off, so the feeling is premature
-- B) Meaning comes from the afterlife rather than this one
-- C) Finitude is what makes a given choice cost something
-- D) Everyone feels this, so it need not be examined
-**Answer:** C
-**Why:** Scarcity is what makes trade-offs real: if time were unlimited no choice would exclude anything, so finitude supplies stakes rather than removing them.
+**Stem:** What distinguishes a healthy memento mori habit from pathological death anxiety?
+- A) Healthy practice involves complete emotional detachment
+- B) Healthy practice terminates in purposeful daily action
+- C) Pathological anxiety only occurs in elderly individuals
+- D) Pathological anxiety is cured by visual reminders
+**Answer:** B
+**Why:** Constructive mortality reflection leads to active decisions, whereas pathological anxiety leads to unhelpful rumination.
 
 ## Q20
-**Stem:** Research on the "end of history illusion" complicates memento mori planning how?
-- A) People underestimate how much their values will change
-- B) People overestimate their remaining life expectancy
-- C) People recall past priorities more clearly than present ones
-- D) People discount future rewards at inconsistent rates
-**Answer:** A
-**Why:** If you systematically expect your future self's values to match today's, priorities that feel final under a mortality lens may be locking in a self you will not remain.
+**Stem:** What is the main finding regarding common regrets expressed by hospice patients?
+- A) Regrets focus on not earning higher incomes
+- B) Regrets focus on failing to achieve fame
+- C) Regrets focus on unvisited geographic locations
+- D) Regrets focus on unfulfilled relationships and omissions
+**Answer:** D
+**Why:** End-of-life reports consistently highlight omitted actions, suppressed authentic desires, and neglected personal relationships.
 
 ## Q21
-**Stem:** In hospice and end-of-life reports, what do patients most consistently regret?
-- A) Failing to accumulate more wealth
-- B) Choices made rather than choices omitted
-- C) Not travelling more widely
-- D) Things not done and relationships not tended
-**Answer:** D
-**Why:** Regret at the end skews strongly toward omissions and neglected relationships, which is why the lens is usually pointed at postponement.
+**Stem:** You postpone the painting you want to make until after the promotion. How does Seneca's critique of the preoccupied read that?
+- A) It trades irreplaceable time for conditional permission
+- B) It demonstrates prudent financial risk management
+- C) It aligns artistic goals with institutional authority
+- D) It guarantees higher artistic quality later
+**Answer:** A
+**Why:** Conditional deferral surrenders guaranteed present living for uncertain future approval, squandering finite lifespan.
 
 ## Q22
-**Stem:** What is the main methodological weakness of drawing life advice from deathbed-regret reports?
-- A) They are gathered from populations already in poor health
-- B) They rely on self-report from unrepresentative selected samples
-- C) They cover too short a period before death
-- D) They are usually collected by clinicians rather than researchers
+**Stem:** You keep a skull on your desk and feel paralysed by dread each day. What turns that into real Stoic practice?
+- A) Removing all visual reminders of mortality completely
+- B) Channeling mortality awareness into concrete daily decisions
+- C) Replacing the skull with financial growth charts
+- D) Increasing daily meditation duration to two hours
 **Answer:** B
-**Why:** These are anecdotal accounts from whoever a given carer happened to attend, with no comparison group, so they describe a salient impression rather than an estimated population effect.
+**Why:** Memento mori is functional; reminders must resolve in priority decisions rather than endless emotional dread.
 
 ## Q23
-**Stem:** Someone with severe death anxiety asks whether to start daily mortality meditation. What is the responsible answer?
-- A) Yes, exposure will extinguish the anxiety fastest
-- B) Yes, but only using visual reminders rather than writing
-- C) Contemplation can worsen clinical death anxiety and needs care
-- D) No, philosophical practice never affects clinical symptoms
-**Answer:** C
-**Why:** Reflective practice presupposes the capacity to reflect rather than ruminate; where anxiety is clinical the same stimulus feeds the loop and needs clinical rather than philosophical handling.
+**Stem:** Your manager cites life is short to demand overtime from an exhausted team. Why is that a misuse of memento mori?
+- A) It coerces others rather than clarifying self-discipline
+- B) It ignores official project management productivity guidelines
+- C) Mortality arguments apply exclusively to military contexts
+- D) Short lifespans invalidate all commercial software deadlines
+**Answer:** A
+**Why:** Mortality reflection is a first-person tool for personal alignment, not a managerial device to exploit others' time.
 
 ## Q24
-**Stem:** Which activity does a mortality lens most sharply argue *against*, and for a reason other than "it is unpleasant"?
-- A) Routine housework that has to be redone weekly
-- B) Waiting for a promotion before starting the thing you want
-- C) Attending obligations you do not personally enjoy
-- D) Saving money you may not live to spend
-**Answer:** B
-**Why:** Conditional postponement stakes an irreplaceable resource on a permission that may never arrive, whereas maintenance, obligation and prudent saving all serve ends you actually hold.
+**Stem:** You feel furious about standing in a slow grocery checkout queue. What response applies Seneca's insight on time scarcity?
+- A) Demanding immediate assistance from the store manager
+- B) Abandoning your groceries to save five minutes
+- C) Dropping anger to avoid wasting emotional energy
+- D) Calculating the exact monetary cost of waiting
+**Answer:** C
+**Why:** Finitude makes anger over unchangeable delays a double waste of precious living attention.
 
 ## Q25
-**Stem:** Seneca argues the busy man's life is short. On his account, what makes a life *long*?
-- A) Attention held on the present rather than scattered
-- B) The number of notable events it contains
-- C) The years remaining after retirement from public duty
-- D) Deliberate slowness in all activity
-**Answer:** A
-**Why:** He measures life by lived attention rather than duration, so scattered anticipation and regret shorten it while presence lengthens it.
+**Stem:** Launching your startup, you fear being rejected in front of an audience. How does memento mori reframe that fear?
+- A) By guaranteeing the audience will applaud enthusiasm
+- B) By proving business success lasts beyond mortality
+- C) By showing that public failure causes zero stress
+- D) By contrasting minor embarrassment against certain mortality
+**Answer:** D
+**Why:** Weighing temporary social embarrassment against eventual death puts social anxiety into proper perspective.
 
 ## Q26
-**Stem:** How does Seneca say study of philosophy and history extends a life?
-- A) It annexes the lifetimes of the wise to your own
-- B) It makes solitude tolerable and so cheapens living
-- C) It reduces the anxiety that shortens lifespan
-- D) It supplies rules that prevent wasted decisions
+**Stem:** You are drafting a five-year career plan. How should memento mori shape the way you judge those goals?
+- A) Filtering out goals pursued purely for status
+- B) Eliminating all projects taking over twelve months
+- C) Rejecting corporate goals in favor of rest
+- D) Replacing measurable outcomes with spontaneous activities
 **Answer:** A
-**Why:** His image is that engaging with earlier thinkers adds their ages to yours, which is his answer to the complaint that one life is too brief.
+**Why:** Mortality awareness acts as a filter on motives, stripping vanity without forbidding distant plans.
 
 ## Q27
-**Stem:** A manager tells his team that "life is short" during a crunch. What tells you this is a rhetorical misuse rather than the idea?
-- A) It is used in a workplace rather than a private setting
-- B) It appeals to urgency to justify others' sacrifice
-- C) It presents mortality without a Stoic framework
-- D) It addresses a group rather than an individual
+**Stem:** You hesitate to reconcile with an estranged relative. What makes memento mori especially forceful here?
+- A) It guarantees the relative will admit wrongdoing
+- B) It highlights permanent loss of relationship opportunity
+- C) It proves past conflicts were entirely meaningless
+- D) It removes all emotional pain from reconciliation
 **Answer:** B
-**Why:** Finitude is a first-person corrective on one's own priorities; converted into a lever on someone else's finite time it inverts the argument.
+**Why:** Mortality highlights irreversible limits, emphasizing that postponed relational repair becomes impossible once death occurs.
 
 ## Q28
-**Stem:** Which framing best captures why memento mori is meant to produce courage?
-- A) The risk of death makes lesser risks negligible by comparison
-- B) Death makes failure temporary and therefore trivial
-- C) Courage is a virtue independent of any beliefs about death
-- D) The certain loss makes the uncertain one less deterring
-**Answer:** D
-**Why:** The argument turns on trading a guaranteed loss of everything against a merely possible loss, which reprices the ordinary fears of embarrassment and rejection.
+**Stem:** You have clinical anxiety centred on illness and death. Why is unguided mortality meditation the wrong practice for you?
+- A) Philosophical reflection is ineffective for educated adults
+- B) Mortality awareness only functions in group settings
+- C) Unfocused contemplation fuels obsessive catastrophic rumination
+- D) Stoicism forbids addressing physical health issues
+**Answer:** C
+**Why:** Without stable psychological grounding, death cues exacerbate clinical anxiety loops rather than fostering constructive clarity.
 
 ## Q29
-**Stem:** Montaigne first held that "to philosophise is to learn to die", then revised his view. What was his later position?
-- A) That death is best not thought about at all
-- B) That contemplation of death should be constant
-- C) That the fear of death is incurable by reflection
-- D) That nature teaches dying well without rehearsal
+**Stem:** Newly retired, you spend recklessly on the grounds that death is near. Which misreading of finitude is that?
+- A) Confusing Stoic courage with public charity work
+- B) Treating future health as completely predictable
+- C) Believing material wealth outlasts physical death
+- D) Equating mortality awareness with shortsighted impulsivity
 **Answer:** D
-**Why:** He came to think that peasants who never rehearsed died as well as philosophers, so nature handles the moment and heavy rehearsal mainly spoils the living.
+**Why:** Finitude teaches intentional stewardship of time, not abandoning responsibility to one's future self.
 
 ## Q30
-**Stem:** Your annual review asks for five-year goals. Applying memento mori without falling into either failure mode, what should the lens change about your answer?
-- A) It should shorten the horizon to what is certain
-- B) It should replace goals with present-moment enjoyment
-- C) It should remove any goal whose payoff is distant
-- D) It should test which goals you would still hold if unseen
-**Answer:** D
-**Why:** The lens works as a filter on motive, stripping goals held for status or anticipated recognition, rather than as an argument against long horizons or against planning.
+**Stem:** You and a friend both reflect on death daily; you grow kinder and they grow contemptuous. What did they miss?
+- A) The necessity of daily visual reminders
+- B) The shared mortality and vulnerability of others
+- C) The distinction between wealth and virtue
+- D) The importance of public political involvement
+**Answer:** B
+**Why:** Stoic memento mori applies universally; recognizing that others are also mortal fosters compassion rather than elitist contempt.

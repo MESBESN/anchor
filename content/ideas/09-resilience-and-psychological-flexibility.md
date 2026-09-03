@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLJY3aV2W83-o
 ---
 
 ## Q1
-**Stem:** A manager works through a bereavement without mentioning it and never misses a day. Why does that not by itself demonstrate resilience?
-- A) Resilience requires the person to talk about the loss
-- B) Maintained output can be produced by suppression at a cost
-- C) Resilience is only measurable months after the event
-- D) Grief always impairs work performance measurably
-**Answer:** B
-**Why:** Resilience is adaptive functioning over time, whereas holding a front through effortful suppression carries costs that unchanged output hides.
+**Stem:** What distinguishes psychological flexibility from emotional toughness?
+- A) Adapting action while experiencing discomfort
+- B) Eliminating negative thoughts and feelings
+- C) Enduring pain without showing weakness
+- D) Controlling emotional reactions under stress
+**Answer:** A
+**Why:** Flexibility means taking valued action despite difficult emotions, whereas toughness focuses on suppressing or enduring distress.
 
 ## Q2
-**Stem:** Following a serious adverse event, which outcome trajectory is the most common across large studies?
-- A) Chronic distress lasting well over a year
-- B) Severe initial distress with slow recovery
-- C) Mild disruption with stable functioning maintained
-- D) Delayed distress emerging after several months
+**Stem:** What is the main drawback of experiential avoidance?
+- A) It causes immediate physical exhaustion
+- B) It prevents forming long-term memories
+- C) It narrows life around avoiding discomfort
+- D) It permanently increases heart rate variability
 **Answer:** C
-**Why:** Resilient trajectories, not chronic or delayed distress, are the modal response to adversity, which is why resilience is treated as ordinary rather than exceptional.
+**Why:** Avoiding difficult thoughts and feelings works briefly but restricts living to only what feels comfortable.
 
 ## Q3
-**Stem:** Someone reports having grown a great deal from a traumatic experience. What caution does the research on post-traumatic growth raise?
-- A) Growth reports occur only in the first few weeks
-- B) Reported growth often exceeds measured change
-- C) Growth is reported only by people with strong support
-- D) Growth predicts later relapse into distress
+**Stem:** What does cognitive defusion ask a person to do with thoughts?
+- A) Replace negative thoughts with positive ones
+- B) Observe thoughts without treating them as facts
+- C) Analyze the root cause of thoughts
+- D) Suppress intrusive thoughts immediately
 **Answer:** B
-**Why:** Perceived growth is largely retrospective self-report and frequently does not correspond to actual measured improvement, so the claim is weaker than the popular version.
+**Why:** Defusion involves stepping back and noticing thoughts as passing mental events rather than literal truths.
 
 ## Q4
-**Stem:** What does the description of resilience as "ordinary magic" assert about where it comes from?
-- A) From rare individual traits present from birth
-- B) From having faced early adversity and survived it
-- C) From common human systems such as relationships and regulation
-- D) From deliberate training programmes undertaken in advance
-**Answer:** C
-**Why:** Resilience emerges from ordinary protective systems working normally, which is why its absence usually means those systems were disrupted rather than that a special trait was missing.
+**Stem:** Why does deliberate control often fail for unwanted internal experiences?
+- A) Internal states change too rapidly
+- B) Emotions are immune to conscious thought
+- C) Control requires high physical energy
+- D) Tracking unwanted thoughts keeps them active
+**Answer:** D
+**Why:** Monitoring whether an unwanted thought is present forces the brain to keep that thought active.
 
 ## Q5
-**Stem:** A person avoids every situation that might provoke anxiety, and their anxiety has never been lower. What is the cost being paid?
-- A) The avoided situations become permanently threatening
-- B) The anxiety will eventually return with greater force
-- C) The nervous system loses its capacity for arousal
-- D) Life narrows around what the anxiety permits
-**Answer:** D
-**Why:** Experiential avoidance works in the short run and shrinks the range of a person's living, which is the core rigidity psychological flexibility targets.
+**Stem:** How does ACT measure the success of a coping strategy?
+- A) By whether it moves life toward values
+- B) By how quickly it reduces anxiety
+- C) By whether it eliminates negative thinking
+- D) By how logical the strategy sounds
+**Answer:** A
+**Why:** Workability assesses if a behavior helps build a meaningful life, not whether it provides short-term distress relief.
 
 ## Q6
-**Stem:** Deliberate control works well for external problems and poorly for internal ones. Why?
-- A) Internal events are less accessible to conscious awareness
-- B) Trying not to feel something requires monitoring for it
-- C) Internal events change too fast for control to apply
-- D) Control strategies were never designed for emotions
-**Answer:** B
-**Why:** Any attempt to control a private experience requires tracking whether it is present, and that tracking keeps it active.
+**Stem:** What fundamentally separates a value from a goal in ACT?
+- A) Goals are emotional while values are logical
+- B) Values require money while goals require effort
+- C) Values are ongoing directions, not reachable targets
+- D) Goals never change while values shift daily
+**Answer:** C
+**Why:** Values are ongoing qualities of action that are never finished, whereas goals can be achieved and checked off.
 
 ## Q7
-**Stem:** In psychological flexibility work, what does the workability question ask about a strategy?
-- A) Whether it is producing the life the person wants
-- B) Whether it is a rational response to the situation
-- C) Whether it reduces distress in the short term
-- D) Whether other people would use the same approach
-**Answer:** A
-**Why:** Workability replaces true-or-false with a functional test: whether the behaviour is moving the person toward what they care about.
+**Stem:** What does acceptance mean in Acceptance and Commitment Therapy?
+- A) Agreeing that a situation is desirable
+- B) Making room for feelings while taking action
+- C) Giving up efforts to change external facts
+- D) Tolerating suffering without seeking any help
+**Answer:** B
+**Why:** Acceptance is the active willingness to experience difficult inner states in order to pursue what matters.
 
 ## Q8
-**Stem:** "Run a marathon this year" and "look after my body" differ in kind. What makes the second one a value rather than a goal?
-- A) It is easier to accomplish than the first
-- B) It applies over a longer time horizon
-- C) It cannot be completed, only acted on
-- D) It does not require any measurement
-**Answer:** C
-**Why:** Values are directions that can be moved in at any moment, whereas goals are endpoints that are either reached or missed.
+**Stem:** What is the concept of self-as-context in psychological flexibility?
+- A) Defining yourself by your job title
+- B) Viewing yourself as your temporary feelings
+- C) Comparing yourself to social standards
+- D) Viewing yourself as the arena observing thoughts
+**Answer:** D
+**Why:** Self-as-context is the perspective-taking self that observes internal experiences without becoming defined by them.
 
 ## Q9
-**Stem:** Why does a values-based commitment survive a bad month better than a goal-based one?
-- A) Values produce stronger emotional motivation
-- B) Values can be acted on again immediately after a lapse
-- C) Values are less specific and so harder to fail at
-- D) Values do not require any concrete behaviour
-**Answer:** B
-**Why:** A missed goal is a failure with nothing to do next, whereas a direction can be re-entered with the very next action.
+**Stem:** Why is present moment awareness essential for psychological flexibility?
+- A) Choice of action only exists right now
+- B) Future planning always increases anxiety
+- C) Past memories are completely unreliable
+- D) Present focus eliminates all physical pain
+**Answer:** A
+**Why:** Being tuned into the present allows you to notice current context and choose behaviors aligned with values.
 
 ## Q10
-**Stem:** Someone agrees to feel their anxiety "a bit" while giving a talk, hedging by reading from a script. What does the concept of willingness say about that?
-- A) Partial willingness is the appropriate first step
-- B) Willingness applies to actions rather than to feelings
-- C) Willingness should be built gradually across situations
-- D) Hedging keeps the avoidance in place, so it is not willingness
-**Answer:** D
-**Why:** Willingness is a whole-hearted stance toward whatever shows up, and a hedge maintains the struggle it was meant to end.
+**Stem:** What defines committed action within the ACT framework?
+- A) Rigid adherence to a fixed routine
+- B) Flexible behavior guided by core values
+- C) Promising others that you will succeed
+- D) Working until physical exhaustion is reached
+**Answer:** B
+**Why:** Committed action means taking effective, value-guided steps even when encountering inner or outer obstacles.
 
 ## Q11
-**Stem:** A person keeps applying for jobs while the thought "I am not qualified" is present and unresolved. What has this demonstrated?
-- A) That the thought was factually mistaken
-- B) That behaviour need not follow the thought's instruction
-- C) That the thought has weakened through repetition
-- D) That the emotion behind the thought was tolerable
-**Answer:** B
-**Why:** Flexibility is the demonstrated separation between a thought and the action it recommends, independent of whether the thought is true.
+**Stem:** What is willingness in the context of psychological flexibility?
+- A) Liking difficult emotions when they occur
+- B) Wishing for hard situations to test yourself
+- C) Allowing feelings without trying to suppress them
+- D) Intentionally creating physical discomfort daily
+**Answer:** C
+**Why:** Willingness is opening up to inner experiences as they are, rather than fighting or resisting them.
 
 ## Q12
-**Stem:** "I am an anxious person" is harder to work with than "I notice anxiety showing up". What is the difference?
-- A) The first is a factual claim that can be disputed
-- B) The first assigns blame while the second does not
-- C) The first describes the future and the second the present
-- D) The first fuses identity with content that can change
+**Stem:** What occurs when a person experiences cognitive fusion?
+- A) Thoughts are completely forgotten immediately
+- B) Feelings become detached from physical sensations
+- C) Logic overrides all emotional reactions
+- D) Thoughts are treated as literal reality and rules
 **Answer:** D
-**Why:** Treating anxiety as what one is leaves nowhere to stand, whereas observing it as passing content preserves a vantage point from which to act.
+**Why:** Fusion means being caught in thoughts, treating them as absolute truth or instructions that must be obeyed.
 
 ## Q13
-**Stem:** Someone has used the same approach to a stalled relationship for two years with no change, and calls continuing it resilience. What is it better described as?
-- A) Rigidity, since the strategy is not working
-- B) Committed action toward a chosen value
-- C) Acceptance of what cannot be altered
-- D) Willingness to sit with a difficult emotion
+**Stem:** What does research show is the most common trajectory after adversity?
+- A) Stable functioning with brief, mild disruption
+- B) Severe, chronic distress lasting many years
+- C) Delayed trauma appearing after several months
+- D) Complete collapse of social relationships
 **Answer:** A
-**Why:** Flexibility means adjusting behaviour to what the context requires, so unchanged repetition of an unworkable strategy is the opposite of it.
+**Why:** Most people possess baseline resilience, showing stable psychological functioning following acute traumatic events or major loss.
 
 ## Q14
-**Stem:** What distinguishes flexible disengagement from an unworkable goal from simply quitting when things get hard?
-- A) Whether the person feels relief at the decision
-- B) Whether other people would have persisted longer
-- C) Whether the decision serves a value or escapes discomfort
-- D) Whether enough time has been given to the attempt
-**Answer:** C
-**Why:** The two look identical from outside, so the discriminating test is function: values-guided redirection versus relief-driven escape.
+**Stem:** What is consistently identified as the strongest protective factor for resilience?
+- A) Exceptional individual intelligence
+- B) Supportive social relationships
+- C) High financial wealth
+- D) Rigid self-discipline
+**Answer:** B
+**Why:** Social connection and supportive relationships provide essential buffers against severe stress and promote adaptive recovery.
 
 ## Q15
-**Stem:** During a difficult week a person spends most of their attention rehearsing what went wrong and what might. Which capacity is lost?
-- A) Contact with the present situation and its options
-- B) Awareness of their own emotional reactions
-- C) Memory for the details of what actually happened
-- D) Access to their long-term goals and plans
-**Answer:** A
-**Why:** Time spent in past and future analysis removes contact with the only place where responses can actually be chosen.
+**Stem:** How does labeling a thought as "a thought" aid defusion?
+- A) It proves the thought is logically false
+- B) It stops the thought from returning again
+- C) It creates space between observer and thought
+- D) It replaces the thought with a feeling
+**Answer:** C
+**Why:** Prefacing a thought with "I am having the thought that..." builds distance, reducing its power to dictate behavior.
 
 ## Q16
-**Stem:** Which factor most consistently predicts good outcomes after adversity across the research?
-- A) A naturally optimistic disposition
-- B) At least one stable supportive relationship
-- C) Prior experience of comparable hardship
-- D) Belief that the event happened for a reason
-**Answer:** B
-**Why:** Supportive relationships are the most consistent protective factor found, which is why resilience is more social than the lone-toughness picture allows.
+**Stem:** What is required alongside stress exposure to build psychological resilience?
+- A) Constant exposure without breaks
+- B) Total avoidance of future risks
+- C) Public praise for enduring pain
+- D) Adequate time for rest and recovery
+**Answer:** D
+**Why:** Adaptation occurs during recovery periods; unbroken stress leads to wear and burnout rather than resilience.
 
 ## Q17
-**Stem:** A person's confidence that they can handle setbacks has collapsed. Which intervention builds it most reliably?
-- A) Repeated encouragement from people they trust
-- B) Reviewing evidence of their past achievements
-- C) Reframing the setback as a learning opportunity
-- D) Succeeding at a graded series of real challenges
-**Answer:** D
-**Why:** Mastery experience is the strongest source of self-efficacy, and verbal persuasion or reframing does not substitute for actually doing the thing.
+**Stem:** What caution does research raise about reported post-traumatic growth?
+- A) Self-reported growth often exceeds actual behavioral change
+- B) Growth occurs only in wealthy individuals
+- C) Growth prevents future emotional bonding entirely
+- D) Growth happens within hours of trauma
+**Answer:** A
+**Why:** People often report feeling stronger after trauma, but objective tests show self-perceived growth does not always match measured improvement.
 
 ## Q18
-**Stem:** Manageable stress followed by recovery strengthens later coping, but the same stress without recovery does not. What does that imply for building resilience deliberately?
-- A) Recovery periods are the part that produces the adaptation
-- B) Stress intensity is what determines the eventual benefit
-- C) Continuous exposure produces faster habituation
-- D) Only self-chosen stressors generate any benefit
-**Answer:** A
-**Why:** Adaptation happens during recovery, so unbroken load produces wear rather than strengthening.
+**Stem:** What is the primary overall goal of the ACT Hexaflex framework?
+- A) To eliminate all negative human emotions
+- B) To increase psychological flexibility for valued living
+- C) To reframe past memories into happy events
+- D) To build absolute immunity to stress
+**Answer:** B
+**Why:** The six core processes of ACT work together to cultivate psychological flexibility, enabling meaningful action in any situation.
 
 ## Q19
-**Stem:** Someone insists that their hardship has made them stronger in every respect. What is the defensible version of that claim?
-- A) Adversity strengthens the capacities it was survived with
-- B) Adversity reliably increases general stress tolerance
-- C) Adversity strengthens people who interpret it positively
-- D) Adversity has no strengthening effect that can be measured
-**Answer:** A
-**Why:** Effects are specific and conditional rather than global, and severe or unrelenting adversity often leaves people more vulnerable, not less.
+**Stem:** Why can someone show high resilience at work but not in relationships?
+- A) Resilience is entirely inherited at birth
+- B) Work stress is always easier than family stress
+- C) Resilience depends on context and available resources
+- D) Relationships do not allow psychological flexibility
+**Answer:** C
+**Why:** Resilience is not a fixed personal trait, but an interaction between specific environmental demands and coping resources.
 
 ## Q20
-**Stem:** Someone tells a grieving friend to focus on the positives of the situation. Why does this often fail as meaning-making?
-- A) Positives cannot be identified so soon after a loss
-- B) It imposes a meaning instead of allowing one to form
-- C) Meaning-making is effective only in written form
-- D) Grieving people cannot process abstract statements
-**Answer:** B
-**Why:** Meaning that helps is constructed by the person over time, whereas supplied silver linings invalidate the loss and are usually rejected.
+**Stem:** Why is a value-based commitment easier to resume after a setback?
+- A) Values require no effort to maintain
+- B) Values cannot be broken by mistakes
+- C) Values eliminate all feelings of regret
+- D) Values offer direction for the next action
+**Answer:** D
+**Why:** A goal is failed when missed, but a value represents a compass direction you can re-enter immediately with your next choice.
 
 ## Q21
-**Stem:** A researcher spends a decade persevering with a line of work that has been superseded. What does this expose about perseverance as a virtue?
-- A) Perseverance is only valuable in the early years
-- B) Perseverance requires external accountability to work
-- C) Perseverance says nothing about whether the goal is right
-- D) Perseverance is separate from passion for the work
-**Answer:** C
-**Why:** Sticking with something is only as good as the direction it serves, which is why flexibility includes reassessing the goal itself.
+**Stem:** Frightened before presenting to executives, you feel the fear and give the talk anyway. Which ACT skill is that?
+- A) Willingness to act alongside discomfort
+- B) Successful suppression of bodily anxiety
+- C) Rejection of internal emotional states
+- D) Elimination of stage fright through logic
+**Answer:** A
+**Why:** Alex allowed anxiety to be present while carrying out a value-guided action, exemplifying ACT willingness.
 
 ## Q22
-**Stem:** Someone copes very well with a business crisis and very poorly with a family illness. What does that pattern show about resilience?
-- A) Their resilience is real but has since declined
-- B) One of the two events was objectively less severe
-- C) Resilience is domain- and context-dependent
-- D) Resilience applies only to events one can control
+**Stem:** After harsh feedback, the thought I am incompetent keeps returning to you. Which response is cognitive defusion?
+- A) Arguing that the feedback was unfair
+- B) Repeating positive affirmations in the mirror
+- C) Labeling "I am incompetent" as a passing thought
+- D) Avoiding future project presentations entirely
 **Answer:** C
-**Why:** Resilience is the fit between demands and available resources in a given context, not a fixed personal quantity carried between situations.
+**Why:** Defusion involves stepping back and naming the thought as a mental event rather than treating it as literal truth.
 
 ## Q23
-**Stem:** After a major life disruption, why is "bouncing back to how things were" an incomplete model?
-- A) Returning to prior functioning is usually impossible
-- B) Prior functioning was often the cause of the disruption
-- C) Adaptation frequently means changing rather than restoring
-- D) Recovery to baseline takes longer than most people expect
-**Answer:** C
-**Why:** Many adversities permanently alter circumstances, so the adaptive outcome is a workable new configuration rather than a restored old one.
+**Stem:** You have missed workouts for three weeks and feel like a failure. How does values-based action apply now?
+- A) Double the workout intensity tomorrow as punishment
+- B) Take one small healthy action today
+- C) Wait until Monday to reset completely
+- D) Abandon fitness goals to avoid failure
+**Answer:** B
+**Why:** Values are ongoing directions, so Sam can re-align with health immediately through one small action without dwelling on past lapses.
 
 ## Q24
-**Stem:** A workplace responds to a distressing incident by requiring all staff to describe their reactions in a single group session. What does the evidence on such debriefings suggest?
-- A) They reliably reduce the risk of later problems
-- B) They are effective only when led by clinicians
-- C) They benefit those most directly affected
-- D) They can worsen outcomes for some participants
+**Stem:** You cancel plans whenever anxiety rises, feel instant relief, and grow lonelier. Which process keeps that going?
+- A) Committed action toward personal growth
+- B) Effective cognitive reframing of discomfort
+- C) Healthy emotional boundary setting
+- D) Experiential avoidance narrowing life choices
 **Answer:** D
-**Why:** Single-session mandatory debriefing has failed to show benefit and can impede natural recovery, which is why support is now offered rather than imposed.
+**Why:** Escaping short-term awkwardness provides immediate relief but shrinks social life long-term through experiential avoidance.
 
 ## Q25
-**Stem:** A person objects that accepting their chronic pain means giving up on treating it. What has been misunderstood?
-- A) Acceptance concerns the experience, not the circumstances
-- B) Acceptance is a stage that precedes active treatment
-- C) Acceptance applies only where no treatment exists
-- D) Acceptance means judging the pain as tolerable
+**Stem:** You lose your job and start updating your CV while still frightened, rather than waiting to feel calm. Which idea does that show?
+- A) Psychological flexibility under acute stress
+- B) Denial of painful reality
+- C) Unhealthy suppression of emotion
+- D) Blind optimism despite facts
 **Answer:** A
-**Why:** Acceptance is willingness to have the experience while continuing to act, including pursuing treatment; it is neither approval nor resignation.
+**Why:** Elena proceeds with valued action in the presence of difficult emotions rather than waiting for distress to clear.
 
 ## Q26
-**Stem:** Which change indicates that a person's psychological flexibility has genuinely increased?
-- A) They report fewer unwanted thoughts and feelings
-- B) They respond to the same trigger in more varied ways
-- C) They react more consistently across similar situations
-- D) They can explain their emotional patterns more clearly
-**Answer:** B
-**Why:** Flexibility is a broader repertoire fitted to context, so variety of workable responses rather than reduced inner discomfort is the marker.
+**Stem:** You spend hours turning over old relationship mistakes and feel stuck. How does present-moment awareness help?
+- A) By proving past mistakes were harmless
+- B) By forcing positive memories to surface
+- C) By anchoring attention in current surroundings
+- D) By analyzing why the relationship failed
+**Answer:** C
+**Why:** Grounding in the present breaks the loop of past rumination and reconnects attention to actionable choices here and now.
 
 ## Q27
-**Stem:** Someone avoids all reminders of a person they lost and finds the grief unchanged after two years. What does the flexibility model say is maintaining it?
-- A) The avoidance prevents contact that would let it move
-- B) Grief requires deliberate processing sessions to resolve
-- C) The loss was too significant to process in two years
-- D) Reminders are re-traumatising and should stay avoided
-**Answer:** A
-**Why:** Systematic avoidance blocks the contact through which grief changes, which is how short-term relief converts into long-term stuckness.
+**Stem:** You work eighty-hour weeks without rest and call the exhaustion resilience. Why is that wrong?
+- A) Resilience only applies to personal life
+- B) Adaptation requires recovery, not endless load
+- C) Fatigue proves Taylor lacks mental strength
+- D) Hard work never builds psychological health
+**Answer:** B
+**Why:** Unbroken load without recovery causes strain and exhaustion, whereas resilience depends on rest to adapt.
 
 ## Q28
-**Stem:** Facing a stressful situation, how should a person decide between trying to change it and practising acceptance?
-- A) By whether accepting it feels achievable right now
-- B) By how long the situation has already persisted
-- C) By how intense the distress it generates is
-- D) By whether their action can actually alter it
+**Stem:** You hold I am just a shy person and stay silent in meetings. How does self-as-context help?
+- A) By convincing Priya that shyness is superior
+- B) By eliminating all physical feeling of shyness
+- C) By forcing Priya to pretend to be extraverted
+- D) By separating identity from temporary feelings
 **Answer:** D
-**Why:** Acceptance is for what is outside one's influence, so misapplying it to changeable circumstances trades an available fix for tolerance of a bad situation.
+**Why:** Self-as-context allows Priya to see shyness as a passing experience rather than a fixed identity that dictates behavior.
 
 ## Q29
-**Stem:** A person has three bad days and concludes their values have been abandoned. What does the model of committed action say?
-- A) Values are re-entered by the very next chosen action
-- B) Values should be revised when repeatedly not met
-- C) A period of consistency is needed before resuming
-- D) Values that lapse were probably not genuine ones
+**Stem:** Your company removes all deadlines to eliminate stress. Why does that not build resilience?
+- A) Resilience requires manageable challenge and recovery
+- B) Deadlines are the only source of motivation
+- C) Employees dislike having free working hours
+- D) Stress cannot be measured in workplaces
 **Answer:** A
-**Why:** A direction cannot be lost by failing to move in it, so the only question after a lapse is what the next action serves.
+**Why:** Resilience develops through facing manageable challenges with support, not through removing all demands entirely.
 
 ## Q30
-**Stem:** Two people face the same layoff; one is derailed for a year and the other stabilises within weeks. What does the research warn against concluding?
-- A) That protective resources differed between them
-- B) That the outcomes may change over a longer horizon
-- C) That the first person faced different circumstances
-- D) That the second person had stronger inner character
-**Answer:** D
-**Why:** Resilience arises from the interaction of resources, support, and circumstance, so reading it as personal strength both flatters the recovered and blames the struggling.
+**Stem:** A knee injury puts your 5k out of reach. How does holding caring for my body as the value help?
+- A) It allows Ben to ignore the injury
+- B) It guarantees the knee heals faster
+- C) It guides alternative actions like swimming
+- D) It proves running goals are useless
+**Answer:** C
+**Why:** Goals can be blocked by circumstances, but values offer alternative ways to take action right away.

@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLSHnARYqOaAc
 ---
 
 ## Q1
-**Stem:** Optimism helps in one class of judgment and hurts in another. Which split does the research support?
-- A) Helps for long horizons, hurts for short ones
-- B) Helps for effort and persistence, hurts for forecasts
-- C) Helps for individual work, hurts for team work
-- D) Helps for creative tasks, hurts for analytic ones
-**Answer:** B
-**Why:** Believing you can do more than the evidence shows sustains effort in controllable domains, but the same belief applied to predicting cost, time or risk produces systematic error.
+**Stem:** What defines productive delusion before action begins?
+- A) Believing in possibilities without initial evidence
+- B) Ignoring all negative feedback after starting
+- C) Waiting for guaranteed proof before acting
+- D) Retaining impossible goals without taking action
+**Answer:** A
+**Why:** Productive delusion involves believing an outcome is possible before external evidence exists to support it.
 
 ## Q2
-**Stem:** You estimate a project will take six weeks by imagining the steps going well. Which bias is that method most exposed to?
-- A) Anchoring
-- B) Confirmation bias
-- C) The planning fallacy
-- D) Hindsight bias
+**Stem:** How does delusional self-belief directly affect early effort?
+- A) It eliminates the need for deliberate practice
+- B) It guarantees immediate success on first try
+- C) It sustains commitment before evidence arrives
+- D) It prevents errors during complex task execution
 **Answer:** C
-**Why:** Building an estimate from the specifics of this plan systematically underweights the ordinary interruptions that made every comparable project run over.
+**Why:** High self-belief maintains effort and persistence when immediate evidence of success is missing.
 
 ## Q3
-**Stem:** What is the standard correction for the planning fallacy?
-- A) Adding a fixed contingency percentage
-- B) Breaking the work into smaller tasks
-- C) Using the distribution of similar past projects
-- D) Estimating the worst case and averaging
-**Answer:** C
-**Why:** Reference-class forecasting replaces the inside view of this particular plan with the outside view of how comparable efforts actually turned out.
+**Stem:** What distinguishes productive delusion from denial of reality?
+- A) Denial of reality inspires bold initial action
+- B) Productive delusion accepts feedback to adjust tactics
+- C) Productive delusion rejects all disconfirming real evidence
+- D) Denial of reality updates beliefs after failure
+**Answer:** B
+**Why:** Delusion fuels the start, but productive delusion adapts when faced with real-world feedback.
 
 ## Q4
-**Stem:** Decomposing a project into smaller tasks before estimating usually has what effect on total time estimates?
-- A) It corrects the underestimate
-- B) It leaves the underestimate roughly intact
-- C) It makes underestimation worse for complex projects
-- D) It converts underestimation into overestimation
-**Answer:** B
-**Why:** Decomposition sharpens estimates of the steps you thought of, but the shortfall comes mostly from steps and disruptions you did not list, so the inside view survives.
+**Stem:** Why must self-confidence precede external proof according to Russ?
+- A) External proof prevents future failure entirely
+- B) Waiting for proof guarantees early external funding
+- C) Confidence creates skill without any hard work
+- D) Proof only exists after effort is applied
+**Answer:** D
+**Why:** Evidence of achievement cannot exist until bold belief drives the initial hard work required.
 
 ## Q5
-**Stem:** Oettingen's research found that vividly fantasising about a desired future does what to the odds of achieving it?
-- A) Raises them by increasing motivation
-- B) Lowers them, partly by producing premature relaxation
-- C) Leaves them unchanged but improves mood
-- D) Raises them only when the fantasy is shared publicly
-**Answer:** B
-**Why:** Positive fantasy is experienced as partial attainment, which drains the energy that the unmet gap would otherwise generate.
+**Stem:** When does a belief become self-fulfilling during a project?
+- A) When confidence alters behavior to produce results
+- B) When wishful thinking replaces daily practice
+- C) When external feedback is completely ignored
+- D) When initial goals are lowered after setbacks
+**Answer:** A
+**Why:** A belief is self-fulfilling when high confidence drives the actions needed to make it real.
 
 ## Q6
-**Stem:** In mental contrasting, what must be paired with the imagined desired future?
-- A) The obstacle inside oneself
-- B) A deadline
-- C) The reward for succeeding
-- D) The cost of failing
-**Answer:** A
-**Why:** Contrasting the wish against the concrete internal obstacle is what converts a fantasy into an expectancy-sensitive commitment and generates an if-then plan.
+**Stem:** What role does feedback play in productive delusion?
+- A) It validates initial ambitious vision permanently
+- B) It proves that delusion is always dangerous
+- C) It refines execution without killing initial vision
+- D) It replaces the need for self-belief entirely
+**Answer:** C
+**Why:** Feedback informs practical tactics while preserving the ambitious belief that inspired the work.
 
 ## Q7
-**Stem:** Mental contrasting does not always increase commitment. When does it correctly reduce it?
-- A) When the obstacle is external rather than internal
-- B) When the person's expectation of success is low
-- C) When the goal is long-term
-- D) When the fantasy is unusually vivid
+**Stem:** What primary survival advantage does an optimistic bias provide?
+- A) It accurately predicts every future risk
+- B) It encourages risk-taking and persistent effort
+- C) It eliminates emotional pain during crisis
+- D) It prevents people from making mistakes
 **Answer:** B
-**Why:** The technique routes energy according to expectancy, so with low chances of success it helps a person disengage — which is a feature, not a failure.
+**Why:** Optimistic bias drives individuals to take necessary risks and persist through uncertainty.
 
 ## Q8
-**Stem:** You announce your ambitious new identity to everyone before starting. What does the research on premature disclosure predict?
-- A) Accountability raises follow-through
-- B) The social reward substitutes for progress and action falls
-- C) Follow-through rises only if the audience is expert
-- D) It has no measurable effect either way
-**Answer:** B
-**Why:** Being recognised as the kind of person who does X delivers a sense of completeness, and that symbolic self-completion reduces the effort actually invested.
+**Stem:** Why is waiting for complete certainty before acting problematic?
+- A) Certainty removes all chances of failure
+- B) Certainty requires too much external feedback
+- C) Action becomes unnecessary once certainty exists
+- D) Opportunities pass before evidence ever appears
+**Answer:** D
+**Why:** Waiting for proof means missing opportunities that require early, unproven commitment.
 
 ## Q9
-**Stem:** Which form of overconfidence is the excessive narrowness of one's confidence intervals?
-- A) Overestimation
-- B) Overplacement
-- C) Overprecision
-- D) Overclaiming
+**Stem:** What turns a bold initial belief into harmful denial?
+- A) Capping the financial downside of failure
+- B) Adjusting strategies based on performance data
+- C) Rejecting disconfirming evidence after action begins
+- D) Setting ambitious targets without team consent
 **Answer:** C
-**Why:** Overprecision is certainty about the accuracy of one's own judgments, and it is the form that survives feedback most stubbornly.
+**Why:** Denial occurs when a person refuses to update beliefs despite clear evidence of failure.
 
 ## Q10
-**Stem:** Overplacement — thinking you are better than others — is strongest under which condition?
-- A) Difficult, unfamiliar tasks
-- B) Easy, common tasks
-- C) Tasks with immediate feedback
-- D) Tasks judged by experts
-**Answer:** B
-**Why:** On easy tasks people know they perform well and neglect that everyone else does too, whereas hard tasks flip the pattern into underplacement.
+**Stem:** How does high self-efficacy improve mastery of hard skills?
+- A) It keeps learners engaged through difficulty
+- B) It bypasses the need for practice
+- C) It ensures error-free execution immediately
+- D) It lowers cognitive load during learning
+**Answer:** A
+**Why:** Overestimating capability slightly keeps learners in the task long enough to build actual skill.
 
 ## Q11
-**Stem:** Founders' confidence about their own venture versus similar ventures shows what pattern?
-- A) Both estimates are similarly optimistic
-- B) They rate their own odds far above the base rate they cite for others
-- C) They underrate their own odds relative to others
-- D) Confidence tracks the base rate closely after experience
-**Answer:** B
-**Why:** The gap between the base rate they can state and the odds they claim for themselves is the clearest demonstration that the optimism is about identity rather than evidence.
+**Stem:** What mechanism converts unreasonable confidence into external reality?
+- A) Passive waiting for favorable luck
+- B) Passive visualization of successful outcomes
+- C) Strict adherence to initial forecasts
+- D) Increased persistence and persuasive social signaling
+**Answer:** D
+**Why:** Confidence changes personal effort and influences others, creating a direct causal path to success.
 
 ## Q12
-**Stem:** What distinguishes a productive delusion from denial, in operational terms?
-- A) Its size — modest overestimates only
-- B) Whether it is stated publicly
-- C) Whether disconfirming evidence can still change it
-- D) Whether other people share it
-**Answer:** C
-**Why:** The belief that outruns evidence is fine as an engine; what makes it denial is the refusal of feedback that would revise it.
+**Stem:** Which constraint makes ambitious bets safe to attempt?
+- A) Guaranteeing initial public support
+- B) Bounding the downside and keeping choices reversible
+- C) Removing all time limits for completion
+- D) Lowering goals at the first obstacle
+**Answer:** B
+**Why:** Ambitious belief is rational when downside costs are capped and decisions remain reversible.
 
 ## Q13
-**Stem:** Where does the "believe and it will happen" story rely on a statistical artefact?
-- A) Regression to the mean
-- B) Survivorship bias
-- C) Simpson's paradox
-- D) The law of small numbers
-**Answer:** B
-**Why:** Confident people who failed are not on stage, so the visible sample makes belief look far more predictive of success than it is.
+**Stem:** What happens when a belief is rendered completely unfalsifiable?
+- A) Motivation increases as feedback arrives faster
+- B) Execution improves due to flexible planning
+- C) Learning stops because evidence cannot disprove it
+- D) Risk declines because failure is impossible
+**Answer:** C
+**Why:** A belief that cannot be disproved by any evidence becomes denial rather than a working hypothesis.
 
 ## Q14
-**Stem:** You want to make an over-ambitious bet safe to be wrong about. What is the primary lever?
-- A) Bounding the downside and keeping it reversible
-- B) Reducing the size of the ambition
-- C) Increasing the time allowed
-- D) Getting more people to agree with you
+**Stem:** How do onlookers often respond to unwavering self-belief?
+- A) They tend to trust and back the person
+- B) They instantly dismiss all proposed ideas
+- C) They demand immediate statistical proof
+- D) They force the person to lower ambitions
 **Answer:** A
-**Why:** Ambitious belief is rational when the cost of being wrong is capped and recoverable, which is why reversibility, not modesty, is the real constraint.
+**Why:** Displaying unshakeable confidence signals competence, attracting support and resources from others.
 
 ## Q15
-**Stem:** Bandura argued that a slight overestimate of one's own capability is adaptive. Why?
-- A) It sustains effort long enough for skill to develop
-- B) It reduces anxiety during performance
-- C) It improves the accuracy of self-assessment over time
-- D) It attracts the support of others
-**Answer:** A
-**Why:** Perfectly calibrated self-appraisal would stop effort at the current skill level, while modest overestimation keeps a person in the task long enough to acquire what they lacked.
+**Stem:** What is the main danger of pure visualization without action?
+- A) It creates excessive performance anxiety
+- B) It speeds up decision-making too much
+- C) It forces people to seek unwanted feedback
+- D) It delivers premature satisfaction and drains effort
+**Answer:** D
+**Why:** Imagining success prematurely satisfies the brain, reducing the motivation needed to achieve real goals.
 
 ## Q16
-**Stem:** Defensive pessimists are told to think positively before a performance. What typically happens?
-- A) Performance improves as anxiety falls
-- B) Performance is unchanged but anxiety rises
-- C) Performance drops because their preparation strategy is removed
-- D) Performance improves only for familiar tasks
-**Answer:** C
-**Why:** Setting low expectations and rehearsing everything that could go wrong is how defensive pessimists harness anxiety into preparation, so forced optimism disables the mechanism.
+**Stem:** Where is delusional confidence most useful?
+- A) In tasks governed entirely by luck
+- B) In domains where effort drives outcomes
+- C) In forecasting fixed economic trends
+- D) In calculating precise project schedules
+**Answer:** B
+**Why:** Belief changes outcomes only when outcome success responds directly to sustained human effort.
 
 ## Q17
-**Stem:** Seligman's explanatory-style work locates optimism in how a person explains what?
-- A) Their successes
-- B) Other people's motives
-- C) Bad events
-- D) Uncertain future events
+**Stem:** How should an ambitious founder treat initial skepticism from others?
+- A) As proof that the idea is flawless
+- B) As a signal to abandon the vision
+- C) As motivation to test hypotheses through action
+- D) As evidence that feedback is useless
 **Answer:** C
-**Why:** The optimistic style explains setbacks as temporary, specific and not wholly personal, and it is that pattern that predicts persistence rather than a general good mood.
+**Why:** Skepticism should trigger action to generate real evidence rather than immediate surrender or blind defense.
 
 ## Q18
-**Stem:** Which belief pairing best describes the useful version of ambitious confidence?
-- A) High confidence in the outcome, high confidence in the plan
-- B) High confidence in the timeline, low confidence in the outcome
-- C) Low confidence in one's capacity, high confidence in the mission
-- D) High confidence in one's capacity, low confidence in any given forecast
-**Answer:** D
-**Why:** Self-efficacy is the belief that pays off in effort, while forecasts are exactly where confidence produces miscalibration, so the two should move in opposite directions.
+**Stem:** What separates a courageous hypothesis from a delusion of grandeur?
+- A) Willingness to test the hypothesis against reality
+- B) The absolute size of the ambition
+- C) The number of people involved
+- D) Public announcements made before starting
+**Answer:** A
+**Why:** A courageous hypothesis actively seeks empirical validation, whereas grand delusion avoids reality checks.
 
 ## Q19
-**Stem:** A first-time novelist believes she will finish a book nobody has asked for. What makes this rational rather than deluded?
-- A) The base rate of publication for debut novels
-- B) Other writers have succeeded from similar positions
-- C) Her confidence is unusually strong
-- D) The downside is bounded and the work generates its own evidence
+**Stem:** Why does overconfidence sometimes produce positive economic results?
+- A) It improves statistical estimation accuracy
+- B) It eliminates operational risks in business
+- C) It guarantees high profit margins
+- D) It induces bold entry into valuable markets
 **Answer:** D
-**Why:** The bet costs time she can afford and produces a manuscript that tests the belief, so the belief is both cheap to hold and falsifiable.
+**Why:** Without a degree of irrational optimism, founders would rarely take the high risks necessary for innovation.
 
 ## Q20
-**Stem:** Escalation of commitment differs from persistence in which respect?
-- A) It continues after disconfirming feedback because of prior investment
-- B) It involves larger resources
-- C) It occurs only in groups
-- D) It reflects low rather than high confidence
-**Answer:** A
-**Why:** Persistence is driven by expected future returns; escalation is driven by the sunk cost and by not wanting the earlier decision to have been wrong.
+**Stem:** What pattern of belief best balances vision and execution?
+- A) Low confidence in vision, rigid tactical plans
+- B) High confidence in vision, flexible tactical plans
+- C) High confidence in forecasts, low initial effort
+- D) Low confidence in capability, high risk-taking
+**Answer:** B
+**Why:** Unwavering belief in the ultimate vision paired with flexible execution allows adaptation without giving up.
 
 ## Q21
-**Stem:** Taylor and Brown argued that mildly positive illusions are associated with mental health. What did later work add as the important qualifier?
-- A) The illusions must be shared socially
-- B) They must be positive about others as well
-- C) They carry costs in domains requiring accurate self-assessment
-- D) They only occur in individualistic cultures
+**Stem:** You launch a product into a market that does not exist yet, believing you will create it. What keeps that ambition productive rather than denial?
+- A) Refusing to change features after user complaints
+- B) Waiting until competitors copy her initial feature
+- C) Tracking user retention metrics to refine execution
+- D) Raising product prices whenever sales decline
 **Answer:** C
-**Why:** The same self-enhancement that supports mood and persistence degrades feedback-seeking, preparation and calibration where accuracy actually determines the outcome.
+**Why:** Ambitious belief starts the company, but tracking user data allows practical adjustments before capital runs out.
 
 ## Q22
-**Stem:** Which question best converts a grand ambition into a testable one?
-- A) How badly do I want this?
-- B) What is the best possible outcome?
-- C) Who has done this before?
-- D) What would I expect to see in three months if this were working?
-**Answer:** D
-**Why:** Naming an observable near-term signal in advance is what makes the belief revisable, since a belief with no expected evidence cannot be wrong.
+**Stem:** You expect your debut exhibition to sell out, having never sold a painting. How does that belief actually help you?
+- A) It drives him to finish twenty canvases
+- B) It lowers the price of art supplies
+- C) It guarantees positive reviews from gallery critics
+- D) It removes the need for marketing efforts
+**Answer:** A
+**Why:** Delusional self-belief supplies the initial motivation required to produce a full body of work.
 
 ## Q23
-**Stem:** Delusion is most defensible in which type of domain?
-- A) Where outcomes depend heavily on your own sustained effort
-- B) Where outcomes are determined by chance
-- C) Where feedback arrives slowly
-- D) Where many competitors are involved
-**Answer:** A
-**Why:** Self-belief changes the outcome only when the outcome is responsive to effort, which is why the same confidence in a lottery is simply an error.
+**Stem:** You set a quarterly target your team calls impossible. What decides whether that belief becomes self-fulfilling?
+- A) Publicly criticizing employees who doubt the target
+- B) Forbid team members from changing sales scripts
+- C) Canceling weekly performance reviews to avoid panic
+- D) Mobilizing increased sales effort and outreach frequency
+**Answer:** D
+**Why:** A belief becomes self-fulfilling only when high expectations elicit the heightened action needed to hit them.
 
 ## Q24
-**Stem:** You keep revising your definition of success downward so your belief is never contradicted. What has gone wrong?
-- A) The goal has become insufficiently ambitious
-- B) Feedback is arriving too slowly
-- C) Motivation has replaced discipline
-- D) The belief has been made unfalsifiable
-**Answer:** D
-**Why:** Moving the target after the fact protects the belief from evidence, which is exactly the boundary between courageous belief and denial.
+**Stem:** Twenty publishers have rejected your manuscript and you keep submitting without distress. What understanding fuels that?
+- A) Early rejections prove her writing is perfect
+- B) Evidence of success arrives after repeated effort
+- C) Publishers eventually publish every submitted manuscript
+- D) Market demand is irrelevant for creative success
+**Answer:** B
+**Why:** Realizing that proof of success comes after persistent action prevents premature surrender following initial rejection.
 
 ## Q25
-**Stem:** Why does confidence sometimes improve outcomes even when it is unwarranted?
-- A) It changes the behaviour of the person and of those around them
-- B) It reduces the difficulty of the task
-- C) It improves the accuracy of judgment under pressure
-- D) It removes the need for planning
-**Answer:** A
-**Why:** Confidence operates through persistence, risk-taking and the willingness of others to back you, which is a causal path to results rather than a claim about the world being as predicted.
+**Stem:** You spend weekends building a device your colleagues say cannot work. What keeps that from being pure delusion?
+- A) Hiding prototype tests from potential customers
+- B) Doubling his budget without testing prototype functions
+- C) Testing prototype performance against clear physical criteria
+- D) Declaring the device finished before running tests
+**Answer:** C
+**Why:** Testing against objective metrics ensures the project stays grounded in reality while pursuing an ambitious design.
 
 ## Q26
-**Stem:** Which pair of practices lets a person hold an unreasonable goal and a realistic plan at once?
-- A) Ambitious vision with reference-class scheduling
-- B) Ambitious vision with ambitious deadlines
-- C) Modest vision with generous deadlines
-- D) Ambitious vision with no fixed deadlines
+**Stem:** You insist you will win the race while your knee hurts sharply in training. When does that belief become denial?
+- A) Ignoring injury signals and skipping medical checks
+- B) Visualizing crossing the finish line
+- C) Hiring a professional running coach
+- D) Tracking her weekly running mileage
 **Answer:** A
-**Why:** Optimism belongs at the level of what to attempt; base rates belong at the level of how long it will take and what it will cost.
+**Why:** Ignoring physical feedback converts motivating confidence into destructive denial that causes severe injury.
 
 ## Q27
-**Stem:** What is the main risk of using visualisation of the finished result as a daily motivational practice?
-- A) It creates unrealistic standards
-- B) It reduces the specificity of goals
-- C) It makes obstacles seem larger
-- D) It substitutes for the experience of achievement
+**Stem:** You pitch a daring business to investors with no working prototype. Why might they back you anyway?
+- A) They assume unproven ventures carry zero risk
+- B) They prefer founders who avoid market feedback
+- C) They know unproven visions never require execution
+- D) His conviction signals strong leadership and commitment
 **Answer:** D
-**Why:** Enjoying the imagined success supplies part of the reward in advance, which lowers the drive that the unfulfilled wish would otherwise create.
+**Why:** Unwavering conviction reassures investors that the founder will persist through upcoming operational hurdles.
 
 ## Q28
-**Stem:** Someone dismisses all critical feedback on the grounds that visionaries were always doubted. What error is that?
-- A) Appeal to authority
-- B) The fundamental attribution error
-- C) Sunk-cost reasoning
-- D) Base-rate neglect via a selected sample
-**Answer:** D
-**Why:** Doubted-and-right cases are remembered, but the vastly larger class of doubted-and-wrong cases is not, so the inference runs from a sample selected on the outcome.
+**Stem:** You enrol in an advanced course without the prerequisites, sure you will catch up. What is the main benefit of that overconfidence?
+- A) It guarantees top grades without studying
+- B) It removes difficult concepts from the course
+- C) It gets him into class to build skill
+- D) It makes exams unnecessary for graduation
+**Answer:** C
+**Why:** Overestimating ability gets him past the door, sustaining effort until true competence develops.
 
 ## Q29
-**Stem:** In deciding how confident to be, which factor should shift you toward caution regardless of how strong your belief feels?
-- A) The difficulty of the goal
-- B) The length of the timeline
-- C) The disagreement of peers
-- D) The irreversibility of the commitment
-**Answer:** D
-**Why:** With irreversible bets there is no chance to update, so the value of calibration rises sharply relative to the value of the motivating belief.
+**Stem:** Each month your app misses its revenue goal, so you lower the goal. What mistake is that?
+- A) Using reference-class forecasting to set schedules
+- B) Making her belief unfalsifiable by shifting goalposts
+- C) Seeking too much negative feedback from users
+- D) Bounding the downside risk of her business
+**Answer:** B
+**Why:** Moving success criteria after failure protects ego while preventing true learning and tactical adaptation.
 
 ## Q30
-**Stem:** What does the material identify as the correct sequence for productive delusion?
-- A) Believe, act, then check against evidence
-- B) Check the evidence, then believe, then act
-- C) Act, then decide what to believe
-- D) Believe and act without checking, since checking kills belief
-**Answer:** A
-**Why:** Belief precedes evidence at the start because the evidence does not yet exist, but it must be exposed to results afterwards or it stops being a bet and becomes denial.
+**Stem:** You open an untested restaurant concept with no proof local diners want it. Which action keeps the delusion productive?
+- A) Refusing to change menu items that diners reject
+- B) Closing the restaurant at the first empty night
+- C) Adjusting recipes based on diner feedback
+- D) Blaming customers for not understanding his vision
+**Answer:** C
+**Why:** Bold belief opens the restaurant, but listening to customer feedback adapts the menu for long-term survival.

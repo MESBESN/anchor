@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLXRqzrDjUw0g
 ---
 
 ## Q1
-**Stem:** Two people train identically; one is driven by disgust at their body, the other by care for it. What does the research predict about the difference after six months?
-- A) The self-critical one trains harder but quits sooner
-- B) The self-critical one gets better results early
-- C) Both persist equally if the schedule is the same
-- D) The self-critical one is more consistent under stress
+**Stem:** How does self-respect framing view discipline?
+- A) As a form of self-care
+- B) As punitive self-denial
+- C) As rigid social compliance
+- D) As external achievement
 **Answer:** A
-**Why:** Self-criticism can generate short-term intensity but predicts lower persistence, because the behaviour is bound to an aversive state people eventually escape.
+**Why:** Discipline is treating your future self with care rather than punishing your present self.
 
 ## Q2
-**Stem:** After breaking a diet, a person eats far more than the lapse itself involved. What is this pattern called?
-- A) Ego depletion
-- B) The what-the-hell effect
-- C) Reactance
-- D) Hedonic adaptation
+**Stem:** What primary asset does keeping promises to yourself build?
+- A) Social status
+- B) Internal self-trust
+- C) Instant gratification
+- D) Physical perfection
 **Answer:** B
-**Why:** Abstinence-violation thinking converts a small breach into total abandonment for the day, so the collapse comes from the all-or-nothing standard rather than the lapse.
+**Why:** Consistently keeping small commitments proves to yourself that your word is reliable.
 
 ## Q3
-**Stem:** Why does self-compassion after a lapse improve subsequent self-control rather than licensing more slipping?
-- A) It lowers the standard so the goal becomes achievable
-- B) It substitutes a reward that the lapse would otherwise supply
-- C) It removes the shame that motivates avoidance of the goal
-- D) It makes the person feel they deserve another chance
+**Stem:** Why is self-punishment ineffective for building long-term discipline?
+- A) It speeds up habit formation
+- B) It eliminates future temptations
+- C) It creates aversion to the task
+- D) It replaces internal motivation
 **Answer:** C
-**Why:** Shame drives disengagement from the domain entirely, so reducing it keeps the person in contact with the goal rather than fleeing it.
+**Why:** Punishing yourself pairs the target behavior with negative emotion, triggering avoidance.
 
 ## Q4
-**Stem:** In the guilt-versus-shame distinction, why is guilt more compatible with discipline?
-- A) Guilt is a weaker emotion and easier to tolerate
-- B) Guilt targets the act and preserves the actor's capacity to repair
-- C) Guilt fades faster than shame
-- D) Guilt is felt privately whereas shame is social
-**Answer:** B
-**Why:** Guilt leaves the self intact and points at a fixable behaviour, whereas shame indicts the person and motivates hiding rather than correction.
+**Stem:** How does self-compassion after a slip affect future self-control?
+- A) It encourages further lapses
+- B) It lowers personal standards
+- C) It eliminates goal accountability
+- D) It reduces shame and avoidance
+**Answer:** D
+**Why:** Lowering shame prevents emotional disengagement, allowing quick recovery after mistakes.
 
 ## Q5
-**Stem:** Someone with famously high self-control is studied. What do the trait self-control findings say they mostly do?
-- A) Resist temptation more successfully in the moment
-- B) Encounter fewer temptations because of their habits and environments
-- C) Tolerate discomfort for longer than average
-- D) Recover faster after failures of will
-**Answer:** B
-**Why:** High trait self-control predicts fewer self-control conflicts rather than more victories in them, because the work has been done upstream in habit and situation.
+**Stem:** What is the main difference between guilt and shame after a failure?
+- A) Guilt targets actions; shame targets identity
+- B) Shame repairs relationships; guilt causes isolation
+- C) Guilt lasts longer than shame
+- D) Shame builds focus; guilt creates distraction
+**Answer:** A
+**Why:** Guilt focuses on a fixable action, while shame condemns the person's entire character.
 
 ## Q6
-**Stem:** What does the self-respect framing say discipline is actually protecting?
-- A) Your future ability to achieve goals
-- B) Your reputation with the people who depend on you
-- C) The trustworthiness of your own commitments to yourself
-- D) The habits that make good outcomes automatic
-**Answer:** C
-**Why:** Each kept promise is evidence that your word to yourself means something, and it is that internal credibility the frame treats as the real asset.
+**Stem:** What causes the what-the-hell effect after a small diet slip?
+- A) Physical hunger pangs
+- B) All-or-nothing thinking
+- C) Lack of goal clarity
+- D) Severe ego depletion
+**Answer:** B
+**Why:** Framing a minor lapse as total failure leads to abandoning the goal entirely.
 
 ## Q7
-**Stem:** You set a plan you have failed four weeks running. Under the self-respect frame, what is the first correction?
-- A) Add accountability so failing costs more
-- B) Shrink the promise to a size you will actually keep
-- C) Identify why motivation keeps collapsing
-- D) Increase the consequences of missing it
-**Answer:** B
-**Why:** Repeatedly breaking a promise teaches you that your commitments are not binding, so restoring credibility matters more than defending the original target.
+**Stem:** What should you do when repeatedly failing a large commitment?
+- A) Double the goal intensity
+- B) Add severe personal penalties
+- C) Shrink it to preserve self-trust
+- D) Abandon the goal permanently
+**Answer:** C
+**Why:** Reducing the promise to a manageable size rebuilds credibility before scaling up.
 
 ## Q8
-**Stem:** Why is punishing yourself for a missed session a poor way to increase consistency?
-- A) It reduces enjoyment of the activity
-- B) It creates dependence on the punisher
-- C) It attaches aversive associations to the activity you must repeat
-- D) It only works when the punishment is severe
-**Answer:** C
-**Why:** Punishment conditions avoidance of whatever it is paired with, so the cost lands on the behaviour you are trying to make routine.
+**Stem:** How do people with high self-control handle temptation?
+- A) They rely on pure willpower
+- B) They white-knuckle through cravings
+- C) They punish themselves for distractions
+- D) They design environments avoiding temptation
+**Answer:** D
+**Why:** High self-control relies on shaping surroundings to encounter fewer tempting distractions.
 
 ## Q9
-**Stem:** A person calls their 5 a.m. routine discipline, but they sleep five hours and are ill often. What does the self-respect frame say has happened?
-- A) The routine is unsustainable and should be adjusted for results
-- B) The self is being spent rather than honoured
-- C) The routine has become an identity rather than a tool
-- D) Discipline has been prioritised over recovery
-**Answer:** B
-**Why:** Discipline understood as self-respect includes the body and the future self, so a practice that depletes them is failing the standard it claims.
+**Stem:** Why is discipline superior to relying on motivation?
+- A) Discipline operates regardless of temporary feeling
+- B) Motivation requires external rewards
+- C) Motivation never produces action
+- D) Discipline guarantees instant success
+**Answer:** A
+**Why:** Discipline ensures action based on commitments rather than temporary emotional states.
 
 ## Q10
-**Stem:** Why does the "ego depletion" account of willpower matter less than it used to for planning your discipline?
-- A) It was shown to apply only to physical tasks
-- B) Large replication efforts found the effect small or absent
-- C) It was replaced by a glucose-based model
-- D) It only holds for people who believe in it
+**Stem:** What does an if-then implementation intention specify?
+- A) The ultimate outcome desired
+- B) The cue and specific response
+- C) The penalty for non-compliance
+- D) The general feeling of success
 **Answer:** B
-**Why:** Multi-lab replications failed to find the classic effect reliably, so building a system on a fixed daily willpower budget is standing on shaky ground.
+**Why:** Pre-deciding your action when a specific cue occurs automates follow-through.
 
 ## Q11
-**Stem:** Beliefs about willpower being limited versus unlimited affect behaviour. What is the honest statement of that finding?
-- A) Believing willpower is unlimited eliminates fatigue effects
-- B) Beliefs moderate depletion effects, but the underlying effect is itself contested
-- C) Believing willpower is limited improves pacing on long tasks
-- D) The belief effect has replicated more strongly than depletion itself
-**Answer:** B
-**Why:** The moderation finding sits on top of a primary effect whose existence is in question, so it should be reported with that caveat rather than as settled.
+**Stem:** How does self-respect view proper rest and recovery?
+- A) As a sign of weakness
+- B) As an optional luxury
+- C) As an essential part of discipline
+- D) As a reward for perfection
+**Answer:** C
+**Why:** Honoring physical limits and recovery prevents burnout and protects long-term health.
 
 ## Q12
-**Stem:** You feel no motivation on a scheduled training day. What does the self-respect framing say the session is now for?
-- A) Building the habit through repetition regardless of mood
-- B) Proving to yourself that motivation is unnecessary
-- C) Demonstrating that the commitment holds without a feeling behind it
-- D) Preventing the loss of accumulated progress
-**Answer:** C
-**Why:** The value on a low-motivation day is the evidence that your commitments do not require favourable conditions, which is what makes them trustworthy later.
+**Stem:** What is the primary role of friction in behavior change?
+- A) It measures willpower strength
+- B) It hinders all positive habits
+- C) It enforces rigid daily schedules
+- D) It guides choices by altering effort
+**Answer:** D
+**Why:** Adding friction stops bad habits while removing friction makes good habits easier.
 
 ## Q13
-**Stem:** What distinguishes a rest day taken as self-respect from one taken as avoidance?
-- A) Whether it was scheduled before the reluctance appeared
-- B) Whether the person feels recovered afterwards
-- C) Whether the rest is earned by prior effort
-- D) Whether it is a single day or several
+**Stem:** How should a missed agreement with yourself be handled?
+- A) Renegotiated explicitly without self-shame
+- B) Ignored and forgotten quickly
+- C) Punished with extra workload
+- D) Accepted as inevitable failure
 **Answer:** A
-**Why:** A rest decided in advance is part of the plan, whereas one decided at the moment of reluctance is the reluctance choosing, which is the pattern being avoided.
+**Why:** Explicitly adjusting commitments maintains integrity without descending into guilt or abandonment.
 
 ## Q14
-**Stem:** In self-determination terms, why does discipline framed as "I should" underperform discipline framed as "this matters to me"?
-- A) Introjected regulation is less internalised and less durable
-- B) Obligation produces reactance in most people
-- C) Identified regulation feels more pleasant during the task
-- D) Should-statements are usually attached to others' goals
-**Answer:** A
-**Why:** Introjected regulation is driven by internal pressure and self-esteem contingency, which sustains behaviour less well than regulation grounded in personal value.
+**Stem:** Why do vanity-driven goals often fail over time?
+- A) They lack clear metrics
+- B) They are rooted in self-rejection
+- C) They require too much time
+- D) They depend on external help
+**Answer:** B
+**Why:** Goals driven by dislike of oneself trigger resistance and emotional exhaustion.
 
 ## Q15
-**Stem:** Someone keeps every commitment to colleagues and breaks most to themselves. What does the self-respect frame identify?
-- A) That external accountability is more effective than internal
-- B) That their own time is being priced below other people's
-- C) That they lack systems for personal commitments
-- D) That people-pleasing is driving their schedule
-**Answer:** B
-**Why:** Reliability is clearly available to them, so the asymmetry reveals a valuation, not a capacity problem.
+**Stem:** What does identity-based discipline focus on changing first?
+- A) External physical outcomes
+- B) Daily reward structures
+- C) Beliefs about who you are
+- D) Social perception of success
+**Answer:** C
+**Why:** Sustainable discipline stems from acting in alignment with your self-image.
 
 ## Q16
-**Stem:** Why does the theme prefer small kept promises to large ambitious ones during a rebuild?
-- A) Small goals are more likely to become habits
-- B) Small goals reduce the fear of starting
-- C) The evidence of self-trust comes from the keeping, not the size
-- D) Small goals produce faster visible results
-**Answer:** C
-**Why:** What is being rebuilt is the credibility of your own word, and that is generated by the completion rate rather than by the ambition of the target.
+**Stem:** Why is delaying gratification considered an act of self-respect?
+- A) It proves superiority over others
+- B) It eliminates the need for rest
+- C) It guarantees immediate social praise
+- D) It prioritizes future well-being over comfort
+**Answer:** D
+**Why:** Choosing long-term well-being over fleeting pleasure values your future self.
 
 ## Q17
-**Stem:** A person shames themselves into three weeks of perfect consistency, then stops entirely. What is the mechanism behind the collapse?
-- A) The novelty of the routine wore off
-- B) Their goal was too ambitious to sustain
-- C) The aversive driver became intolerable and escape was the relief
-- D) They ran out of willpower reserves
-**Answer:** C
-**Why:** Shame-driven consistency runs on an unpleasant state, and quitting removes the state, so the collapse is reinforced rather than merely permitted.
+**Stem:** What happens when discipline relies solely on fear of failure?
+- A) Chronic anxiety and burnout increase
+- B) Consistency improves permanently
+- C) Internal motivation grows stronger
+- D) Goal clarity disappears completely
+**Answer:** A
+**Why:** Fear creates stress and avoidance, destroying the self-care foundation of discipline.
 
 ## Q18
-**Stem:** What does implementation-intention research contribute to discipline understood as self-respect?
-- A) It converts a vague intention into a specific if-then commitment
-- B) It increases the emotional weight of the goal
-- C) It reduces the number of decisions in a day
-- D) It makes the goal harder to renegotiate socially
-**Answer:** A
-**Why:** Specifying when and where transfers control to a situational cue, which is what makes a promise to yourself operable rather than aspirational.
+**Stem:** What is the main danger of overly ambitious daily goals?
+- A) They take too little time
+- B) They break trust through repeated failure
+- C) They cause excessive external praise
+- D) They eliminate the need for habits
+**Answer:** B
+**Why:** Repeatedly missing unmanageable targets trains your brain to distrust your commitments.
 
 ## Q19
-**Stem:** You are choosing between a rule you can follow on your worst day and one that fits your best. Which does this theme recommend, and why?
-- A) The minimal one, since a rule broken teaches unreliability
-- B) The ambitious one, since standards should stretch you
-- C) The ambitious one, adjusted downward after failures
-- D) The minimal one, since consistency matters more than volume
-**Answer:** A
-**Why:** The relevant cost of an unmet rule is the erosion of self-trust, so a rule is chosen for survivability rather than for volume or stretch.
+**Stem:** How does environment design support long-term consistency?
+- A) It forces constant decision-making
+- B) It relies on continuous motivation
+- C) It removes reliance on active willpower
+- D) It punishes missed daily targets
+**Answer:** C
+**Why:** Shaping your surroundings makes good choices default, reducing reliance on effortful willpower.
 
 ## Q20
-**Stem:** How does the self-respect frame treat a genuine change of mind about a commitment?
-- A) It should be renegotiated explicitly rather than silently dropped
-- B) It should be honoured anyway to preserve the habit
-- C) It should be replaced with an equivalent commitment
-- D) It should be tested for a further week before changing
-**Answer:** A
-**Why:** Explicit renegotiation keeps your word meaningful, whereas quietly abandoning a commitment is what teaches you that your commitments do not hold.
+**Stem:** What defines a non-negotiable habit in self-respect framework?
+- A) A harsh rule enforced with punishment
+- B) A schedule imposed by someone else
+- C) An extreme goal requiring total sacrifice
+- D) A commitment kept to honor yourself
+**Answer:** D
+**Why:** Non-negotiable habits are treated as promises to yourself that preserve self-trust.
 
 ## Q21
-**Stem:** Why is "discipline equals freedom" not merely a slogan, in mechanism terms?
-- A) Prior commitments remove the present moment's power to veto your values
-- B) Routine reduces the number of decisions you must make
-- C) Disciplined people have more available time
-- D) Structure reduces anxiety about the future
+**Stem:** You missed two workouts this week and feel guilty about it. Which response treats discipline as self-respect?
+- A) Acknowledge the slip and resume normal schedule
+- B) Double her workout duration tomorrow
+- C) Restrict her calories to punish herself
+- D) Give up working out for the month
 **Answer:** A
-**Why:** The freedom is from the tyranny of momentary states, since a decision already made is no longer at the mercy of how you feel now.
+**Why:** Resuming your routine without punishment maintains consistency while protecting self-compassion and momentum.
 
 ## Q22
-**Stem:** What does research on self-criticism and perfectionism predict about a person who sets punishing standards for their work?
-- A) Higher output at the cost of enjoyment
-- B) Greater resilience after criticism from others
-- C) Better quality but slower completion
-- D) More procrastination, since starting risks the verdict
-**Answer:** D
-**Why:** When any attempt can trigger self-attack, delay becomes protective, which is why harsh standards frequently produce less work rather than more.
+**Stem:** You want to read daily and your phone keeps pulling you away. How do you use environment design?
+- A) Force himself to resist the notifications
+- B) Put his phone in another room
+- C) Delete all books from his tablet
+- D) Criticize himself whenever he checks social media
+**Answer:** B
+**Why:** Removing the phone reduces friction for reading and eliminates unnecessary willpower struggles.
 
 ## Q23
-**Stem:** You have missed two weeks entirely. Which restart best matches the self-respect account?
-- A) Return to the original schedule immediately
-- B) Wait for Monday and restart properly
-- C) Do a reduced version today without settling the reasons
-- D) Analyse the cause of the lapse before resuming
+**Stem:** One slice of cake into a strict diet, you consider writing off the evening. Which mindset produces that urge?
+- A) Healthy self-compassion
+- B) Effective friction design
+- C) The what-the-hell effect
+- D) Identity-based alignment
 **Answer:** C
-**Why:** Resuming now, at any size, re-establishes that the commitment survives failure, whereas waiting or investigating first keeps the promise suspended.
+**Why:** Treating a single lapse as total failure triggers complete abandonment of the rule.
 
 ## Q24
-**Stem:** Why does the theme treat "I don't feel like it" as information rather than as an obstacle to override?
-- A) Feelings usually indicate genuine need for rest
-- B) Overriding feelings damages long-term motivation
-- C) Acting against feelings is unsustainable
-- D) It may report overload, illness, or a badly designed plan
+**Stem:** You aim to wake at five and fall asleep exhausted at midnight. Why is the plan failing?
+- A) Sam lacks basic personal discipline
+- B) Waking up early is inherently unhealthy
+- C) Goal metrics were not tracked publicly
+- D) The routine neglects basic physical recovery
 **Answer:** D
-**Why:** Self-respect requires reading the signal before deciding, since reluctance sometimes reports a real cost that the plan should absorb.
+**Why:** True discipline respects physical needs like sleep rather than forcing unsustainable exhaustion.
 
 ## Q25
-**Stem:** How does the self-respect frame differ from the identity frame ("I am the kind of person who...")?
-- A) It concerns how you treat yourself, not what you claim to be
-- B) It relies on behaviour rather than belief
-- C) It applies to a wider range of habits
-- D) It does not require repetition to take hold
+**Stem:** You keep failing to complete your two-hour daily study block. How do you rebuild self-trust?
+- A) Commit to twenty manageable minutes daily
+- B) Increase the block to three hours
+- C) Add monetary penalties for missed days
+- D) Wait until motivation returns naturally
 **Answer:** A
-**Why:** Identity framing works on self-concept, whereas self-respect framing works on the standard of care you extend to your own time and body.
+**Why:** Keeping a smaller daily promise restores internal credibility after repeated failures.
 
 ## Q26
-**Stem:** A person tracks streaks and reports intense distress when one breaks. What has the tracking become?
-- A) An effective accountability mechanism
-- B) A source of extrinsic motivation
-- C) A measurement that has replaced the goal
-- D) A contingency that makes self-worth depend on an unbroken record
-**Answer:** D
-**Why:** When the streak carries self-worth, its loss triggers the same collapse as any contingent self-esteem, which is why streaks so often end in abandonment.
+**Stem:** You want to write each morning and rarely feel like it on waking. Which strategy uses an implementation intention?
+- A) Wait for creative inspiration to strike
+- B) Write immediately after pouring morning coffee
+- C) Remind himself of past writing failures
+- D) Promise to write extra on weekends
+**Answer:** B
+**Why:** Linking writing to an existing cue automates the action without relying on feeling motivated.
 
 ## Q27
-**Stem:** In the self-respect account, what is the role of the future self?
-- A) A motivator whose imagined approval drives present effort
-- B) A reason to defer gratification
-- C) A benchmark against which present progress is judged
-- D) The person your present choices are keeping promises to
-**Answer:** D
-**Why:** Framing today's action as a promise to a real person establishes an obligation of care rather than a bargain about rewards.
+**Stem:** You miss a deadline, feel deep shame, and avoid looking at the work left. How does the shame hurt you?
+- A) It forces Morgan to work faster
+- B) It clarifies Morgan's future goals
+- C) It causes disengagement and task avoidance
+- D) It improves Morgan's attention to detail
+**Answer:** C
+**Why:** Shame indicts personal identity, driving avoidance of the task rather than active repair.
 
 ## Q28
-**Stem:** Why can strict discipline in one area coexist with total neglect in another under this framing?
-- A) Self-control is domain-specific rather than a single trait
-- B) Discipline in one area consumes capacity for others
-- C) People prioritise areas with visible results
-- D) The neglected area is where shame is operating
+**Stem:** You want to stop doomscrolling in bed. Which action adds real friction?
+- A) Keep her phone under her pillow
+- B) Rely on sheer willpower each night
+- C) Set an aggressive midnight alarm
+- D) Charge her phone across the room
 **Answer:** D
-**Why:** Where shame is attached, contact with the domain is aversive, so avoidance persists there even in someone highly reliable elsewhere.
+**Why:** Placing the phone out of reach adds physical effort, stopping automatic bedtime scrolling.
 
 ## Q29
-**Stem:** What would count as evidence that discipline has become self-respect rather than self-punishment?
-- A) You keep more of your commitments each week
-- B) You feel better about yourself after sessions
-- C) You need less motivation to begin
-- D) Missing one does not produce a day of abandonment
-**Answer:** D
-**Why:** The diagnostic is the response to failure, since punishment-driven systems escalate a lapse into collapse and self-respecting ones absorb it.
+**Stem:** You want daily exercise but treat every workout as a punishment. How do you shift it toward self-respect?
+- A) Exercise to punish bad eating habits
+- B) Frame exercise as caring for his body
+- C) Choose the hardest workout available immediately
+- D) Skip workouts whenever he feels tired
+**Answer:** B
+**Why:** Viewing exercise as self-care builds lasting internal motivation rather than aversion and dread.
 
 ## Q30
-**Stem:** Someone objects that self-compassion will make them soft. What does the evidence say about that concern?
-- A) It is correct for high performers but not others
-- B) The effect depends on whether the failure was public
-- C) Self-compassion lowers standards but improves wellbeing
-- D) Self-compassionate people show more accountability and less avoidance after failure
-**Answer:** D
-**Why:** Self-compassion is associated with taking responsibility and with willingness to face what went wrong, because the person is not defending against self-attack.
+**Stem:** Your week is overloaded and you cannot keep your promise to study nightly. How do you keep your self-respect?
+- A) Silently stop studying without adjusting plans
+- B) Force herself to stay up past midnight
+- C) Explicitly renegotiate a realistic study schedule
+- D) Punish herself for poor time management
+**Answer:** C
+**Why:** Explicitly updating commitments honors self-trust instead of letting habits collapse silently.

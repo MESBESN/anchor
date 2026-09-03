@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLDYIfXLy1KUU
 ---
 
 ## Q1
-**Stem:** A friend says detachment means he no longer cares how his project turns out. What has he confused it with?
-- A) Acceptance of an outcome already fixed
-- B) Humility about his own contribution
-- C) Patience, which delays the caring
-- D) Indifference, which removes the caring itself
-**Answer:** D
-**Why:** Detachment targets the grip on the result while leaving the caring intact; indifference removes the caring and with it the reason to act well.
+**Stem:** What distinguishes detachment from apathy regarding personal goals?
+- A) Detachment preserves care while surrendering control
+- B) Apathy focuses solely on long-term outcomes
+- C) Detachment eliminates all personal effort completely
+- D) Apathy increases emotional investment over time
+**Answer:** A
+**Why:** Detachment lets go of outcome control while keeping effort and care intact.
 
 ## Q2
-**Stem:** Epictetus divides things into what is and is not "up to us." Where does the quality of your presentation fall?
-- A) Entirely up to you, since you prepare it
-- B) Not up to you, since the audience judges it
-- C) Partly, so the Stoics rule it out of your control
-- D) Up to you until you begin speaking
-**Answer:** C
-**Why:** The dichotomy assigns only your own judgments and chosen actions to your control, and anything jointly produced with the world — including how well a talk lands — falls outside it.
+**Stem:** What is a preference as opposed to an attachment?
+- A) A desired result that dictates self-worth
+- B) A desire held without emotional dependence
+- C) An outcome guaranteed by personal effort
+- D) A goal abandoned to avoid disappointment
+**Answer:** B
+**Why:** Preferences express desires without requiring specific outcomes for personal stability.
 
 ## Q3
-**Stem:** You have prepared thoroughly and the client still rejects the proposal. What does the Stoic reserve clause ("fate permitting") ask you to have done in advance?
-- A) Committed to the effort while conceding the result
-- B) Rehearsed the rejection until it stopped hurting
-- C) Lowered your expectations of the outcome
-- D) Chosen a goal you could guarantee instead
-**Answer:** A
-**Why:** The reserve clause attaches to intention, not to desire: you pursue the outcome fully but hold your commitment to your own action, which is the only part you can complete.
+**Stem:** According to the dichotomy of control, what belongs in your control?
+- A) Public reputation and career success
+- B) Other people's emotional reactions
+- C) Personal efforts and chosen actions
+- D) Final outcomes of group projects
+**Answer:** C
+**Why:** Only your own choices, intentions, and actions fall strictly under your control.
 
 ## Q4
-**Stem:** Someone practising "non-attachment" stops answering messages from a struggling sibling to protect his own peace. What is the failure?
-- A) He has confused detachment from outcomes with detachment from people
-- B) He has under-estimated how much the sibling will improve
-- C) He has attached himself to the idea of peace
-- D) He has acted before deciding what he can control
-**Answer:** A
-**Why:** Non-attachment in both the Stoic and Buddhist readings loosens clinging to how things must turn out, and compassion is precisely what it is supposed to free up rather than withdraw.
+**Stem:** In Adlerian psychology, what defines the separation of tasks?
+- A) Delegating all difficult work to others
+- B) Distinguishing your duties from others' responses
+- C) Controlling how others evaluate your work
+- D) Ignoring all external feedback and advice
+**Answer:** B
+**Why:** Your task is your own action, while how others respond remains their task.
 
 ## Q5
-**Stem:** In Buddhist terms, what is said to generate suffering — the desire itself, or something else?
-- A) The desire, which must be extinguished
-- B) The clinging that will not release an outcome
-- C) The pleasure that follows a satisfied desire
-- D) The memory of unsatisfied desires
-**Answer:** B
-**Why:** The second noble truth locates dukkha in tanha as grasping — the refusal to let an experience or result be impermanent — not in ordinary wanting or preference.
+**Stem:** Why does physical or mental stepping back help in high-stress moments?
+- A) It shifts posture from reaction to observation
+- B) It forces others to change their behavior
+- C) It guarantees a successful project outcome
+- D) It eliminates all negative emotions permanently
+**Answer:** A
+**Why:** Stepping back creates cognitive distance, allowing strategic observation instead of emotional reaction.
 
 ## Q6
-**Stem:** You rewrite an email six times to make sure a colleague reads it in the right tone. Which boundary have you crossed?
-- A) From preparation into perfectionism about wording
-- B) From care into unnecessary politeness
-- C) From honesty into strategic communication
-- D) From effort into managing another person's interpretation
+**Stem:** What causes the psychological illusion of control over outcomes?
+- A) Low personal investment in the task
+- B) Complete detachment from all results
+- C) Clear awareness of random chance
+- D) High personal effort and active involvement
 **Answer:** D
-**Why:** How your words are received happens inside someone else's mind, so effort spent there is effort spent on the uncontrollable, however diligent it feels.
+**Why:** Pouring effort into a task creates a false feeling of controlling external results.
 
 ## Q7
-**Stem:** The Bhagavad Gita's teaching on action is often summarised as a right to what, but not to what?
-- A) The action, but not to its fruits
-- B) The intention, but not to the action
-- C) The effort, but not to the duty
-- D) The duty, but not to the intention
+**Stem:** How does genuine detachment differ from emotional numbness?
+- A) Numbness suppresses feelings while detachment accepts them
+- B) Detachment hides emotions to avoid conflict
+- C) Numbness increases responsiveness to daily events
+- D) Detachment eliminates all emotional awareness completely
 **Answer:** A
-**Why:** Krishna's nishkama karma tells Arjuna to act because the action is his duty while renouncing entitlement to its results, which is detachment inside engagement rather than withdrawal from it.
+**Why:** Detachment allows feelings to arise without being ruled by them, unlike suppression.
 
 ## Q8
-**Stem:** Langer's studies with dice and lottery tickets showed people bet more when they threw the dice themselves. What does that reveal about detachment's difficulty?
-- A) Gambling suppresses accurate probability estimates
-- B) Involvement itself manufactures a feeling of control
-- C) People overrate randomness in unfamiliar tasks
-- D) Confidence rises with the size of the stake
-**Answer:** B
-**Why:** The illusion of control grows with cues of personal involvement — choice, familiarity, effort — which is exactly why the outcomes you work hardest on feel most controllable.
+**Stem:** What is the core principle of Nishkama Karma in action?
+- A) Avoiding action to prevent bad results
+- B) Working only when success is guaranteed
+- C) Acting dutifully without claiming the results
+- D) Demanding rewards before starting any task
+**Answer:** C
+**Why:** Nishkama Karma advocates performing duty whole-heartedly while releasing ownership of results.
 
 ## Q9
-**Stem:** Which situation should worry you most as a site of the illusion of control?
-- A) A task where you have little experience
-- B) A task whose result arrives quickly
-- C) A task with a clearly random component
-- D) A task you have invested enormous effort in
-**Answer:** D
-**Why:** Effort and involvement inflate perceived control most strongly, so the projects you have poured yourself into are where your estimate of your own influence is least trustworthy.
+**Stem:** Why does outcome attachment increase anxiety during performance?
+- A) It focuses mind power on execution
+- B) It anchors stability to uncontrollable variables
+- C) It reduces interest in personal standards
+- D) It eliminates awareness of potential risks
+**Answer:** B
+**Why:** Tying self-worth to external factors creates fear of unpredictable final results.
 
 ## Q10
-**Stem:** Modest illusions of control are associated with persistence and mood, which complicates the detachment story. What is the honest position?
-- A) Illusions of control are always corrosive
-- B) Accurate perception of control reliably improves outcomes
-- C) Some overestimation may sustain effort, though the evidence is contested
-- D) Depressed people judge control most accurately
-**Answer:** C
-**Why:** The depressive-realism and positive-illusions literatures both have serious methodological challenges, so the defensible claim is that mild overestimation may aid persistence while rigid control-seeking does not.
+**Stem:** What is the main purpose of Stoic negative visualization?
+- A) To foster chronic pessimism about life
+- B) To manifest positive outcomes through worry
+- C) To justify avoiding difficult future tasks
+- D) To remove surprise and lessen reactivity
+**Answer:** D
+**Why:** Anticipating possible setbacks reduces emotional shock and maintains rational composure when trouble hits.
 
 ## Q11
-**Stem:** Your influence over a hiring decision is real but partial. What does distinguishing control from influence change about your behaviour?
-- A) You act on the influence and stop auditing the result
-- B) You treat the outcome as fully yours to determine
-- C) You withdraw, since partial control is not control
-- D) You increase effort until influence becomes control
-**Answer:** A
-**Why:** Influence is worth exercising fully, and the detached move is to spend energy on the lever and not on the verdict that lever only partly moves.
+**Stem:** According to Epictetus, what directly causes human distress?
+- A) External events happening in the world
+- B) Judgments made about external events
+- C) Lack of effort during difficult tasks
+- D) Unpredictable actions taken by competitors
+**Answer:** B
+**Why:** External events are neutral; emotional distress comes from the beliefs assigned to them.
 
 ## Q12
-**Stem:** A colleague seems calm during a crisis but later cannot say what he felt about it. Which is the more likely reading?
-- A) Detachment, since equanimity precedes reflection
-- B) Low emotional reactivity by temperament
-- C) Successful reappraisal of the situation
-- D) Experiential avoidance dressed as detachment
-**Answer:** D
-**Why:** Genuine equanimity involves feeling the emotion without being commanded by it, so the inability to name what was felt points to suppression rather than a loosened grip.
+**Stem:** What distinguishes a process goal from an outcome goal?
+- A) Process goals focus entirely on controllable actions
+- B) Outcome goals guarantee success without effort
+- C) Process goals depend on external approval
+- D) Outcome goals eliminate all performance anxiety
+**Answer:** A
+**Why:** Process goals govern what you execute directly, whereas outcome goals involve external factors.
 
 ## Q13
-**Stem:** What is the observable difference between equanimity and emotional numbness?
-- A) Equanimity leaves the feeling reportable and the action responsive
-- B) Equanimity flattens the pleasant along with the unpleasant
-- C) Numbness is chosen, equanimity is automatic
-- D) Numbness lasts longer than equanimity
-**Answer:** A
-**Why:** Equanimity changes the relationship to the feeling rather than its presence, so the emotion is still available as information and behaviour stays flexible.
+**Stem:** Which behavior indicates attachment rather than commitment to a goal?
+- A) Preparing thoroughly before a key meeting
+- B) Adjusting tactics when receiving constructive critique
+- C) Compulsively re-checking results that cannot change
+- D) Focusing attention on immediate executable tasks
+**Answer:** C
+**Why:** Compulsive checking signals anxiety over outcomes rather than focus on active effort.
 
 ## Q14
-**Stem:** Expressive suppression is a poor long-term regulation strategy. What does the research find it fails to reduce?
-- A) The outward expression of the emotion
-- B) The felt intensity of the emotion
-- C) The duration of the triggering event
-- D) The memory of the emotional episode
+**Stem:** How does detachment affect personal accountability for actions?
+- A) It removes responsibility for taking action
+- B) It maintains responsibility while releasing results
+- C) It blames external factors for mistakes
+- D) It lowers standards of daily execution
 **Answer:** B
-**Why:** Suppression reliably reduces the visible signal while leaving subjective experience roughly intact, and it adds physiological load and social cost on top.
+**Why:** Detachment increases focus on personal actions while surrendering claims over external outcomes.
 
 ## Q15
-**Stem:** You are anxious about an exam result already sealed in an envelope. Which application of detachment is legitimate?
-- A) Deciding the result does not matter to you
-- B) Rehearsing the worst outcome until you feel nothing
-- C) Redirecting attention to the next controllable action
-- D) Predicting a good result to settle your nerves
-**Answer:** C
-**Why:** With the outcome fixed, the only remaining choice is where attention and effort go, and that is the specific act detachment asks for.
+**Stem:** Why is emotional suppression ineffective as a detachment strategy?
+- A) It reduces physiological stress immediately
+- B) It eliminates the need for reappraisal
+- C) It speeds up resolution of conflicts
+- D) It leaves internal distress largely unchanged
+**Answer:** D
+**Why:** Hiding external reactions leaves internal emotional intensity intact while adding cognitive strain.
 
 ## Q16
-**Stem:** A parent detaches from whether her adult son takes her advice. What remains her responsibility?
-- A) Ensuring he understands the consequences
-- B) Offering the advice honestly and once
-- C) Monitoring whether the advice was followed
-- D) Restating the advice when he struggles
-**Answer:** B
-**Why:** Speaking clearly is her action; adopting the advice is his, and repeating it converts care into the control the practice is meant to release.
+**Stem:** In Stoicism, what is the purpose of the reserve clause?
+- A) To guarantee that all plans succeed
+- B) To abandon effort when obstacles appear
+- C) To qualify intentions with fate permitting
+- D) To blame others for failed projects
+**Answer:** C
+**Why:** The reserve clause aligns intention with action while accepting that external factors dictate final results.
 
 ## Q17
-**Stem:** Which behaviour most reliably signals attachment to an outcome rather than commitment to it?
-- A) Working late to improve the submission
-- B) Feeling disappointed when it is rejected
-- C) Refreshing for a response every few minutes
-- D) Asking a colleague for critical feedback
-**Answer:** C
-**Why:** Disappointment and effort are compatible with caring well, whereas compulsive checking is behaviour aimed at a result you cannot move, which is the signature of grasping.
+**Stem:** What is experiential avoidance often mistaken for?
+- A) Genuine mental detachment from outcomes
+- B) High dedication to quality work
+- C) Active problem solving under stress
+- D) Clear communication during team conflicts
+**Answer:** A
+**Why:** Running away from uncomfortable feelings mimics detachment but stems from fear of discomfort.
 
 ## Q18
-**Stem:** Marcus Aurelius rehearses in the morning that he will meet ungrateful and obstructive people. What is the mechanism of this exercise?
-- A) It lowers his expectations so events cannot disappoint
-- B) It predicts which people will behave badly
-- C) It hardens him against feeling anything about others
-- D) It removes the surprise that turns events into judgments of harm
-**Answer:** D
-**Why:** Premeditatio malorum works on the appraisal step: an anticipated event is met as ordinary rather than as an outrage requiring a reaction.
+**Stem:** What changes when you view an outcome with non-attachment?
+- A) You stop attempting difficult objectives
+- B) You pursue goals without needing validation
+- C) You expect perfection from every effort
+- D) You lose motivation to start tasks
+**Answer:** B
+**Why:** Non-attachment frees action from dependence on external validation or specific results.
 
 ## Q19
-**Stem:** Negative visualisation is criticised as a route to pessimism. What does the Stoic use claim distinguishes it?
-- A) It is brief and returns attention to present goods
-- B) It focuses only on events unlikely to occur
-- C) It is performed once rather than repeatedly
-- D) It is paired with a plan to prevent the event
-**Answer:** A
-**Why:** The exercise is a short imaginative rehearsal whose intended output is renewed appreciation and readiness, not dwelling, which is what separates it from rumination.
+**Stem:** What does Jocko Willink recommend doing when feeling overwhelmed?
+- A) Double down on immediate emotional reactions
+- B) Wait for someone else to decide
+- C) Step back physically and look around
+- D) Ignore the situation until it passes
+**Answer:** C
+**Why:** Physically pulling back widens perspective and breaks immediate reactive tunnel vision.
 
 ## Q20
-**Stem:** In Stoic terms, what actually causes your distress when a train is cancelled?
-- A) The cancellation itself
-- B) Your judgment that the cancellation is a harm
-- C) The unpredictability of the schedule
-- D) Your prior expectation that it would run
-**Answer:** B
-**Why:** Epictetus locates disturbance in the assent given to an impression, which is why the same event distresses one traveller and not another.
+**Stem:** What is the main benefit of focusing on process over outcome?
+- A) It guarantees external rewards every time
+- B) It eliminates the need for preparation
+- C) It forces others to comply quickly
+- D) It grounds confidence in controllable effort
+**Answer:** D
+**Why:** Anchoring confidence in your own actions keeps self-worth stable regardless of external results.
 
 ## Q21
-**Stem:** You notice you are furious that a stranger cut in line. Which step does detachment insert before the reaction?
-- A) Withholding assent from the impression
-- B) Explaining the stranger's likely motive
-- C) Suppressing the anger until it fades
-- D) Removing yourself from the situation
-**Answer:** A
-**Why:** The Stoic move is the gap between impression and assent: the feeling arrives uninvited, and detachment is declining to endorse it as a verdict about harm.
+**Stem:** You submit a big proposal and keep refreshing your inbox. What change reflects real detachment from the outcome?
+- A) Delete the proposal to avoid reading responses
+- B) Shift focus to her next actionable project
+- C) Email the manager demanding an immediate verdict
+- D) Assume the proposal was rejected by default
+**Answer:** B
+**Why:** Once submitted, the response is out of her control, so directing energy to active work is proper detachment.
 
 ## Q22
-**Stem:** After a breakup, someone deletes every photograph and refuses to discuss it, calling this detachment. What is the more accurate description?
-- A) Acceptance completed unusually quickly
-- B) Healthy reduction of rumination cues
-- C) Detachment applied to a controllable domain
-- D) Avoidance that prevents the loss being processed
-**Answer:** D
-**Why:** Removing every trace of an attachment is a strategy for not feeling it, and grief that is never contacted tends to persist rather than resolve.
+**Stem:** You prepare hard for an audition and dread the rejection. How do you reframe the goal to practise non-attachment?
+- A) Aim to deliver his prepared performance smoothly
+- B) Focus on forcing judges to like him
+- C) Cancel the audition to prevent potential failure
+- D) Demand guaranteed acceptance before performing on stage
+**Answer:** A
+**Why:** Reframing the goal around his own execution places success entirely within his control.
 
 ## Q23
-**Stem:** Your team's outcome depends on your work and on a decision by a regulator. How should effort be allocated under a detachment frame?
-- A) Split effort proportionally between both
-- B) Concentrate on your work and hold the regulator loosely
-- C) Delay your work until the regulator signals
-- D) Lobby the regulator until the outcome is secured
-**Answer:** B
-**Why:** Effort has a return only where you can act, so the discipline is full investment in your part and no rehearsal of the part you cannot move.
+**Stem:** You give your adult son budgeting advice and he ignores it entirely. Under the separation of tasks, where do you stand?
+- A) Repeat the advice daily until he obeys
+- B) Control his spending accounts without his consent
+- C) Recognize offering advice was her task alone
+- D) Cut off contact until he changes behavior
+**Answer:** C
+**Why:** Communicating advice was her duty; deciding whether to follow it remains her son's task.
 
 ## Q24
-**Stem:** Someone objects that detachment excuses passivity in the face of injustice. What is the strongest reply from the Stoic tradition?
-- A) Justice is an outcome and therefore not one's concern
-- B) Detachment applies only to private life
-- C) Acting justly is the controllable part, and it is obligatory
-- D) Injustice becomes tolerable once judged correctly
-**Answer:** C
-**Why:** The Stoics treat virtuous action as fully within one's power and therefore required, so detachment governs one's relation to results, never one's willingness to act.
+**Stem:** Anger rises in you during a heated work debate. On Jocko Willink's method, what is your immediate move?
+- A) Argue louder to establish immediate dominance
+- B) Step back physically and observe room dynamics
+- C) Agree with everything to end the meeting
+- D) Blame colleagues for starting the argument
+**Answer:** B
+**Why:** Taking physical distance breaks emotional reactivity and restores situational awareness.
 
 ## Q25
-**Stem:** Which redefinition of a goal makes it more compatible with detachment without lowering ambition?
-- A) "Win the tournament" becomes "enjoy the tournament"
-- B) "Win the tournament" becomes "play at my rehearsed standard"
-- C) "Win the tournament" becomes "reach the semi-final"
-- D) "Win the tournament" becomes "do my best on the day"
-**Answer:** B
-**Why:** Restating a goal in terms of executable performance keeps the standard demanding while placing it where your action alone decides it, unlike a softened target or a vague aspiration.
+**Stem:** Your project fails on a market shift and you stop speaking to your team. Why is that avoidance rather than detachment?
+- A) Detachment accepts reality while avoidance retreats from discomfort
+- B) Detachment requires abandoning all future career goals
+- C) Avoidance focuses on improving future team performance
+- D) Detachment blames external partners for project failures
+**Answer:** A
+**Why:** True detachment engages with reality without clinging, whereas avoidance hides from uncomfortable feelings.
 
 ## Q26
-**Stem:** Detachment is sometimes sold as never being hurt by anything. Why is this a misreading rather than a hard-to-reach ideal?
-- A) Sages in the tradition report the same pain as others
-- B) Only apatheia, not pain, was thought avoidable
-- C) Pain is described as morally good in Stoic writing
-- D) The tradition targets the judgment, and first movements of feeling remain
-**Answer:** D
-**Why:** Later Stoics explicitly allow propatheiai — involuntary flinches, tears, shock — and locate the work at assent, so an unfeeling life was never the target.
+**Stem:** You work extra hours on a deck, certain the effort guarantees the client says yes. Which error is that?
+- A) Healthy acceptance of external market forces
+- B) Separation of personal duties from outcomes
+- C) Illusion of control driven by high effort
+- D) Total indifference toward project results
+**Answer:** C
+**Why:** Heavy personal investment leads Tom to mistake intense effort for control over external decisions.
 
 ## Q27
-**Stem:** A manager stops giving feedback because "how people take it is not up to me." What has gone wrong in his reasoning?
-- A) He has treated his own action as uncontrollable too
-- B) He has overestimated his influence over reception
-- C) He has confused feedback with criticism
-- D) He has applied the dichotomy only to himself
-**Answer:** A
-**Why:** The dichotomy releases the reception, not the speaking; using it to drop a controllable duty converts detachment into an excuse.
+**Stem:** You want the promotion, and management alone decides it. How do you hold that as preference rather than attachment?
+- A) Demand the role as her absolute right
+- B) Prefer the promotion while accepting either outcome
+- C) Stop working hard to avoid disappointment
+- D) Assume she is unsuited for leadership roles
+**Answer:** B
+**Why:** She can prefer obtaining the role while remaining emotionally stable if management chooses someone else.
 
 ## Q28
-**Stem:** Which internal question best distinguishes caring deeply from compulsive control in the moment?
-- A) "How much does this outcome matter to me?"
-- B) "Is my next action mine to take?"
-- C) "How likely is this to succeed?"
-- D) "Would I regret not trying harder?"
-**Answer:** B
-**Why:** Intensity of caring does not separate the two, whereas asking whether the next step is actually yours locates you precisely on the controllable side or not.
+**Stem:** A delayed flight threatens your holiday. On Epictetus, where should your attention go?
+- A) On blaming airline staff for bad scheduling
+- B) On forcing the plane to depart early
+- C) On his own response to the delay
+- D) On regretting booking the trip entirely
+**Answer:** C
+**Why:** The delay is outside his control, so only his judgment and response belong to him.
 
 ## Q29
-**Stem:** You feel calm about a project only because you have quietly decided it will succeed. Why is this not detachment?
-- A) Calm should not precede the outcome
-- B) The prediction is unlikely to be accurate
-- C) The grip on the outcome has been hidden by confidence
-- D) Optimism and detachment are incompatible traditions
-**Answer:** C
-**Why:** The peace here is conditional on a result, so it will collapse the moment the result wavers, which is attachment maintained by an assumption rather than released.
+**Stem:** You hope your book becomes a bestseller and commit to enjoying the writing either way. Which concept is that?
+- A) Emotional apathy toward her creative work
+- B) Complete avoidance of publishing industry standards
+- C) Compulsive desire for external public recognition
+- D) Nishkama karma by acting without outcome grasping
+**Answer:** D
+**Why:** She engages deeply in writing while releasing attachment to external commercial metrics.
 
 ## Q30
-**Stem:** Six months into practising detachment, which change would best indicate it is working?
-- A) You feel less strongly about your projects
-- B) You think about outcomes less often
-- C) You recover and act sooner after setbacks
-- D) You set goals you are more likely to hit
-**Answer:** C
-**Why:** The practical marker is a shorter gap between an unwanted result and the next controllable action, since reduced feeling or reduced ambition would indicate indifference instead.
+**Stem:** Before launching, you list every way the business could fail and plan your response. Which Stoic practice is that?
+- A) Expressive emotional suppression of fear
+- B) Ignorant optimism about future financial gains
+- C) Experiential avoidance of difficult business decisions
+- D) Premeditatio malorum to reduce emotional shock
+**Answer:** D
+**Why:** Rehearsing potential setbacks softens surprise and prepares rational responses if challenges occur.

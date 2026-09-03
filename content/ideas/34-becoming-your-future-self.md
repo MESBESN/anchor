@@ -5,301 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLVvkXoCCwzH8
 ---
 
 ## Q1
-**Stem:** In Hershfield's research, which measured variable best predicts how much a person saves for retirement?
-- A) How much they currently earn each year
-- B) How similar they feel to their own future self
-- C) How vividly they can picture being retired
-- D) How much they fear becoming old and frail
-
-**Answer:** B
-**Why:** Rated similarity to the future self, not income or imagery vividness, tracked accumulated assets and willingness to allocate money to a delayed reward.
+**Stem:** Which brain area shows stranger-like activation when people consider a distant future self?
+- A) Medial prefrontal cortex
+- B) Dorsolateral prefrontal cortex
+- C) Anterior cingulate cortex
+- D) Ventral striatum
+**Answer:** A
+**Why:** Hershfield found neural activity in the medial prefrontal cortex resembles viewing a stranger.
 
 ## Q2
-**Stem:** When people think about their distant future self, activity in self-referential brain regions most resembles the pattern seen when they think about whom?
-- A) A version of their own past self
-- B) A close friend of many years
-- C) An imagined but generic person
-- D) A stranger unrelated to them
-
-**Answer:** D
-**Why:** Hershfield found the drop in medial prefrontal self-referential activity for the future self resembled the response to another person, and the size of that drop predicted discounting.
+**Stem:** What is the main claim of Dan Gilbert's end-of-history illusion?
+- A) Personality becomes fixed after early adulthood
+- B) People assume future personal change will be minimal
+- C) Historical progress naturally peaks in the present
+- D) Past decisions were always optimal for growth
+**Answer:** B
+**Why:** People recognize past changes but mistakenly believe their future self will not change.
 
 ## Q3
-**Stem:** Why does hyperbolic rather than exponential discounting explain someone swapping a chosen long-term option for a short-term one as the moment arrives?
-- A) Delay near the present is penalised far more steeply
-- B) Overall patience declines steadily as a person ages
-- C) Rewards lose value only once they become certain
-- D) Distant rewards are penalised more than near ones
-
-**Answer:** A
-**Why:** A hyperbolic curve is very steep close to the present, so the value ordering of two rewards can flip as one becomes immediate, which a constant-rate exponential curve cannot produce.
+**Stem:** Why do hyperbolic discounting curves cause sudden reversals in decision making?
+- A) Future options become completely unvalued over time
+- B) Exponential rates increase as deadlines draw closer
+- C) Values drop steeply near the present moment
+- D) Long-term payoffs lose certainty as time passes
+**Answer:** C
+**Why:** Steep initial discounting makes immediate rewards temporarily outweigh higher long-term payoffs.
 
 ## Q4
-**Stem:** Someone spends twenty minutes each morning vividly imagining a wealthier future self, but their spending is unchanged. What does the future-self literature identify as the missing element?
-- A) The image is not emotionally positive enough
-- B) The imagined horizon is not distant enough
-- C) A present commitment binding today's behaviour
-- D) Sufficient repetition for the image to stick
-
-**Answer:** C
-**Why:** Continuity interventions change outcomes when paired with a decision made in the moment, such as an allocation or a commitment device; imagery alone leaves the present choice untouched.
+**Stem:** According to Derek Parfit, personal identity across time is best characterized as what?
+- A) An all-or-nothing binary state
+- B) An unchanging physical continuation
+- C) A purely legal designation
+- D) A matter of psychological degree
+**Answer:** D
+**Why:** Parfit argued connectedness comes in degrees, making distant self-care structurally similar to altruism.
 
 ## Q5
-**Stem:** Age-progressed photographs raised retirement allocations in the lab. What is the main documented limitation of that finding?
-- A) The effect reversed in participants over fifty
-- B) Outcomes were one-shot or hypothetical allocations
-- C) The images produced measurable distress in most
-- D) Only participants with savings already showed it
-
-**Answer:** B
-**Why:** The headline studies measured intentions or single allocations rather than sustained saving, and field replications have produced smaller and less durable effects.
+**Stem:** What primary behavioral change occurs when people view age-progressed visual avatars of themselves?
+- A) Increased allocation toward retirement savings
+- B) Permanent reduction in overall daily spending
+- C) Immediate improvement in daily exercise habits
+- D) Higher anxiety about growing old physically
+**Answer:** A
+**Why:** Interacting with age-progressed avatars increases immediate allocations to future monetary accounts.
 
 ## Q6
-**Stem:** Parfit argued that personal identity over time is best understood as which of the following?
-- A) A single unchanging subject persisting through change
-- B) A legal fiction with no bearing on prudence
-- C) A matter of degree rather than all-or-nothing
-- D) Continuity of the physical body over time
-
-**Answer:** C
-**Why:** Parfit treats psychological connectedness as something that comes in degrees, which is why weak connection to a distant self makes prudence feel closer to a question about someone else.
+**Stem:** How does a commitment device solve the conflict between present and future selves?
+- A) By increasing willpower through daily practice
+- B) By restricting future choices in advance
+- C) By guaranteeing higher returns on savings
+- D) By removing all short-term emotional temptations
+**Answer:** B
+**Why:** Present selves use commitment devices to lock in actions before short-term temptations emerge.
 
 ## Q7
-**Stem:** On Parfit's reasoning, what follows for someone who feels very weakly connected to their self in thirty years?
-- A) The obligation to that self resembles an obligation to another
-- B) That self's interests should be protected by law instead
-- C) Weak connection shows the future self does not exist
-- D) They are entitled to discount that self's interests fully
-
-**Answer:** A
-**Why:** If connectedness grounds special concern, weak connectedness makes prudence structurally more like altruism, which reframes saving as a matter of care rather than self-interest.
+**Stem:** How does framing a long-term goal in days instead of years affect action?
+- A) It increases perceived difficulty of the task
+- B) It lowers emotional connection to the goal
+- C) It makes the outcome feel more imminent
+- D) It causes overestimation of available time
+**Answer:** C
+**Why:** Fine-grained time units create temporal imminence, prompting earlier initiation of goal pursuit.
 
 ## Q8
-**Stem:** Why can strengthening future-self continuity reduce unethical behaviour as well as impulsive spending?
-- A) Ethical people happen to also be patient people
-- B) Guilt about the future outweighs present temptation
-- C) Continuity increases general anxiety about the future
-- D) The future self bears the consequences of today's cheating
-
+**Stem:** Why does strong future-self connectedness reduce ethical cheating and delinquency?
+- A) Connected individuals possess higher moral values
+- B) Guilt suppresses impulsivity across all contexts
+- C) Future rewards seem larger than present gains
+- D) The actor expects to bear future fallout
 **Answer:** D
-**Why:** Studies extending the continuity work to delinquency and ethical choice find that people connected to the person who faces the fallout take fewer short-term unethical gains.
+**Why:** High continuity makes people realize their own future self suffers the consequences of cheating.
 
 ## Q9
-**Stem:** A person writes a letter to themselves in twenty years and feels closer to that self. Which added step does the research suggest actually shifts behaviour?
-- A) Having the future self write a letter back
-- B) Rereading the letter every single morning
-- C) Sealing the letter and never opening it again
-- D) Sharing the letter with a trusted close friend
-
+**Stem:** Under construal level theory, how are distant future events mentally represented?
+- A) As abstract values and primary goals
+- B) As detailed concrete execution steps
+- C) As emotionally overwhelming immediate threats
+- D) As vivid sensory images of actions
 **Answer:** A
-**Why:** Reciprocal letter-writing that requires taking the future self's perspective, rather than only addressing it, produces the larger shifts in intentions and subsequent choices.
+**Why:** High temporal distance leads to abstract construal focused on why rather than how.
 
 ## Q10
-**Stem:** Which framing of a delayed goal most reliably reduces the sense that it belongs to a stranger?
-- A) Expressing the deadline in days rather than years
-- B) Setting the goal further out to reduce the pressure
-- C) Attaching a much larger monetary reward to the goal
-- D) Describing the goal in abstract long-term terms
-
-**Answer:** A
-**Why:** Lewis and Oyserman found a finer-grained time metric made the future event feel nearer and prompted earlier action, because the unit itself carries an implicit sense of imminence.
+**Stem:** Which intervention creates a stronger behavioral shift than simply writing to a future self?
+- A) Reading the original letter every week
+- B) Having the future self write back
+- C) Showing the letter to a friend
+- D) Writing down precise monetary target goals
+**Answer:** B
+**Why:** Writing from the future self's perspective forces active perspective taking rather than passive projection.
 
 ## Q11
-**Stem:** Why does the "future self as stranger" account predict that pure willpower training is a poor remedy for procrastination?
-- A) Willpower is a fixed trait that cannot be trained
-- B) The problem is misvalued stakes, not weak restraint
-- C) Restraint depletes faster than it can be rebuilt
-- D) Procrastination is caused mainly by poor planning
-
-**Answer:** B
-**Why:** If the distant outcome is discounted because it feels like someone else's, the person is not failing to resist something they value; the valuation itself is the target.
+**Stem:** Why can indulging in positive fantasies about future success reduce goal effort?
+- A) Fantasies increase physiological stress levels significantly
+- B) Imagined goals appear unachievably difficult later
+- C) The brain anticipates success without exertion
+- D) Positive imagery destroys long-term intrinsic motivation
+**Answer:** C
+**Why:** Indulging in unconstrained positive imagery lowers energy because the outcome feels mentally achieved.
 
 ## Q12
-**Stem:** A student says they will revise properly "next semester, when I'm a different person". What does the continuity literature say is wrong with that reasoning?
-- A) Semesters are too long to plan around usefully
-- B) Motivation cannot be predicted more than a week out
-- C) Study habits change only under external pressure
-- D) It offloads the cost onto a self they will not become
-
+**Stem:** What principle makes the Save More Tomorrow program highly effective for retirement saving?
+- A) Current take-home pay is reduced immediately
+- B) Contributions scale down automatically over time
+- C) Employees receive immediate cash bonus matches
+- D) Commitments apply only to future pay raises
 **Answer:** D
-**Why:** Discontinuity licenses the deferral, because the person who pays is imagined as a differently constituted stranger who will find it easy, which is the illusion continuity work targets.
+**Why:** Assigning sacrifices to future raises prevents present loss aversion and leverages future discount curves.
 
 ## Q13
-**Stem:** Which finding gives the strongest reason to doubt that visualising success is sufficient for reaching a goal?
-- A) Visualisation raises anxiety in most participants
-- B) Vivid mental images fade within roughly a week
-- C) Only clearly imagined goals are pursued at all
-- D) Positive fantasy can reduce subsequent effort
-
-**Answer:** D
-**Why:** Oettingen's work shows indulging in positive fantasies about attainment lowers energisation and effort, because the imagined outcome is partly consumed in advance.
+**Stem:** What is the main risk of excessively high future-self continuity?
+- A) Excessive sacrifice of present well-being
+- B) Complete inability to save money long-term
+- C) Severe loss of personal social identity
+- D) Paralysis when making daily routine decisions
+**Answer:** A
+**Why:** Extreme continuity can lead to hyperopia, denying reasonable present enjoyment for endless future gains.
 
 ## Q14
-**Stem:** In mental contrasting with implementation intentions, what does the obstacle step contribute that fantasising alone lacks?
-- A) It makes the desired outcome feel more probable
-- B) It binds the wish to present reality and cues action
-- C) It lowers the goal to a level that can be reached
-- D) It replaces the imagined reward with a real one
-
+**Stem:** When is steep temporal discounting a rational cognitive strategy rather than a bias?
+- A) During periods of high financial security
+- B) In unstable environments with uncertain payoffs
+- C) When planning routine predictable daily tasks
+- D) In long-term stable institutional settings
 **Answer:** B
-**Why:** Contrasting the wished-for future with the present obstacle creates the link between goal and situation, which the if-then plan converts into a specific triggered response.
+**Why:** When promised future rewards are unreliable, discounting appropriately adjusts for environmental uncertainty risk.
 
 ## Q15
-**Stem:** Someone wants to decide as their future self would want. Which question best operationalises that in the moment?
-- A) What would the most successful version of me do?
-- B) What will I regret about this in ten years' time?
-- C) What am I leaving my self in six months to handle?
-- D) What is the ideal outcome I am aiming toward here?
-
+**Stem:** Why do people often overpay for future experiences years in advance?
+- A) Inflation decreases the perceived value of money
+- B) Group pressure influences advance booking habits
+- C) They assume current tastes will remain unchanged
+- D) Memory of past events is unreliable
 **Answer:** C
-**Why:** The near-term, concrete framing keeps the future self psychologically close and names a specific inherited cost, whereas ideal-self and long-horizon prompts drift into abstraction.
+**Why:** People project present preferences onto their future selves, miscalculating future satisfaction.
 
 ## Q16
-**Stem:** Why does construal level theory predict that distant goals get described in values but abandoned in practice?
-- A) Distant events are represented abstractly, without feasibility detail
-- B) Values are inherently less motivating than concrete rewards
-- C) Abstract thinking is more error-prone than concrete thinking
-- D) Distance reduces the perceived desirability of any outcome
-
-**Answer:** A
-**Why:** Temporal distance raises construal level, so distant goals are encoded as why they matter, while the how, when and where that make action possible is left unspecified.
+**Stem:** How does viewing oneself as a steward reframe future planning?
+- A) From logical analysis to emotional impulse
+- B) From personal goals to public fame
+- C) From present action to passive waiting
+- D) From self-denial to caring for another
+**Answer:** D
+**Why:** Stewardship frames present choices as duties to care for a dependent future occupant.
 
 ## Q17
-**Stem:** A commitment device works by exploiting which feature of the present self's relationship to the future self?
-- A) The present self's better information about the future
-- B) The future self's greater willingness to make sacrifices
-- C) The present self's ability to feel the future emotionally
-- D) The present self's power to constrain the later chooser
-
-**Answer:** D
-**Why:** Because the two selves have conflicting preferences, the earlier self acts first to remove options rather than trusting the later self to choose well against a discounted reward.
+**Stem:** What is a major documented limitation of laboratory avatar interventions?
+- A) Effects are mostly single-shot hypothetical choices
+- B) Avatars cause long-lasting psychological distress
+- C) Most participants refuse to view their avatar
+- D) Results only apply to elderly subjects
+**Answer:** A
+**Why:** Avatar studies primarily measure brief laboratory decisions rather than sustained multi-year behavior change.
 
 ## Q18
-**Stem:** Save More Tomorrow raised savings rates mainly by exploiting which asymmetry?
-- A) People weigh percentages more heavily than amounts
-- B) A future sacrifice is easier to accept than a present one
-- C) Employees trust employers more than they trust banks
-- D) Automatic decisions get reviewed more than manual ones
-
+**Stem:** Why does feeling disconnected from a next-semester self fuel procrastination?
+- A) Future tasks feel too simple to plan
+- B) Costs are offloaded onto a perceived stranger
+- C) Present energy drops during academic transitions
+- D) Long goals cause immediate emotional exhaustion
 **Answer:** B
-**Why:** Thaler and Benartzi had people commit in advance to allocate part of future raises, so the loss was assigned to a discounted future self and never felt as reduced take-home pay.
+**Why:** Discontinuity allows people to assume a future stranger will easily handle delayed burdens.
 
 ## Q19
-**Stem:** Why is unusually strong identification with the future self also a plausible failure mode?
-- A) It can license indefinite sacrifice of present wellbeing
-- B) It makes short-term planning impossible to perform
-- C) It causes people to overestimate their own lifespan
-- D) It removes the emotional force of ordinary rewards
-
-**Answer:** A
-**Why:** Continuity corrects excessive discounting rather than being a virtue without limit; treating the present self as a mere instrument produces its own regret, and some discounting is rational.
+**Stem:** In Hershfield's field data, what best predicted actual real-world accumulated assets?
+- A) Total household annual income level
+- B) Self-reported vividness of retirement dreams
+- C) Measured similarity to the future self
+- D) Highest level of formal education
+**Answer:** C
+**Why:** Future self similarity ratings predicted financial asset accumulation independently of income levels.
 
 ## Q20
-**Stem:** A person's circumstances are genuinely unstable and their plans keep collapsing. What does this imply about their steep discounting?
-- A) It shows a lack of psychological connectedness
-- B) It should be corrected before their circumstances are
-- C) It may be a rational response to unreliable futures
-- D) It indicates an unusually strong degree of present bias
-
-**Answer:** C
-**Why:** When delayed rewards are frequently not delivered, discounting them tracks reality, so the continuity framing must not be used to pathologise a reasonable response to instability.
+**Stem:** What action best builds genuine trust between present and future selves?
+- A) Publicly announcing ambitious long-term goals
+- B) Continuously visualising ideal future states
+- C) Setting extreme rules for daily conduct
+- D) Keeping small consistent promises to oneself
+**Answer:** D
+**Why:** Self-trust stems from a reliable track record of executing small present commitments.
 
 ## Q21
-**Stem:** Which evidence best supports the claim that continuity influences behaviour rather than merely accompanying it?
-- A) Savers report feeling closer to their future selves
-- B) Wealthier people show flatter discounting curves
-- C) Continuity ratings correlate with credit scores
-- D) Manipulating continuity changes subsequent choices
-
-**Answer:** D
-**Why:** The correlational findings are open to reverse causation and confounding by income; only experimental manipulation of similarity or vividness licenses a causal reading.
+**Stem:** You cancel your workout whenever you are tired after work. On Goldstein, which commitment device best beats that present bias?
+- A) Paying non-refundable trainer fees in advance
+- B) Setting a daily phone alarm reminder
+- C) Visualizing fitness benefits while resting
+- D) Buying expensive high-end workout gear
+**Answer:** A
+**Why:** Pre-paying creates a financial binding device that forces action despite short-term fatigue.
 
 ## Q22
-**Stem:** Someone must choose between starting a habit that pays off in a decade and one that pays off in six months. What does the continuity work favour?
-- A) The nearer payoff, since its self is more connected
-- B) The distant payoff, since it compounds for longer
-- C) Both together, since habits reinforce each other
-- D) Neither until a ten-year plan is fully written
-
-**Answer:** A
-**Why:** Behaviour is easiest to sustain where the beneficiary still feels like you, and the completed near-term habit then supplies evidence that makes the longer commitment credible.
+**Stem:** You will start revising next month, picturing a far more disciplined version of yourself. Which error is that?
+- A) End-of-history illusion
+- B) Future self stranger projection
+- C) Present bias overestimation
+- D) Retrospective hindsight bias
+**Answer:** B
+**Why:** Offloading hard tasks assumes the future self will have magically different traits.
 
 ## Q23
-**Stem:** Why does naming a specific future obligation work better than a general resolution to be responsible?
-- A) General resolutions are usually made insincerely
-- B) A specific obligation attaches to an identifiable person
-- C) Specific plans are easier to describe to other people
-- D) General resolutions demand more willpower to keep
-
-**Answer:** B
-**Why:** Concreteness lowers construal level and gives the future self a determinate situation, which converts an abstract intention into something present action can be measured against.
+**Stem:** Your five-year strategy is full of inspiring mission statements and has no quarterly schedule. How does construal level theory explain the gap?
+- A) High-level values reduce overall workplace motivation
+- B) Strategic planning causes decision fatigue over time
+- C) Distant goals remain abstract without concrete steps
+- D) Abstract thinking prevents original creative ideas
+**Answer:** C
+**Why:** High temporal distance leads to abstract why-construals while neglecting concrete how-steps.
 
 ## Q24
-**Stem:** In experiments where participants interact with an age-progressed avatar, which outcome was most consistently reported?
-- A) A stronger stated intention to exercise regularly
-- B) A measurable reduction in their fear of ageing
-- C) A more accurate estimate of their own lifespan
-- D) A shift toward the delayed option in a money task
-
+**Stem:** You want to save for retirement and feel nothing for your eighty-year-old self. Which intervention most raises what you put aside monthly?
+- A) Reading financial investment manuals regularly
+- B) Calculating inflation adjustments for twenty years
+- C) Subscribing to automated economic news feeds
+- D) Interacting with an age-progressed digital portrait
 **Answer:** D
-**Why:** The robust result is a change in intertemporal allocation immediately after exposure; broader health and mortality-estimate effects are weaker and less replicated.
+**Why:** Vivid age-progressed imagery increases neural self-referential processing and boosts savings allocations.
 
 ## Q25
-**Stem:** A person argues that living fully in the present means owing the future self nothing. Where does that argument break down?
-- A) The present self inherits from its earlier selves too
-- B) Presence and prudence run on different timescales
-- C) Living wholly in the present is not psychologically possible
-- D) The future arrives whether or not it is considered
-
+**Stem:** You skip every holiday and social event to save ninety percent of your salary for age sixty. Which failure mode is that?
+- A) Excessive future-self continuity causing hyperopia
+- B) Rational response to economic instability
+- C) Normal exponential discounting of present rewards
+- D) Complete absence of psychological connectedness
 **Answer:** A
-**Why:** The relationship is symmetrical: today's freedoms were largely created by earlier selves' choices, so refusing the obligation forward also denies the debt already received.
+**Why:** Over-identifying with the future self can lead to severe present sacrifice and chronic regret.
 
 ## Q26
-**Stem:** Which everyday act most directly builds what the theme calls trust with the future self?
-- A) Setting a more ambitious target for next year
-- B) Telling other people about your long-term intentions
-- C) Keeping one small promise to yourself this week
-- D) Visualising the completed version of the goal
-
-**Answer:** C
-**Why:** Trust comes from a track record of kept commitments, which is evidence that a plan handed forward will be honoured; targets and announcements produce no such record.
+**Stem:** You start tracking your six-month deadline in days rather than months. How does that change your team's behaviour?
+- A) It increases perceived task complexity significantly
+- B) It creates a felt sense of imminence
+- C) It reduces individual accountability for errors
+- D) It encourages delaying initial task steps
+**Answer:** B
+**Why:** Framing deadlines in smaller time units makes outcomes feel closer and prompts earlier effort.
 
 ## Q27
-**Stem:** Why can a person feel strong continuity with their future self and still discount heavily?
-- A) Continuity has no reliable effect on any behaviour
-- B) Discounting also tracks how reliable the reward seems
-- C) Continuity operates only for spans over ten years
-- D) Discounting is determined entirely by present mood
-
-**Answer:** B
-**Why:** Delay, uncertainty and connectedness are separate inputs, so even a vividly felt future self will be discounted if the promised outcome looks unlikely to materialise.
+**Stem:** Freelancing in an unstable economy, you spend earnings now rather than investing. Why might steep discounting be adaptive for you?
+- A) Financial markets guarantee steady real returns
+- B) Present bias always improves survival odds
+- C) Future rewards carry high delivery risk
+- D) Psychological continuity is absent in freelancers
+**Answer:** C
+**Why:** When future environmental conditions are uncertain, immediate consumption rationally accounts for risk.
 
 ## Q28
-**Stem:** Which reframing converts this theme into an action rule rather than a mood?
-- A) Imagine your future self watching the decisions you make
-- B) Do one thing today whose benefit lands much later
-- C) Ask whether today's choice is one you could be proud of
-- D) Hold a clear picture of the person you want to become
-
-**Answer:** B
-**Why:** Only the last names an observable present behaviour with a delayed beneficiary; the others describe states of mind that can be occupied fully without changing what gets done.
+**Stem:** You write a letter of goals to your future self and your habits do not budge. Which added exercise would shift your mindset?
+- A) Archiving the letter in a safe
+- B) Rewriting the goal list every evening
+- C) Reading the letter aloud to peers
+- D) Writing a response from the future self
+**Answer:** D
+**Why:** Perspective-taking by replying as the future self deepens psychological connectedness and changes action.
 
 ## Q29
-**Stem:** A coach tells a client that if they cannot picture their future self clearly, the goal must be wrong. What is the flaw in that inference?
-- A) Goals are better chosen by others than pictured alone
-- B) Imagery clarity bears no relation to goal commitment
-- C) Weak imagery reflects distance, not a mistaken goal
-- D) Clear imagery is a known sign of unrealistic optimism
-
-**Answer:** C
-**Why:** Vagueness about a distant self is the normal consequence of abstract construal and weak connectedness, so it diagnoses the horizon rather than the worth of the goal.
+**Stem:** You have changed industry twice and believe your preferences will hold for twenty years. Which phenomenon is that?
+- A) End-of-history illusion
+- B) Hyperbolic decay curve
+- C) Temporal metric distortion
+- D) Mental contrasting failure
+**Answer:** A
+**Why:** People under-predict future value and preference changes even when acknowledging extensive past changes.
 
 ## Q30
-**Stem:** What does this theme identify as the reason a distant consequence feels like it belongs to somebody else?
-- A) Uncertainty about whether the consequence will occur
-- B) A general human inability to plan beyond one year
-- C) Weak psychological connectedness to the self who receives it
-- D) The unpleasantness of contemplating one's own ageing
-
-**Answer:** C
-**Why:** The strangeness of the future self is a matter of degraded psychological connection, which is why interventions target the felt relationship rather than information or intentions.
+**Stem:** You agree to mentor students next year and regret it once the date arrives. What changed?
+- A) Total loss of long-term personal values
+- B) Hyperbolic discounting of immediate time costs
+- C) Exponential value stability over time
+- D) Over-estimation of future free time availability
+**Answer:** B
+**Why:** Immediate costs feel far heavier as the event arrives, causing preference reversal under hyperbolic discounting.

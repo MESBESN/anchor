@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLAvXnE66DxSA
 ---
 
 ## Q1
-**Stem:** A hospital fixes a different bottleneck every quarter and waiting times stay the same. What does that pattern suggest?
-- A) The staff are resisting the fixes
-- B) Each bottleneck was misdiagnosed individually
-- C) Demand is growing faster than capacity
-- D) The structure producing the delays has not changed
-**Answer:** D
-**Why:** Recurring symptoms across changing locations point to a persistent structure rather than to each local cause.
+**Stem:** What defines a reinforcing feedback loop in a system?
+- A) It amplifies changes and drives exponential growth.
+- B) It counteracts changes to maintain equilibrium.
+- C) It introduces delays into system responses.
+- D) It reduces the difference between target and state.
+**Answer:** A
+**Why:** Reinforcing loops compound existing changes, producing exponential growth or runaway decline over time.
 
 ## Q2
-**Stem:** A support team is judged on tickets closed, so agents close tickets early and customers reopen them. Which systems principle does this illustrate?
-- A) The system produces what its incentives measure, not what is intended
-- B) Feedback delays distort perception of quality
-- C) Local optimisation always beats global optimisation
-- D) Bounded rationality prevents agents from understanding the metric
-**Answer:** A
-**Why:** Behaviour follows the measured reward, so a proxy metric quietly replaces the goal it stood for.
+**Stem:** What is the primary function of a balancing feedback loop?
+- A) Accelerating exponential growth across components.
+- B) Pushing the system toward a target state.
+- C) Creating unpredictable long-term systemic delays.
+- D) Eliminating the need for system boundaries.
+**Answer:** B
+**Why:** Balancing loops oppose changes in a system, bringing its state toward a desired goal or equilibrium.
 
 ## Q3
-**Stem:** A shower where hot water arrives ten seconds after the tap turns ends in wild temperature swings. What causes the swings?
-- A) A delay between action and feedback, met with repeated correction
-- B) A reinforcing loop in the water supply
-- C) An unnoticed leak in the system
-- D) Insufficient overall water pressure
-**Answer:** A
-**Why:** Acting again before the previous action's effect appears overshoots in both directions, producing oscillation.
+**Stem:** What happens when action feedback experiences a significant time delay?
+- A) The system stabilizes faster without human intervention.
+- B) System leverage points become easier to identify.
+- C) Interventions tend to overshoot and cause oscillation.
+- D) Reinforcing loops instantly transform into balancing loops.
+**Answer:** C
+**Why:** Delays cause actors to over-correct before previous actions take effect, generating systemic oscillation.
 
 ## Q4
-**Stem:** A manager tightens quality checks and sees no improvement for two months, so she reverses the policy. What mistake is she most likely making?
-- A) Choosing an intervention with no leverage
-- B) Measuring the wrong quality indicator
-- C) Confusing correlation with causation
-- D) Abandoning an intervention before its delay has played out
+**Stem:** According to Donella Meadows, which leverage point has the lowest systemic influence?
+- A) Changing system goals and paradigms.
+- B) Altering rules and feedback structure.
+- C) Redesigning information flow across boundaries.
+- D) Adjusting numerical parameters and constants.
 **Answer:** D
-**Why:** Long feedback delays make an effective change look useless if judged on the timescale of the action rather than the response.
+**Why:** Parameters and constants rarely change how a system functions, making them low-leverage interventions.
 
 ## Q5
-**Stem:** A city widens a congested motorway and traffic returns to previous levels within a year. What best explains this?
-- A) Construction permanently reduced road quality
-- B) The forecast underestimated population growth
-- C) Easier driving attracts more drivers, restoring congestion
-- D) Public transport use declined for unrelated reasons
-**Answer:** C
-**Why:** The system's balancing response to relieved pressure re-creates the original state, a classic policy-resistance pattern.
+**Stem:** According to Donella Meadows, which leverage point offers the highest leverage?
+- A) Transcending or changing mindsets and paradigms.
+- B) Adjusting tax rates and fee amounts.
+- C) Increasing physical buffer capacity.
+- D) Shortening feedback loop delay times.
+**Answer:** A
+**Why:** Paradigms shape the goals, structures, and rules of the entire system, yielding maximum leverage.
 
 ## Q6
-**Stem:** A team keeps hitting exactly its old output level however many people are added. What does that behaviour indicate?
-- A) A balancing loop is holding output near an implicit goal
-- B) A reinforcing loop has reached saturation
-- C) The added people are unproductive
-- D) The measurement of output is inaccurate
-**Answer:** A
-**Why:** Behaviour that returns to the same level after a push is the signature of a balancing loop defending a target.
+**Stem:** What distinguishes a system stock from a system flow?
+- A) Stocks are rates; flows are static accumulations.
+- B) Stocks accumulate over time; flows change stocks.
+- C) Stocks respond instantly; flows experience long delays.
+- D) Stocks represent goals; flows represent parameters.
+**Answer:** B
+**Why:** A stock is an accumulated quantity at a point in time, altered by inflows and outflows.
 
 ## Q7
-**Stem:** A social app grows because more users make it more useful, attracting more users. Which structure is this, and what limits it?
-- A) A balancing loop, limited by delays
-- B) A reinforcing loop, eventually limited by a balancing constraint
-- C) A reinforcing loop, which grows without limit
-- D) Two independent loops with no interaction
-**Answer:** B
-**Why:** Exponential growth always runs into some constraint that turns on a balancing loop and ends the growth.
+**Stem:** What causes the systemic archetype known as shifting the burden?
+- A) Setting impossible goals that collapse reinforcing loops.
+- B) Over-investing in long-term capacity at parameter levels.
+- C) Using quick symptomatic fixes over structural solutions.
+- D) Aligning proxy metrics with primary organizational goals.
+**Answer:** C
+**Why:** Symptomatic fixes temporarily relieve symptoms while weakening the system's ability to implement fundamental structural solutions.
 
 ## Q8
-**Stem:** Your savings account has £5,000 and you add £200 a month. Which quantity is the stock?
-- A) The £5,000 balance
-- B) The £200 monthly deposit
-- C) The interest rate
-- D) The total deposited over the year
-**Answer:** A
-**Why:** A stock is the accumulated quantity at a point in time; flows are the rates that change it.
+**Stem:** What defines the tragedy of the commons archetype?
+- A) Competing actors escalate spend to maintain equality.
+- B) Performance standards drift downward after missed targets.
+- C) Early success locks out alternative competing solutions.
+- D) Individual rational use depletes a shared finite resource.
+**Answer:** D
+**Why:** Actors gain full private benefit while sharing costs, leading to collective overexploitation of shared resources.
 
 ## Q9
-**Stem:** Emissions stop rising but atmospheric concentration keeps climbing. What does stock-and-flow reasoning say about this?
-- A) Concentration rises while inflow still exceeds outflow, even if inflow is flat
-- B) The measurements must be inconsistent
-- C) Concentration lags emissions by a fixed constant
-- D) Flat emissions imply concentration will fall shortly
+**Stem:** What characterises the eroding goals systems archetype?
+- A) Lowering targets to match degraded performance levels.
+- B) Feedback delays cause managers to double capacity.
+- C) Adding feedback loops to prevent runaway inflation.
+- D) Subsidizing external costs to hide structural failure.
 **Answer:** A
-**Why:** A stock only falls when outflow exceeds inflow, so stabilising the inflow is not the same as reducing the stock.
+**Why:** Eroding goals occur when shortfalls lead to reduced expectations rather than corrective action to fix the gap.
 
 ## Q10
-**Stem:** Retailers each add a small safety buffer to their orders and factory orders swing wildly. What produces the amplification?
-- A) A single reinforcing loop at the factory
-- B) Random demand variation at the consumer level
-- C) A shortage of manufacturing capacity
-- D) Information delays plus each actor buffering against the previous one
-**Answer:** D
-**Why:** Each layer reacting to delayed, distorted signals compounds small variations into large upstream swings.
+**Stem:** Why do high-leverage interventions often fail when implemented by traditional managers?
+- A) High-leverage changes usually cost less than low-leverage ones.
+- B) Intuitive pushes at leverage points often worsen problems.
+- C) High-leverage interventions only apply to simple linear systems.
+- D) Parameters automatically overwrite structural rules during execution.
+**Answer:** B
+**Why:** System leverage is counterintuitive, so popular intuitive interventions frequently push leverage in the wrong direction.
 
 ## Q11
-**Stem:** Grazing land shared by several herders is degraded even though every herder acts sensibly. Why?
-- A) Herders lack information about the land's condition
-- B) One herder is overusing the land far more than the others
-- C) The land's carrying capacity was miscalculated
-- D) Each gains the full benefit of an extra animal while sharing the cost
-**Answer:** D
-**Why:** Privatised benefit against socialised cost makes individually rational choices collectively destructive.
+**Stem:** What is suboptimisation in a system?
+- A) Eliminating redundant feedback loops to reduce costs.
+- B) Failing to set numerical targets for flow rates.
+- C) Optimising isolated parts at the expense of whole.
+- D) Reducing delay length below the physical response threshold.
+**Answer:** C
+**Why:** Suboptimisation occurs when subsystems maximize local metrics, causing overall system performance to decline.
 
 ## Q12
-**Stem:** A charity gives free food to a struggling region for a decade and local farming collapses. Which archetype fits best?
-- A) Success to the successful
-- B) Escalation between rivals
-- C) Shifting the burden to an intervenor
-- D) Limits to growth
-**Answer:** C
-**Why:** A symptomatic fix relieves pressure while atrophying the system's own capacity, deepening dependence.
+**Stem:** What does policy resistance mean in systems thinking?
+- A) Employees refusing to obey explicit management directives.
+- B) Government regulations overriding free market competition mechanisms.
+- C) Statistical errors masking the effect of parameter changes.
+- D) System structure counteracting interventions to restore equilibrium.
+**Answer:** D
+**Why:** Policy resistance arises when internal balancing loops pull system behavior back toward their established equilibrium.
 
 ## Q13
-**Stem:** A company wants one change that will shift a persistent problem. Which candidate is most likely to be the high-leverage one?
-- A) The rule that determines how a shared budget is allocated
-- B) The department with the largest headcount
-- C) The stage where complaints are most visible
-- D) The team with the most senior manager
+**Stem:** What happens to a stock if inflow equals outflow?
+- A) The stock balance remains constant.
+- B) The stock balance grows exponentially.
+- C) The stock balance drops to zero.
+- D) The stock balance oscillates unpredictably.
 **Answer:** A
-**Why:** Leverage comes from structural influence over how the system behaves, not from size, visibility, or formal authority.
+**Why:** When inflows equal outflows, the net rate of change is zero, maintaining a constant stock level.
 
 ## Q14
-**Stem:** Which change to a school system generally offers more leverage than adjusting the exam pass mark?
-- A) Increasing the exam's difficulty
-- B) Changing what the system treats as its goal
-- C) Publishing results more frequently
-- D) Adding more exam sessions per year
+**Stem:** How does changing system rules provide higher leverage than changing parameters?
+- A) Rules are easier to measure using financial metrics.
+- B) Rules govern how feedback loops operate and interact.
+- C) Parameters cannot be modified without changing physical infrastructure.
+- D) Rules eliminate all time delays in information flows.
 **Answer:** B
-**Why:** Goals sit above parameters in the leverage hierarchy because they redirect every loop underneath them.
+**Why:** Rules define incentives, constraints, and boundaries, dictating how all low-level parameters behave.
 
 ## Q15
-**Stem:** Managers usually find the low-leverage interventions first. Why does that happen?
-- A) Parameters are visible and easy to adjust, while structure and goals are not
-- B) Low-leverage changes are usually cheaper to fund
-- C) High-leverage changes are typically illegal or blocked
-- D) Structural change has unpredictable results
-**Answer:** A
-**Why:** Attention naturally lands on the numbers you can see and change, which are the weakest points of influence.
+**Stem:** What role do information flows play in system leverage?
+- A) Restricting information flows reduces overall parameter variance.
+- B) Information flows only affect low-priority parameters.
+- C) Adding missing feedback loops creates high systemic leverage.
+- D) Flow rates always equal stock levels in networks.
+**Answer:** C
+**Why:** Delivering information to decision-makers who previously lacked feedback restores self-correcting balancing loops.
 
 ## Q16
-**Stem:** A team blames a colleague for repeated missed handoffs that also occurred under three previous colleagues. What does systems thinking suggest?
-- A) The hiring criteria are consistently wrong
-- B) The handoff structure, not the person, generates the failures
-- C) The failures are coincidental
-- D) The colleague needs closer supervision
-**Answer:** B
-**Why:** When behaviour persists as people change, the structure they are placed in is doing the work.
+**Stem:** What is Goodhart's Law in the context of system incentives?
+- A) Complex systems fail at weak leverage points.
+- B) Expanding network capacity increases total systemic delay.
+- C) Reinforcing loops always overpower balancing loops.
+- D) A targeted metric loses its measuring utility.
+**Answer:** D
+**Why:** Optimising for a proxy metric causes actors to game the metric, severing its link to the goal.
 
 ## Q17
-**Stem:** A company cuts maintenance spending, profits rise for two years, then breakdowns surge. What does this show about system responses?
-- A) Maintenance spending had no effect on breakdowns
-- B) Short-term and long-term responses to the same change can have opposite signs
-- C) Profit is an unreliable measure of performance
-- D) The breakdowns were caused by unrelated equipment ageing
-**Answer:** B
-**Why:** Delays let a policy look successful during the period before its accumulated cost arrives.
+**Stem:** What causes the escalation archetype between two rivals?
+- A) Each actor responds defensively to the other's actions.
+- B) Information delays obscure stock levels for both actors.
+- C) Both actors share a resource until total collapse.
+- D) One actor's success starves the other of inflows.
+**Answer:** A
+**Why:** Rivals interpret each other's defensive moves as aggression, creating an escalating reinforcing loop.
 
 ## Q18
-**Stem:** Each department optimises its own budget and total company cost rises. What is this called?
-- A) Suboptimisation, where local goals conflict with the whole
-- B) A reinforcing loop between departments
-- C) A tragedy of the commons among managers
-- D) Escalation between competing units
-**Answer:** A
-**Why:** Optimising parts independently can degrade the whole because the parts are coupled.
+**Stem:** Why does focusing on symptom reduction often worsen root problems?
+- A) Symptoms generate balancing loops that repair stocks.
+- B) Symptom reduction removes pressure to fix structure.
+- C) Symptom fixes automatically change system paradigms.
+- D) Structural causes dissipate naturally if left unmeasured.
+**Answer:** B
+**Why:** Relieving symptoms reduces signal urgency, allowing structural causes to deteriorate further over time.
 
 ## Q19
-**Stem:** Two competing firms keep raising advertising spend in response to each other, and neither gains share. Which archetype is this?
-- A) Limits to growth
-- B) Fixes that fail
-- C) Drifting goals
-- D) Escalation
-**Answer:** D
-**Why:** Each actor's balancing response to the other creates a reinforcing arms race that consumes resources without changing the relative position.
+**Stem:** What defines the limits to growth archetype?
+- A) Two balancing loops contend over parameter settings.
+- B) Inflows exceed outflows without changing stock levels.
+- C) Reinforcing growth eventually hits a balancing constraint.
+- D) Information delays cause permanent baseline oscillation.
+**Answer:** C
+**Why:** Initial exponential expansion slows and stops as it activates an opposing resource or capacity constraint.
 
 ## Q20
-**Stem:** A team lowers its quality standard slightly each time it misses a deadline. Which archetype describes this drift?
-- A) Success to the successful
-- B) Tragedy of the commons
-- C) Eroding goals
-- D) Shifting the burden
-**Answer:** C
-**Why:** When the goal is set relative to recent performance, poor performance ratchets the goal downward indefinitely.
+**Stem:** Why are structural causes more important than event-level triggers?
+- A) Triggers operate at higher leverage than system goals.
+- B) Structural causes affect flows, not long-term stocks.
+- C) Event triggers cannot be measured with standard data.
+- D) Structure generates persistent patterns across changing triggers.
+**Answer:** D
+**Why:** Addressing triggers leaves system relationships intact, so the same problem pattern reappears under new events.
 
 ## Q21
-**Stem:** A resilient system is one that does what?
-- A) Resists all change to its structure
-- B) Maintains maximum efficiency at all times
-- C) Recovers function after disturbance across a range of conditions
-- D) Produces steady output regardless of inputs
-**Answer:** C
-**Why:** Resilience is the ability to restore function after being pushed, which differs from rigidity or peak efficiency.
+**Stem:** Your support team is paid on call handle time and starts cutting hard calls short. Which systemic mechanism is that?
+- A) Proxy metrics replace intent when tied to rewards.
+- B) Time delays invert balancing loop targets.
+- C) Parameter changes automatically restructure goals.
+- D) Suboptimisation eliminates feedback loop delays.
+**Answer:** A
+**Why:** When a proxy metric becomes the sole incentive target, agents optimize the metric rather than the underlying purpose.
 
 ## Q22
-**Stem:** A supply chain is optimised for cost by removing all redundant suppliers, then a single failure halts production. What was traded away?
-- A) Leverage, in exchange for speed
-- B) Resilience, in exchange for efficiency
-- C) Feedback, in exchange for control
-- D) Transparency, in exchange for cost
+**Stem:** The lobby feels cold so you raise the thermostat ten degrees, and it ends up far too hot. Why?
+- A) Parameter adjustments carry zero systemic leverage.
+- B) Delay between adjustment and heat creates overshoot.
+- C) A reinforcing loop destroyed the thermostat's equilibrium.
+- D) The heating system lacks a true balancing loop.
 **Answer:** B
-**Why:** Slack and redundancy look wasteful in normal conditions but are exactly what absorbs shocks.
+**Why:** Taking repeated corrective actions before heating feedback manifests causes the system to overshoot its intended target.
 
 ## Q23
-**Stem:** A new policy is announced and people change behaviour to game it before it takes effect. What does this reveal about social systems?
-- A) Policies should be announced with less notice
-- B) The actors adapt to the rule, so the rule's effect is not the designer's intent
-- C) Actors misunderstand the policy's purpose
-- D) Enforcement is the only real leverage point
-**Answer:** B
-**Why:** In systems with anticipating agents the intervention itself changes the behaviour it was measuring.
+**Stem:** Your city widens the highway and congestion returns to its old level within eighteen months. Which concept explains that?
+- A) Eroding goals reduced driver tolerance levels.
+- B) Redundant capacity increased information delays.
+- C) Balancing feedback produced policy resistance.
+- D) Structural parameters overrode system goals.
+**Answer:** C
+**Why:** Easier travel attracts additional drivers, triggering a balancing loop that restores original congestion levels.
 
 ## Q24
-**Stem:** Which observation would most strongly indicate a problem is structural rather than a one-off event?
-- A) The problem has a clearly identifiable trigger
-- B) The problem is expensive to fix
-- C) Several departments are affected
-- D) The same pattern recurs after each specific cause is removed
+**Stem:** You hire extra engineers to clear a backlog and your existing developers slow down. Which feedback structure causes that?
+- A) An eroding goal in quality assessment parameters.
+- B) A stock-flow imbalance in external budget inflows.
+- C) Permanent suboptimisation of developer hiring rules.
+- D) A temporary reinforcing loop of communication overhead.
 **Answer:** D
-**Why:** Structure is inferred from persistence of the pattern across differing individual causes.
+**Why:** Adding people increases communication lines non-linearly, creating a reinforcing delay loop in the short term.
 
 ## Q25
-**Stem:** In a system with a long delay between action and result, what should you change about your intervention style?
-- A) Act more aggressively to overcome inertia
-- B) Alternate between opposite corrections
-- C) Act less frequently and in smaller corrections
-- D) Wait until the deviation is large before acting
-**Answer:** C
-**Why:** Frequent large corrections in a delayed system overshoot and generate the oscillation you are trying to remove.
+**Stem:** You increase training, hire staff and upgrade the software, and output does not move. Where should you look for leverage?
+- A) System goals and underlying feedback loop rules.
+- B) Numerical parameters like production shift length.
+- C) Additional flow rate metrics for worker output.
+- D) Short-term symptom fixes for equipment maintenance.
+**Answer:** A
+**Why:** When changing resources yields no improvement, the system structure, rules, or goals are constraining overall performance.
 
 ## Q26
-**Stem:** Adding more information to an actor who previously could not see the consequences of their choice usually does what?
-- A) Has little effect, since incentives dominate information
-- B) Changes behaviour, because the missing feedback loop is restored
-- C) Reduces the system's resilience
-- D) Shifts the system's goal
+**Stem:** Emissions stop rising, yet the carbon you are measuring keeps climbing. Which principle of stocks and flows explains that?
+- A) Flows respond only after long parameter delays.
+- B) Stock accumulates while inflow exceeds outflow rate.
+- C) Emissions represent stocks while concentration represents flow.
+- D) Balancing loops freeze flows when emissions plateau.
 **Answer:** B
-**Why:** Missing or delayed information is a common structural fault, and closing that loop is a high-leverage fix.
+**Why:** Atmospheric stock keeps growing as long as emissions inflow exceeds natural absorption outflow, regardless of inflow growth.
 
 ## Q27
-**Stem:** A city bans plastic bags and sales of thicker reusable plastic bags rise sharply. What does this illustrate?
-- A) The ban was poorly enforced
-- B) Consumers misunderstood the environmental goal
-- C) Interventions produce compensating behaviour elsewhere in the system
-- D) The policy had no leverage
+**Stem:** You offer free unlimited storage, grow fast, and server costs sink the company two years later. Which archetype is that?
+- A) Escalation between competing startup founders.
+- B) Eroding goals in customer support response times.
+- C) Limits to growth bound by financial constraints.
+- D) Shifting the burden to third-party cloud providers.
 **Answer:** C
-**Why:** Systems route around a constraint, so effects appear where the boundary of the intervention ends.
+**Why:** Initial reinforcing user growth encountered a balancing cost constraint that the business model could not sustain.
 
 ## Q28
-**Stem:** Two analysts draw different conclusions about the same problem because one includes suppliers in the diagram and the other does not. What does this show?
-- A) One analyst has misidentified the leverage point
-- B) System diagrams are unreliable
-- C) Where the system boundary is drawn determines the conclusions available
-- D) Suppliers are always inside the relevant boundary
-**Answer:** C
-**Why:** The boundary decides which loops are visible, so it silently constrains every conclusion drawn.
+**Stem:** You clear each quarter's production delay with expensive emergency overtime. What long-term risk are you building?
+- A) Overtime permanently raises system feedback loop delays.
+- B) Overtime converts reinforcing loops into balancing constraints.
+- C) Overtime increases structural capacity at zero cost.
+- D) Overtime shifts the burden away from structural fixes.
+**Answer:** D
+**Why:** Using emergency overtime relieves immediate schedule pressure while reducing the incentive to fix underlying workflow flaws.
 
 ## Q29
-**Stem:** After a factory accident an investigation identifies the operator's error as the cause. What would a systems analysis add?
-- A) An estimate of how often such errors occur
-- B) The operator's training history
-- C) Whether the operator was following procedure
-- D) The conditions that made that error likely and recoverable failures upstream
-**Answer:** D
-**Why:** Systems analysis asks what structure produced the error, since blaming the last actor leaves the generator intact.
+**Stem:** You cut waiting times by relaxing intake paperwork, and medical errors climb later. Which systemic error is that?
+- A) Parameter changes eliminated all feedback loop delays.
+- B) Eroding goals permanently increased patient flow rates.
+- C) Suboptimising waiting times degraded overall system care.
+- D) Reinforcing loops balanced intake and treatment stocks.
+**Answer:** C
+**Why:** Optimising waiting room throughput in isolation compromised patient safety in the wider hospital system.
 
 ## Q30
-**Stem:** A team wants to know whether a proposed fix will hold. Which question best tests it in systems terms?
-- A) Has this fix worked in a similar organisation?
-- B) What will the rest of the system do in response to this change?
-- C) How quickly can the fix be implemented?
-- D) Which metric will show the improvement?
-**Answer:** B
-**Why:** Durable fixes must survive the system's compensating responses, which is what distinguishes them from symptomatic relief.
+**Stem:** You and a rival airline keep undercutting each other until both are losing money. Which archetype fits?
+- A) Tragedy of the commons over shared airspace.
+- B) Eroding goals in customer service standards.
+- C) Shifting the burden to government subsidisation.
+- D) Escalation driven by mutually reinforcing price cuts.
+**Answer:** D
+**Why:** Each airline responds to the other's price reduction with further cuts, creating a destructive reinforcing loop.

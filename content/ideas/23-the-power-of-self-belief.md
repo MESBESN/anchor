@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLXPlWEE_fUVc
 ---
 
 ## Q1
-**Stem:** Bandura ranked four sources of self-efficacy. Which is the most powerful?
-- A) Mastery experience
-- B) Vicarious experience
-- C) Verbal persuasion
-- D) Physiological states
+**Stem:** Which source of self-efficacy provides the strongest evidence of capability?
+- A) Direct mastery experiences
+- B) Verbal encouragement from peers
+- C) Observing similar role models
+- D) Calm physiological states
 **Answer:** A
-**Why:** Direct experience of succeeding at the thing itself provides the most authentic evidence of capability, which is why belief built any other way is comparatively fragile.
+**Why:** Experiencing direct success provides authentic proof of capacity, making mastery experiences the most powerful source of belief.
 
 ## Q2
-**Stem:** A friend keeps telling you that you are talented, and it never quite lands. What does self-efficacy theory say verbal persuasion can realistically do?
-- A) Replace mastery experience if repeated often
-- B) Raise belief only when the speaker is credible and the goal is near
-- C) Change belief faster than experience but less durably in all cases
-- D) Work only when delivered publicly
-**Answer:** B
-**Why:** Persuasion is the weakest source and functions mainly by getting someone to try long enough to generate mastery evidence, so it needs credibility and a plausible target.
+**Stem:** How does self-efficacy differ from self-esteem?
+- A) Self-efficacy is stable while self-esteem fluctuates
+- B) Self-efficacy measures worth while self-esteem measures skill
+- C) Self-efficacy concerns capability while self-esteem concerns worth
+- D) Self-efficacy is innate while self-esteem is learned
+**Answer:** C
+**Why:** Self-efficacy is a task-specific judgment of capability, whereas self-esteem reflects a person's general sense of self-worth.
 
 ## Q3
-**Stem:** Watching a model succeed raises your self-efficacy most under what condition?
-- A) The model is highly expert
-- B) The model resembles you in relevant respects
-- C) The model succeeds effortlessly
-- D) The model is someone you know personally
+**Stem:** When does watching someone else succeed boost your self-efficacy most?
+- A) When the person has flawless expertise
+- B) When the person resembles your situation
+- C) When the person succeeds without effort
+- D) When the person is famous
 **Answer:** B
-**Why:** Vicarious information works by analogy to the self, so similarity in starting point and attributes is what makes the model's success count as evidence about you.
+**Why:** Vicarious experience relies on comparison, so seeing a similar peer succeed provides stronger evidence for your own capability.
 
 ## Q4
-**Stem:** Your heart is pounding before a presentation. Which interpretation raises rather than lowers self-efficacy?
-- A) A sign the body is mobilising for the task
-- B) A sign of insufficient preparation
-- C) A sign the task matters too much
-- D) A sign the anxiety must be reduced first
-**Answer:** A
-**Why:** It is the reading of the arousal, not the arousal itself, that feeds efficacy judgments, and reappraising it as resource mobilisation improves both belief and performance.
+**Stem:** What is the main relationship between action and self-belief?
+- A) Belief must precede action in all domain tasks
+- B) Action is impossible without prior emotional certainty
+- C) Action and belief develop entirely independently
+- D) Action generates performance evidence that builds belief
+**Answer:** D
+**Why:** Performance evidence comes from taking action, meaning self-belief is primarily a downstream outcome of doing the work.
 
 ## Q5
-**Stem:** How does self-efficacy differ from self-esteem?
-- A) Self-efficacy is stable, self-esteem fluctuates
-- B) Self-efficacy concerns capability, self-esteem concerns worth
-- C) Self-efficacy is conscious, self-esteem is not
-- D) Self-efficacy is social, self-esteem is private
+**Stem:** How does self-efficacy differ from outcome expectancy?
+- A) Efficacy concerns results, outcome expectancy concerns effort
+- B) Efficacy concerns executing actions, outcome expectancy concerns results
+- C) Efficacy is emotional, outcome expectancy is logical
+- D) Efficacy is external, outcome expectancy is internal
 **Answer:** B
-**Why:** A person can judge themselves incapable at a task without feeling worthless, and the capability judgment is what predicts effort and persistence.
+**Why:** Self-efficacy judges if you can perform the behavior, while outcome expectancy judges whether that behavior produces the result.
 
 ## Q6
-**Stem:** Self-efficacy is best described as which kind of construct?
-- A) A general personality trait
-- B) A domain-specific judgment
-- C) A stable emotional disposition
-- D) A measure of past performance
-**Answer:** B
-**Why:** Bandura insisted efficacy beliefs are tied to particular domains and task conditions, which is why global "self-belief" scores predict much less than task-specific ones.
+**Stem:** Why do easy successes fail to build durable self-efficacy?
+- A) They teach no resilience for handling difficulty
+- B) They reduce overall task motivation immediately
+- C) They lower outcome expectancy for future attempts
+- D) They prevent learning from external feedback
+**Answer:** A
+**Why:** Overcoming actual obstacles builds resilient self-efficacy, whereas trivial wins leave belief vulnerable to the first real failure.
 
 ## Q7
-**Stem:** You are confident you can do the work but doubt it will be rewarded. Which belief is low?
-- A) Self-efficacy
-- B) Self-esteem
-- C) Outcome expectancy
-- D) Internal locus of control
+**Stem:** After a failure, people with high self-efficacy usually blame what?
+- A) Fixed personal ability gaps
+- B) Unfair task conditions
+- C) Controllable effort or strategy
+- D) Bad luck or timing
 **Answer:** C
-**Why:** Efficacy is about executing the behaviour, whereas outcome expectancy concerns what the behaviour produces — and low outcome expectancy causes disengagement even in capable people.
+**Why:** Attributing setbacks to alterable factors like effort or strategy maintains the conviction that future attempts can succeed.
 
 ## Q8
-**Stem:** When two people have equal ability, higher self-efficacy predicts which difference most reliably?
-- A) Speed of learning the task
-- B) Enjoyment of the task
-- C) Persistence after failure
-- D) Accuracy of self-assessment
-**Answer:** C
-**Why:** Efficacy beliefs mainly regulate how long a person stays with difficulty, which is why they predict outcomes over and above measured ability.
+**Stem:** How does physical arousal affect self-efficacy during stressful tasks?
+- A) High arousal automatically destroys task confidence
+- B) Physical symptoms determine performance without cognitive input
+- C) Arousal only impacts novices, never experienced performers
+- D) Cognitive interpretation of arousal determines its impact
+**Answer:** D
+**Why:** Interpreting body signals as energy rather than anxiety allows physiological arousal to boost efficacy instead of harming it.
 
 ## Q9
-**Stem:** After failing a task, a person with high self-efficacy typically attributes it to what?
-- A) Bad luck
-- B) Insufficient effort or strategy
-- C) The unfairness of the task
-- D) A fixed lack of talent
-**Answer:** B
-**Why:** Attributing failure to a changeable, controllable cause keeps future effort worthwhile, whereas an ability attribution makes further effort look pointless.
+**Stem:** What risk arises when self-efficacy far exceeds actual skill?
+- A) Under-preparation and ignoring negative feedback
+- B) Extreme anxiety during routine task execution
+- C) Complete disengagement from all difficult goals
+- D) Immediate reduction in personal self-esteem
+**Answer:** A
+**Why:** Unrealistic overconfidence blinds people to genuine skill deficits, leading to poor preparation and ignored warnings.
 
 ## Q10
-**Stem:** In Weiner's attribution framework, which dimension most determines whether failure damages future expectancy?
-- A) Internal versus external
-- B) Stable versus unstable
-- C) Intentional versus unintentional
-- D) Shared versus individual
+**Stem:** How does Rotter's locus of control differ from Bandura's self-efficacy?
+- A) Locus of control measures emotional stability
+- B) Locus of control concerns general outcome control
+- C) Self-efficacy is global while locus is specific
+- D) Self-efficacy ignores personal effort and strategy
 **Answer:** B
-**Why:** Stability governs expectancy change: a cause seen as permanent predicts the same result next time, regardless of whether it sits inside or outside the person.
+**Why:** Locus of control is a general belief about control over outcomes, whereas self-efficacy is a specific capability judgment.
 
 ## Q11
-**Stem:** The original learned-helplessness experiments were reinterpreted decades later. What did the revision claim?
-- A) Passivity is the default and control is what is learned
-- B) Helplessness is learned only in humans
-- C) Helplessness reflects an attributional style rather than conditioning
-- D) The original results failed to replicate
-**Answer:** A
-**Why:** The neuroscience showed the passive response to prolonged aversive events is unlearned, and what the animals actually learn is that they have control.
+**Stem:** Why is waiting to feel confident before starting a task problematic?
+- A) Confidence requires external praise to exist
+- B) Action is unnecessary once confidence is reached
+- C) Needed confidence is produced by action evidence
+- D) Initial anxiety always prevents high quality performance
+**Answer:** C
+**Why:** Mastery experience is the primary source of self-efficacy, so waiting withholds the very action required to build confidence.
 
 ## Q12
-**Stem:** Rotter's locus of control differs from self-efficacy in what respect?
-- A) It concerns whether outcomes follow from actions at all
-- B) It is measured behaviourally rather than by report
-- C) It applies only to academic settings
-- D) It concerns confidence rather than expectancy
-**Answer:** A
-**Why:** Locus of control is a belief about contingency between action and outcome in general, while self-efficacy is a judgment about performing a particular behaviour.
+**Stem:** What effect does high self-efficacy have when two people share equal ability?
+- A) It guarantees error-free execution on first try
+- B) It replaces the need for technical skill
+- C) It eliminates physiological stress responses entirely
+- D) It increases persistence when facing difficult obstacles
+**Answer:** D
+**Why:** Self-efficacy dictates how long individuals sustain effort through adversity, leading to higher achievement despite identical initial skill.
 
 ## Q13
-**Stem:** You want to build belief in a skill you currently lack. What is the correct first move?
-- A) Take on a stretching challenge to prove you can
-- B) Arrange a task hard enough to require effort but likely to succeed
-- C) Repeat affirmations about the skill daily
-- D) Study people who already have the skill
-**Answer:** B
-**Why:** Mastery evidence only counts if the task was genuinely demanding, so the useful design is difficulty you can currently meet rather than easy wins or likely failure.
+**Stem:** How do self-affirmations differ from self-efficacy building activities?
+- A) Affirmations focus on values rather than skill
+- B) Affirmations build longer lasting domain specific competence
+- C) Efficacy activities alter general self-worth exclusively
+- D) Efficacy activities require no real task performance
+**Answer:** A
+**Why:** Self-affirmations reinforce overall personal values and worth, whereas self-efficacy requires evidence of specific task competence.
 
 ## Q14
-**Stem:** Why do easy successes fail to build durable self-efficacy?
-- A) They are forgotten quickly
-- B) They produce belief that collapses at the first real obstacle
-- C) They are attributed to other people
-- D) They lower outcome expectancy
-**Answer:** B
-**Why:** Efficacy built without struggle carries no information about coping with setbacks, so the first difficulty disconfirms it.
+**Stem:** What is the best way to rebuild collapsed self-efficacy in a domain?
+- A) Repeat positive mantras about general intelligence
+- B) Avoid the domain until anxiety subsides completely
+- C) Complete progressive, manageable challenges in that domain
+- D) Shift focus entirely to an unrelated topic
+**Answer:** C
+**Why:** Because self-efficacy is domain-specific, belief is restored only through renewed mastery experiences within that specific area.
 
 ## Q15
-**Stem:** Someone with high self-efficacy but no underlying skill shows what characteristic failure mode?
-- A) Avoiding challenging tasks
-- B) Attributing failure to ability
-- C) Underpreparing and misreading feedback
-- D) Excessive dependence on others
-**Answer:** C
-**Why:** Confidence not grounded in competence reduces preparation and the appetite for correction, which is exactly where efficacy stops being adaptive.
+**Stem:** What defines collective efficacy in group settings?
+- A) Average confidence score across all individual members
+- B) Group's shared belief in joint task capability
+- C) Leadership team's confidence in project success
+- D) Total technical skill present within the group
+**Answer:** B
+**Why:** Collective efficacy is a shared assessment of what the group can accomplish together, distinct from individual confidence levels.
 
 ## Q16
-**Stem:** The practical instruction "build belief through action, not certainty" rests on which causal claim?
-- A) Feelings follow behaviour rather than preceding it
-- B) Motivation is depleted by waiting
-- C) Certainty is impossible in principle
-- D) Action reduces anxiety directly
-**Answer:** A
-**Why:** Because mastery experience is the dominant source of efficacy, the belief is a downstream product of performance, so waiting to feel ready inverts the causal order.
+**Stem:** What initial effect does self-efficacy have on task performance?
+- A) It directly modifies physiological muscle response
+- B) It reduces the difficulty of external demands
+- C) It forces external rewards to become available
+- D) It influences the difficulty of chosen goals
+**Answer:** D
+**Why:** Self-efficacy influences performance early by determining the ambition of goals individuals set for themselves.
 
 ## Q17
-**Stem:** What is the main methodological caution about the growth-mindset literature?
-- A) It has only been tested on adults
-- B) The construct cannot be measured
-- C) Average effects are small and concentrated in specific groups
-- D) It contradicts self-efficacy theory
-**Answer:** C
-**Why:** Large replications found modest average effects, with the clearest benefits among lower-achieving or at-risk students rather than everyone.
+**Stem:** Why is verbal persuasion considered the weakest source of self-efficacy?
+- A) Words provide no direct evidence of capability
+- B) Encouragement always increases task anxiety levels
+- C) Persuasion functions only in academic settings
+- D) Social feedback is ignored by most performers
+**Answer:** A
+**Why:** Persuasion lacks authentic performance proof, serving mainly to encourage initial attempts where real mastery can occur.
 
 ## Q18
-**Stem:** What is "false growth mindset" as its critics describe it?
-- A) Praising effort while ignoring strategy and outcome
-- B) Believing intelligence is entirely fixed
-- C) Applying the idea to sport rather than school
-- D) Setting goals that are too ambitious
-**Answer:** A
-**Why:** Rewarding effort alone teaches that trying is sufficient, whereas the intended claim is that effort plus changed strategy plus help-seeking is what produces improvement.
+**Stem:** When can high self-efficacy temporarily reduce effort?
+- A) When the task is extremely difficult
+- B) When external feedback is delivered quickly
+- C) When the goal is judged fully mastered
+- D) When working in a group environment
+**Answer:** C
+**Why:** If a person believes a skill is completely mastered, they may reduce effort unless faced with a new challenge.
 
 ## Q19
-**Stem:** Collective efficacy predicts group performance beyond individual efficacy. What does it measure?
-- A) The average confidence of members
-- B) The confidence of the group's leader
-- C) The group's shared belief in its joint capability
-- D) Trust between group members
-**Answer:** C
-**Why:** It is a judgment about what the group can accomplish together, which can differ sharply from the sum of what members believe about themselves.
+**Stem:** How does a growth mindset support self-efficacy after failure?
+- A) It proves that talent is fixed early
+- B) It frames difficulty as a development opportunity
+- C) It eliminates the need for strategic adjustment
+- D) It guarantees immediate success on next attempt
+**Answer:** B
+**Why:** Viewing capability as malleable keeps failure from damaging belief, encouraging continued effort and strategic refinement.
 
 ## Q20
-**Stem:** A student who believes ability is fixed encounters a hard problem set. What does the research predict about their help-seeking?
-- A) It increases, to compensate for ability
-- B) It is unchanged but becomes less effective
-- C) It decreases, because asking signals low ability
-- D) It increases only if the teacher is supportive
-**Answer:** C
-**Why:** When difficulty is read as a verdict on fixed ability, seeking help becomes an admission, so the behaviour that would fix the problem is avoided.
+**Stem:** What happens when an intervention boosts confidence without improving skill?
+- A) Skill develops automatically to match belief
+- B) Self-esteem drops permanently after first try
+- C) Outcome expectancy increases to maximum levels
+- D) Failure risk rises due to unaddressed deficits
+**Answer:** D
+**Why:** Inflating belief without training capability removes the incentive to learn, leaving fundamental skill gaps unaddressed.
 
 ## Q21
-**Stem:** Bandura's reciprocal determinism describes what relationship?
-- A) Behaviour, personal factors and environment influence each other
-- B) Beliefs determine behaviour, which determines outcomes
-- C) The environment determines beliefs
-- D) Efficacy and outcome expectancy are mutually reinforcing
+**Stem:** You want confidence in public speaking. What does self-efficacy theory say your first step should be?
+- A) Deliver a short speech to a small group
+- B) Listen to inspiring speeches by famous speakers
+- C) Repeat daily affirmations about being a speaker
+- D) Read textbooks detailing effective communication theory
 **Answer:** A
-**Why:** The model rejects one-way causation: acting changes the environment, which changes the evidence available about the self, which changes future action.
+**Why:** Direct mastery experience through manageable practice provides authentic evidence needed to build task-specific confidence.
 
 ## Q22
-**Stem:** Self-affirmation exercises differ from self-efficacy building in which way?
-- A) They address values and worth rather than task capability
-- B) They work faster but fade sooner
-- C) They apply only to academic performance
-- D) They require an external evaluator
-**Answer:** A
-**Why:** Affirmation buffers threat by reminding a person of what they value, which is a different mechanism from generating evidence that they can perform a task.
+**Stem:** You have just failed an important certification exam. How does high self-efficacy shape your immediate reaction?
+- A) He will assume he lacks testing talent
+- B) He will abandon the career path entirely
+- C) He will revise his strategy and retry
+- D) He will complain that exams are unfair
+**Answer:** C
+**Why:** High self-efficacy leads people to attribute failure to changeable strategies, prompting renewed effort rather than resignation.
 
 ## Q23
-**Stem:** Which coaching move most directly converts a near-miss into an efficacy gain?
-- A) Reframing the loss as unimportant
-- B) Comparing the result to the wider field
-- C) Identifying which changeable part of the performance to alter
-- D) Setting an easier goal next time
-**Answer:** C
-**Why:** Efficacy responds to interpretation of the performance, and locating a controllable, alterable cause preserves the expectation that the next attempt can differ.
+**Stem:** Your heart pounds before you present to executives. How should you read that signal to keep your confidence?
+- A) As evidence she is unprepared for presentation
+- B) As her body mobilizing energy for performance
+- C) As proof that public speaking causes damage
+- D) As a warning sign to cancel presentation
+**Answer:** B
+**Why:** Reappraising physiological arousal as readiness rather than fear protects self-efficacy and supports executive performance.
 
 ## Q24
-**Stem:** Why does high self-efficacy sometimes reduce effort rather than increase it?
-- A) When the person is being observed
-- B) When feedback is delayed
-- C) When outcome expectancy is high
-- D) When the task is judged already mastered
-**Answer:** D
-**Why:** Once a person believes the goal is comfortably within reach, effort is withdrawn — efficacy motivates when it is paired with a goal that still feels demanding.
+**Stem:** You are sure you can build the application, but sure that politics will block its release. Which belief is low?
+- A) Outcome expectancy
+- B) Task self-efficacy
+- C) Global self-esteem
+- D) Internal self-worth
+**Answer:** A
+**Why:** Tom trusts his technical capability but doubts the environment will reward his action, indicating low outcome expectancy.
 
 ## Q25
-**Stem:** You have failed publicly at something and your belief has collapsed. Which repair is best supported?
-- A) Recall past successes in unrelated areas
-- B) Get reassurance from people who saw the failure
-- C) Avoid the domain until confidence recovers
-- D) Rebuild with a graded version of the same task
+**Stem:** Your manager praises you to lift your confidence and nothing improves. Why did the persuasion fail?
+- A) Verbal praise is ineffective in work settings
+- B) The employee had excessively high self-esteem
+- C) Praise only works when given in writing
+- D) Encouragement without performance evidence creates fragile belief
 **Answer:** D
-**Why:** Because efficacy is domain-specific and mastery-driven, the repair has to occur in the same domain through performance rather than through mood or unrelated evidence.
+**Why:** Verbal persuasion is weak on its own and requires actual performance evidence to create lasting self-efficacy.
 
 ## Q26
-**Stem:** What does the self-efficacy account say about waiting until you feel ready to start?
-- A) It is sensible when the task is unfamiliar
-- B) Readiness matters less than outcome expectancy
-- C) Readiness improves through mental rehearsal instead
-- D) The feeling is generated by starting, so waiting is self-defeating
-**Answer:** D
-**Why:** The dominant source of the feeling is performance evidence, so refusing to perform withholds the only input that would produce readiness.
+**Stem:** You want to learn guitar but will not book a lesson until you feel fully confident. What is wrong with that plan?
+- A) Guitar playing requires natural talent over practice
+- B) Confidence fades as soon as lessons begin
+- C) Confidence develops after starting action, not before
+- D) Lessons should only occur after mastering theory
+**Answer:** C
+**Why:** Self-belief is built by engaging in practice, so waiting to feel ready delays the experience needed to create confidence.
 
 ## Q27
-**Stem:** Two runners have identical times. One believes effort determines improvement, the other believes talent does. Where will the difference first appear?
-- A) In enjoyment of training
-- B) In average training pace
-- C) In injury frequency
-- D) In the choice of goal difficulty
-**Answer:** D
-**Why:** Efficacy and ability beliefs act on goal setting before they act on execution, so the earliest observable divergence is what each is willing to aim at.
+**Stem:** Your easy daily workouts go fine, then your confidence collapses in your first race. Why?
+- A) Daily workouts destroy long term athletic endurance
+- B) Easy tasks create fragile belief under difficulty
+- C) Race environments lower outcome expectancy automatically
+- D) Vicarious experience was missing during training
+**Answer:** B
+**Why:** Unchallenged success fails to teach coping skills, leaving self-efficacy vulnerable when real adversity appears.
 
 ## Q28
-**Stem:** Which finding argues against treating self-esteem as the lever for performance?
-- A) Self-esteem is difficult to measure reliably
-- B) Self-esteem is fixed by adolescence
-- C) Self-esteem correlates negatively with achievement
-- D) Self-esteem programmes largely failed to improve outcomes
-**Answer:** D
-**Why:** The large reviews found global self-esteem interventions did not produce the promised gains in achievement or behaviour, which shifted attention to task-specific efficacy.
+**Stem:** A major failure in sales has left you with no confidence. How can a mentor help you rebuild it?
+- A) Assign small, achievable sales calls for practice
+- B) Advise her to switch to another department
+- C) Have her listen to daily motivational speeches
+- D) Assure her that sales results do not matter
+**Answer:** A
+**Why:** Restoring damaged efficacy requires progressive mastery experiences within the specific domain of failure.
 
 ## Q29
-**Stem:** In building self-belief, what role does the difficulty of the evidence play?
-- A) None, as long as the task was completed
-- B) Difficulty raises anxiety and so lowers efficacy
-- C) Difficulty matters only for novices
-- D) Harder-won success yields more efficacy information
+**Stem:** Every member of your team feels capable, yet the team believes it cannot hit the deadline. What is low?
+- A) Individual self-efficacy
+- B) Personal self-esteem
+- C) External locus of control
+- D) Collective efficacy
 **Answer:** D
-**Why:** Success attributed to effort under real difficulty tells you something about your capacity to cope; success under trivial conditions tells you about the conditions.
+**Why:** Collective efficacy refers to the shared belief in group capability, which can remain low even when individual confidence is high.
 
 ## Q30
-**Stem:** Self-belief interventions backfire most predictably in which situation?
-- A) When the person works alone
-- B) When the person has previously failed
-- C) When the goal is long-term
-- D) When the person's obstacle is a genuine skill gap
-**Answer:** D
-**Why:** Raising belief without raising competence removes the motivation to acquire the missing skill, so the intervention protects the very deficit causing the failure.
+**Stem:** You have high self-efficacy for writing reports, and your reports are full of grammatical errors. What is happening?
+- A) High self-efficacy automatically improves technical accuracy
+- B) Outcome expectancy is distorting his grammar skills
+- C) Overconfidence causes under-preparation and ignored feedback
+- D) Low self-esteem causes him to write carelessly
+**Answer:** C
+**Why:** Unrealistic self-belief uncoupled from skill leads to reduced effort, missed errors, and resistance to constructive feedback.

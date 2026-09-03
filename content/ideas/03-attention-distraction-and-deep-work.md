@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLTXJjUu9gVTw
 ---
 
 ## Q1
-**Stem:** A colleague insists he writes reports and follows chat simultaneously. What is he actually doing?
-- A) Dividing attention evenly across two streams
-- B) Switching between tasks and paying a cost each time
-- C) Automating the writing so chat can be monitored
-- D) Using separate channels for text and speech
+**Stem:** What primary cognitive cost occurs when switching rapidly between two complex tasks?
+- A) Permanent memory degradation
+- B) Time lost during mental reconfiguration
+- C) Automatic transfer of skill
+- D) Instant boost in processing speed
 **Answer:** B
-**Why:** Two tasks demanding control cannot run in parallel; performance comes from rapid alternation, and each switch costs time and accuracy.
+**Why:** Switching tasks forces the brain to reload context, consuming time and mental energy.
 
 ## Q2
-**Stem:** You check one email in the middle of drafting a proposal and return within thirty seconds. Why does the interruption still cost more than thirty seconds?
-- A) The draft must be reread to find your place
-- B) Motivation to resume drops after any pause
-- C) Working memory clears completely on interruption
-- D) Part of your attention stays on the email
+**Stem:** What causes attention residue after leaving an incomplete task to start another?
+- A) Physical fatigue in motor pathways
+- B) Rapid depletion of blood glucose
+- C) Sensory overload from ambient noise
+- D) Working memory keeping previous goal active
 **Answer:** D
-**Why:** Attention residue means the interrupting task keeps occupying capacity after you switch back, degrading the work that follows.
+**Why:** Underlying thoughts stay tied to uncompleted tasks, reducing capacity for new work.
 
 ## Q3
-**Stem:** Your phone lies face-down and silent on the desk. Research on mere presence suggests what?
-- A) No effect, since no notifications arrive
-- B) An effect only for people with heavy phone use
-- C) Some capacity is spent on not attending to it
-- D) An effect that disappears within a few minutes
+**Stem:** Which chemical pair drives alertness and specific target focus in the brain?
+- A) Serotonin and melatonin
+- B) GABA and endorphins
+- C) Epinephrine and acetylcholine
+- D) Dopamine and cortisol
 **Answer:** C
-**Why:** Suppressing a strongly associated cue is itself effortful, so the device consumes resources without ever being touched.
+**Why:** Epinephrine increases general neural alertness, while acetylcholine spotlight-marks specific active neurons.
 
 ## Q4
-**Stem:** Two colleagues do identical work; one keeps notifications on but ignores them. What does the evidence predict about his performance?
-- A) It matches the other, since he never responds
-- B) It is worse, because each alert must be evaluated
-- C) It is better, since he avoids checking manually
-- D) It varies only with the number of alerts received
+**Stem:** Why does a silent phone on your desk reduce available working memory?
+- A) Electromagnetic waves disrupt brain signals
+- B) Inhibiting the urge to check requires effort
+- C) Ringtone expectations alter auditory focus
+- D) Screen glare strains visual processing capacity
 **Answer:** B
-**Why:** An alert is processed and dismissed before it can be ignored, so the interruption cost is paid whether or not you act on it.
+**Why:** Active suppression of strong habits consumes executive control resources even without notifications.
 
 ## Q5
-**Stem:** The claim that it takes about twenty-three minutes to recover from an interruption should be treated how?
-- A) A robust constant across task types
-- B) A finding limited to laboratory conditions
-- C) An underestimate for most knowledge work
-- D) A figure from one setting, varying widely in practice
+**Stem:** Which brain structure exerts top-down executive control to sustain deliberate attention?
+- A) Amygdala
+- B) Hippocampus
+- C) Cerebellum
+- D) Prefrontal cortex
 **Answer:** D
-**Why:** Recovery time depends heavily on the task, the interruption and the person, so a single headline number is a rough illustration rather than a law.
+**Why:** The prefrontal cortex directs top-down attention and suppresses irrelevant environmental stimuli during work.
 
 ## Q6
-**Stem:** You plan to do focused work "when you get a free moment" during the day. Why does this reliably fail?
-- A) Free moments occur too late in the day
-- B) Focused work requires more energy than is left
-- C) Fragments are shorter than the time to reach depth
-- D) Unplanned work is remembered less well
+**Stem:** How does narrowing your visual field physically affect your attentional state?
+- A) Triggers immediate drowsiness
+- B) Increases heart rate variability
+- C) Engages brain circuits for heightened focus
+- D) Expands background auditory awareness
 **Answer:** C
-**Why:** Deep work needs an uninterrupted block long enough to load the problem into mind, which scattered gaps never provide.
+**Why:** Foveal visual focus activates neural circuits that heighten mental alertness and concentration.
 
 ## Q7
-**Stem:** You want to stop checking your phone during work without relying on self-control. Which change matches the evidence best?
-- A) Leave the phone in another room
-- B) Turn the screen face-down beside you
-- C) Allow yourself a check every thirty minutes
-- D) Track your daily screen time
+**Stem:** Why are social media notifications exceptionally habit-forming for human attention?
+- A) They deliver unpredictable variable rewards
+- B) They provide steady logical feedback
+- C) They require complex cognitive processing
+- D) They eliminate background cortisol spikes
 **Answer:** A
-**Why:** Increasing the friction between cue and action is more reliable than repeatedly winning a moment-by-moment battle of restraint.
+**Why:** Intermittent and variable rewards trigger strong dopamine release, encouraging constant checking behavior.
 
 ## Q8
-**Stem:** Social feeds are hard to leave largely because rewards arrive —
-- A) immediately after each action
-- B) in a size proportional to time spent
-- C) unpredictably from one scroll to the next
-- D) with social approval attached
+**Stem:** What occurs when transitioning from day-dreaming to focused analytical problem solving?
+- A) Amygdala activity completely shuts off
+- B) Melatonin levels rise sharply
+- C) Task-positive network replaces default mode network
+- D) Brainwave frequencies shift to delta
 **Answer:** C
-**Why:** Variable, unpredictable payoff sustains checking far more powerfully than a reliable reward would.
+**Why:** Focused work deactivates default mode daydreaming circuits and activates task-positive executive networks.
 
 ## Q9
-**Stem:** Flow requires which relationship between task demand and your skill?
-- A) Demand slightly above current skill
-- B) Demand comfortably below current skill
-- C) Demand far above skill, forcing full effort
-- D) Demand matched exactly to skill
+**Stem:** What is the main neurological cause of initial discomfort when starting deep work?
+- A) Friction during neural state switching
+- B) Lack of stored glycogen reserves
+- C) Instant surge of parasympathetic activity
+- D) Total failure of long-term memory
 **Answer:** A
-**Why:** Flow occupies the narrow band where the task stretches you; too easy produces boredom and too hard produces anxiety.
+**Why:** Entering intense focus requires overcoming neurochemical friction as the brain reconfigures network activity.
 
 ## Q10
-**Stem:** Besides a challenge–skill match, which condition does flow most depend on?
-- A) Enjoyment of the activity itself
-- B) Freedom from any time constraint
-- C) Immediate feedback on how you are doing
-- D) Working alone rather than with others
+**Stem:** Why is deliberate rest essential immediately following an intense focus session?
+- A) Prevents permanent loss of memory
+- B) Erases unneeded motor reflexes completely
+- C) Allows neural circuits to consolidate learning
+- D) Stimulates immediate adrenaline secretion
 **Answer:** C
-**Why:** Without a quick signal of whether each move is working, attention has nothing to lock onto and drifts.
+**Why:** Neural plastic changes and memory consolidation occur during non-sleep deep rest and sleep.
 
 ## Q11
-**Stem:** A timer forces you to stop at twenty-five minutes just as the work is opening up. What is the sensible adjustment?
-- A) Keep the interval to protect against fatigue
-- B) Treat the timer as a starter, not a stopper
-- C) Shorten the interval to sustain intensity
-- D) Add a second timer for the break length
+**Stem:** Why does background speech with lyrics impair writing performance more than white noise?
+- A) White noise stimulates visual pathways
+- B) Speech competes for verbal processing resources
+- C) Lyrics lower overall heart rate
+- D) Speech triggers involuntary muscle reflexes
 **Answer:** B
-**Why:** Fixed intervals are useful for beginning work under resistance, but cutting off a session that is already deep destroys the state it was meant to create.
+**Why:** Intelligible words demand language processing channels needed for composing original text.
 
 ## Q12
-**Stem:** You have three tabs open for one task and feel productive. Where does this most likely go wrong?
-- A) Loading time fragments your reading
-- B) Tabs reduce the visible working area
-- C) Each glance elsewhere reopens the switch cost
-- D) Related material interferes with memory
+**Stem:** What psychological phenomenon causes uncompleted tasks to intrude on conscious thoughts?
+- A) Stroop effect
+- B) Priming effect
+- C) Zeigarnik effect
+- D) Flynn effect
 **Answer:** C
-**Why:** Relevance does not exempt a switch from its cost; the reconfiguration happens whether or not the other tab is on topic.
+**Why:** The Zeigarnik effect describes how incomplete goals remain active in working memory until resolved.
 
 ## Q13
-**Stem:** You sit down and immediately feel an urge to check something. What does this urge best indicate?
-- A) The task is poorly defined
-- B) You are under-slept for focused work
-- C) Insufficient motivation for the project
-- D) A learned response to the discomfort of starting
+**Stem:** Why is altering physical environment more effective for focus than using willpower?
+- A) Willpower increases dopamine baseline
+- B) Environment changes alter genetic structures
+- C) Willpower destroys cognitive flexibility
+- D) Environment removes cues before decision-making occurs
 **Answer:** D
-**Why:** Checking is reinforced as an escape from the friction of beginning, so the urge peaks exactly when concentration is about to be required.
+**Why:** Modifying the surroundings eliminates distracting triggers, preventing continuous strain on finite executive control.
 
 ## Q14
-**Stem:** You leave a task unfinished at the end of the day and think about it all evening. What best explains this?
-- A) Unresolved goals stay active in mind
-- B) Incomplete work is encoded more deeply
-- C) Fatigue reduces the ability to disengage
-- D) Evenings offer fewer competing demands
+**Stem:** What is the typical duration of a natural human ultradian focus cycle?
+- A) 90 minutes
+- B) 15 minutes
+- C) 4 hours
+- D) 8 hours
 **Answer:** A
-**Why:** An open intention keeps claiming attention until it is either completed or given a concrete plan.
+**Why:** The brain operates in ultradian cycles of roughly 90 minutes of peak alertness before needing rest.
 
 ## Q15
-**Stem:** Given that open loops keep intruding, what is the most effective end-of-day move?
-- A) Finish at least one task completely
-- B) Stop at a natural break in the work
-- C) Review everything still outstanding
-- D) Write down where and when you will resume
+**Stem:** What happens to focus when dopamine levels spike rapidly from artificial distractions?
+- A) Baseline dopamine increases long-term
+- B) Working memory capacity doubles
+- C) Focus becomes effortless across tasks
+- D) Subsequent baseline drops, making effort harder
 **Answer:** D
-**Why:** A specific plan discharges the open intention, which relieves the intrusion without requiring the task to be finished.
+**Why:** High dopamine peaks cause a post-spike baseline drop, making normal effortful tasks feel less engaging.
 
 ## Q16
-**Stem:** Mind wandering during a difficult problem is not purely a failure because it can —
-- A) restore the attention already spent
-- B) reduce the emotional weight of the problem
-- C) let unrelated associations reach the problem
-- D) rehearse the problem's details in the background
+**Stem:** Which stimulus relies on bottom-up attentional capture rather than top-down control?
+- A) Reading a textbook dense chapter
+- B) Analyzing a complex code bug
+- C) Sudden loud phone notification sound
+- D) Calculating personal monthly budget
 **Answer:** C
-**Why:** Loosened attentional focus lets distant material connect, which is the ordinary mechanism behind insight after a pause.
+**Why:** Sudden external sensory stimuli automatically capture bottom-up attention regardless of current conscious intentions.
 
 ## Q17
-**Stem:** After ninety minutes of hard concentration your accuracy drops. Which break restores attention most effectively?
-- A) Scrolling a feed on your phone
-- B) A walk without a device
-- C) Answering a few simple emails
-- D) Watching a short entertaining video
+**Stem:** What primary function does pre-commitment serve in deep work practice?
+- A) Enhances maximum heart rate
+- B) Locks in focus decisions before temptation arises
+- C) Eliminates the need for physical sleep
+- D) Speeds up long-term memory retrieval
 **Answer:** B
-**Why:** Recovery requires releasing directed attention, which screen-based options continue to occupy even though they feel like rest.
+**Why:** Pre-commitment removes real-time choices, binding future behavior to focused actions before impulses occur.
 
 ## Q18
-**Stem:** You cannot concentrate and blame poor discipline, having slept five hours for a week. Which explanation fits better?
-- A) Sleep loss directly degrades sustained attention
-- B) Fatigue lowers motivation for difficult tasks
-- C) Short sleep leaves less time to plan the day
-- D) Sleep debt increases sensitivity to noise
+**Stem:** Which cognitive function fails first when a person experiences severe sleep restriction?
+- A) Sustained attentional control
+- B) Vocabulary size
+- C) Procedural memory recall
+- D) Recognition of familiar faces
 **Answer:** A
-**Why:** Attentional control is one of the first capacities to fail under sleep restriction, so the deficit is capacity, not character.
+**Why:** The prefrontal networks governing sustained attention are exceptionally vulnerable to sleep debt.
 
 ## Q19
-**Stem:** Which task suffers most from background music with lyrics?
-- A) Sorting files by date
-- B) Repetitive data entry
-- C) Physical exercise routines
-- D) Writing a difficult paragraph
+**Stem:** How does habitual multitasking alter a person's ability to filter irrelevant information?
+- A) Improves filtering speed significantly
+- B) Has no measurable effect
+- C) Eliminates visual distractions completely
+- D) Degrades filtering capacity, increasing distractibility
 **Answer:** D
-**Why:** Language processing competes for the same verbal resources that composing prose requires, while routine tasks are largely unaffected.
+**Why:** Chronic task switching trains the brain to attend to distractors, weakening top-down attentional filtering mechanisms.
 
 ## Q20
-**Stem:** Your task list says "work on the report" and you keep drifting. What is the likely cause?
-- A) The task is too large for one session
-- B) The next action is undefined, leaving room to drift
-- C) The report is not genuinely important to you
-- D) The list contains too many competing items
+**Stem:** Why does a vague task item like "work on project" cause procrastination?
+- A) It triggers physical muscular fatigue
+- B) Lack of clear action increases starting friction
+- C) It depletes blood oxygen levels rapidly
+- D) It bypasses working memory systems entirely
 **Answer:** B
-**Why:** Attention holds onto a concrete target, so a vague label offers nothing to engage and the mind takes the easier option.
+**Why:** Ambiguity requires executive effort to clarify, raising mental friction and pushing attention toward easier distractions.
 
 ## Q21
-**Stem:** You batch email into two fixed windows a day. What is the main mechanism behind the gain?
-- A) Fewer emails accumulate to be answered
-- B) Replies are more considered when delayed
-- C) Colleagues learn to send fewer messages
-- D) The rest of the day is free of switch costs
+**Stem:** You switch from coding to answer a brief chat message, then return to your code. Why do you make more syntax errors immediately after returning?
+- A) Your code editor loses active cache memory
+- B) Visual reflexes slow down after text switching
+- C) Motor pathways require recalibration after typing chat
+- D) Residue from the chat occupies working memory
 **Answer:** D
-**Why:** The value lies in removing interruptions from the remaining hours, not in the handling of the mail itself.
+**Why:** Attention residue leaves part of your cognitive capacity attached to the chat, impairing complex coding focus.
 
 ## Q22
-**Stem:** Where does email batching break down as a policy?
-- A) Roles where a delayed reply causes real harm
-- B) Teams whose members work different hours
-- C) Work involving many short tasks
-- D) People who receive very high message volumes
+**Stem:** Your team checks email constantly all day and ends it exhausted. Which change best restores capacity for deep work?
+- A) Batching email checks into designated hourly windows
+- B) Encouraging faster typing to clear inbox quickly
+- C) Playing background music during email reading
+- D) Rewarding staff who reply within two minutes
 **Answer:** A
-**Why:** The rule trades responsiveness for depth, which is the wrong trade where timeliness is the actual job.
+**Why:** Batching email eliminates continuous task switching, preserving cognitive resources for uninterrupted deep focus blocks.
 
 ## Q23
-**Stem:** A small minority perform well while multitasking. What does that finding not license?
-- A) Concluding that switch costs are small for them
-- B) Treating the ability as unevenly distributed
-- C) Believing the ability can be identified by testing
-- D) Assuming you are among them because it feels fine
+**Stem:** Ten minutes into a ninety-minute focus block, the urge to check social media is intense. What should you do?
+- A) Stop working and take a long break
+- B) Switch to a completely different work project
+- C) Increase background room lighting immediately
+- D) Expect neurochemical friction and push past it
 **Answer:** D
-**Why:** Self-assessment of multitasking ability correlates poorly with performance, and heavy multitaskers tend to rate themselves highest.
+**Why:** Initial focus requires overcoming limbic friction before neurochemical mechanisms like acetylcholine align for deep concentration.
 
 ## Q24
-**Stem:** Why does a cluttered desk of unrelated material cost attention even when you never look at it?
-- A) It signals unfinished work you have not planned
-- B) Visual complexity slows the eye's return to the page
-- C) Nearby cues activate the tasks they belong to
-- D) Clutter raises stress hormones during work
+**Stem:** You struggle to maintain attention while reading a complex scientific paper on your computer screen. Which action leverages visual focus to improve mental focus?
+- A) Zoom out to view entire pages at once
+- B) Open multiple browser tabs for cross-referencing
+- C) Narrow visual attention onto one paragraph screen block
+- D) Play fast instrumental music in the background
 **Answer:** C
-**Why:** Objects prime their associated goals, which then compete with the one you are trying to hold.
+**Why:** Restricting visual field focus recruits neural mechanisms that enhance alertness and mental concentration on the selected text.
 
 ## Q25
-**Stem:** You try to force concentration by resolving to try harder each morning. Why does that strategy underperform environment design?
-- A) Effort is required at every moment of exposure
-- B) Resolutions are forgotten within a few days
-- C) Trying harder increases fatigue directly
-- D) Willpower is a fixed and limited trait
+**Stem:** Before a writing session you put your phone in another room. Why does that beat leaving it face down beside you?
+- A) It removes friction of resisting proximity triggers
+- B) It prevents phone battery discharge during session
+- C) It improves local wi-fi connection speed
+- D) It speeds up hand muscle recovery time
 **Answer:** A
-**Why:** Removing the cue costs one decision, whereas resisting it demands a fresh decision every time it appears.
+**Why:** Removing physical cues prevents executive capacity from being wasted on repeatedly suppressing impulses to check the device.
 
 ## Q26
-**Stem:** Someone works four focused hours daily and calls the rest of the day wasted. What is the fairer reading?
-- A) Four hours is a hard biological ceiling
-- B) The remaining hours suit shallower work
-- C) The four hours could be doubled with training
-- D) Focus is being measured in the wrong units
+**Stem:** You leave several tasks half-done at the end of the day and keep worrying about them at home. How do you stop that?
+- A) Work late until every single task finishes
+- B) Write a concrete plan for tomorrow's resumption
+- C) Ignore the thoughts until morning arrives
+- D) Drink caffeinated beverages before leaving work
 **Answer:** B
-**Why:** Sustained deep concentration is limited for most people, but the surrounding hours still carry the administrative work that would otherwise interrupt it.
+**Why:** Formulating a clear resumption plan satisfies the brain's goal tracking system, closing open cognitive loops.
 
 ## Q27
-**Stem:** Which change most reduces distraction while reading on a laptop?
-- A) Reading in full screen with other apps closed
-- B) Increasing the font size for comfort
-- C) Setting a target number of pages
-- D) Reading in a quieter room
+**Stem:** You have just finished ninety minutes of hard study and want a break. Which break best supports consolidation?
+- A) Sitting quietly without screen input or stimulation
+- B) Scrolling through social media news feeds
+- C) Watching an intense action movie scene
+- D) Reading breaking news articles on phone
 **Answer:** A
-**Why:** Removing the competing cues from view attacks the trigger, while comfort and targets do not touch what is pulling attention away.
+**Why:** De-stimulating non-sleep deep rest allows the brain to replay and consolidate neural circuits built during focus.
 
 ## Q28
-**Stem:** Boredom tolerance matters for deep work because a mind trained on constant novelty —
-- A) has weaker working memory capacity
-- B) treats effortful thinking as unpleasant
-- C) requires more sleep to sustain attention
-- D) processes information more superficially
+**Stem:** You write complex code with a talk-heavy podcast playing. Why does your performance drop sharply?
+- A) Podcast audio drains computer processing power
+- B) Speech parsing consumes language resources needed for code
+- C) Podcasts lower overall blood glucose levels
+- D) Audio signals damage motor neuron pathways
 **Answer:** B
-**Why:** If every dull moment is reflexively escaped, the ordinary discomfort of hard thinking becomes an exit signal rather than something to work through.
+**Why:** Linguistic input competes directly for working memory networks required to process syntax and logical structures.
 
 ## Q29
-**Stem:** Which pre-commitment best protects a focused morning block?
-- A) Telling yourself the block is important
-- B) Reserving the block in a shared calendar
-- C) Setting a phone reminder to begin
-- D) Deciding the night before what to work on
+**Stem:** You check notifications while studying and tell yourself it costs five seconds. Why is that estimate misleading?
+- A) Each check consumes significant phone battery
+- B) Attention residue degrades focus for minutes afterward
+- C) Screen brightness damages eye focus permanently
+- D) Notifications alter physical room temperature perception
 **Answer:** B
-**Why:** The main threat is other people's claims on the time, so the protection has to be visible to them rather than internal to you.
+**Why:** Brief interruptions leave attention residue that impairs executive processing far beyond the actual duration of the check.
 
 ## Q30
-**Stem:** Selective attention means that noticing one thing usually requires —
-- A) suppressing competing information
-- B) increasing arousal to widen capacity
-- C) storing the alternatives for later
-- D) processing everything then choosing
+**Stem:** You plan eight hours of intense focus every day. Why is that plan likely to collapse?
+- A) Deep focus capacity is biologically limited daily
+- B) Knowledge work requires zero cognitive effort
+- C) Eight hours causes permanent memory loss
+- D) Prefrontal cortex shuts down after midday
 **Answer:** A
-**Why:** Attention operates by inhibition as much as selection, which is why what surrounds the work matters as much as the work itself.
+**Why:** Intense deliberate focus is cognitively demanding, with most individuals reaching a biological maximum of about four hours daily.

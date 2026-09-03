@@ -5,301 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLPWadATBWo7A
 ---
 
 ## Q1
-**Stem:** Seneca argues that the problem with human life is not its length but what?
-- A) That most of it is spent waiting for death
-- B) That we waste a great deal of what we have
-- C) That old age arrives without any warning
-- D) That its length cannot be known in advance
-
+**Stem:** According to Seneca, why does life feel short to most people?
+- A) Nature made human lifespans too brief.
+- B) People waste much of their time.
+- C) Disease shortens healthy living years early.
+- D) Work requires too many daily hours.
 **Answer:** B
-**Why:** *On the Shortness of Life* opens by rejecting the complaint that nature is stingy: life is long enough for anyone who does not squander it on other people's purposes.
+**Why:** Seneca wrote that life is long enough if we use it well instead of squandering it.
 
 ## Q2
-**Stem:** Seneca reserves his sharpest criticism for people who are busy in which way?
-- A) Pursuing philosophy without practising it
-- B) Working long hours for insufficient pay
-- C) Devoted entirely to physical pleasures
-- D) Occupied with matters that are not their own
-
-**Answer:** D
-**Why:** His target is the *occupati*, whose time is consumed by other people's affairs and by ambition, so they never possess the life they are spending.
+**Stem:** What term did Seneca use for people consumed by busywork and external demands?
+- A) The philosophers
+- B) The ungrateful
+- C) The occupati
+- D) The procrastinators
+**Answer:** C
+**Why:** Seneca called preoccupied people occupati, whose busy lives prevent them from actually living.
 
 ## Q3
-**Stem:** Burkeman's finitude argument starts from which number?
-- A) The average number of working years
-- B) The hours of attention available daily
-- C) Roughly four thousand weeks in a life
-- D) The years remaining after retirement
-
-**Answer:** C
-**Why:** The four-thousand-weeks framing makes the limit concrete, which is the move that turns time management from an efficiency problem into a question of what to abandon.
+**Stem:** What common habit did Seneca criticize regarding retirement planning?
+- A) Postponing real living until old age
+- B) Saving too much money early
+- C) Planning careers without seeking guidance
+- D) Working after achieving financial security
+**Answer:** A
+**Why:** Seneca warned against delaying self-realization to an old age that may never arrive.
 
 ## Q4
-**Stem:** In Burkeman's account, why does getting faster at tasks fail to create more time?
-- A) Efficiency gains are lost to fatigue over time
-- B) Faster work is of measurably lower quality
-- C) Time saved is spent on leisure instead
-- D) Capacity gained is absorbed by more demands
-
+**Stem:** According to Seneca, how do people treat time differently than physical property?
+- A) They protect time far more fiercely.
+- B) They measure time with extreme precision.
+- C) They hoard time for private use.
+- D) They give away time freely.
 **Answer:** D
-**Why:** Clearing the queue makes room that immediately refills, so efficiency raises throughput without touching the finite total, and the sense of falling behind is structural.
+**Why:** Seneca noted that people guard property fiercely but give away their time recklessly.
 
 ## Q5
-**Stem:** What does Burkeman mean by the claim that we must accept "necessary neglect"?
-- A) Some obligations must be dropped, not deferred
-- B) Rest must be scheduled before work begins
-- C) Low-value tasks should be done more quickly
-- D) Delegation is preferable to doing things oneself
-
-**Answer:** A
-**Why:** Since the possible commitments exceed a finite life, choosing anything is choosing against most other things, and the failure to say so turns every choice into a deferral.
+**Stem:** What is the literal translation of the Latin phrase Memento Mori?
+- A) Life is sacred.
+- B) Remember you must die.
+- C) Time flies quickly.
+- D) Live for today.
+**Answer:** B
+**Why:** Memento Mori translates to remember you must die, serving as a reminder of mortality.
 
 ## Q6
-**Stem:** A person reads that life is short and responds by optimising their calendar to eliminate every gap. What has gone wrong?
-- A) They have chosen the wrong scheduling method
-- B) They have treated finitude as an efficiency problem
-- C) They have underestimated how long tasks take
-- D) They have neglected to consult their values first
-
-**Answer:** B
-**Why:** The finitude argument concludes that no amount of optimisation makes a life large enough, so responding with tighter packing is exactly the move it is written against.
+**Stem:** How does meditating on mortality alter one's perspective on daily worries?
+- A) It makes trivial anxieties seem insignificant.
+- B) It causes continuous existential panic.
+- C) It increases concern for social status.
+- D) It eliminates the need for planning.
+**Answer:** A
+**Why:** Remembering mortality shrinks minor everyday annoyances by placing them against life's brevity.
 
 ## Q7
-**Stem:** Terror management theory proposes that reminders of death typically produce what response?
-- A) Increased willingness to take physical risks
-- B) A short-term rise in altruistic behaviour
-- C) Stronger defence of one's cultural worldview
-- D) Greater accuracy in estimating one's lifespan
-
+**Stem:** What numerical estimate of an average human lifespan did Oliver Burkeman emphasize?
+- A) Ten thousand days
+- B) Eighty-five years
+- C) Four thousand weeks
+- D) Fifty thousand hours
 **Answer:** C
-**Why:** The core finding is worldview defence and self-esteem striving, since cultural meaning systems are what buffer the anxiety that mortality salience arouses.
+**Why:** Burkeman used four thousand weeks to highlight the concrete finitude of human life.
 
 ## Q8
-**Stem:** Why is worldview defence an uncomfortable finding for the popular use of "life is short"?
-- A) It shows death reminders make people forgetful
-- B) The default response to mortality is defensive, not liberating
-- C) It proves that mortality reminders have no effect
-- D) It shows the effect is confined to religious people
-
+**Stem:** According to time management critique, what happens when you become more efficient?
+- A) Work volume vanishes completely.
+- B) Demands expand to fill saved time.
+- C) Leisure time increases proportionally.
+- D) Focus becomes completely effortless.
 **Answer:** B
-**Why:** Mortality salience commonly increases in-group favouritism and rigidity, so the freeing effect the theme describes is a cultivated response rather than an automatic one.
+**Why:** Increased efficiency attracts more requests, filling freed time instead of creating leisure.
 
 ## Q9
-**Stem:** What is the main methodological criticism raised against mortality salience research in the last decade?
-- A) Several key effects failed to replicate at scale
-- B) The samples were drawn only from clinical populations
-- C) The measures relied entirely on physiological data
-- D) The findings were never published in journals
-
-**Answer:** A
-**Why:** Large multi-lab replication attempts produced weak or null mortality-salience effects, so the size and robustness of the phenomenon is genuinely contested.
+**Stem:** What does accepting human finitude require doing regarding potential commitments?
+- A) Fulfilling all requests eventually
+- B) Delegating every unpleasant duty
+- C) Working faster to finish everything
+- D) Practicing necessary neglect of options
+**Answer:** D
+**Why:** Accepting limited time requires consciously deciding which possibilities to leave undone.
 
 ## Q10
-**Stem:** Bronnie Ware's widely quoted deathbed regrets came from what source?
-- A) A longitudinal survey of hospice patients
-- B) Interviews conducted by a research team
-- C) A palliative nurse's recollections of patients
-- D) Coded transcripts of end-of-life conversations
-
-**Answer:** C
-**Why:** The list is a nurse's retrospective account of her own patients, which is why it is best treated as testimony rather than as sampled and coded data.
+**Stem:** What distinguishes productive urgency from existential panic when reflecting on mortality?
+- A) Intentional action on what matters
+- B) Rushing through daily task lists
+- C) Avoiding long-term future goals
+- D) Ignoring immediate personal responsibilities
+**Answer:** A
+**Why:** Productive urgency focuses effort on key values, whereas panic leads to frenetic distraction.
 
 ## Q11
-**Stem:** Which limitation most weakens deathbed-regret lists as evidence about how to live?
-- A) The dying tend to exaggerate their regrets
-- B) They omit people who died suddenly
-- C) They were collected mainly in one country
-- D) They record only regrets, not satisfactions
-
-**Answer:** B
-**Why:** Selection is the core problem: those who reflect at the end of a long illness are unrepresentative, and the accounts are reconstructions shaped by the moment of telling.
+**Stem:** What distinction does Seneca draw between merely existing and truly living?
+- A) Accumulating wealth versus spending it
+- B) Travelling widely versus staying home
+- C) Passing time passively versus active engagement
+- D) Holding power versus serving others
+**Answer:** C
+**Why:** Seneca argued that long calendar years mean nothing if spent without intentional living.
 
 ## Q12
-**Stem:** Regret research finds that over a lifetime people most regret which kind of thing?
-- A) Actions taken that turned out badly
-- B) Decisions made without enough information
-- C) Choices made under other people's pressure
-- D) Things they failed to do at all
-
+**Stem:** Why do Stoics emphasize focusing attention primarily on the present time?
+- A) The past and future are unchangeable.
+- B) Planning causes inevitable failure.
+- C) Memories impair clear analytical thinking.
+- D) Only the present is within control.
 **Answer:** D
-**Why:** Gilovich and Medvec found that regrets of inaction dominate in the long run, because failures to act stay open-ended while regretted actions get psychologically repaired.
+**Why:** Stoics teach that only current choices are under direct control, not past or future.
 
 ## Q13
-**Stem:** Why does the inaction-regret finding not imply that impulsive action is safer?
-- A) Short-term regret is dominated by actions taken
-- B) Regret intensity is unrelated to the decision itself
-- C) Impulsive decisions are regretted least of all
-- D) People rarely remember their impulsive choices
-
+**Stem:** What is the main danger of waiting for ideal conditions before taking action?
+- A) Life passes while preparing to live.
+- B) Opportunities improve over time.
+- C) Skills naturally decline without rest.
+- D) External goals lose their appeal.
 **Answer:** A
-**Why:** The asymmetry reverses over time: recently taken actions produce the sharper regret, so the finding argues for deliberate action, not for acting on impulse.
+**Why:** Waiting for perfect circumstances wastes precious time in a permanent state of delay.
 
 ## Q14
-**Stem:** Someone quits a stable job with no plan, citing that life is short. Which error does the theme specifically warn about?
-- A) Underestimating how long a job search takes
-- B) Confusing urgency with impulsivity
-- C) Failing to consult people affected by the choice
-- D) Assuming their savings will last indefinitely
-
-**Answer:** B
-**Why:** The stated outcome is a humane sense of urgency, not panic; using finitude as a licence for unconsidered action substitutes one form of avoidance for another.
+**Stem:** According to Robert Greene, what positive quality does death awareness cultivate?
+- A) Ruthless competitiveness
+- B) Complete emotional detachment
+- C) Deep appreciation for life
+- D) Obsessive risk avoidance
+**Answer:** C
+**Why:** Facing mortality heightens urgency and sharpens gratitude for everyday experiences.
 
 ## Q15
-**Stem:** What distinguishes humane urgency from anxious optimising in practice?
-- A) It moves faster on all outstanding decisions
-- B) It applies only to relationships, not to work
-- C) It selects a few things and accepts losing the rest
-- D) It requires a fixed deadline for every goal
-
-**Answer:** C
-**Why:** Urgency that has accepted finitude spends itself on chosen commitments, whereas anxiety tries to keep everything open and therefore treats no loss as tolerable.
+**Stem:** What does Seneca identify as a major cause of lost life?
+- A) Caring for close family
+- B) Pleasing others instead of self
+- C) Pursuing higher education
+- D) Rest after heavy labor
+**Answer:** B
+**Why:** Seneca noted that people squander lifespan accommodating obligations imposed by others.
 
 ## Q16
-**Stem:** Time-use research on parents finds that time with children over childhood is what?
-- A) Roughly constant across all ages
-- B) Distributed evenly until they leave home
-- C) Greatest during the adolescent years
-- D) Concentrated heavily in the early years
-
+**Stem:** What mind shift turns awareness of short life into positive life choices?
+- A) Accumulating possessions quickly
+- B) Waiting for retirement to travel
+- C) Minimizing all daily efforts
+- D) Acting now on meaningful goals
 **Answer:** D
-**Why:** Time-diary data show shared hours peaking before adolescence and falling sharply afterwards, which is why a resource that feels ongoing is largely already spent.
+**Why:** Recognizing brevity prompts immediate action on core values rather than endless postponement.
 
 ## Q17
-**Stem:** Why is the "you may only see your parents fifteen more times" calculation useful despite being crude?
-- A) It gives an accurate estimate of remaining lifespan
-- B) It converts an abstract limit into a countable number
-- C) It proves that visits should be substantially longer
-- D) It measures the quality of the relationship
-
-**Answer:** B
-**Why:** The point is not predictive accuracy but making a diffuse future countable, since a number can be acted on where a vague sense of "later" cannot.
+**Stem:** Why can trying to fit endless activities into a day cause distress?
+- A) Time is strictly finite.
+- B) Human energy is unlimited.
+- C) Tasks automatically shrink over time.
+- D) Scheduling eliminates all choice.
+**Answer:** A
+**Why:** Trying to do infinite things fails because available time is strictly limited.
 
 ## Q18
-**Stem:** A person avoids repairing an estranged friendship because a conversation would be uncomfortable. What does this theme say the discomfort is being weighed against?
-- A) The reputational cost of appearing weak
-- B) The time the conversation would take
-- C) The risk that the friend refuses to talk
-- D) A finite and shrinking number of chances
-
-**Answer:** D
-**Why:** Finitude changes the comparison: the alternative to an awkward conversation is not a neutral status quo but the permanent closure of the option.
+**Stem:** Historically, what function did Memento Mori serve in ancient Roman triumphs?
+- A) Celebrating victory without limits
+- B) Inspiring fear in defeated enemies
+- C) Reminding generals of their mortality
+- D) Granting political power to leaders
+**Answer:** C
+**Why:** Companions whispered reminders of mortality to keep victorious generals humble and grounded.
 
 ## Q19
-**Stem:** Why does the theme treat postponement as a more serious failure than a bad decision?
-- A) Postponed things are decided by time running out
-- B) Bad decisions are usually easy to reverse
-- C) Postponement always signals a lack of courage
-- D) Bad decisions produce more learning than delay
-
+**Stem:** What is the first step in spending time intentionally?
+- A) Accepting that time cannot expand
+- B) Scheduling every minute of rest
+- C) Eliminating all social interactions
+- D) Purchasing productivity software tools
 **Answer:** A
-**Why:** Not choosing is still a choice whose outcome is determined by expiry, and unlike a decided error it produces no information and no possibility of correction.
+**Why:** Recognizing hard limits allows clear choices about what truly deserves time.
 
 ## Q20
-**Stem:** Which reframe converts the theme into something checkable this week?
-- A) Remembering daily that time is limited
-- B) Naming one postponed thing and doing part of it
-- C) Listing everything you hope to do eventually
-- D) Estimating your remaining years honestly
-
-**Answer:** B
-**Why:** Only the second produces an observable change; the others are states of awareness or inventories that can be completed without altering anything at all.
+**Stem:** What is Seneca's core recommendation for claiming ownership of your life?
+- A) Work continuously until retirement.
+- B) Seek fame across your nation.
+- C) Avoid all difficult challenges.
+- D) Reclaim your time from others.
+**Answer:** D
+**Why:** Seneca insists that taking control of your time is essential to truly living.
 
 ## Q21
-**Stem:** Why does the theme regard a bucket list as a weak expression of the idea?
-- A) Bucket lists are usually far too expensive
-- B) The items are typically chosen from others' lists
-- C) It accumulates experiences rather than choosing a life
-- D) Bucket lists are rarely completed by anyone
-
+**Stem:** You are deferring the book you want to write until retirement in twenty years. What would Seneca tell you?
+- A) Wait until retirement brings full freedom.
+- B) Focus entirely on career advancement first.
+- C) Start writing in small increments now.
+- D) Give up the dream as impractical.
 **Answer:** C
-**Why:** Finitude requires deciding what to give up, and a list that only adds entries treats time as a container to be filled rather than a total to be allocated.
+**Why:** Seneca warned that delaying living until old age is foolish since tomorrow is uncertain.
 
 ## Q22
-**Stem:** For a person with a chronic illness, why can "life is short" advice land badly?
-- A) They already know it and cannot act freely on it
-- B) Illness makes long-term planning impossible
-- C) The advice is designed for older people only
-- D) They tend to overestimate their remaining time
-
+**Stem:** You spend hours clearing low-priority email and more keeps arriving. Which principle explains your frustration?
+- A) The efficiency trap
+- B) Worldview defense
+- C) Hedonic adaptation
+- D) False consensus effect
 **Answer:** A
-**Why:** Awareness of limits is not their missing ingredient, and urgency framed as a duty adds pressure to a life whose options are already constrained by circumstance.
+**Why:** Clearing endless minor demands creates a treadmill where output attracts more input.
 
 ## Q23
-**Stem:** Why is telling an exhausted person that life is too short to waste on rest a misuse of the idea?
-- A) Rest occupies little of a total lifespan
-- B) Exhaustion reduces the quality of active hours
-- C) Finitude bears on what to do, not on whether to recover
-- D) Sleep requirements are fixed and non-negotiable
-
-**Answer:** C
-**Why:** Finitude is an argument about allocation among commitments; treating recovery as waste converts a claim about priorities into a general prohibition on stillness.
+**Stem:** Anxious about how little time you have, you binge television. What is missing from that response?
+- A) Eliminating all entertainment permanently
+- B) Converting mortality awareness into action
+- C) Working longer hours at work
+- D) Ignoring deadlines to reduce stress
+**Answer:** B
+**Why:** Awareness of mortality should drive deliberate choices rather than passive distraction.
 
 ## Q24
-**Stem:** How does *memento mori* differ in emphasis from this theme's urgency?
-- A) It concerns perspective and priority more than timing
-- B) It applies to other people's deaths rather than one's own
-- C) It rejects the idea that time can be well spent
-- D) It is a religious practice rather than a philosophical one
-
-**Answer:** A
-**Why:** Remembering death mainly reorders what matters and deflates the trivial, whereas the urgency theme adds the question of when action can no longer be deferred.
+**Stem:** You try nightly to work through hundreds of saved articles. What shift would Burkeman recommend?
+- A) Reading faster using skimming techniques
+- B) Waking up earlier to finish reading
+- C) Hiring an assistant to summarize articles
+- D) Accepting that most will stay unread
+**Answer:** D
+**Why:** Finitude requires accepting necessary neglect rather than attempting impossible completion.
 
 ## Q25
-**Stem:** Epicurus argued that death should not be feared on which ground?
-- A) The soul continues in a different form
-- B) Where death is, the person is not
-- C) Fear of death shortens the life we have
-- D) Death is compensated by what precedes it
-
-**Answer:** B
-**Why:** His argument is that death is the absence of the subject who could experience it, so there is no time at which it is bad for the person who dies.
+**Stem:** You keep a memento mori on your desk and make a small mistake at work. How does the reminder help?
+- A) It reminds her to blame others.
+- B) It urges her to work overnight.
+- C) It puts daily stress in perspective.
+- D) It helps her avoid responsibility.
+**Answer:** C
+**Why:** Reminders of death put small daily setbacks into realistic, manageable perspective.
 
 ## Q26
-**Stem:** What is the standard deprivation objection to Epicurus's argument?
-- A) It assumes the soul is entirely material
-- B) It cannot account for the fear of dying painfully
-- C) It ignores the grief experienced by others
-- D) Death is bad by depriving one of future goods
-
-**Answer:** D
-**Why:** Nagel's reply is that a harm need not be experienced at a time to be a harm, since death removes goods the person would otherwise have had.
+**Stem:** Your weekends go to favours for acquaintances while your own plans wait. How would Seneca see that?
+- A) As squandering time on non-essentials
+- B) As admirable selflessness and generosity
+- C) As optimal networking for career growth
+- D) As necessary preparation for future leisure
+**Answer:** A
+**Why:** Seneca criticized allowing others to dictate how we spend our limited life.
 
 ## Q27
-**Stem:** Why does the deprivation account strengthen this theme's practical claim?
-- A) It makes the value of remaining time explicit
-- B) It shows that fear of death is rational
-- C) It proves that longer lives are always better
-- D) It removes any reason to plan for the future
-
-**Answer:** A
-**Why:** If death's badness lies in lost future goods, then the goods available now carry the whole weight, which is what makes postponing them a genuine loss rather than a rescheduling.
+**Stem:** You want to travel and keep waiting for the money and the schedule to be perfect. What does Seneca warn about?
+- A) Spending money without detailed budgets
+- B) Losing life while waiting to start
+- C) Traveling without professional guides
+- D) Making decisions without group consensus
+**Answer:** B
+**Why:** Waiting for ideal conditions risks consuming life in preparation without actual living.
 
 ## Q28
-**Stem:** Someone claims that because life is short, long projects are not worth starting. What does the theme say in reply?
-- A) Long projects can usually be shortened substantially
-- B) Most people live longer than they expect
-- C) Long projects are the clearest form of commitment
-- D) Project length has nothing to do with meaning
-
-**Answer:** C
-**Why:** Choosing something that outruns easy gratification is precisely what allocating a finite life looks like; the short-life premise argues against dispersal, not against duration.
+**Stem:** You work eighty-hour weeks to afford luxuries you rarely use. How does Seneca judge that?
+- A) Efficient use of high earning potential
+- B) Effective planning for a long retirement
+- C) Standard behavior required for leadership success
+- D) Exchanging priceless life for trivial things
+**Answer:** D
+**Why:** Seneca noted people trade irreplaceable lifespan for material goods of minimal value.
 
 ## Q29
-**Stem:** In studies of how people spend discretionary time, which use is most reliably associated with wellbeing?
-- A) Time spent on social connection
-- B) Time spent consuming entertainment
-- C) Time spent on household maintenance
-- D) Time spent commuting to work
-
-**Answer:** A
-**Why:** Time-use and day-reconstruction findings put socialising near the top of experienced wellbeing and commuting near the bottom, which is a directly actionable allocation result.
+**Stem:** Ten weekend invitations arrive and refusing any makes you feel guilty. Which concept should guide you?
+- A) Social obligation compliance
+- B) Maximizing daily schedule density
+- C) Necessary neglect of options
+- D) Deferring choices until next week
+**Answer:** C
+**Why:** Because time is finite, choosing key priorities requires consciously declining others.
 
 ## Q30
-**Stem:** What does this theme claim awareness of limited time should be converted into?
-- A) A permanent state of heightened alertness
-- B) A stricter and more efficient daily schedule
-- C) Acceptance that most ambitions go unrealised
-- D) A humane urgency rather than panic
-
-**Answer:** D
-**Why:** The stated outcome is deliberate living and repair of what matters, which requires the pressure to be usable over decades rather than experienced as alarm.
+**Stem:** You realise your career leaves no room for family or your own health. Which Stoic step comes first?
+- A) Demand a salary increase immediately
+- B) Reclaim control over his time
+- C) Wait until next year to adjust
+- D) Ignore feelings of dissatisfaction completely
+**Answer:** B
+**Why:** Stoicism emphasizes taking active ownership of your time to live purposefully.

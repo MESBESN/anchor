@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLAUw4YJXxI0w
 ---
 
 ## Q1
-**Stem:** Someone misses a deadline and lets the team down. Which internal response is self-compassion rather than excuse-making?
-- A) "Everyone misses deadlines, it is not a big deal"
-- B) "This hurts because I care, and I did drop it"
-- C) "The brief was unclear, so this is not on me"
-- D) "I always do this, I am unreliable by nature"
+**Stem:** What is self-compassion based on rather than self-evaluative judgment?
+- A) Superior performance over peers
+- B) Relational warmth during suffering
+- C) Positive daily verbal affirmations
+- D) Consistent high personal standards
 **Answer:** B
-**Why:** Self-compassion holds the pain and the responsibility at once, whereas excuse-making removes the responsibility and self-attack removes the usable information.
+**Why:** Self-compassion is a way of relating to oneself with care rather than evaluating self-worth against standards.
 
 ## Q2
-**Stem:** After being outperformed by a colleague, a person reassures themselves that the colleague only won on luck. Which stance is that?
-- A) Self-compassion drawing on common humanity
-- B) Fierce self-compassion protecting a boundary
-- C) Self-esteem maintenance through downward comparison
-- D) Mindful observation of a competitive thought
+**Stem:** Which three components define Kristin Neff's model of self-compassion?
+- A) Self-esteem, pride, and discipline
+- B) Mindfulness, confidence, and grit
+- C) Self-kindness, common humanity, mindfulness
+- D) Self-control, empathy, and resilience
 **Answer:** C
-**Why:** Self-esteem depends on comparing favourably, so it is defended by discounting others, while self-compassion needs no comparison at all.
+**Why:** Neff defines self-compassion as self-kindness versus judgment, common humanity versus isolation, and mindfulness versus over-identification.
 
 ## Q3
-**Stem:** Why does self-esteem tend to fail precisely when a person most needs support?
-- A) It rests on success, which is what has just been lost
-- B) It depends on other people, who withdraw after failure
-- C) It fades quickly without regular deliberate practice
-- D) It applies to traits rather than to specific events
+**Stem:** Why does self-esteem often fail during severe personal setbacks?
+- A) It relies on feeling successful
+- B) It reduces physiological stress response
+- C) It requires approval from peers
+- D) It suppresses long-term personal goals
 **Answer:** A
-**Why:** Self-esteem is contingent on evaluating oneself well, so a failure removes its basis at the moment support is needed most.
+**Why:** Self-esteem depends on positive evaluation, which evaporates when we fail or feel inadequate.
 
 ## Q4
-**Stem:** Someone struggling with burnout thinks "nobody else finds this as hard as I do". Which component of self-compassion is missing, and what has replaced it?
-- A) Self-kindness, replaced by harsh judgment
-- B) Mindfulness, replaced by emotional suppression
-- C) Common humanity, replaced by a sense of isolation
-- D) Fierce self-compassion, replaced by passive comfort
-**Answer:** C
-**Why:** Common humanity recognises struggle as part of shared human experience, and its absence turns ordinary difficulty into evidence of being uniquely defective.
+**Stem:** What core realization defines the common humanity component of self-compassion?
+- A) Everyone suffers equally at all times
+- B) Personal flaws should be ignored completely
+- C) Other people cause most personal distress
+- D) Imperfection is a shared human experience
+**Answer:** D
+**Why:** Common humanity recognizes that failure and suffering are part of the shared human condition rather than isolating events.
 
 ## Q5
-**Stem:** A person replays a mistake for hours, feeling it defines them. Which failure mode does that represent?
-- A) Over-identification with the experience
-- B) Suppression of the underlying emotion
-- C) Self-indulgence about a genuine error
-- D) Excessive reliance on common humanity
+**Stem:** What does the mindfulness component of self-compassion explicitly prevent?
+- A) Over-identification with painful emotions
+- B) Recognition of personal mistakes
+- C) Setting ambitious career goals
+- D) Seeking social support from friends
 **Answer:** A
-**Why:** The mindfulness component sits between suppressing an experience and being swallowed by it, and over-identification is the failure on the swallowed side.
+**Why:** Mindfulness holds painful thoughts in balanced awareness so we neither suppress them nor get swept away by over-identification.
 
 ## Q6
-**Stem:** A critic argues that self-compassion will make people settle for less. What do studies of self-compassionate people actually show about their standards?
-- A) Standards are lower but achieved more consistently
-- B) Standards are similar, with less fear of failing
-- C) Standards fall for personal goals but not work goals
-- D) Standards rise, driven by increased self-criticism
+**Stem:** What physiological system does harsh self-criticism primarily activate?
+- A) The parasympathetic recovery network
+- B) The bodily threat-defense system
+- C) The long-term memory encoding system
+- D) The social engagement bonding network
 **Answer:** B
-**Why:** Self-compassion changes the reaction to failure rather than the goal, and the reduced fear of failing is what keeps people engaged with hard standards.
+**Why:** Self-criticism treats the self as the threat, triggering fight-or-flight mechanisms and releasing cortisol.
 
 ## Q7
-**Stem:** Why does habitual self-criticism tend to reduce performance rather than sharpen it?
-- A) It consumes the working memory needed for the task
-- B) It lowers the standards a person sets for themselves
-- C) It makes attention narrow onto irrelevant details
-- D) It activates threat responses that promote avoidance
-**Answer:** D
-**Why:** Attacking oneself puts the system into defence, and the natural response to threat is to avoid the source, which here is the work and the feedback.
+**Stem:** What do studies show regarding self-compassion and personal standards?
+- A) Self-compassionate people lower their standards
+- B) Self-compassion leads to career apathy
+- C) Self-compassionate people maintain high standards
+- D) Self-compassion prevents taking responsibility
+**Answer:** C
+**Why:** Self-compassion maintains high standards while removing the crippling fear of failure that causes avoidance.
 
 ## Q8
-**Stem:** Someone procrastinates hardest on the projects they care most about. What does the self-compassion literature suggest is happening?
-- A) Caring raises the cost of failure, so starting risks self-attack
-- B) Important tasks are held to standards that are objectively unreachable
-- C) High-value goals produce arousal that impairs task initiation
-- D) Meaningful work is intrinsically less rewarding to begin
+**Stem:** How does self-compassion change the primary driver of motivation?
+- A) It replaces fear with care
+- B) It replaces intrinsic goals with rewards
+- C) It replaces action with passive acceptance
+- D) It replaces effort with positive thinking
 **Answer:** A
-**Why:** When failing means being punished by oneself, beginning becomes threatening, so the tasks that matter most are the ones most avoided.
+**Why:** Self-compassion shifts motivation from fear of self-punishment to a genuine desire for health and growth.
 
 ## Q9
-**Stem:** A friend is being treated badly at work and responds by soothing themselves each evening. What does fierce self-compassion add here?
-- A) Stronger reassurance that the treatment is not their fault
-- B) Acceptance of circumstances that cannot be altered
-- C) A firmer standard for their own work performance
-- D) Protective action, such as refusing or leaving
+**Stem:** What separates genuine self-compassion from mere self-indulgence?
+- A) Immediate pleasure maximization
+- B) Avoidance of difficult tasks
+- C) Suppression of negative feedback
+- D) Focus on long-term well-being
 **Answer:** D
-**Why:** Tender self-compassion comforts, but the fierce form protects and acts, and comfort alone in an unjust situation quietly maintains it.
+**Why:** Self-compassion seeks what is truly good for oneself long-term, whereas self-indulgence prioritizes short-term comfort.
 
 ## Q10
-**Stem:** A person applies the "speak to yourself as you would a good friend" test and produces only reassurance. What has the test been used to skip?
-- A) The honesty a good friend would also offer
-- B) The emotional warmth the technique requires
-- C) The recognition that others struggle similarly
-- D) The acknowledgment that the pain is real
-**Answer:** A
-**Why:** A good friend is kind and candid, so a version of the test that yields only comfort has dropped half of what makes it useful.
+**Stem:** What is the main purpose of fierce self-compassion?
+- A) Soothing emotional pain quietly
+- B) Taking action and setting boundaries
+- C) Comparing oneself favorably to others
+- D) Eliminating all negative self-talk
+**Answer:** B
+**Why:** While tender self-compassion provides soothing comfort, fierce self-compassion drives protective action, boundaries, and change.
 
 ## Q11
-**Stem:** Someone unused to self-kindness tries a self-compassion exercise and unexpectedly feels a wave of grief. What does that most likely indicate?
-- A) The exercise was performed incorrectly and should stop
-- B) Warmth is surfacing old pain, a known reaction
-- C) Self-compassion is contraindicated for this person
-- D) The grief is unrelated and merely coincidental
-**Answer:** B
-**Why:** This backdraft reaction is common when warmth meets long-unmet need, and it calls for a gentler pace rather than abandoning the practice.
+**Stem:** How does self-compassion affect taking personal responsibility for mistakes?
+- A) It causes people to make excuses
+- B) It makes people blame external circumstances
+- C) It increases willingness to own errors
+- D) It reduces motivation to apologize sincerely
+**Answer:** C
+**Why:** Because admitting a mistake does not threaten self-worth, self-compassionate people take responsibility more readily.
 
 ## Q12
-**Stem:** After a hard week someone skips the gym, orders takeaway, and calls it self-care. What is the test that separates self-compassion from self-indulgence?
-- A) Whether the choice was made deliberately or impulsively
-- B) Whether the person feels better immediately afterwards
-- C) Whether the action serves their long-term well-being
-- D) Whether they would recommend it to a close friend
-**Answer:** C
-**Why:** Compassion aims at what genuinely helps a person, which sometimes means comfort and sometimes means the harder thing.
+**Stem:** What is backdraft in self-compassion practice?
+- A) Pain arising when compassion meets old wounds
+- B) Immediate relief after reciting comforting words
+- C) Increasing self-criticism following initial success
+- D) Loss of focus during meditation sessions
+**Answer:** A
+**Why:** Backdraft occurs when opening the heart to self-compassion releases previously suppressed emotional pain and grief.
 
 ## Q13
-**Stem:** A person recites self-compassion phrases every time discomfort appears, and it vanishes within seconds. What is the likely problem?
-- A) The phrases are too general to fit the situation
-- B) The practice is being used to make feelings disappear
-- C) The discomfort was not intense enough to matter
-- D) Repetition has made the phrases lose their meaning
-**Answer:** B
-**Why:** Used as a switch to shut feelings off, the practice becomes another avoidance strategy rather than a way of staying with what is there.
+**Stem:** What mechanism does self-esteem rely on to feel good?
+- A) Unconditional self-acceptance
+- B) Mindful emotional observation
+- C) Shared human vulnerability
+- D) Downward social comparison
+**Answer:** D
+**Why:** Self-esteem requires feeling above average, driving people to compare themselves downward or put others down.
 
 ## Q14
-**Stem:** What do self-compassionate people tend to do more of, contrary to the complacency worry?
-- A) Seek reassurance from others after mistakes
-- B) Attribute failures to external circumstances
-- C) Set easier goals to protect their self-view
-- D) Take responsibility and apologise for their errors
-**Answer:** D
-**Why:** Owning a mistake is only bearable when it does not trigger self-attack, so self-compassion increases rather than reduces accountability.
+**Stem:** Why does self-criticism increase procrastination?
+- A) It lowers target goals too much
+- B) It turns tasks into emotional threats
+- C) It eliminates interest in the task
+- D) It reduces working memory storage capacity
+**Answer:** B
+**Why:** When failure brings harsh self-punishment, starting the task becomes threatening, leading to emotional avoidance.
 
 ## Q15
-**Stem:** Someone breaks a two-month exercise streak. Which response best predicts a fast return to the routine?
-- A) Committing to a stricter schedule as a penalty
-- B) Analysing in detail why the discipline failed
-- C) Vowing to restart cleanly from next Monday
-- D) Treating the lapse as ordinary and resuming tomorrow
-**Answer:** D
-**Why:** Punishing a lapse makes the behaviour aversive, so a non-catastrophic reading is what keeps the gap short.
+**Stem:** What mindset best promotes fast recovery after breaking a habit streak?
+- A) Harsh self-punishment to build discipline
+- B) Ignoring the slip completely without reflection
+- C) Self-compassionate recognition of human fallibility
+- D) Abandoning the goal to set easier targets
+**Answer:** C
+**Why:** Self-compassion prevents a minor lapse from spiraling into total collapse driven by shame and guilt.
 
 ## Q16
-**Stem:** After one slip on a diet a person abandons it entirely for the rest of the week. What sustains that pattern?
-- A) The slip removed the physiological basis of the habit
-- B) The all-or-nothing frame makes an imperfect run worthless
-- C) The behaviour was never supported by a genuine goal
-- D) The reward from the slip outweighed the long-term goal
-**Answer:** B
-**Why:** When the standard is perfection, a single breach makes further effort feel pointless, which is exactly the collapse self-compassion prevents.
+**Stem:** What is the first step of the self-compassion break?
+- A) Mindfully acknowledging suffering in the moment
+- B) Offering warm physical self-touch immediately
+- C) Reminding oneself of future goals
+- D) Analyzing the causes of the failure
+**Answer:** A
+**Why:** One must first acknowledge that suffering is present before kindness or common humanity can be applied.
 
 ## Q17
-**Stem:** Two people receive the same public criticism. What difference does self-compassion, as opposed to high self-esteem, predict?
-- A) Less distress because the criticism is dismissed
-- B) More distress but faster behavioural correction
-- C) Similar distress with a steadier sense of self-worth
-- D) Less distress because the audience is discounted
-**Answer:** C
-**Why:** Self-compassion does not deny the sting, but because worth is not on the line the person stays stable and can consider the content.
+**Stem:** How does self-pity differ from self-compassion?
+- A) Self-pity focuses on future opportunities
+- B) Self-pity emphasizes shared human struggles
+- C) Self-pity involves objective mindfulness practice
+- D) Self-pity isolates the sufferer in drama
+**Answer:** D
+**Why:** Self-pity leads to emotional isolation and exaggerated personal suffering, whereas self-compassion connects us to common humanity.
 
 ## Q18
-**Stem:** Pursuing self-esteem carries a documented risk that pursuing self-compassion does not. What is it?
-- A) Inflated self-views maintained by comparison with others
-- B) Reduced motivation to pursue difficult goals
-- C) Greater sensitivity to physical discomfort
-- D) Higher tolerance of one's own poor behaviour
-**Answer:** A
-**Why:** Self-esteem needs the self to come out above average, which pushes toward comparison, defensiveness, and inflated self-appraisal.
+**Stem:** Why is shame an inefficient long-term motivator compared to care?
+- A) Shame lowers standards of personal achievement
+- B) Shame triggers avoidance and task detachment
+- C) Shame increases social connection too rapidly
+- D) Shame eliminates emotional arousal completely
+**Answer:** B
+**Why:** Shame attacks the global self, causing withdrawal and defensive avoidance rather than targeted constructive change.
 
 ## Q19
-**Stem:** Someone has driven themselves with shame for years and is now considering dropping it. What does the evidence suggest about shame as a long-run motivator?
-- A) It sustains effort but reduces enjoyment of the work
-- B) It works best for short deadlines and poorly for long ones
-- C) It matches care-based motivation in output but not mood
-- D) It produces bursts of effort followed by avoidance
-**Answer:** D
-**Why:** Shame mobilises briefly and then makes the goal itself threatening, so the pattern is spikes of effort separated by avoidance.
+**Stem:** Why do self-compassionate individuals handle negative feedback more effectively?
+- A) They ignore negative evaluations entirely
+- B) They attribute all mistakes to bad luck
+- C) Their core self-worth is not threatened
+- D) They lower future expectations automatically
+**Answer:** C
+**Why:** Because their self-worth is stable, they can listen to critique constructively without becoming defensive or self-destructive.
 
 ## Q20
-**Stem:** A person tells themselves they have "earned" a rest day only after a productive week. Which assumption is embedded in that?
-- A) That rest is instrumental to future performance
-- B) That worth and care are contingent on output
-- C) That rest should follow the body's natural rhythm
-- D) That productivity is the best measure of a week
-**Answer:** B
-**Why:** Framing rest as earned makes basic care conditional on performance, which is the self-esteem logic that self-compassion is designed to replace.
+**Stem:** What makes self-compassion more reliable than positive self-affirmations during failure?
+- A) It accepts pain instead of claiming perfection
+- B) It forces positive emotion during crisis
+- C) It relies on external social validation
+- D) It distracts from real-world problems
+**Answer:** A
+**Why:** Affirmations try to convince us we are great, which feels false during failure, while self-compassion welcomes us as we are.
 
 ## Q21
-**Stem:** Which coaching style most resembles self-compassion applied to another person?
-- A) Harsh criticism to build tolerance for pressure
-- B) Warm encouragement with standards left flexible
-- C) Consistent standards delivered with visible support
-- D) Minimal comment, letting results speak for themselves
-**Answer:** C
-**Why:** Self-compassion pairs an unchanged standard with a supportive stance, which is the combination that keeps people engaged with difficulty.
+**Stem:** You make a visible error during a client presentation and feel the heat rise. Which response is self-compassion rather than self-criticism?
+- A) "I am completely unqualified for this job"
+- B) "Errors happen, and I can fix this"
+- C) "The client was being unreasonably harsh anyway"
+- D) "I will never present in public again"
+**Answer:** B
+**Why:** A self-compassionate response acknowledges the mistake calmly, maintains self-worth, and focuses on constructive recovery.
 
 ## Q22
-**Stem:** In the three-part self-compassion break, what does the first step require before any kindness is offered?
-- A) Acknowledging that this is a moment of suffering
-- B) Recalling that other people suffer in this way
-- C) Placing a hand on the chest to elicit warmth
-- D) Identifying what caused the difficulty to arise
-**Answer:** A
-**Why:** Kindness cannot be aimed at pain that has not been admitted, so mindful acknowledgment has to precede the warmth and the common-humanity step.
+**Stem:** You miss three workouts during an exhausting week. What would fierce self-compassion do here?
+- A) Eat comfort food and abandon the fitness goal
+- B) Force a double workout session despite exhaustion
+- C) Berate oneself for lacking basic willpower
+- D) Adjust the schedule to protect sleep and health
+**Answer:** D
+**Why:** Fierce self-compassion takes proactive action to protect long-term health rather than inflicting harsh punishment or indulging in passivity.
 
 ## Q23
-**Stem:** After a genuinely shameful mistake, which use of common humanity is legitimate rather than minimising?
-- A) "Plenty of people have done worse than this"
-- B) "Anyone in my position would have done the same"
-- C) "This kind of failure is part of being human"
-- D) "Nobody will remember this in a few months"
-**Answer:** C
-**Why:** Common humanity places the failure inside shared human fallibility without denying that it was a failure, which the minimising versions all do.
+**Stem:** A colleague gets the promotion instead of you. What would a self-esteem strategy attempt that self-compassion would not?
+- A) Devalue the colleague's skills to feel superior
+- B) Mindfully accept the pain of disappointment
+- C) Recognize that career setbacks are common
+- D) Offer oneself warmth and understanding
+**Answer:** A
+**Why:** Self-esteem seeks to restore worth by putting others down, while self-compassion accepts the painful outcome with warmth and common humanity.
 
 ## Q24
-**Stem:** Someone resists giving up self-criticism because they believe it is what got them this far. What is the most useful check on that belief?
-- A) Whether they would use the same method on someone they mentor
-- B) Whether their achievements came during or despite the criticism
-- C) Whether the criticism has grown harsher over the years
-- D) Whether peers with softer styles achieved comparable results
-**Answer:** B
-**Why:** The belief is a causal claim, so the test is attribution — examining whether progress actually followed self-attack or occurred alongside it.
+**Stem:** You keep putting off an important project because it might not be perfect. How does self-compassion break that loop?
+- A) By lowering the project's required standards
+- B) By criticizing the delay to force immediate action
+- C) By reducing the threat response to making mistakes
+- D) By waiting until anxiety disappears naturally
+**Answer:** C
+**Why:** Self-compassion lowers the perceived threat of imperfection, allowing Jordan to start without fear of self-punishment.
 
 ## Q25
-**Stem:** The mindfulness component of self-compassion is bounded by two failure modes. What are they?
-- A) Suppressing the pain and being consumed by it
-- B) Judging oneself and comparing with others
-- C) Isolating oneself and seeking constant reassurance
-- D) Soothing too soon and acting too aggressively
-**Answer:** A
-**Why:** Mindfulness here means holding the difficulty in balanced awareness, which fails either by pushing it away or by fusing with it entirely.
+**Stem:** You begin a self-compassion exercise and a surge of unexpected grief arrives. What should you understand about it?
+- A) Self-compassion is failing and must be stopped
+- B) The technique is causing new psychological damage
+- C) The exercise was performed completely incorrectly
+- D) It is backdraft as heart-opening releases old pain
+**Answer:** D
+**Why:** Backdraft is a normal phenomenon where unconditional self-kindness brings long-buried emotional pain to the surface.
 
 ## Q26
-**Stem:** How does self-compassion differ from repeating positive affirmations about oneself?
-- A) It asserts strengths rather than denying weaknesses
-- B) It requires the statements to be objectively verifiable
-- C) It responds to suffering rather than claiming qualities
-- D) It works through repetition rather than through belief
-**Answer:** C
-**Why:** Affirmations make positive claims about the self that failure can contradict, whereas self-compassion is a response to pain and needs no such claim.
+**Stem:** After a heated argument you replay every sentence all night in anguish. Which component of self-compassion is missing?
+- A) Fierce boundary enforcement
+- B) Mindfulness to prevent over-identification
+- C) Downward social comparison
+- D) High personal performance standards
+**Answer:** B
+**Why:** Without mindfulness, Morgan becomes consumed by and fused with the painful emotional reaction.
 
 ## Q27
-**Stem:** A person reviewing a bad quarter wants the review to actually change something. Which stance makes accurate review most likely?
-- A) Reviewing while the disappointment is at its strongest
-- B) Deferring the review until all feelings have passed
-- C) Reviewing with a focus on who was responsible
-- D) Naming the disappointment, then examining the decisions
-**Answer:** D
-**Why:** Acknowledged emotion stops distorting the analysis, whereas reviewing at peak distress or with blame in view bends what a person is willing to see.
+**Stem:** You eat cake mid-diet and consider writing off the rest of the week. Which self-compassionate view gets you back on track?
+- A) "A minor lapse is normal human fallibility"
+- B) "I have already ruined the entire week"
+- C) "Diets are unnecessary and harmful anyway"
+- D) "I must double my workout tomorrow as punishment"
+**Answer:** A
+**Why:** Treating a lapse as normal human behavior prevents the shame spiral that leads to total habit breakdown.
 
 ## Q28
-**Stem:** What behavioural change is the clearest sign that a self-compassion practice is working?
-- A) The person feels better about themselves day to day
-- B) The person looks at their own mistakes sooner
-- C) The person criticises themselves less frequently
-- D) The person needs less reassurance from others
-**Answer:** B
-**Why:** When errors stop triggering self-attack they stop needing to be avoided, so faster willingness to examine them is the load-bearing change.
+**Stem:** Overwhelmed at work, you soothe yourself every night and never change the workload. What is missing?
+- A) Tender emotional self-kindness
+- B) Passive acceptance of organizational stress
+- C) Fierce self-compassion to set work boundaries
+- D) Self-esteem repair through competitive achievement
+**Answer:** C
+**Why:** Soothing alone addresses discomfort without resolving the cause, whereas fierce self-compassion takes protective action and sets boundaries.
 
 ## Q29
-**Stem:** A person insists they are being self-compassionate but keeps lowering their goals each time one becomes difficult. Which distinction have they collapsed?
-- A) Kindness toward oneself and avoidance of discomfort
-- B) Tender self-compassion and fierce self-compassion
-- C) Common humanity and comparison with others
-- D) Mindful awareness and over-identification
-**Answer:** A
-**Why:** Compassion aims at the person's genuine good, so retreating from every difficulty is discomfort avoidance borrowing the language of kindness.
+**Stem:** Feedback lands on your project and you read it straight away instead of avoiding it. What made that possible?
+- A) High self-esteem built on previous praise
+- B) Complete indifference to professional growth
+- C) Confidence that the reviewer made mistakes
+- D) Self-compassion reducing threat to self-worth
+**Answer:** D
+**Why:** Self-compassion uncouples feedback from personal worth, making it safe to inspect flaws directly.
 
 ## Q30
-**Stem:** Why does self-compassion tend to produce more accurate self-knowledge than self-criticism?
-- A) It improves memory for past performance
-- B) It encourages more frequent feedback from others
-- C) It removes the tendency to compare with peers
-- D) It reduces the emotional stakes of seeing a flaw
-**Answer:** D
-**Why:** Information about one's flaws is only tolerable when it is not also an attack, so lowering the threat makes honest self-assessment possible.
+**Stem:** Whenever stress hits you spend the day in bed watching shows, and call it self-compassion. What have you misunderstood?
+- A) Self-compassion requires strict self-punishment
+- B) Self-compassion only applies to physical illness
+- C) Avery confused short-term comfort with long-term well-being
+- D) Avery failed to compare progress with peers
+**Answer:** C
+**Why:** True self-compassion serves long-term health and growth, whereas avoiding effort under stress is self-indulgence.

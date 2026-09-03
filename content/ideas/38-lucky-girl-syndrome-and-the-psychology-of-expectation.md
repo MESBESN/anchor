@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLbWGGqfxWYtc
 ---
 
 ## Q1
-**Stem:** Rosenthal and Jacobson told teachers certain pupils were late bloomers, chosen at random. What produced the measured gains?
-- A) The pupils' own raised expectations of themselves
-- B) Changed teacher behaviour toward those pupils
-- C) Regression to the mean in the retested scores
-- D) Selection of pupils already primed to improve
-**Answer:** B
-**Why:** The expectancy travelled through the teacher's warmth, input and feedback, which is why self-fulfilling prophecy is a behavioural channel rather than a mental one.
+**Stem:** How do teacher expectations in the Pygmalion effect actually alter student performance?
+- A) By changing how teachers treat students
+- B) By increasing student baseline intelligence
+- C) By altering the difficulty of exams
+- D) By lowering overall classroom academic standards
+**Answer:** A
+**Why:** Teacher expectations alter teacher behavior and feedback, which then improves student performance.
 
 ## Q2
-**Stem:** For a self-fulfilling prophecy to occur, what must be true beyond holding the expectation?
-- A) The expectation must be sincerely believed
-- B) The expectation must concern a future event
-- C) The expectation must alter behaviour that affects the outcome
-- D) The expectation must be shared by more than one person
-**Answer:** C
-**Why:** Without a behavioural pathway from belief to outcome, the belief cannot cause anything, which is the whole difference from magical thinking.
+**Stem:** What must occur for an expectation to become a self-fulfilling prophecy?
+- A) External physical laws must bend
+- B) The expectation must alter actual behavior
+- C) Others must publicly confirm the expectation
+- D) Negative thoughts must be eliminated entirely
+**Answer:** B
+**Why:** Beliefs only alter outcomes when they change specific actions taken by the person.
 
 ## Q3
-**Stem:** Wiseman's work on lucky and unlucky people found the difference lay mainly in what?
-- A) Objective frequency of fortunate events
-- B) Willingness to take financial risks
-- C) Accuracy in judging probabilities
-- D) Openness to noticing unlooked-for opportunities
-**Answer:** D
-**Why:** Self-described lucky people spotted incidental opportunities others missed, because relaxed and broad attention picks up information a narrowly focused search filters out.
+**Stem:** What main trait distinguished self-described lucky people in Richard Wiseman's research?
+- A) Higher frequency of random external events
+- B) Greater willingness to take financial risks
+- C) Openness to noticing unexpected opportunities
+- D) Superior mathematical ability in calculating odds
+**Answer:** C
+**Why:** Lucky people maintain relaxed, open attention that notices unlooked-for opportunities.
 
 ## Q4
-**Stem:** In Wiseman's newspaper task, participants were asked to count photographs and a large notice announced the answer. What did the result illustrate?
-- A) Anxious, goal-narrowed attention misses free information
-- B) Lucky people read more carefully than unlucky people
-- C) Counting tasks are unusually prone to error
-- D) Expectations distort the perception of quantity
-**Answer:** A
-**Why:** Tension and a narrow task set constrict the attentional field, so the "luck" difference is a documented perceptual effect, not a property of the world.
+**Stem:** Why did anxious participants miss the large message in Wiseman's newspaper test?
+- A) Visual impairment under laboratory stress
+- B) Reading speed was too slow
+- C) Lack of interest in completing tasks
+- D) Narrow task focus blinks peripheral vision
+**Answer:** D
+**Why:** Anxiety narrows attentional focus onto a task, causing people to miss obvious chance opportunities.
 
 ## Q5
-**Stem:** After deciding you are lucky, you start noticing lucky coincidences everywhere. What is the most parsimonious explanation?
-- A) Expectation is shaping external events
-- B) The frequency illusion from primed attention
-- C) An increase in your actual rate of good outcomes
-- D) Improved memory for positive information
-**Answer:** B
-**Why:** Priming a category raises detection and recall of instances without changing their base rate, so the felt surge is a sampling effect in you.
+**Stem:** What psychological effect explains noticing lucky coincidences everywhere after changing your mindset?
+- A) Frequency illusion from primed attention
+- B) An actual increase in random events
+- C) Quantum attraction of favorable outcomes
+- D) Permanent alteration of short-term memory
+**Answer:** A
+**Why:** Priming a concept increases detection of relevant events without changing their base rate.
 
 ## Q6
-**Stem:** Why is "I noticed more opportunities after adopting the mindset" weak evidence that the mindset caused the opportunities?
-- A) Noticing is not measurable
-- B) The sample of opportunities is too small
-- C) The observation has no control period
-- D) Perceived and actual frequency are confounded
-**Answer:** D
-**Why:** The mindset changes what you detect and remember, so the same world will yield a higher count without any change in what is available.
+**Stem:** What drives the physiological relief observed in a standard placebo effect?
+- A) Physical ingredients in inert pills
+- B) Psychological expectation and brain endorphin release
+- C) Spontaneous remission occurring in all patients
+- D) Misreporting of symptoms by doctors
+**Answer:** B
+**Why:** Expectation triggers real neurochemical responses in the brain, including endorphins and dopamine.
 
 ## Q7
-**Stem:** Open-label placebo studies, where patients are told the pill is inert, found what?
-- A) No effect once deception is removed
-- B) Symptom improvement persisted in several trials
-- C) Effects appeared only for pain, not other symptoms
-- D) Effects reversed, producing nocebo responses
-**Answer:** B
-**Why:** Benefit without deception indicates that ritual, expectation and the clinical encounter carry much of the effect rather than the belief in a hidden drug.
+**Stem:** What type of health outcome is most responsive to placebo interventions?
+- A) Structural tissue damage repair
+- B) Reduction of malignant tumor growth
+- C) Subjective symptoms like pain and nausea
+- D) Restoration of viral immune response
+**Answer:** C
+**Why:** Placebos alter subjective perception of symptoms while leaving objective organ pathology unchanged.
 
 ## Q8
-**Stem:** What is the most important limit on what placebo effects can do?
-- A) They act on subjective and self-reported outcomes far more than objective pathology
-- B) They fade within about two weeks in all conditions
-- C) They require the patient to be unaware of the deception
-- D) They work only in patients high in suggestibility
-**Answer:** A
-**Why:** Placebos reliably shift pain, nausea and fatigue reports while leaving tumour size, blood glucose and lung function largely unmoved, which bounds any expectation-based claim.
+**Stem:** In asthma placebo studies, how did placebos compare to actual albuterol medication?
+- A) Placebos opened airways equally well
+- B) Placebos reduced self-reported discomfort without opening airways
+- C) Medication provided less subjective relief than placebos
+- D) Neither medication nor placebo altered symptoms
+**Answer:** B
+**Why:** Placebos matched the drug on self-reported relief but failed to change lung function.
 
 ## Q9
-**Stem:** An asthma trial compared albuterol, placebo inhaler, sham acupuncture and no treatment. What was the striking result?
-- A) All three treatments improved lung function equally
-- B) Only albuterol changed self-reported symptoms
-- C) Placebos matched the drug on reported relief but not on FEV1
-- D) No group differed from no treatment on any measure
+**Stem:** What do open-label placebo studies reveal about medical expectations?
+- A) Deception is required for placebos to work
+- B) Knowing a pill is fake stops relief
+- C) Medical ritual produces relief without deception
+- D) Open-label placebos cause negative side effects
 **Answer:** C
-**Why:** Patients felt equally better across arms while only the drug opened the airways, which is the cleanest demonstration that expectancy moves experience rather than physiology.
+**Why:** Patients experience symptom relief from the healing context even when fully aware the pill is inert.
 
 ## Q10
-**Stem:** Oettingen's research on positive fantasising about a desired future found what effect on attainment?
-- A) It improved attainment when fantasies were vivid
-- B) It had no reliable effect either way
-- C) It predicted lower effort and poorer attainment
-- D) It helped for short goals and hindered long ones
-**Answer:** C
-**Why:** Indulging in the imagined outcome yields the reward in advance, lowering energisation and the effort actually spent pursuing it.
+**Stem:** What phenomenon causes patients to experience negative symptoms after expecting side effects?
+- A) The nocebo effect
+- B) The Pygmalion effect
+- C) The confirmation bias
+- D) The frequency illusion
+**Answer:** A
+**Why:** Negative expectations can directly generate physical discomfort and felt symptoms.
 
 ## Q11
-**Stem:** Oettingen found that positive fantasies were followed by a drop in what physiological measure?
-- A) Systolic blood pressure
-- B) Cortisol reactivity
-- C) Heart rate variability
-- D) Skin conductance
-**Answer:** A
-**Why:** Fantasising lowered blood pressure, the marker of mobilised energy, giving a physiological read on why fantasising relaxes rather than motivates.
+**Stem:** According to Gabriele Oettingen, how does pure positive fantasizing affect goal pursuit?
+- A) It maximizes long-term persistence and energy
+- B) It reduces physiological energy and actual effort
+- C) It eliminates the need for planning
+- D) It doubles the rate of successful goal achievement
+**Answer:** B
+**Why:** Visualizing success tricks the brain into feeling achieved, lowering blood pressure and effort.
 
 ## Q12
-**Stem:** Mental contrasting is the pairing of what two elements?
-- A) A desired future and the present obstacle
-- B) A best case and a worst case outcome
-- C) A personal goal and a social comparison
-- D) An ideal self and a feared self
-**Answer:** A
-**Why:** Holding the wish against the reality that blocks it is what turns an appealing image into an energised goal with a target to act on.
+**Stem:** What two elements are combined in the practice of mental contrasting?
+- A) Past achievements and future rewards
+- B) Desired future outcome and current reality obstacles
+- C) Positive affirmations and negative self-talk
+- D) Personal desires and social expectations
+**Answer:** B
+**Why:** Pairing a wish with its realistic obstacle creates energy to take action.
 
 ## Q13
-**Stem:** In WOOP, what does the final step add to mental contrasting?
-- A) A reward for completing the goal
-- B) A deadline for the outcome
+**Stem:** What does the final step of the WOOP framework add to mental contrasting?
+- A) A public commitment to friends
+- B) A financial reward for success
 - C) An if-then plan for the obstacle
-- D) A review of past successes
+- D) A daily positive affirmation routine
 **Answer:** C
-**Why:** The implementation intention attaches a specific response to the anticipated obstacle, which is what converts commitment into behaviour at the moment it is needed.
+**Why:** Adding an if-then plan prepares an automatic action when encountering the obstacle.
 
 ## Q14
-**Stem:** Mental contrasting has a documented effect when expectancy of success is *low*. What is it?
-- A) It boosts commitment regardless of expectancy
-- B) It reduces effort and helps disengagement
-- C) It has no effect when expectancy is low
-- D) It raises anxiety without changing behaviour
+**Stem:** Why is process visualization superior to outcome visualization for achieving complex goals?
+- A) Outcome visualization raises stress to harmful levels
+- B) Process visualization builds actionable steps and plans
+- C) Process visualization guarantees immediate success without effort
+- D) Outcome visualization causes memory loss of goal steps
 **Answer:** B
-**Why:** The technique sorts goals by feasibility, so with low expectancy it releases the person from a poor goal rather than driving them into it.
+**Why:** Simulating the steps needed to reach a goal improves planning and reduces anxiety.
 
 ## Q15
-**Stem:** A friend says visualising the finished novel every morning keeps her motivated. What does the evidence suggest she change?
-- A) Visualise the outcome in more sensory detail
-- B) Visualise the process of writing rather than the outcome
-- C) Visualise the outcome at night instead of morning
-- D) Stop visualising and rely on scheduling alone
-**Answer:** B
-**Why:** Process simulation improved planning and performance in the Pham and Taylor study while outcome simulation did not, because rehearsing steps produces a plan.
+**Stem:** Through what realistic mechanism does expecting luck lead to more successful outcomes?
+- A) It increases the total volume of attempts
+- B) It alters external environmental conditions magically
+- C) It eliminates the possibility of failure
+- D) It forces other people to grant favors
+**Answer:** A
+**Why:** Believing success is possible drives more applications, outreach, and active attempts.
 
 ## Q16
-**Stem:** Why does calling yourself "a lucky girl" plausibly produce more good outcomes without any magic?
-- A) It increases the number of attempts you make
-- B) It improves your judgement about which chances to take
-- C) It makes other people behave more generously to you
-- D) It reduces the cognitive load of decision-making
+**Stem:** If high expectancy increases success by boosting attempt volume, what happens to failures?
+- A) Absolute number of failures increases alongside success
+- B) Failure rate drops to zero immediately
+- C) Failures become completely unnoticeable to others
+- D) Total failures decrease as confidence grows
 **Answer:** A
-**Why:** Optimistic expectancy raises approach behaviour, and more asks, applications and conversations mechanically produce more hits at an unchanged success rate.
+**Why:** Making more attempts produces more rejections in total, even with a stable success rate.
 
 ## Q17
-**Stem:** If optimism works largely by increasing attempts, what does that predict about the failure rate of optimists?
-- A) It falls, since expectation improves performance
-- B) It rises in absolute terms alongside successes
-- C) It stays constant in absolute terms
-- D) It becomes uncorrelated with the number of attempts
-**Answer:** B
-**Why:** A constant hit rate over more attempts yields more of both, so the honest version of the claim includes more rejections, not fewer.
+**Stem:** Why do online testimonials for Lucky Girl Syndrome create a distorted impression?
+- A) Successful people selectively post while failures remain silent
+- B) Social media algorithms ban negative luck videos
+- C) Everyone who tries the trend succeeds eventually
+- D) Testimonials are generated entirely by fake bots
+**Answer:** A
+**Why:** Survivorship bias hides the vast pool of people who tried manifesting without success.
 
 ## Q18
-**Stem:** Which observation would genuinely count against the behavioural-opportunity account of "lucky girl" effects?
-- A) Lucky people report more coincidences than others
-- B) Optimists report higher wellbeing than pessimists
-- C) Outcomes improve with no change in behaviour or attention
-- D) Believers describe their results as inexplicable
-**Answer:** C
-**Why:** The account is falsified only if the outcome shifts while both channels it posits, action and attention, are held fixed.
+**Stem:** Why is the popular claim "doubt blocks your manifestation" scientifically weak?
+- A) It cannot be translated into any language
+- B) Any failure is blamed on hidden doubt
+- C) Doubt is impossible to experience during manifestation
+- D) Laboratory experiments cannot measure positive thoughts
+**Answer:** B
+**Why:** Blaming failure on insufficient belief makes the claim unfalsifiable and impossible to test.
 
 ## Q19
-**Stem:** Manifestation advice often says doubt blocks results. What makes this claim structurally unfalsifiable?
-- A) It cites no experimental evidence
-- B) It defines doubt too vaguely to measure
-- C) Belief is unobservable in principle
-- D) Any failure is attributed to insufficient belief
-**Answer:** D
-**Why:** A theory that explains every negative result by a hidden failure of the participant cannot be tested, since no outcome could ever disconfirm it.
+**Stem:** What psychological harm arises from believing that thoughts directly construct physical reality?
+- A) It lowers interest in creative hobbies
+- B) It causes rapid loss of vocabulary skills
+- C) It leads to blaming victims for misfortune
+- D) It prevents people from sleeping regularly
+**Answer:** C
+**Why:** Believing thoughts create reality implies that sick or impoverished people caused their suffering.
 
 ## Q20
-**Stem:** What harm does the "your thoughts create your reality" framing carry beyond simply being wrong?
-- A) It attributes misfortune to the person suffering it
-- B) It discourages people from setting goals at all
-- C) It substitutes long-term for short-term thinking
-- D) It makes people overestimate small probabilities
-**Answer:** A
-**Why:** If belief causes outcomes, then illness, poverty or assault become evidence of the victim's defective thinking, which is the doctrine's cruellest implication.
+**Stem:** What is the sharpest distinction between psychological expectancy and magical thinking?
+- A) Expectancy requires constant positive mood
+- B) Expectancy acts through behavior, magic alters reality directly
+- C) Magical thinking has stronger scientific support
+- D) Both mechanisms function identically in experiments
+**Answer:** B
+**Why:** Expectancy operates through human action and attention, whereas magical thinking claims thoughts directly shift physical reality.
 
 ## Q21
-**Stem:** Defensive pessimism is effective for some people. What does that show about expectancy advice?
-- A) Pessimism outperforms optimism under stress
-- B) High expectancy is not universally the best strategy
-- C) Anxiety must be eliminated before performance improves
-- D) Expectancy effects are limited to social domains
-**Answer:** B
-**Why:** Anxious people who set low expectations and rehearse failure modes perform well, and forcing positivity on them measurably degrades performance.
+**Stem:** You want a new marketing job and visualise the dream office each morning. What are you getting wrong?
+- A) Visualizing in the morning instead of evening
+- B) Not writing her goals on paper daily
+- C) Focusing on salary rather than job title
+- D) Submitting fewer applications due to passive visualization
+**Answer:** D
+**Why:** Passive visualization lowers urgency and action, reducing the application volume needed to get responses.
 
 ## Q22
-**Stem:** Research distinguishes optimism as expectancy from optimism as explanatory style. What does the latter concern?
-- A) How confidently one predicts specific outcomes
-- B) How much one values good outcomes
-- C) How one explains the causes of events that occurred
-- D) How quickly one recovers emotional balance
-**Answer:** C
-**Why:** Explanatory style is about the permanence, pervasiveness and personalisation attributed to past events, which is a different construct from forecasting the future.
+**Stem:** You arrive at a crowded conference deeply nervous about networking. How will that anxiety shape what you notice?
+- A) It increases his ability to spot opportunities
+- B) It makes him memorize names more effectively
+- C) It improves his social confidence instantly
+- D) It narrows his focus and misses unexpected connections
+**Answer:** D
+**Why:** High anxiety constricts attention, causing people to overlook casual conversations and unexpected chances.
 
 ## Q23
-**Stem:** You want to use expectancy effects on a job hunt honestly. Which step exploits the real mechanism?
-- A) Affirm daily that the offer is already yours
-- B) Visualise the acceptance call in vivid detail
-- C) Assume interest is likely and so send more applications
-- D) Avoid thinking about rejection to keep energy high
-**Answer:** C
-**Why:** The mechanism that survives scrutiny is behavioural: raised expectancy is useful because it increases the number of live attempts.
+**Stem:** You keep fantasising about passing a hard professional exam. How does WOOP turn that wish into results?
+- A) Pair her wish with realistic obstacles and plans
+- B) Double the time spent visualizing success
+- C) Ignore potential study distractions completely
+- D) Assume passing is guaranteed by good luck
+**Answer:** A
+**Why:** WOOP connects the desired outcome with present obstacles and creates explicit if-then plans.
 
 ## Q24
-**Stem:** Nocebo effects matter for expectancy advice because they show what?
-- A) Negative expectation can produce real symptoms
-- B) Placebo effects are artefacts of reporting bias
-- C) Expectation acts only when a substance is ingested
-- D) Suggestion works only in unwell populations
-**Answer:** A
-**Why:** Side effects generated by warning alone confirm the channel runs in both directions, so expectancy is a general mechanism rather than a positivity bonus.
+**Stem:** Your doctor gives you a placebo for chronic tension headaches. What does the clinical research say to expect?
+- A) Blood vessel structural damage is reversed
+- B) Brain inflammation drops to zero immediately
+- C) Patient reports significant pain relief
+- D) Patient experiences severe liver failure
+**Answer:** C
+**Why:** Placebos modulate subjective pain perception through brain endorphin pathways without fixing underlying structural pathology.
 
 ## Q25
-**Stem:** A study finds people told a milkshake was indulgent showed a steeper drop in ghrelin than those told it was sensible, though the shake was identical. What does this best illustrate?
-- A) Caloric labelling changes metabolic rate
-- B) Expectancy can modulate a physiological response
-- C) Ghrelin is unreliable as a hunger measure
-- D) Self-report contaminates biomarker studies
-**Answer:** B
-**Why:** It shows a mindset shifting a measured hormonal response, which marks the genuine but narrow band where expectancy reaches past subjective report.
+**Stem:** You start believing you are lucky and double your outreach calls. Why do you collect more rejections than your peers?
+- A) Her communication skills degraded rapidly
+- B) Her prospective clients sensed overconfidence
+- C) Luck mindsets decrease overall conversion rates
+- D) Higher attempt volume produces more total rejections
+**Answer:** D
+**Why:** Making more attempts increases the total count of both wins and losses.
 
 ## Q26
-**Stem:** Someone objects that survivorship bias explains "lucky girl" testimonials. What exactly is the objection?
-- A) Those whose expectations failed do not post about it
-- B) The testimonials come from unrepresentative wealthy people
-- C) The successes are exaggerated in retelling
-- D) The technique is described inconsistently across sources
-**Answer:** A
-**Why:** The visible sample is conditioned on success, so the denominator of people who tried it and got nothing is invisible and the apparent hit rate is meaningless.
+**Stem:** Your feed is full of affirmations that brought instant promotions and no failures. Which statistical bias is that?
+- A) Hindsight bias in memory
+- B) Fundamental attribution error
+- C) Confirmation bias in research
+- D) Survivorship bias in online sharing
+**Answer:** D
+**Why:** People who tried the trend and failed rarely post videos about their lack of results.
 
 ## Q27
-**Stem:** Pygmalion findings were replicated in workplaces. What does the manager version predict about a low-expectancy manager?
-- A) Subordinates compensate by seeking external feedback
-- B) Effects appear only with new employees
-- C) Effects are limited to subjective performance ratings
-- D) Subordinates underperform through reduced input and opportunity
-**Answer:** D
-**Why:** The Golem effect operates through the same channel in reverse: less coaching, fewer stretch assignments and colder feedback degrade actual performance.
+**Stem:** You expect your new intern to learn unusually fast. On the Pygmalion research, how does that expectation raise their output?
+- A) The manager provides warmer feedback and opportunities
+- B) The intern possesses higher genetic intelligence
+- C) Company software automatically runs faster
+- D) Work assignments become significantly easier
+**Answer:** A
+**Why:** Manager expectations alter manager behavior, leading to richer instruction, warmer tone, and better assignments.
 
 ## Q28
-**Stem:** Why is "act as if you're lucky" better advice than "believe you are lucky"?
-- A) Belief is harder to sustain than action
-- B) Belief invites the criticism of magical thinking
-- C) Acting produces belief faster than belief produces acting
-- D) Belief without action leaves the mechanism unengaged
-**Answer:** D
-**Why:** Everything that works here runs through attention and behaviour, so a belief that changes neither has nothing to operate on.
+**Stem:** You picture yourself crossing the stage for your degree every night. What change would actually lift your grades?
+- A) Visualize receiving a higher honors medal
+- B) Stop studying and rely on intuition
+- C) Simulate daily library study sessions instead
+- D) Repeat affirmations during exam administration
+**Answer:** C
+**Why:** Visualizing the study process builds planning and effort, whereas visualizing graduation reduces motivation.
 
 ## Q29
-**Stem:** How should a grounded version of lucky-girl thinking handle disconfirming evidence, such as ten rejections?
-- A) Reaffirm the expectation to prevent doubt blocking results
-- B) Abandon the expectancy approach as disproved
-- C) Conclude the goal was misaligned with your true desires
-- D) Treat the rejections as evidence to update the approach
+**Stem:** Before a big presentation you keep worrying your hands will shake. What does expectancy research predict?
+- A) His memory of the speech improves
+- B) Speech anxiety disappears immediately
+- C) The audience ignores his physical presence
+- D) Heightened physical anxiety causes hand tremors
 **Answer:** D
-**Why:** The defensible version is expectancy held for its behavioural benefits while remaining answerable to evidence, which is exactly what manifestation forbids.
+**Why:** Expecting negative physical symptoms increases autonomic arousal, triggering the precise symptoms feared.
 
 ## Q30
-**Stem:** State the sharpest one-line distinction between expectancy effects and manifestation.
-- A) One is studied scientifically, the other is not
-- B) One is gradual, the other is sudden
-- C) One requires effort, the other requires belief
-- D) One works through you, the other claims to work on the world
+**Stem:** You apply to top graduate programmes expecting success, and two rejections arrive. How does a grounded expectation respond?
+- A) Blame negative thoughts for blocking outcome
+- B) Ignore rejections and double affirmations
+- C) Assume she lacks cosmic luck
+- D) Use feedback to refine future applications
 **Answer:** D
-**Why:** Expectancy is a psychological cause with a route through attention and action, whereas manifestation posits a direct causal link from thought to external event.
+**Why:** Grounded expectancy uses feedback to adjust actions, whereas manifestation treats bad outcomes as mental failure.

@@ -5,271 +5,271 @@ playlist_url: https://www.youtube.com/playlist?list=PLG1fgDlnzaZ8
 ---
 
 ## Q1
-**Stem:** A person announces they are a different person now, changes their wardrobe and their bio, and keeps every daily behaviour the same. What determines whether the new identity holds?
-- A) How strongly the new identity is felt internally
-- B) How publicly the change has been announced
-- C) How far the new self-concept is from the old one
-- D) Whether repeated actions supply evidence for it
-**Answer:** D
-**Why:** Identity is maintained by an accumulating record of behaviour, so a self-concept with no behavioural evidence behind it decays back to whatever the person actually does.
+**Stem:** How is a new identity sustained over time according to self-perception theory?
+- A) Through verbal declarations to others
+- B) Through accumulating evidence of consistent actions
+- C) Through intense emotional motivation
+- D) Through eliminating all past memories
+**Answer:** B
+**Why:** Identity shifts when observed behavior provides continuous evidence for the new self-concept.
 
 ## Q2
-**Stem:** Why can announcing a new identity to other people reduce the chance of acting on it?
-- A) It invites criticism before the change is stable
-- B) Recognition from others substitutes for the missing action
-- C) It commits you before you know what you actually want
-- D) It raises expectations that you then start avoiding
-**Answer:** B
-**Why:** Being acknowledged as the new person delivers part of the payoff of being it, and the sense of completeness that follows reduces the effort actually invested.
+**Stem:** According to Herminia Ibarra, how do people successfully reinvent their careers?
+- A) By testing provisional selves through action
+- B) By completing exhaustive introspection first
+- C) By waiting for a sudden revelation
+- D) By copying an established mentor completely
+**Answer:** A
+**Why:** Working identity changes through small real-world experiments rather than passive internal reflection.
 
 ## Q3
-**Stem:** Why is a house move an unusually effective moment to change a long-standing habit?
-- A) The cues that triggered the old behaviour are gone
-- B) Motivation runs higher during periods of upheaval
-- C) There is generally more free time around a move
-- D) Social ties are temporarily weaker after moving
-**Answer:** A
-**Why:** Habits are cue-driven, so relocation removes the environmental triggers that would otherwise run the old behaviour before any decision is made.
+**Stem:** What does the end-of-history illusion cause people to mistakenly believe?
+- A) Past personal growth was negligible
+- B) Identity is determined by genetics
+- C) Future change will be minimal
+- D) Old habits cannot be broken
+**Answer:** C
+**Why:** People recognize past transformation but underestimate how much they will change in the future.
 
 ## Q4
-**Stem:** What does the fresh-start effect say a birthday or the first of the month actually does?
-- A) Increases the willpower available for a period
-- B) Improves mood enough to make starting easier
-- C) Separates you from a past self that kept failing
-- D) Supplies a deadline that focuses effort
-**Answer:** C
-**Why:** A temporal landmark creates a break in the mental timeline, which lets a person attribute past failures to a previous self and act on behalf of a new one.
+**Stem:** Why do temporal landmarks like New Year's Day facilitate personal reinvention?
+- A) They temporarily boost physical energy
+- B) They separate current self from past failures
+- C) They eliminate environmental triggers
+- D) They guarantee social support for change
+**Answer:** B
+**Why:** Temporal landmarks create psychological distance from past mistakes, allowing a clean identity reset.
 
 ## Q5
-**Stem:** People asked how much they expect to change over the next ten years show which pattern?
-- A) They predict less change than people ten years older report
-- B) They predict considerably more change than actually occurs
-- C) They predict change accurately for values but not for tastes
-- D) They predict change only after a major life disruption
+**Stem:** Why can publicly announcing a reinvention goal reduce the likelihood of achieving it?
+- A) Praise prematurely satisfies the identity goal
+- B) Criticism destroys the initial motivation
+- C) Public commitment triggers performance anxiety
+- D) Accountability increases daily decision fatigue
 **Answer:** A
-**Why:** The end-of-history illusion: people readily acknowledge how much they have changed while assuming they have now arrived at their final version.
+**Why:** Early social recognition tricks the brain into feeling the identity has already been achieved.
 
 ## Q6
-**Stem:** Why does the end-of-history illusion make deliberate reinvention harder?
-- A) It causes people to overvalue their past achievements
-- B) Present preferences feel permanent, so long commitments look safe
-- C) It makes recent change feel smaller than it really was
-- D) It makes the future self feel like a stranger to be ignored
+**Stem:** What is the primary characteristic of the liminal phase during identity reinvention?
+- A) Rapid mastery of new skills
+- B) Disorientation between old and new identities
+- C) Total relief from former obligations
+- D) Immediate social validation of change
 **Answer:** B
-**Why:** If who you are now is treated as final, then locking in a career or a relationship around current tastes looks prudent rather than like a bet on a person who will not exist.
+**Why:** The liminal transition feels uncomfortable because the old identity is gone before the new one is established.
 
 ## Q7
-**Stem:** In narrative-identity research, which feature of a life story most consistently predicts higher wellbeing?
-- A) A story containing relatively few serious setbacks
-- B) A story that explains outcomes mainly through luck
-- C) A story where a bad event leads to a good outcome
-- D) A story with one consistent character throughout
-**Answer:** C
-**Why:** Redemption sequences — the movement from a negative scene to a positive resolution — are the narrative structure that tracks with generativity and wellbeing.
+**Stem:** Why is changing physical environment particularly effective when shedding an old identity?
+- A) New locations automatically increase willpower
+- B) Travel broadens creative thinking capabilities
+- C) Physical displacement forces immediate personality shifts
+- D) Environmental triggers for old habits are removed
+**Answer:** D
+**Why:** Environments contain cues that trigger automatic behaviors; changing surroundings breaks those cue loops.
 
 ## Q8
-**Stem:** Someone describes a layoff three weeks afterwards as the best thing that ever happened to them. Which risk does the narrative research point to?
-- A) Other people will find the account insincere
-- B) The story will be difficult to revise later on
-- C) It will shorten the grief the event actually needs
-- D) A meaning fixed before the event is understood is fragile
-**Answer:** D
-**Why:** Redemptive meaning is durable when it is reconstructed from what actually followed, and brittle when it is asserted in advance to shut down an unfinished experience.
+**Stem:** What happens when identity claims change without modifying daily routine anchors?
+- A) Behavior quickly adapts to match claims
+- B) Motivation increases to close the gap
+- C) The old identity persists through repeated habits
+- D) Friends enforce the new identity anyway
+**Answer:** C
+**Why:** Identity is anchored in daily habits, so unchanged routines pull a person back to their old self.
 
 ## Q9
-**Stem:** Why do people slip back into an outdated version of themselves at family gatherings?
-- A) Old memories are reactivated by familiar surroundings
-- B) The old role is what those relationships still reward
-- C) People make less effort in familiar environments
-- D) Identity becomes unstable under emotional stress
+**Stem:** In narrative identity research, what characterizes a redemptive life story?
+- A) Avoiding all negative past experiences
+- B) Extracting positive growth from past adversity
+- C) Blaming external factors for personal setbacks
+- D) Maintaining complete consistency from childhood
 **Answer:** B
-**Why:** Identity is co-maintained by the people around you, and a relationship built on an old role keeps supplying the cues and responses that reproduce it.
+**Why:** Redemptive narratives frame past suffering as a necessary catalyst for personal transformation and strength.
 
 ## Q10
-**Stem:** Which feature of your surroundings does behaviour-change research suggest matters most for reinvention?
-- A) The people whose ordinary behaviour you are near
-- B) The visual design and order of your home
-- C) The city or country that you live in
-- D) The books and media that you consume
+**Stem:** Why does mental contrasting promote effective reinvention compared to visualization alone?
+- A) It pairs desired outcomes with present obstacles
+- B) It eliminates negative thoughts about failure
+- C) It guarantees rapid goal achievement
+- D) It replaces practical planning with optimism
 **Answer:** A
-**Why:** Norms operate through what the people around you routinely do, which sets both the default behaviour and the standard against which yours is judged.
+**Why:** Juxtaposition of a future goal with current reality creates energy and concrete plans to overcome obstacles.
 
 ## Q11
-**Stem:** Why does the framing "I am someone who runs" outperform "I want to run more"?
-- A) It sets a clearer and more measurable target
-- B) It is emotionally more motivating to say
-- C) Each run becomes evidence of an identity, not progress
-- D) It removes the need for detailed planning
-**Answer:** C
-**Why:** Under an identity frame every instance is a vote that confirms who you are, so the behaviour keeps paying off even when the numerical target is far away.
+**Stem:** Why do long-standing social networks often resist a person's reinvention?
+- A) People actively sabotage others' self-improvement goals
+- B) Social groups lack interest in personal lives
+- C) Relationships terminate during any identity shift
+- D) Friends prefer predictability and enforce old roles
+**Answer:** D
+**Why:** Social circles reinforce familiar behaviors and roles, creating pressure to revert to the former self.
 
 ## Q12
-**Stem:** On what does self-perception theory say a person's knowledge of their own attitudes is largely based?
-- A) Introspection into their underlying motives
-- B) Comparison with the attitudes of their peers
-- C) Feedback received from people who know them
-- D) Observation of their own past behaviour
-**Answer:** D
-**Why:** When internal cues are weak, people infer what they believe from what they have done, which is why changed behaviour can drag the self-concept behind it.
+**Stem:** What does research show about volitional personality change in adults?
+- A) Personality traits are unchangeable after adulthood
+- B) Targeted behavioral micro-actions can alter traits
+- C) Trait shifts occur only after deep trauma
+- D) Changing self-descriptions alters traits immediately
+**Answer:** B
+**Why:** Deliberate, repeated actions in specific trait directions gradually modify adult personality traits over time.
 
 ## Q13
-**Stem:** Someone quits a career, moves city, and within a year has rebuilt the same overwork pattern. What does the identity literature say went unchanged?
-- A) The standard by which they judge their own worth
-- B) The technical skills they carried into the new field
-- C) The social class of the environment they moved to
-- D) The goals they stated at the point of leaving
+**Stem:** What is the risk of prematurely imposing a positive meaning on recent trauma?
+- A) It bypasses necessary processing, creating fragile coping
+- B) It accelerates recovery faster than intended
+- C) It alienates supportive friends and family
+- D) It prevents future goal setting entirely
 **Answer:** A
-**Why:** The behaviour was generated by a criterion for being acceptable, and changing the setting without changing that criterion just gives it a new field to operate in.
+**Why:** Rushing to find silver linings suppresses genuine emotional processing, making the resulting narrative unstable.
 
 ## Q14
-**Stem:** In the possible-selves research, what makes an imagined future self motivating rather than a daydream?
-- A) That it is emotionally vivid and detailed
-- B) A feared self alongside it and a route between them
-- C) That it has been described to other people
-- D) That it is achievable within about a year
-**Answer:** B
-**Why:** Possible selves drive behaviour when the hoped-for version is balanced by the one to be avoided and paired with concrete strategies linking the present to it.
+**Stem:** How do small daily habits influence identity evolution?
+- A) They consume energy needed for major changes
+- B) They delay significant lifestyle transformations
+- C) They serve as votes for a specific identity
+- D) They matter less than internal beliefs
+**Answer:** C
+**Why:** Every small action acts as evidence confirming the kind of person you are becoming.
 
 ## Q15
-**Stem:** Why does vividly imagining the reinvented self, on its own, tend to reduce effort toward it?
-- A) It sets a standard the person cannot realistically meet
-- B) It exhausts the motivation available for the task
-- C) The imagined success is consumed as if it were attained
-- D) It makes present circumstances feel unbearable
-**Answer:** C
-**Why:** Indulging in the fantasy delivers the emotional return of the outcome in advance, which lowers the energy mobilised to actually pursue it.
+**Stem:** Why do people struggle to abandon outdated career identities?
+- A) New careers require lower skill levels
+- B) Society forbids changing professional paths
+- C) Old skills completely disappear over time
+- D) Past investments create sunk-cost identity attachments
+**Answer:** D
+**Why:** People treat past time and effort as costs lost if they abandon their current role identity.
 
 ## Q16
-**Stem:** In mental contrasting, what must be brought to mind after the desired future for it to increase action?
-- A) A public commitment to pursue the outcome
-- B) A reward scheduled for reaching the outcome
-- C) A firm deadline for completing the change
-- D) The obstacle in present reality standing in the way
-**Answer:** D
-**Why:** Pairing the imagined future with the concrete present obstacle is what converts a wish into a felt necessity to act, and what allows an unpromising goal to be dropped.
+**Stem:** Why are provisional self-experiments essential before making major career switches?
+- A) They provide real data about fit and preferences
+- B) They prove total mastery of new skills
+- C) They replace the need for future effort
+- D) They force immediate resignations from current jobs
+**Answer:** A
+**Why:** Side projects and small trials expose real preferences that cannot be discovered through pure thought.
 
 ## Q17
-**Stem:** Why is a long-held professional identity harder to leave than the invested time alone would explain?
-- A) Leaving reinterprets the years already spent
-- B) Accumulated skills lose value outside the field
-- C) Other people depend on the person staying in the role
-- D) The available alternatives are largely unknown
-**Answer:** A
-**Why:** The exit does not just forfeit future returns; it retroactively changes the meaning of a decade, which is a cost to identity rather than to the balance sheet.
+**Stem:** In possible-selves theory, what role does a feared future self play?
+- A) It paralyzes decision-making with excessive anxiety
+- B) It guarantees identity failure if imagined
+- C) It replaces positive goals with dread
+- D) It provides repulsive motivation to avoid regressing
+**Answer:** D
+**Why:** A vivid feared self balanced with a desired self creates effective push-and-pull motivation for change.
 
 ## Q18
-**Stem:** In Ibarra's research on career change, what did people who successfully changed do first?
-- A) Clarified their values, then selected a direction
-- B) Sought a professional assessment of their strengths
-- C) Ran small experiments and revised from experience
-- D) Waited for a decisive moment to make the break
+**Stem:** Why can unconstrained positive fantasy about a new self hinder progress?
+- A) It raises stress levels to unsustainable heights
+- B) It invites immediate criticism from peers
+- C) It satisfies emotional desires without driving action
+- D) It forces over-preparation before starting tasks
 **Answer:** C
-**Why:** Working identity is discovered through trying provisional selves in practice, because the information needed to choose does not exist before the experiments are run.
+**Why:** Visualizing success without acknowledging obstacles fools the brain into feeling goal attainment prematurely.
 
 ## Q19
-**Stem:** Why does the instruction "find yourself first, then act" fail as a reinvention strategy?
-- A) Self-knowledge from any source is generally unreliable
-- B) Identity is revealed by trying things, not by introspection
-- C) The process takes longer than most people will tolerate
-- D) Values shift too frequently to be used as a guide
+**Stem:** What is the main trap of defining authenticity as remaining unchanged?
+- A) It encourages frequent uncalculated risks
+- B) It treats current habits as an immutable core
+- C) It prevents building strong long-term relationships
+- D) It forces people to change constantly
 **Answer:** B
-**Why:** Introspection reports on the existing self, so it can only ever describe the person you are trying to leave; new data requires new behaviour.
+**Why:** Rigidity disguised as authenticity traps people in past identity patterns and hinders growth.
 
 ## Q20
-**Stem:** What does the research on identity transitions say about the uncomfortable period between an old self and a new one?
-- A) It should be compressed as much as possible
-- B) Its presence signals that the wrong direction was chosen
-- C) It is chiefly the period when the old identity reasserts itself
-- D) Discomfort in it is expected, not evidence of a mistake
-**Answer:** D
-**Why:** The liminal stretch has no stable role to occupy, so disorientation is a structural feature of the transition rather than feedback about the destination.
+**Stem:** What is the most reliable metric for verifying that a reinvention is occurring?
+- A) Stated intentions in journal entries
+- B) Frequency of positive self-affirmations
+- C) Actual allocation of time and money
+- D) Approval ratings from family members
+**Answer:** C
+**Why:** Resource allocation reveals true priorities and behaviors, whereas verbal statements often reflect mere wishes.
 
 ## Q21
-**Stem:** Which of these reinventions is the one this material warns is only a changed self-concept?
-- A) One begun before the person feels at all ready
-- B) One that starts from a very small change in action
-- C) One where language and aesthetics change but the schedule does not
-- D) One that keeps several relationships from the old life
-**Answer:** C
-**Why:** A calendar is a record of behaviour, and a change that leaves it untouched has altered how the person is described rather than what they do.
+**Stem:** You want to stop eating junk at night, and you have just moved flat. How should you use the move?
+- A) Rely on willpower when standing by kitchen
+- B) Buy identical snacks to test self-control
+- C) Wait until next year to start changes
+- D) Establish new evening routines without food triggers
+**Answer:** D
+**Why:** Relocation removes old environmental cues, making it easier to build new habits without fighting old triggers.
 
 ## Q22
-**Stem:** Why does overhauling every habit simultaneously usually collapse?
-- A) Concurrent changes exceed the attention each one needs
-- B) The individual changes tend to conflict with each other
-- C) People around the person resist the scale of it
-- D) Motivation is at its highest point at the very start
+**Stem:** You announced online that you are now a daily writer and have written nothing in two weeks. What explains the stall?
+- A) Social validation satisfied her desire before writing
+- B) She selected the wrong writing software application
+- C) Writing daily requires innate creative genius
+- D) Public declarations always guarantee disciplined action
 **Answer:** A
-**Why:** New behaviours are effortful until they are cued automatically, and running many at once means none gets the repeated attention required to become automatic.
+**Why:** Social praise for declaring an identity reduces the internal drive needed to execute the actual work.
 
 ## Q23
-**Stem:** Why does keeping one small promise to yourself matter disproportionately early in a reinvention?
-- A) It begins a chain of linked habits
-- B) It is easy enough to sustain indefinitely
-- C) It generates momentum toward larger changes
-- D) Early actions are read as evidence of who you now are
-**Answer:** D
-**Why:** With little behavioural history behind the new identity, each action is highly diagnostic, so the earliest instances carry more self-signalling weight than later ones.
+**Stem:** You want to move from corporate accounting to landscape photography. What is the most effective first step?
+- A) Quit accounting immediately to force rapid adaptation
+- B) Take weekend photography clients as a test
+- C) Write a detailed essay about photographic values
+- D) Wait until savings cover three full years
+**Answer:** B
+**Why:** Provisional self-experiments generate empirical data about career fit before committing to major life shifts.
 
 ## Q24
-**Stem:** Someone says they cannot change because of how they were raised. What does the personality-change evidence actually support?
-- A) Personality is essentially fixed after about age thirty
-- B) Traits shift measurably with sustained changes in role and behaviour
-- C) Meaningful trait change requires professional therapy
-- D) Only surface behaviour changes while traits stay constant
-**Answer:** B
-**Why:** Traits show mean-level change across adulthood and respond to sustained role demands, so upbringing sets the starting point rather than the ceiling.
+**Stem:** You left consulting a month ago for your own startup and feel disoriented and anxious. How should you read that?
+- A) As proof that leaving consulting was wrong
+- B) As evidence of permanent career failure
+- C) As expected disorientation of the liminal phase
+- D) As a sign to return to consulting
+**Answer:** C
+**Why:** Disorientation is normal when transitioning between identities because former roles no longer provide structure.
 
 ## Q25
-**Stem:** In the intervention studies on volitional personality change, what produced measurable trait movement?
-- A) The stated intention to change the trait
-- B) Insight into where the trait originated
-- C) Repeated behavioural assignments tied to the trait
-- D) Feedback on the person's personality scores
-**Answer:** C
-**Why:** Wanting to change predicted little on its own; change followed from actually completing small behaviours characteristic of the target trait, repeatedly.
+**Stem:** You were laid off last year and now run a thriving consultancy. How should the layoff sit in your story?
+- A) As a redemptive event driving career growth
+- B) As a tragic mistake that ruined her career
+- C) As proof that corporate jobs are evil
+- D) As an irrelevant event to forget completely
+**Answer:** A
+**Why:** Redemptive framing integrates past setbacks as meaningful turning points that fostered personal and professional evolution.
 
 ## Q26
-**Stem:** Why can telling a clean before-and-after version of your own change distort it?
-- A) It hides the reversals the process actually required
-- B) It tends to bore the people listening to it
-- C) It exaggerates how bad the previous self was
-- D) It implies the change needed a dramatic trigger
-**Answer:** A
-**Why:** A tidy arc removes the relapses and dead ends, which is exactly the information that would have told the teller, and anyone copying them, what the change costs.
+**Stem:** You dream of being fit and keep skipping the morning workout. Which strategy adds mental contrasting to that?
+- A) Visualize receiving praise for athletic achievements
+- B) Ignore alarms and sleep whenever feeling tired
+- C) Focus exclusively on positive body transformations
+- D) Imagine fitness while planning for morning fatigue
+**Answer:** D
+**Why:** Mental contrasting pairs the desired outcome with present obstacles, triggering actionable preparation for challenges.
 
 ## Q27
-**Stem:** Six months in, which is the better test of whether a reinvention is real?
-- A) How the person now describes themselves
-- B) How people close to them describe them
-- C) How the person feels about the change
-- D) What their calendar and their spending show
-**Answer:** D
-**Why:** Allocation of time and money is a behavioural record that cannot be produced by a self-concept alone, which is why it discriminates where self-report does not.
+**Stem:** You want to be seen as a reliable manager. Which daily behaviour is the strongest evidence for it?
+- A) Delivering every project update on schedule consistently
+- B) Telling team members about management philosophies
+- C) Updating social media headlines to senior manager
+- D) Reading management books without applying techniques
+**Answer:** A
+**Why:** Repeated concrete actions provide evidence that solidifies self-perception and earns genuine identity belief.
 
 ## Q28
-**Stem:** Why does changing your environment beat relying on willpower for identity change?
-- A) Willpower is a finite resource that depletes with use
-- B) The old identity is held in place by surrounding cues and rewards
-- C) Environments are simply easier to control than impulses
-- D) A changed environment alters what other people expect of you
+**Stem:** You quit drinking and old friends keep pushing drinks at you over dinner. What explains their persistence?
+- A) Friends want to sabotage Morgan's health goals
+- B) Friends enforce familiar roles to maintain predictability
+- C) Social pressure disappears after one conversation
+- D) Morgan failed to explain the decision clearly
 **Answer:** B
-**Why:** Willpower is spent fighting a structure that regenerates the old behaviour every day, whereas changing the structure removes the conflict rather than winning it.
+**Why:** Social networks maintain existing group dynamics by subtly pressuring individuals to stay in their historical roles.
 
 ## Q29
-**Stem:** What does the research suggest about waiting for a dramatic life event to trigger reinvention?
-- A) Dramatic events reliably produce lasting change
-- B) Ordinary temporal landmarks work as well and can be chosen
-- C) Events matter more to change than daily habits do
-- D) Change without a triggering event is inherently unstable
-**Answer:** B
-**Why:** The effect comes from a perceived break with the past self, and a Monday or a birthday supplies that break on demand rather than by chance.
+**Stem:** After months of procrastination you want to reset your work habits. How do you use a temporal landmark?
+- A) Wait for a traumatic event to force change
+- B) Continuously delay until next year arrives
+- C) Start fresh on the upcoming first of month
+- D) Revisit past failures every single morning
+**Answer:** C
+**Why:** Temporal landmarks provide psychological boundaries that help distance current actions from past procrastinating behaviors.
 
 ## Q30
-**Stem:** You want to leave behind an outdated self-concept. Which first step matches the evidence best?
-- A) Change one recurring situation the old self depends on
-- B) Write out a new personal narrative in full
-- C) Announce the change to your closest friends
-- D) Set an ambitious goal in the new identity
+**Stem:** You call yourself an entrepreneur in the making and watch forty hours of television a week. What does that reveal?
+- A) Her self-concept has changed without behavioral backing
+- B) She is executing provisional self-experiments correctly
+- C) Video streaming is essential entrepreneurial research
+- D) She will automatically succeed next month
 **Answer:** A
-**Why:** The old self persists because a repeating situation keeps producing it, so removing or altering that situation does more than any statement about who you now are.
+**Why:** Time allocation reflects actual behavioral identity, exposing when a claimed reinvention remains purely theoretical.
