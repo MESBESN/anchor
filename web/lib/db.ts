@@ -1150,6 +1150,71 @@ export type IdeaAnswerRow = {
   answered_at: string;
 };
 
+export type IdeaAttemptRow = {
+  id: number;
+  user_id: number;
+  idea_client_id: string;
+  review_client_id: string;
+  question_client_id: string;
+  chosen_index: number;
+  correct: boolean;
+  answered_at: string;
+};
+
+/**
+ * Marks one answer of a test in progress and returns the verdict as stored.
+ *
+ * ON CONFLICT DO NOTHING, then read back: a second tap on the same question
+ * gets the same verdict the page has already shown rather than a new one, so
+ * a retry cannot turn a wrong answer into a right one.
+ */
+export async function recordIdeaAttempt(params: {
+  userId: number;
+  ideaClientId: string;
+  reviewClientId: string;
+  questionClientId: string;
+  chosenIndex: number;
+  correct: boolean;
+}): Promise<IdeaAttemptRow> {
+  const { userId, ideaClientId, reviewClientId, questionClientId, chosenIndex, correct } = params;
+  await sql`
+    INSERT INTO idea_attempts
+      (user_id, idea_client_id, review_client_id, question_client_id, chosen_index, correct)
+    VALUES (${userId}, ${ideaClientId}, ${reviewClientId}, ${questionClientId},
+            ${chosenIndex}, ${correct})
+    ON CONFLICT (user_id, review_client_id, question_client_id) DO NOTHING
+  `;
+  const rows = await sql`
+    SELECT * FROM idea_attempts
+    WHERE user_id = ${userId} AND review_client_id = ${reviewClientId}
+      AND question_client_id = ${questionClientId}
+  `;
+  return rows[0] as IdeaAttemptRow;
+}
+
+export async function listIdeaAttempts(
+  userId: number,
+  reviewClientId: string,
+): Promise<IdeaAttemptRow[]> {
+  const rows = await sql`
+    SELECT * FROM idea_attempts
+    WHERE user_id = ${userId} AND review_client_id = ${reviewClientId}
+    ORDER BY answered_at ASC
+  `;
+  return rows as IdeaAttemptRow[];
+}
+
+/** Ends a sitting without recording it -- on abandon, and once it is filed. */
+export async function clearIdeaAttempts(
+  userId: number,
+  reviewClientId: string,
+): Promise<void> {
+  await sql`
+    DELETE FROM idea_attempts
+    WHERE user_id = ${userId} AND review_client_id = ${reviewClientId}
+  `;
+}
+
 export async function listIdeas(userId: number): Promise<IdeaRow[]> {
   const rows = await sql`
     SELECT * FROM ideas

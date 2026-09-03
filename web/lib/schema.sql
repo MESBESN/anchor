@@ -497,6 +497,38 @@ CREATE TABLE IF NOT EXISTS idea_answers (
     answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- A test in progress, one row per answered question.
+--
+-- This is the one table in the system that is deliberately temporary. Marking
+-- has to happen the moment an option is tapped -- that is where the teaching
+-- is -- but the verdict cannot simply be handed to the page and trusted back,
+-- or knowing the answer to question three would let a client report a score
+-- it did not earn, and a flattering score buys a longer gap on nothing. So
+-- the server marks each answer here as it arrives and reads its own rows when
+-- the tenth lands.
+--
+-- Abandoning a test deletes these rows and leaves no trace, which is what
+-- makes stopping halfway free: an unfinished sitting is not a bad score, it
+-- is no sitting at all.
+CREATE TABLE IF NOT EXISTS idea_attempts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    idea_client_id TEXT NOT NULL,
+    review_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    chosen_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One verdict per question per sitting. A second tap on the same question --
+-- a retry, a double click -- must not overwrite the first: the first answer
+-- is the one that was given cold, and the one the page has already shown a
+-- verdict for.
+CREATE UNIQUE INDEX IF NOT EXISTS idea_attempts_once_idx
+    ON idea_attempts (user_id, review_client_id, question_client_id);
+CREATE INDEX IF NOT EXISTS idea_attempts_review_idx ON idea_attempts (user_id, review_client_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS ideas_user_client_idx ON ideas (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idea_questions_user_client_idx ON idea_questions (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idea_reviews_user_client_idx ON idea_reviews (user_id, client_id);

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.mesbesn.anchor.ideas.IdeaRepository
 import com.mesbesn.anchor.ideas.LoadedTest
 import com.mesbesn.anchor.ideas.TestOutcome
+import com.mesbesn.anchor.ideas.Verdict
 import com.mesbesn.anchor.sync.SyncApiException
 import kotlinx.coroutines.launch
 
@@ -26,8 +27,9 @@ import kotlinx.coroutines.launch
  * Sitting one test, start to finish.
  *
  * The state lives here rather than in the view model because it belongs to the
- * sitting, not to the app: leaving halfway through should lose it, which is
- * exactly what the doc means by nothing counting until all ten are answered.
+ * sitting, not to the app: leaving halfway through should lose it, and it now
+ * loses it on the server too — quitting deletes the answers given so far, so
+ * a half-done test is no test rather than a bad score.
  *
  * [reviewClientId] is minted once and survives configuration changes, so a
  * rotation mid-test cannot turn one sitting into two records.
@@ -44,7 +46,8 @@ fun IdeaTestFlow(
 
     val reviewClientId = rememberSaveable(ideaClientId) { IdeaRepository.newReviewClientId() }
     var test by remember { mutableStateOf<LoadedTest?>(null) }
-    var chosen by rememberSaveable(ideaClientId) { mutableStateOf(listOf<Int>()) }
+    var answered by rememberSaveable(ideaClientId) { mutableStateOf(0) }
+    var verdict by remember { mutableStateOf<Verdict?>(null) }
     var outcome by remember { mutableStateOf<TestOutcome?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
@@ -65,7 +68,7 @@ fun IdeaTestFlow(
         test?.questions?.map { question -> question.options.indices.shuffled() } ?: emptyList()
     }
 
-    fun submit(answers: List<Int>) {
+    fun finish() {
         val loaded = test ?: return
         marking = true
         error = null
@@ -75,9 +78,6 @@ fun IdeaTestFlow(
                     ideaClientId = ideaClientId,
                     reviewClientId = reviewClientId,
                     testIndex = loaded.testIndex,
-                    answers = loaded.questions.mapIndexed { i, question ->
-                        question.clientId to answers[i]
-                    },
                 )
             } catch (e: SyncApiException) {
                 error = e.message
@@ -85,6 +85,40 @@ fun IdeaTestFlow(
                 marking = false
             }
         }
+    }
+
+    fun answer(optionIndex: Int) {
+        val loaded = test ?: return
+        val question = loaded.questions.getOrNull(answered) ?: return
+        marking = true
+        error = null
+        scope.launch {
+            try {
+                verdict = repository.answer(
+                    ideaClientId = ideaClientId,
+                    reviewClientId = reviewClientId,
+                    questionClientId = question.clientId,
+                    chosenIndex = optionIndex,
+                )
+            } catch (e: SyncApiException) {
+                error = e.message
+            } finally {
+                marking = false
+            }
+        }
+    }
+
+    fun next() {
+        val loaded = test ?: return
+        verdict = null
+        answered += 1
+        if (answered == loaded.questions.size) finish()
+    }
+
+    /** Quitting throws the sitting away rather than banking it as a score. */
+    fun quit() {
+        scope.launch { repository.abandon(ideaClientId, reviewClientId) }
+        onFinished()
     }
 
     val finished = outcome
@@ -108,21 +142,20 @@ fun IdeaTestFlow(
         return
     }
 
-    val index = chosen.size
     IdeaTestScreen(
         title = title,
-        question = loaded.questions.getOrNull(index),
-        order = orders.getOrNull(index) ?: emptyList(),
-        index = index,
+        question = loaded.questions.getOrNull(answered),
+        order = orders.getOrNull(answered) ?: emptyList(),
+        index = answered,
         total = loaded.questions.size,
-        marking = marking,
+        // Marking one answer keeps the question on screen; it is only the
+        // wait after the tenth that has nothing left to show.
+        marking = marking && verdict == null && answered >= loaded.questions.size,
+        verdict = verdict,
         error = error,
-        onAnswer = { optionIndex ->
-            val next = chosen + optionIndex
-            chosen = next
-            if (next.size == loaded.questions.size) submit(next)
-        },
-        onRetry = { submit(chosen) },
-        onQuit = onFinished,
+        onAnswer = { optionIndex -> answer(optionIndex) },
+        onNext = { next() },
+        onRetry = { finish() },
+        onQuit = { quit() },
     )
 }

@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { getIdea, listIdeaQuestions, recordIdeaTest } from "@/lib/db";
+import {
+  clearIdeaAttempts,
+  getIdea,
+  listIdeaAttempts,
+  listIdeaQuestions,
+  recordIdeaTest,
+} from "@/lib/db";
 import { buildTest, listIdeaSummaries } from "@/lib/ideaState";
 import { PASS_SCORE, QUESTIONS_PER_TEST } from "@/lib/ideas";
 
@@ -31,12 +37,16 @@ export async function GET(
 }
 
 /**
- * Marks a finished test.
+ * Files a finished test.
  *
- * Grading happens here rather than in the browser so the answer key never
- * reaches the page before the test is over, and so a wrong answer cannot be
- * quietly reported as a right one -- the schedule reads these rows, and a
- * flattering score would buy a longer gap on nothing.
+ * The answers were already marked, one at a time, as they were given. This
+ * reads back what the server recorded then rather than what the page sends
+ * now: by the end the page knows which of its answers were wrong, so letting
+ * it restate them would let a corrected list buy a longer gap.
+ *
+ * A sitting is only a test once all ten are in. Anything short of that is
+ * still an abandoned attempt, and deleting the rows afterwards means a retry
+ * of this call cannot file a second, emptier one.
  */
 export async function POST(
   request: NextRequest,
@@ -49,19 +59,20 @@ export async function POST(
   if (!idea) return NextResponse.json({ error: "No such idea" }, { status: 404 });
 
   const body = await request.json().catch(() => null);
-  const submitted = Array.isArray(body?.answers) ? body.answers : null;
   const reviewClientId = typeof body?.reviewClientId === "string" ? body.reviewClientId : null;
   const testIndex = Number(body?.testIndex);
 
-  if (!submitted || !reviewClientId || !Number.isInteger(testIndex) || testIndex < 1) {
+  if (!reviewClientId || !Number.isInteger(testIndex) || testIndex < 1) {
     return NextResponse.json(
-      { error: "answers, reviewClientId and testIndex are required" },
+      { error: "reviewClientId and testIndex are required" },
       { status: 400 },
     );
   }
-  if (submitted.length !== QUESTIONS_PER_TEST) {
+
+  const attempts = await listIdeaAttempts(userId, reviewClientId);
+  if (attempts.length !== QUESTIONS_PER_TEST) {
     return NextResponse.json(
-      { error: `a test is ${QUESTIONS_PER_TEST} questions` },
+      { error: `a test is ${QUESTIONS_PER_TEST} questions, ${attempts.length} were answered` },
       { status: 400 },
     );
   }
@@ -70,22 +81,22 @@ export async function POST(
   const byId = new Map(questions.map((q) => [q.client_id, q]));
 
   const graded = [];
-  for (const answer of submitted) {
-    const question = byId.get(answer?.questionClientId);
+  for (const attempt of attempts) {
+    const question = byId.get(attempt.question_client_id);
     if (!question) {
       return NextResponse.json(
-        { error: `unknown question ${answer?.questionClientId}` },
+        { error: `unknown question ${attempt.question_client_id}` },
         { status: 400 },
       );
     }
     graded.push({
       questionClientId: question.client_id,
-      correct: answer?.chosenIndex === question.answer_index,
+      correct: attempt.correct,
       answerIndex: question.answer_index,
       why: question.why,
       stem: question.stem,
       options: question.options,
-      chosenIndex: typeof answer?.chosenIndex === "number" ? answer.chosenIndex : -1,
+      chosenIndex: attempt.chosen_index,
     });
   }
 
@@ -99,6 +110,7 @@ export async function POST(
     score,
     answers: graded.map((g) => ({ questionClientId: g.questionClientId, correct: g.correct })),
   });
+  await clearIdeaAttempts(userId, reviewClientId);
 
   const now = Date.now();
   const summaries = await listIdeaSummaries(userId, now);

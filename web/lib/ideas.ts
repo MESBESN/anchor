@@ -21,11 +21,17 @@ import { gapAfter } from "@/lib/schedule";
 export const QUESTIONS_PER_TEST = 10;
 
 /**
- * Nine of ten. The gate is high because four options are a floor, not a
+ * Eight of ten. The gate is high because four options are a floor, not a
  * measure: guessing alone scores two and a half, so eight out of ten is a
  * weaker showing than eight out of ten on a question you had to answer cold.
+ *
+ * It was nine, which turned out to be nine against the wrong questions. Six
+ * tests were sat under that pairing and scored 5, 4, 4, 6, 4 and 2 -- so the
+ * rung never advanced, and a schedule that never advances is not a schedule.
+ * The banks now ask for recall rather than reasoning, and eight leaves room
+ * for two genuine slips without letting a half-guessed sitting through.
  */
-export const PASS_SCORE = 9;
+export const PASS_SCORE = 8;
 
 /**
  * Rung 7 is 41 days -- roughly nine tests a year, forever.

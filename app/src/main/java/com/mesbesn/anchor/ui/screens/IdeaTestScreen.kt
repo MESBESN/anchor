@@ -23,17 +23,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mesbesn.anchor.ideas.TestOutcome
 import com.mesbesn.anchor.ideas.TestQuestion
+import com.mesbesn.anchor.ideas.Verdict
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Ember
 import com.mesbesn.anchor.ui.theme.Gold
 
 /**
- * One question at a time, then what was missed.
+ * One question at a time, marked the moment it is answered.
  *
- * The four options are drawn identically on purpose. Any styling that
- * separates them — a highlight, a letter in bolder type, one sitting apart —
- * gives away more than the words do, and the whole point of the exercise is
- * that the words are all you get.
+ * Until an answer is given the four options are drawn identically on purpose.
+ * Any styling that separates them — a highlight, a letter in bolder type, one
+ * sitting apart — gives away more than the words do, and the whole point of
+ * the exercise is that the words are all you get.
+ *
+ * Afterwards the opposite is true: the list stops being a choice and becomes
+ * a correction, naming the right option beside the one that was picked. That
+ * is where the learning is, and it only works while the guess is still fresh.
  */
 @Composable
 fun IdeaTestScreen(
@@ -43,8 +48,10 @@ fun IdeaTestScreen(
     index: Int,
     total: Int,
     marking: Boolean,
+    verdict: Verdict?,
     error: String?,
     onAnswer: (Int) -> Unit,
+    onNext: () -> Unit,
     onRetry: () -> Unit,
     onQuit: () -> Unit,
 ) {
@@ -97,27 +104,69 @@ fun IdeaTestScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             order.forEach { optionIndex ->
+                val isAnswer = verdict != null && optionIndex == verdict.answerIndex
+                val isChosen = verdict != null && optionIndex == verdict.chosenIndex
+                val tint = when {
+                    isAnswer -> Gold
+                    isChosen -> Ember
+                    else -> MaterialTheme.colorScheme.onBackground
+                }
                 Text(
                     question.options[optionIndex],
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = if (verdict != null && !isAnswer && !isChosen) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        tint
+                    },
+                    fontWeight = if (isAnswer) FontWeight.SemiBold else FontWeight.Normal,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
                         .border(
                             1.dp,
-                            MaterialTheme.colorScheme.outlineVariant,
+                            when {
+                                isAnswer -> Gold
+                                isChosen -> Ember
+                                else -> MaterialTheme.colorScheme.outlineVariant
+                            },
                             RoundedCornerShape(10.dp),
                         )
-                        .clickable { onAnswer(optionIndex) }
+                        // Answered is answered. Letting a second tap through
+                        // would let the correction be traded for a better mark.
+                        .clickable(enabled = verdict == null) { onAnswer(optionIndex) }
                         .padding(16.dp),
                 )
             }
         }
 
+        if (verdict != null) {
+            Spacer(Modifier.height(20.dp))
+            Text(
+                if (verdict.correct) "Right" else "Wrong",
+                style = MaterialTheme.typography.titleMedium,
+                color = if (verdict.correct) Gold else Ember,
+            )
+            if (verdict.why.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    verdict.why,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                if (index + 1 == total) "Finish" else "Next",
+                style = MaterialTheme.typography.titleMedium,
+                color = Gold,
+                modifier = Modifier.clickable(onClick = onNext).padding(vertical = 12.dp),
+            )
+        }
+
         Spacer(Modifier.height(24.dp))
         Text(
-            "Stop — nothing is recorded until all ten are answered",
+            "Stop — an unfinished test is thrown away, not scored",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.clickable(onClick = onQuit).padding(vertical = 8.dp),

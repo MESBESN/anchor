@@ -41,6 +41,7 @@ const H = { Authorization: `Bearer ${token}`, "Content-Type": "application/json"
 // ---- a small idea to work on --------------------------------------------
 
 const ideaId = `selftest-${Date.now()}`;
+await sql`DELETE FROM idea_attempts WHERE user_id = ${uid}`;
 await sql`DELETE FROM idea_answers WHERE user_id = ${uid}`;
 await sql`DELETE FROM idea_reviews WHERE user_id = ${uid}`;
 await sql`DELETE FROM idea_video_watches WHERE user_id = ${uid}`;
@@ -147,17 +148,88 @@ check(
 // Answer everything correctly: the correct index is i % 4 of the question's
 // position, which the test only knows because it planted them.
 const answerFor = (clientId) => Number(clientId.split("#q")[1]) % 4;
+
+/**
+ * Sits a test the way the page does: one answer at a time, each marked as it
+ * is given, then a finish call that sends nothing but the sitting's identity.
+ */
+async function sit(questions, reviewClientId, testIndex, choose) {
+  const verdicts = [];
+  for (const question of questions) {
+    const response = await fetch(`${base}/api/ideas/${ideaId}/test/answer`, {
+      method: "POST",
+      headers: H,
+      body: JSON.stringify({
+        reviewClientId,
+        questionClientId: question.clientId,
+        chosenIndex: choose(question),
+      }),
+    });
+    verdicts.push(await response.json());
+  }
+  const response = await fetch(`${base}/api/ideas/${ideaId}/test`, {
+    method: "POST",
+    headers: H,
+    body: JSON.stringify({ reviewClientId, testIndex }),
+  });
+  return { verdicts, outcome: await response.json() };
+}
+
 const reviewId = `review-${Date.now()}`;
-r = await fetch(`${base}/api/ideas/${ideaId}/test`, {
+
+// ---- a wrong answer is marked wrong, on the spot -------------------------
+
+const trialId = `review-trial-${Date.now()}`;
+const trialQuestion = test.questions[0];
+r = await fetch(`${base}/api/ideas/${ideaId}/test/answer`, {
   method: "POST",
   headers: H,
   body: JSON.stringify({
-    reviewClientId: reviewId,
-    testIndex: 1,
-    answers: test.questions.map((q) => ({ questionClientId: q.clientId, chosenIndex: answerFor(q.clientId) })),
+    reviewClientId: trialId,
+    questionClientId: trialQuestion.clientId,
+    chosenIndex: (answerFor(trialQuestion.clientId) + 1) % 4,
   }),
 });
-let outcome = await r.json();
+const trial = await r.json();
+check("an answer comes back marked", trial.correct === false);
+check("and says which one was right", trial.answerIndex === answerFor(trialQuestion.clientId));
+check("and why", typeof trial.why === "string" && trial.why.length > 0);
+
+// Answering again must not overwrite the verdict already shown.
+r = await fetch(`${base}/api/ideas/${ideaId}/test/answer`, {
+  method: "POST",
+  headers: H,
+  body: JSON.stringify({
+    reviewClientId: trialId,
+    questionClientId: trialQuestion.clientId,
+    chosenIndex: answerFor(trialQuestion.clientId),
+  }),
+});
+check("a second answer keeps the first verdict", (await r.json()).correct === false);
+
+// An unfinished sitting is not a test.
+r = await fetch(`${base}/api/ideas/${ideaId}/test`, {
+  method: "POST",
+  headers: H,
+  body: JSON.stringify({ reviewClientId: trialId, testIndex: 1 }),
+});
+check("one answer does not make a test", r.status === 400, `status ${r.status}`);
+
+await fetch(
+  `${base}/api/ideas/${ideaId}/test/answer?reviewClientId=${encodeURIComponent(trialId)}`,
+  { method: "DELETE", headers: H },
+);
+const [{ left }] = await sql`
+  SELECT count(*)::int AS left FROM idea_attempts
+  WHERE user_id = ${uid} AND review_client_id = ${trialId}`;
+check("quitting throws the answers away", left === 0, `${left} rows`);
+data = await listIdeas();
+check("and leaves the test open", find(data).available === true);
+
+// ---- taking it properly --------------------------------------------------
+
+let { verdicts, outcome } = await sit(test.questions, reviewId, 1, (q) => answerFor(q.clientId));
+check("every answer was marked right", verdicts.every((v) => v.correct));
 check("a perfect test scores ten", outcome.score === 10, `got ${outcome.score}`);
 check("ten of ten passes", outcome.passed === true);
 check("results explain each question", outcome.results.length === 10 && outcome.results[0].why);
@@ -173,15 +245,7 @@ check("a passed first test waits five days", waitDays === 5, `${waitDays} days`)
 
 // ---- submitting twice counts once ---------------------------------------
 
-await fetch(`${base}/api/ideas/${ideaId}/test`, {
-  method: "POST",
-  headers: H,
-  body: JSON.stringify({
-    reviewClientId: reviewId,
-    testIndex: 1,
-    answers: test.questions.map((q) => ({ questionClientId: q.clientId, chosenIndex: answerFor(q.clientId) })),
-  }),
-});
+await sit(test.questions, reviewId, 1, (q) => answerFor(q.clientId));
 const [{ count }] = await sql`
   SELECT count(*)::int AS count FROM idea_reviews WHERE user_id = ${uid} AND idea_client_id = ${ideaId}`;
 check("the same test submitted twice counts once", count === 1, `${count} rows`);
@@ -207,19 +271,12 @@ check(
 
 // ---- a failed test does not widen the gap -------------------------------
 
-r = await fetch(`${base}/api/ideas/${ideaId}/test`, {
-  method: "POST",
-  headers: H,
-  body: JSON.stringify({
-    reviewClientId: `review-fail-${Date.now()}`,
-    testIndex: 2,
-    answers: second.questions.map((q) => ({
-      questionClientId: q.clientId,
-      chosenIndex: (answerFor(q.clientId) + 1) % 4,
-    })),
-  }),
-});
-outcome = await r.json();
+({ outcome } = await sit(
+  second.questions,
+  `review-fail-${Date.now()}`,
+  2,
+  (q) => (answerFor(q.clientId) + 1) % 4,
+));
 check("a wrong-answer test scores zero", outcome.score === 0, `got ${outcome.score}`);
 check("it does not pass", outcome.passed === false);
 check("a failed test does not climb", outcome.idea.rung === 2, `rung ${outcome.idea.rung}`);

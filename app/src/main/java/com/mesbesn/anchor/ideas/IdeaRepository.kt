@@ -9,7 +9,6 @@ import com.mesbesn.anchor.sync.SyncApi
 import com.mesbesn.anchor.sync.SyncApiException
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
-import org.json.JSONObject
 
 /** One question of a test, as it arrives: no answer key, options in server order. */
 data class TestQuestion(
@@ -30,6 +29,14 @@ data class TestResult(
     val answerIndex: Int,
     val chosenIndex: Int,
     val correct: Boolean,
+    val why: String,
+)
+
+/** One question's marking, as it comes back the instant it is answered. */
+data class Verdict(
+    val correct: Boolean,
+    val chosenIndex: Int,
+    val answerIndex: Int,
     val why: String,
 )
 
@@ -144,7 +151,52 @@ class IdeaRepository private constructor(context: Context) {
     }
 
     /**
-     * Sends the answers and takes back the marking.
+     * Answers one question and takes back its marking straight away.
+     *
+     * The correction is worth more here than in a summary at the end: it
+     * arrives while you can still feel why you picked what you picked. The
+     * server keeps the verdict as well as returning it, so the score filed at
+     * the end is built from what was answered cold rather than from anything
+     * this device sends back once it knows which answers were wrong.
+     *
+     * @throws SyncApiException when the answer cannot be marked.
+     */
+    suspend fun answer(
+        ideaClientId: String,
+        reviewClientId: String,
+        questionClientId: String,
+        chosenIndex: Int,
+    ): Verdict {
+        val api = api() ?: throw SyncApiException("Sign in to take a test.")
+        val payload = api.answerIdeaQuestion(
+            ideaClientId = ideaClientId,
+            reviewClientId = reviewClientId,
+            questionClientId = questionClientId,
+            chosenIndex = chosenIndex,
+        )
+        return Verdict(
+            correct = payload.getBoolean("correct"),
+            chosenIndex = payload.optInt("chosenIndex", chosenIndex),
+            answerIndex = payload.getInt("answerIndex"),
+            why = payload.optString("why", ""),
+        )
+    }
+
+    /**
+     * Leaves a test unfinished, which costs nothing.
+     *
+     * The answers so far are deleted and the idea stays exactly where it was,
+     * still open, its schedule untouched. Best-effort: if the call cannot be
+     * made, the rows are simply never read, because a test is filed against
+     * its own sitting id.
+     */
+    suspend fun abandon(ideaClientId: String, reviewClientId: String) {
+        runCatching { api()?.abandonIdeaTest(ideaClientId, reviewClientId) }
+            .onFailure { Log.w(TAG, "abandon failed", it) }
+    }
+
+    /**
+     * Files the finished test and takes back the marking.
      *
      * [reviewClientId] is minted once per sitting and reused on a retry, so a
      * dropped reply followed by a second attempt records one test rather than
@@ -156,19 +208,12 @@ class IdeaRepository private constructor(context: Context) {
         ideaClientId: String,
         reviewClientId: String,
         testIndex: Int,
-        answers: List<Pair<String, Int>>,
     ): TestOutcome {
         val api = api() ?: throw SyncApiException("Sign in to take a test.")
         val payload = api.submitIdeaTest(
             ideaClientId = ideaClientId,
             reviewClientId = reviewClientId,
             testIndex = testIndex,
-            answers = answers.map { (questionClientId, chosenIndex) ->
-                JSONObject().apply {
-                    put("questionClientId", questionClientId)
-                    put("chosenIndex", chosenIndex)
-                }
-            },
         )
 
         // The reply carries the idea's recomputed state, so the phone does not
@@ -194,7 +239,7 @@ class IdeaRepository private constructor(context: Context) {
         return TestOutcome(
             score = payload.getInt("score"),
             passed = payload.getBoolean("passed"),
-            passScore = payload.optInt("passScore", 9),
+            passScore = payload.optInt("passScore", 8),
             results = (0 until results.length()).map { i ->
                 val json = results.getJSONObject(i)
                 val options = json.getJSONArray("options")

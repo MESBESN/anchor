@@ -16,11 +16,21 @@ type Result = {
   why: string;
 };
 
+type Verdict = { correct: boolean; answerIndex: number; why: string; chosenIndex: number };
+
 /**
- * Ten questions, one at a time, then what you got wrong and why.
+ * Ten questions, one at a time, each marked the moment it is answered.
  *
- * The answer key is not in the page while the test is running -- the server
- * sends the questions without it and grades the answers when they come back.
+ * The verdict arrives immediately because that is where the teaching is: a
+ * correction lands while you can still feel why you thought otherwise, and by
+ * the end of a test that memory is gone. The old flow held all ten back and
+ * showed a report card, which taught nothing and told you only that you had
+ * failed again.
+ *
+ * The answer key is still not in the page. Each tap asks the server, which
+ * marks that one answer and returns that one verdict, so nothing is knowable
+ * before it has been committed to.
+ *
  * Options are shuffled per sitting so a question met three times cannot be
  * answered from the shape of the list rather than from the material.
  */
@@ -35,10 +45,10 @@ export function IdeaTest({
 }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [testIndex, setTestIndex] = useState(0);
-  const [at, setAt] = useState(0);
-  const [chosen, setChosen] = useState<number[]>([]);
+  const [answered, setAnswered] = useState(0);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<{
     score: number;
     passed: boolean;
@@ -78,29 +88,49 @@ export function IdeaTest({
   // A stable shuffle per question for this sitting only.
   const order = useMemo(() => {
     if (!questions) return [];
-    return questions.map((q) =>
-      q.options
-        .map((_, i) => i)
-        .sort(() => Math.random() - 0.5),
-    );
+    return questions.map((q) => q.options.map((_, i) => i).sort(() => Math.random() - 0.5));
   }, [questions]);
 
-  async function submit(answers: number[]) {
+  async function answer(question: Question, chosenIndex: number) {
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/ideas/${clientId}/test/answer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reviewClientId,
+          questionClientId: question.clientId,
+          chosenIndex,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Could not mark that answer");
+      setVerdict(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not mark that answer");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function next() {
     if (!questions) return;
-    setSubmitting(true);
+    const done = answered + 1;
+    setVerdict(null);
+    setAnswered(done);
+    if (done < questions.length) return;
+    await finish();
+  }
+
+  async function finish() {
+    setBusy(true);
     setError(null);
     try {
       const response = await fetch(`/api/ideas/${clientId}/test`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          reviewClientId,
-          testIndex,
-          answers: questions.map((q, i) => ({
-            questionClientId: q.clientId,
-            chosenIndex: answers[i],
-          })),
-        }),
+        body: JSON.stringify({ reviewClientId, testIndex }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not save the test");
@@ -108,8 +138,17 @@ export function IdeaTest({
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save the test");
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
+  }
+
+  /** Leaving mid-test throws the answers away rather than banking them. */
+  async function quit() {
+    await fetch(
+      `/api/ideas/${clientId}/test/answer?reviewClientId=${encodeURIComponent(reviewClientId)}`,
+      { method: "DELETE" },
+    ).catch(() => {});
+    onCancel();
   }
 
   if (error && !questions) {
@@ -158,12 +197,10 @@ export function IdeaTest({
     );
   }
 
-  const index = chosen.length;
-  const question = questions[index];
+  const question = questions[answered];
 
-  // The tenth answer is chosen before the marking comes back, so for that
-  // moment there is no next question to draw. Without this the page reaches
-  // past the end of the list and throws on the last click of every test.
+  // The tenth verdict is dismissed before the marking comes back, so for that
+  // moment there is no next question to draw.
   if (!question) {
     return (
       <div className="idea-detail">
@@ -171,7 +208,7 @@ export function IdeaTest({
         {error && (
           <>
             <p className="idea-error">{error}</p>
-            <Button variant="secondary" onClick={() => submit(chosen)}>
+            <Button variant="secondary" onClick={finish}>
               Try again
             </Button>
           </>
@@ -183,30 +220,45 @@ export function IdeaTest({
   return (
     <div className="idea-detail">
       <p className="idea-meta">
-        Question {index + 1} of {questions.length}
+        Question {answered + 1} of {questions.length}
       </p>
       <p className="idea-stem">{question.stem}</p>
       <ul className="idea-options">
-        {order[index].map((optionIndex) => (
-          <li key={optionIndex}>
-            <button
-              type="button"
-              className="idea-option"
-              disabled={submitting}
-              onClick={() => {
-                const next = [...chosen, optionIndex];
-                setChosen(next);
-                if (next.length === questions.length) submit(next);
-              }}
-            >
-              {question.options[optionIndex]}
-            </button>
-          </li>
-        ))}
+        {order[answered].map((optionIndex) => {
+          // Once answered the whole list is frozen and marked, so the answer
+          // is visible next to what you actually picked.
+          const marked = verdict !== null;
+          const isChosen = marked && optionIndex === verdict.chosenIndex;
+          const isAnswer = marked && optionIndex === verdict.answerIndex;
+          const state = isAnswer ? " is-right" : isChosen ? " is-wrong" : "";
+          return (
+            <li key={optionIndex}>
+              <button
+                type="button"
+                className={`idea-option${state}`}
+                disabled={busy || marked}
+                onClick={() => answer(question, optionIndex)}
+              >
+                {question.options[optionIndex]}
+              </button>
+            </li>
+          );
+        })}
       </ul>
+
+      {verdict && (
+        <div className={`idea-verdict ${verdict.correct ? "is-right" : "is-wrong"}`}>
+          <p className="idea-verdict-mark">{verdict.correct ? "Right" : "Wrong"}</p>
+          {verdict.why && <p className="idea-verdict-why">{verdict.why}</p>}
+          <Button onClick={next} disabled={busy}>
+            {answered + 1 === questions.length ? "Finish" : "Next"}
+          </Button>
+        </div>
+      )}
+
       {error && <p className="idea-error">{error}</p>}
-      <button type="button" className="idea-quit" onClick={onCancel} disabled={submitting}>
-        Stop — nothing is recorded until all ten are answered
+      <button type="button" className="idea-quit" onClick={quit} disabled={busy}>
+        Stop — an unfinished test is thrown away, not scored
       </button>
     </div>
   );

@@ -3,6 +3,7 @@ package com.mesbesn.anchor.sync
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -118,8 +119,45 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             ?: throw SyncApiException("Server returned an empty response.")
 
     /**
-     * Marks a finished test. Grading happens on the server, so what comes back
-     * is the score, what was missed, and the idea's recomputed state.
+     * Marks one answer, the moment it is given, and takes back that verdict.
+     *
+     * The marking is a round trip rather than a check on the device for the
+     * same reason the questions arrive without their answers: a phone holding
+     * the key can be read for it before the test is sat. What comes back is
+     * one verdict for one question already committed to.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun answerIdeaQuestion(
+        ideaClientId: String,
+        reviewClientId: String,
+        questionClientId: String,
+        chosenIndex: Int,
+    ): JSONObject {
+        val body = JSONObject().apply {
+            put("reviewClientId", reviewClientId)
+            put("questionClientId", questionClientId)
+            put("chosenIndex", chosenIndex)
+        }
+        return request("$baseUrl/api/ideas/$ideaClientId/test/answer", "POST", body)
+            ?: throw SyncApiException("Server returned an empty response.")
+    }
+
+    /**
+     * Throws away a sitting that was not finished, so it never becomes a score.
+     *
+     * Best-effort: a failure here leaves rows the next completed sitting does
+     * not read anyway, since a test is filed against its own review id.
+     */
+    suspend fun abandonIdeaTest(ideaClientId: String, reviewClientId: String) {
+        val query = URLEncoder.encode(reviewClientId, "UTF-8")
+        request("$baseUrl/api/ideas/$ideaClientId/test/answer?reviewClientId=$query", "DELETE", null)
+    }
+
+    /**
+     * Files a finished test. The answers were marked as they were given, so
+     * this sends nothing but the sitting's identity and takes back the score,
+     * what was missed, and the idea's recomputed state.
      *
      * @throws SyncApiException on any failure.
      */
@@ -127,12 +165,10 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         ideaClientId: String,
         reviewClientId: String,
         testIndex: Int,
-        answers: List<JSONObject>,
     ): JSONObject {
         val body = JSONObject().apply {
             put("reviewClientId", reviewClientId)
             put("testIndex", testIndex)
-            put("answers", JSONArray(answers))
         }
         return request("$baseUrl/api/ideas/$ideaClientId/test", "POST", body)
             ?: throw SyncApiException("Server returned an empty response.")

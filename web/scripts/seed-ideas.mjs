@@ -11,6 +11,13 @@
 // history describing a question that no longer exists. To fix a question,
 // give it a new id and tombstone the old one.
 //
+// A rewrite of the questions is therefore a new revision rather than an edit:
+// bump QUESTION_REVISION, and the seed inserts the new bank alongside the old
+// one and tombstones everything that does not belong to the current revision.
+// The answer history stays truthful -- it still describes the questions that
+// were actually asked -- and simply stops being consulted, because the
+// selection only ever looks at live rows.
+//
 // Usage: npm run seed-ideas [-- --dry]
 
 import { readFileSync, readdirSync } from "node:fs";
@@ -24,6 +31,10 @@ const ideasDir = join(repoRoot, "content", "ideas");
 const planFile = join(repoRoot, "20_IDEAS_CONTENT_PLAN.md");
 
 const dry = process.argv.includes("--dry");
+
+// Revision 1 was the first set of banks: long applied-reasoning questions that
+// were sat six times and never once passed. Revision 2 asks for recall.
+const QUESTION_REVISION = 2;
 
 // ---- parsing -------------------------------------------------------------
 
@@ -66,6 +77,10 @@ function readVideos() {
   return byNumber;
 }
 
+/** Revision 1 ids have no marker, so they stay `id#q1` for ever. */
+const questionClientId = (ideaId, position) =>
+  QUESTION_REVISION === 1 ? `${ideaId}#q${position}` : `${ideaId}#r${QUESTION_REVISION}q${position}`;
+
 /** One bank file: frontmatter plus thirty questions. */
 function readBank(file) {
   const text = readFileSync(join(ideasDir, file), "utf8");
@@ -95,7 +110,7 @@ function readBank(file) {
       throw new Error(`${file}: Q${position} is malformed`);
     }
     return {
-      clientId: `${meta.id}#q${position}`,
+      clientId: questionClientId(meta.id, position),
       position,
       stem,
       options,
@@ -198,6 +213,22 @@ for (const bank of banks) {
   }
 }
 
+// Anything live that this revision did not just write belongs to an earlier
+// one. Tombstoned rather than deleted, because idea_answers point at these
+// rows and a deletion would leave the history describing questions that never
+// existed.
+let retired = 0;
+for (const bank of banks) {
+  const live = bank.questions.map((q) => q.clientId);
+  const rows = await sql`
+    UPDATE idea_questions SET deleted_at = now()
+    WHERE user_id = ${userId} AND idea_client_id = ${bank.meta.id}
+      AND deleted_at IS NULL AND client_id <> ALL(${live})
+    RETURNING id
+  `;
+  retired += rows.length;
+}
+
 console.log(`${banks.length} ideas upserted`);
 console.log(`${insertedVideos} videos added, ${insertedQuestions} questions added`);
-console.log("(existing questions were left untouched — they are immutable once seeded)");
+console.log(`${retired} questions from earlier revisions retired`);
