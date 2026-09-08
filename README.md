@@ -276,7 +276,63 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
 | `auth/` | Login (email + code), session storage, profile picture upload |
 | `sync/` | Website sync: push/pull, bookkeeping, due-review ping |
 | `ui/` | Compose screens and the theme |
+| `people/` | The reminder rotation, its alarm, and the read-only map |
 | `web/` | The companion website (Next.js on Vercel) |
+
+## People
+
+Entries look backward and Habits and Work look forward. People looks sideways,
+at the people the rest of it happens among: what they like, what they do not,
+what to watch for.
+
+It is the Work goal tree with two axes taken out. A note about someone does not
+belong to a week and is never done — it is either still true or it has been
+replaced — so there is no week here and no clearing. What is left is the part
+that carried the idea: one line per thing, Tab to make a line a child of the
+one above it, Shift+Tab to promote it back, any depth.
+
+Nothing fixes the branches. *Likes* and *Dislikes* are only what you might type
+first; the things worth remembering about a person rarely divide that neatly,
+and a form with two boxes would decide in advance what you are allowed to
+notice.
+
+A line written with a leading `#` is one the daily reminder may choose. The
+sigil colours as you type — the only feedback the section gives, the same rule
+Work's sigils follow — and it is read on the server, so the stored sentence
+never carries the mark.
+
+### One a day
+
+Once a day the phone shows you one person and one of their sentences.
+
+- **The rotation is derived, not stored.** Two rounds of least-recently-used:
+  the person longest unreminded, then their sentence longest unsent.
+  Never-sent sorts first in both, so someone added today does not wait out the
+  cycle, and marking a second line gets you a second sentence rather than a
+  coin toss that keeps landing on the first. A reinstall replays the delivered
+  log and picks the cycle up where it was.
+- **A person with no marked line is skipped.** Their name on its own is a
+  notification with nothing inside it.
+- **The phone fires it, not the server.** A daily reminder wants a local hour,
+  and the server does not know what hour it is where you are standing. So the
+  device that knows the hour fires, and records having fired, and both sides
+  replay the same log. That is a second implementation of the rule — kept
+  honest by `npm run check-people`, the way `check-schedule` keeps the ladder
+  honest.
+- **The row is written before the notification goes out.** If the insert is
+  refused by the unique index on the day, today has already had its reminder
+  and this is a second wake-up. That order makes a duplicate impossible rather
+  than unlikely.
+- **This reminder carries its sentence**, where a review reminder deliberately
+  withholds the quote. The two do opposite jobs: a review is a test, and
+  showing the lesson would spend the recall before the app was opened. There is
+  nothing to recall here — the sentence *is* the reminder.
+- **It never stacks.** The review queue's rule exists because a queue can back
+  up; this cannot. One a day whether or not you read yesterday's. Two
+  notifications a day is the ceiling.
+
+Like Work, the website is the only writer of the map and the phone only shows
+it. The delivered log is the one thing that travels the other way.
 
 ## Books
 
