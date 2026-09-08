@@ -5,6 +5,8 @@ import {
   habitCompletionsAfterSeq,
   habitVersionsAfterSeq,
   habitsAfterSeq,
+  peopleAfterSeq,
+  personNotesAfterSeq,
   projectsAfterSeq,
   reviewsAfterSeq,
   workGoalsAfterSeq,
@@ -33,8 +35,18 @@ export async function GET(request: NextRequest) {
   // The work tables travel one way only: the website writes them, the phone
   // displays them. They still page on seq like everything else, so a phone
   // that has been away catches up the same way.
-  const [entries, reviews, habits, habitVersions, habitCompletions, projects, workGoals, workNotes] =
-    await Promise.all([
+  const [
+    entries,
+    reviews,
+    habits,
+    habitVersions,
+    habitCompletions,
+    projects,
+    workGoals,
+    workNotes,
+    people,
+    personNotes,
+  ] = await Promise.all([
       // A client that knows about the pile asks for it; one that does not gets
     // committed entries only, so an older phone cannot start reviewing quotes
     // you never took on.
@@ -46,6 +58,13 @@ export async function GET(request: NextRequest) {
       projectsAfterSeq(userId, cursor("projectsSeq")),
       workGoalsAfterSeq(userId, cursor("workGoalsSeq")),
       workNotesAfterSeq(userId, cursor("workNotesSeq")),
+      // People travels the same way Work does, and for the same reason: the
+      // website writes the map, the phone shows it. The one thing coming back
+      // the other way is the delivered reminder log, which has its own route
+      // because the phone knows which of its own rows it has not sent and
+      // needs no cursor to find them.
+      peopleAfterSeq(userId, cursor("peopleSeq")),
+      personNotesAfterSeq(userId, cursor("personNotesSeq")),
     ]);
 
   const maxSeq = (rows: { seq: number }[], fallback: number) =>
@@ -60,6 +79,8 @@ export async function GET(request: NextRequest) {
     projects,
     workGoals,
     workNotes,
+    people,
+    personNotes,
     cursors: {
       entriesSeq: maxSeq(entries, cursor("entriesSeq")),
       reviewsSeq: maxSeq(reviews, cursor("reviewsSeq")),
@@ -69,6 +90,8 @@ export async function GET(request: NextRequest) {
       projectsSeq: maxSeq(projects, cursor("projectsSeq")),
       workGoalsSeq: maxSeq(workGoals, cursor("workGoalsSeq")),
       workNotesSeq: maxSeq(workNotes, cursor("workNotesSeq")),
+      peopleSeq: maxSeq(people, cursor("peopleSeq")),
+      personNotesSeq: maxSeq(personNotes, cursor("personNotesSeq")),
     },
     syncedAt: new Date().toISOString(),
   });

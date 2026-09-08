@@ -58,6 +58,7 @@ import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
 import com.mesbesn.anchor.ui.screens.IdeaTestFlow
 import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
+import com.mesbesn.anchor.ui.screens.PeopleScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
@@ -81,6 +82,7 @@ object Routes {
     const val DETAIL = "detail/{id}"
     const val HABIT_DETAIL = "habit/{syncId}"
     const val WORK = "work"
+    const val PEOPLE = "people"
     const val IDEAS = "ideas"
     const val IDEA_DETAIL = "idea/{clientId}"
     const val IDEA_TEST = "idea/{clientId}/test"
@@ -101,6 +103,7 @@ fun AnchorApp(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
+    val people by viewModel.people.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
@@ -119,6 +122,7 @@ fun AnchorApp(
             // notification was about still exists, and the ideas list is
             // always somewhere worth landing.
             Routes.IDEAS -> nav.navigate(Routes.IDEAS)
+            Routes.PEOPLE -> nav.navigate(Routes.PEOPLE)
         }
     }
 
@@ -213,9 +217,17 @@ fun AnchorApp(
                     ui = ui,
                     work = work,
                     onOpenWork = { nav.navigate(Routes.WORK) },
+                    onOpenPeople = { nav.navigate(Routes.PEOPLE) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
+                    people = people,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.PEOPLE) {
+                PeopleScreen(
+                    view = people,
                     onBack = { nav.popBackStack() },
                 )
             }

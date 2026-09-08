@@ -19,8 +19,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         WorkGoal::class,
         WorkNote::class,
         Idea::class,
+        Person::class,
+        PersonNote::class,
+        PersonReminder::class,
     ],
-    version = 9,
+    version = 10,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -301,6 +304,67 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * People: the map, and the reminders this device has delivered.
+         *
+         * The unique index on person_reminders(sentOn) is the rule rather than
+         * an optimisation — one reminder a day, so a phone that wakes twice, or
+         * retries after a lost response, cannot move the rotation twice.
+         */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `people` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `photoUrl` TEXT DEFAULT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `archivedAt` INTEGER DEFAULT NULL,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_people_clientId` ON `people` (`clientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_notes` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `personClientId` TEXT NOT NULL,
+                        `parentClientId` TEXT DEFAULT NULL,
+                        `title` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `reminder` INTEGER NOT NULL DEFAULT 0,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_notes_clientId` ON `person_notes` (`clientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_person_notes_personClientId` ON `person_notes` (`personClientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_reminders` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `personClientId` TEXT NOT NULL,
+                        `noteClientId` TEXT NOT NULL,
+                        `sentOn` TEXT NOT NULL,
+                        `pushedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_clientId` ON `person_reminders` (`clientId`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_sentOn` ON `person_reminders` (`sentOn`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -316,7 +380,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
             }
     }
 }

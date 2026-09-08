@@ -62,6 +62,8 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "projectsSeq" to cursors.projects,
             "workGoalsSeq" to cursors.workGoals,
             "workNotesSeq" to cursors.workNotes,
+            "peopleSeq" to cursors.people,
+            "personNotesSeq" to cursors.personNotes,
         ).joinToString("&") { (key, value) -> "$key=$value" }
 
         return request("$baseUrl/api/sync/pull?$query", "GET", null)
@@ -88,6 +90,44 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             put("notify", notify)
         }
         request("$baseUrl/api/sync/due", "POST", body)
+    }
+
+    /**
+     * Who the website thinks is due, and which of their sentences to say.
+     *
+     * The phone works this out for itself as well, from the same log, and
+     * prefers its own answer — it may hold reminders it has fired and not yet
+     * pushed. This call exists for the case where it holds nothing: a fresh
+     * install has an empty log and would otherwise start the rotation over.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun personReminder(): JSONObject =
+        request("$baseUrl/api/people/reminder", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /**
+     * Recording a reminder this phone delivered.
+     *
+     * The day travels as the phone reckoned it. A reminder belongs to the day
+     * it was shown on, in the zone it was shown in, and re-deriving that on a
+     * server in another timezone would move it.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun recordPersonReminder(
+        clientId: String,
+        personClientId: String,
+        noteClientId: String,
+        sentOn: String,
+    ) {
+        val body = JSONObject().apply {
+            put("clientId", clientId)
+            put("personClientId", personClientId)
+            put("noteClientId", noteClientId)
+            put("sentOn", sentOn)
+        }
+        request("$baseUrl/api/people/reminder", "POST", body)
     }
 
     /**

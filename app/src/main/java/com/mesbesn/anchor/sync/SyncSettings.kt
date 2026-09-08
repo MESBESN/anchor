@@ -36,6 +36,8 @@ class SyncSettings(private val context: Context) {
         val PROJECTS_SEQ = longPreferencesKey("projects_seq")
         val WORK_GOALS_SEQ = longPreferencesKey("work_goals_seq")
         val WORK_NOTES_SEQ = longPreferencesKey("work_notes_seq")
+        val PEOPLE_SEQ = longPreferencesKey("people_seq")
+        val PERSON_NOTES_SEQ = longPreferencesKey("person_notes_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -56,6 +58,8 @@ class SyncSettings(private val context: Context) {
                 projects = prefs[Keys.PROJECTS_SEQ] ?: 0L,
                 workGoals = prefs[Keys.WORK_GOALS_SEQ] ?: 0L,
                 workNotes = prefs[Keys.WORK_NOTES_SEQ] ?: 0L,
+                people = prefs[Keys.PEOPLE_SEQ] ?: 0L,
+                personNotes = prefs[Keys.PERSON_NOTES_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -87,6 +91,8 @@ class SyncSettings(private val context: Context) {
             it[Keys.PROJECTS_SEQ] = cursors.projects
             it[Keys.WORK_GOALS_SEQ] = cursors.workGoals
             it[Keys.WORK_NOTES_SEQ] = cursors.workNotes
+            it[Keys.PEOPLE_SEQ] = cursors.people
+            it[Keys.PERSON_NOTES_SEQ] = cursors.personNotes
         }
     }
 
@@ -108,6 +114,12 @@ class SyncSettings(private val context: Context) {
         val projects: Long = 0,
         val workGoals: Long = 0,
         val workNotes: Long = 0,
+
+        // People's map is pulled and never pushed, on the same terms as Work.
+        // The delivered log goes the other way and needs no cursor: the phone
+        // knows which of its own rows it has not sent.
+        val people: Long = 0,
+        val personNotes: Long = 0,
     )
 
     data class Config(

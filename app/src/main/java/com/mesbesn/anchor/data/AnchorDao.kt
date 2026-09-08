@@ -251,6 +251,61 @@ interface AnchorDao {
     @Query("DELETE FROM ideas WHERE clientId NOT IN (:keep)")
     suspend fun deleteIdeasMissingFrom(keep: List<String>)
 
+    // ---- people ----------------------------------------------------------
+    // The map is pull-only, exactly as Work is: the website is the sole writer
+    // and these are upserts by its client id. The delivered log is the one
+    // thing here the phone writes, because the phone is what fires the daily
+    // reminder at a local hour the server cannot know.
+
+    @androidx.room.Upsert
+    suspend fun put(person: Person)
+
+    @androidx.room.Upsert
+    suspend fun put(note: PersonNote)
+
+    @Query("SELECT * FROM people WHERE clientId = :clientId LIMIT 1")
+    suspend fun personByClientId(clientId: String): Person?
+
+    @Query("SELECT * FROM person_notes WHERE clientId = :clientId LIMIT 1")
+    suspend fun personNoteByClientId(clientId: String): PersonNote?
+
+    @Query("DELETE FROM people WHERE clientId = :clientId")
+    suspend fun deletePerson(clientId: String)
+
+    @Query("DELETE FROM person_notes WHERE personClientId = :personClientId")
+    suspend fun deleteNotesOfPerson(personClientId: String)
+
+    @Query("DELETE FROM person_notes WHERE clientId = :clientId")
+    suspend fun deletePersonNote(clientId: String)
+
+    @Query("SELECT * FROM people WHERE deletedAt IS NULL ORDER BY position ASC, name ASC")
+    fun allPeople(): Flow<List<Person>>
+
+    /** Tombstoned lines never reach the screen; a deleted line is simply gone. */
+    @Query("SELECT * FROM person_notes WHERE deletedAt IS NULL ORDER BY position ASC")
+    fun allPersonNotes(): Flow<List<PersonNote>>
+
+    @Query("SELECT * FROM people WHERE deletedAt IS NULL AND archivedAt IS NULL ORDER BY position ASC")
+    suspend fun peopleForRotation(): List<Person>
+
+    @Query("SELECT * FROM person_notes WHERE deletedAt IS NULL AND reminder = 1 ORDER BY position ASC")
+    suspend fun remindableNotes(): List<PersonNote>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insert(reminder: PersonReminder): Long
+
+    @Query("SELECT * FROM person_reminders ORDER BY sentOn ASC, id ASC")
+    suspend fun personReminders(): List<PersonReminder>
+
+    @Query("SELECT * FROM person_reminders WHERE sentOn = :localDate LIMIT 1")
+    suspend fun personReminderOn(localDate: String): PersonReminder?
+
+    @Query("SELECT * FROM person_reminders WHERE pushedAt IS NULL ORDER BY id ASC")
+    suspend fun unpushedPersonReminders(): List<PersonReminder>
+
+    @Query("UPDATE person_reminders SET pushedAt = :at WHERE clientId = :clientId")
+    suspend fun markPersonReminderPushed(clientId: String, at: Long)
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

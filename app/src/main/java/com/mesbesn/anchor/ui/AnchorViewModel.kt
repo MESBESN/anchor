@@ -62,6 +62,21 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         workWeek.value = WorkRepository.shiftWeeks(workWeek.value, weeks)
     }
 
+    // ---- people ------------------------------------------------------
+
+    private val peopleRepository = com.mesbesn.anchor.people.PeopleRepository.get(app)
+
+    /**
+     * Read-only, like Work. There is no week to page through and no state to
+     * hold, so this is the repository's flow with nothing added to it.
+     */
+    val people: StateFlow<com.mesbesn.anchor.people.PeopleView> =
+        peopleRepository.view.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.people.PeopleView(emptyList()),
+        )
+
     // ---- ideas -------------------------------------------------------
 
     private val ideaRepository = com.mesbesn.anchor.ideas.IdeaRepository.get(app)

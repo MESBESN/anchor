@@ -8,6 +8,8 @@ import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.Habit
 import com.mesbesn.anchor.data.HabitCompletion
 import com.mesbesn.anchor.data.HabitVersion
+import com.mesbesn.anchor.data.Person
+import com.mesbesn.anchor.data.PersonNote
 import com.mesbesn.anchor.data.Project
 import com.mesbesn.anchor.data.Review
 import com.mesbesn.anchor.data.WorkGoal
@@ -130,6 +132,10 @@ class SyncManager private constructor(private val context: Context) {
             }
 
             val (pushedEntries, pushedReviews) = push(api, config)
+            // Delivered reminders go up before the map comes down, so a
+            // rotation the website works out for itself is working from
+            // everything this phone has actually shown.
+            pushPersonReminders(api)
             val pulled = pull(api, config)
             SyncOutcome.Success(
                 pushedEntries = pushedEntries,
@@ -194,6 +200,7 @@ class SyncManager private constructor(private val context: Context) {
         val count = ReviewEngine.get(context).restore(restoredEntries, restoredReviews)
         applyHabits(response)
         applyWork(response)
+        applyPeople(response)
         settings.recordCursors(response.cursors())
         settings.markRestored()
 
@@ -300,6 +307,7 @@ class SyncManager private constructor(private val context: Context) {
 
         applyHabits(response)
         applyWork(response)
+        applyPeople(response)
         settings.recordCursors(response.cursors())
         return addedEntries to addedReviews
     }
@@ -496,6 +504,81 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
+    /**
+     * People's map, on exactly the terms Work arrives on: one writer on the
+     * website, so a row is taken as it comes and never merged. A tombstone is
+     * the end of the record rather than a flag to carry — keeping a deleted
+     * person greyed out would invent a state the website does not have.
+     */
+    private suspend fun applyPeople(response: JSONObject) {
+        val people = response.array("people")
+        for (i in 0 until people.length()) {
+            val obj = people.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            // A deleted person takes their whole map with them, as on the
+            // server. Leaving the lines behind would leave rows nothing can
+            // reach, and a rotation that could still pick one of them.
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteNotesOfPerson(clientId)
+                dao.deletePerson(clientId)
+                continue
+            }
+            dao.put(
+                Person(
+                    id = dao.personByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    name = obj.optString("name"),
+                    photoUrl = obj.stringOrNull("photo_url"),
+                    position = if (obj.isNull("position")) 0 else obj.optInt("position"),
+                    archivedAt = obj.stringOrNull("archived_at")?.let { parseInstant(it) },
+                    createdAt = parseInstant(obj.optString("created_at")),
+                ),
+            )
+        }
+
+        val notes = response.array("personNotes")
+        for (i in 0 until notes.length()) {
+            val obj = notes.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deletePersonNote(clientId)
+                continue
+            }
+            dao.put(
+                PersonNote(
+                    id = dao.personNoteByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    personClientId = obj.stringOrNull("person_client_id") ?: continue,
+                    parentClientId = obj.stringOrNull("parent_client_id"),
+                    title = obj.optString("title"),
+                    position = obj.optInt("position"),
+                    reminder = obj.optBoolean("reminder", false),
+                    createdAt = parseInstant(obj.optString("created_at")),
+                ),
+            )
+        }
+    }
+
+    /**
+     * The delivered reminders this phone has not sent yet.
+     *
+     * This is the only thing People pushes, and it is small: at most one row a
+     * day. Each is flagged only once the server has taken it, so a failure
+     * part-way leaves the rest to go again rather than marking as sent work
+     * that never landed.
+     */
+    suspend fun pushPersonReminders(api: SyncApi) {
+        for (reminder in dao.unpushedPersonReminders()) {
+            api.recordPersonReminder(
+                clientId = reminder.clientId,
+                personClientId = reminder.personClientId,
+                noteClientId = reminder.noteClientId,
+                sentOn = reminder.sentOn,
+            )
+            dao.markPersonReminderPushed(reminder.clientId, System.currentTimeMillis())
+        }
+    }
+
     // ---- serialisation -----------------------------------------------------
 
     private suspend fun ensureSyncId(entry: Entry): Entry {
@@ -594,6 +677,8 @@ class SyncManager private constructor(private val context: Context) {
             projects = c.optLong("projectsSeq"),
             workGoals = c.optLong("workGoalsSeq"),
             workNotes = c.optLong("workNotesSeq"),
+            people = c.optLong("peopleSeq"),
+            personNotes = c.optLong("personNotesSeq"),
         )
     }
 

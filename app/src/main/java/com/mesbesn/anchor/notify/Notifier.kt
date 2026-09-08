@@ -26,15 +26,18 @@ object Notifier {
     const val CHANNEL_REVIEW = "review"
     private const val CHANNEL_RETIREMENT = "retirement"
     const val CHANNEL_IDEAS = "ideas"
+    const val CHANNEL_PEOPLE = "people"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
     private const val ID_IDEAS = 3
+    private const val ID_PEOPLE = 4
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
     const val DESTINATION_RETIREMENT = "retirement"
     const val DESTINATION_IDEAS = "ideas"
+    const val DESTINATION_PEOPLE = "people"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -60,6 +63,37 @@ object Notifier {
                 "Ideas",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "When an idea is ready to be answered for." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_PEOPLE,
+                "People",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "One thing a day about someone you want to remember." },
+        )
+    }
+
+    /**
+     * The one reminder a day about a person.
+     *
+     * This one carries its sentence, where a review reminder deliberately does
+     * not. The two are doing opposite jobs: a review is a test, and showing
+     * the lesson on the lock screen would spend the recall before the app was
+     * ever opened. There is nothing to recall here. The sentence *is* the
+     * reminder, and a notification that made you open an app to find out what
+     * it wanted would only be asking for a second tap.
+     */
+    fun person(context: Context, name: String, sentence: String) {
+        notify(
+            context,
+            ID_PEOPLE,
+            build(
+                context,
+                channel = CHANNEL_PEOPLE,
+                title = name,
+                text = sentence,
+                destination = DESTINATION_PEOPLE,
+            ),
         )
     }
 

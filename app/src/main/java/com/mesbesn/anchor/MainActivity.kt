@@ -20,6 +20,7 @@ import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.auth.LoginScreen
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.notify.ReviewWorker
+import com.mesbesn.anchor.people.PersonReminderAlarm
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
@@ -35,6 +36,9 @@ class AnchorApplication : Application() {
         // Re-established on every launch, and by WorkManager itself after a
         // reboot, so the queue keeps advancing even if the alarm is lost.
         ReviewWorker.schedule(this)
+        // Armed on every launch as well as after it fires, so a missed alarm
+        // costs one day rather than every day after it.
+        PersonReminderAlarm.scheduleNext(this)
     }
 }
 
