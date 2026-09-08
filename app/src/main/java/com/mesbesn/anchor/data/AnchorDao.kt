@@ -306,6 +306,41 @@ interface AnchorDao {
     @Query("UPDATE person_reminders SET pushedAt = :at WHERE clientId = :clientId")
     suspend fun markPersonReminderPushed(clientId: String, at: Long)
 
+    // ---- goals -----------------------------------------------------------
+    // A cached summary, replaced wholesale on each refresh. The website
+    // computes the state and the phone displays it, so there is nothing to
+    // merge and no reason to keep a row the server no longer sends.
+
+    @androidx.room.Upsert
+    suspend fun put(goal: GoalSummary)
+
+    @androidx.room.Upsert
+    suspend fun put(step: GoalActiveStep)
+
+    @androidx.room.Upsert
+    suspend fun put(star: GoalStar)
+
+    @Query("DELETE FROM goal_summaries")
+    suspend fun clearGoalSummaries()
+
+    @Query("DELETE FROM goal_active_steps")
+    suspend fun clearGoalActiveSteps()
+
+    @Query("DELETE FROM goal_stars")
+    suspend fun clearGoalStars()
+
+    @Query("SELECT * FROM goal_summaries ORDER BY position ASC, title ASC")
+    fun allGoalSummaries(): Flow<List<GoalSummary>>
+
+    @Query("SELECT * FROM goal_active_steps ORDER BY goalSlug ASC, number ASC")
+    fun allGoalActiveSteps(): Flow<List<GoalActiveStep>>
+
+    @Query("SELECT * FROM goal_stars ORDER BY goalSlug ASC, stepNumber ASC")
+    fun allGoalStars(): Flow<List<GoalStar>>
+
+    @Query("SELECT COUNT(*) FROM goal_stars")
+    suspend fun goalStarCount(): Int
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

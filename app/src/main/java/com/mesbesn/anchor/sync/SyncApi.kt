@@ -131,6 +131,20 @@ class SyncApi(private val baseUrl: String, private val token: String) {
     }
 
     /**
+     * Every goal and the state the server worked out for it.
+     *
+     * Not part of pull, for the reason ideas are not: the unlocking rules live
+     * in one place on the website, and rebuilding this on the phone would mean
+     * a second copy of them to keep in step. The ladder itself never comes
+     * down -- only what is underway and what is starred.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun goals(): JSONObject =
+        request("$baseUrl/api/goals", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /**
      * Every idea and the state the server worked out for it.
      *
      * Not part of pull, and deliberately so. Pull pages on a per-table cursor

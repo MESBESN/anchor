@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.PersonReminder
+import com.mesbesn.anchor.goals.StarredReminder
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.sync.SyncManager
 import java.time.LocalDate
@@ -116,6 +117,11 @@ class PersonReminderReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 PersonReminderAlarm.fire(app)
+                // Goals' weekly reminder rides this alarm rather than owning
+                // one. A second alarm for something that fires fifty-two times
+                // a year is a second thing to lose after a reboot, and the
+                // check is one date comparison.
+                StarredReminder.fireIfDue(app)
                 // Tomorrow's alarm is armed here rather than by a repeating
                 // alarm, so a clock change or a timezone move is picked up on
                 // the next round instead of drifting an hour a season.

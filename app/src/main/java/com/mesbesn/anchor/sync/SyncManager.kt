@@ -5,6 +5,9 @@ import android.util.Log
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.data.GoalActiveStep
+import com.mesbesn.anchor.data.GoalStar
+import com.mesbesn.anchor.data.GoalSummary
 import com.mesbesn.anchor.data.Habit
 import com.mesbesn.anchor.data.HabitCompletion
 import com.mesbesn.anchor.data.HabitVersion
@@ -576,6 +579,79 @@ class SyncManager private constructor(private val context: Context) {
                 sentOn = reminder.sentOn,
             )
             dao.markPersonReminderPushed(reminder.clientId, System.currentTimeMillis())
+        }
+    }
+
+    /**
+     * Refreshing the cached goal state.
+     *
+     * Everything is cleared and rewritten rather than merged. There is no
+     * local state to protect -- the phone writes nothing in Goals -- and a
+     * row kept because the server stopped mentioning it would be a step shown
+     * as underway after it had passed.
+     */
+    suspend fun refreshGoals(): Boolean {
+        val auth = authSettings.snapshot()
+        if (!auth.isUsable) return false
+        return runCatching {
+            val response = SyncApi(auth.serverUrl, auth.token).goals()
+            val goals = response.array("goals")
+
+            dao.clearGoalActiveSteps()
+            dao.clearGoalStars()
+            dao.clearGoalSummaries()
+
+            for (i in 0 until goals.length()) {
+                val obj = goals.getJSONObject(i)
+                val slug = obj.stringOrNull("slug") ?: continue
+                val group = obj.optJSONObject("group")
+                dao.put(
+                    GoalSummary(
+                        slug = slug,
+                        title = obj.optString("title"),
+                        subtitle = obj.stringOrNull("subtitle"),
+                        placed = obj.optBoolean("placed", false),
+                        groupLabel = group?.let {
+                            "${it.optString("title")} · ${it.optInt("passed")} of ${it.optInt("total")}"
+                        },
+                        position = i,
+                    ),
+                )
+
+                val active = obj.optJSONArray("active") ?: JSONArray()
+                for (j in 0 until active.length()) {
+                    val step = active.getJSONObject(j)
+                    dao.put(
+                        GoalActiveStep(
+                            goalSlug = slug,
+                            number = step.optInt("number"),
+                            title = step.optString("title"),
+                            course = step.stringOrNull("course"),
+                            met = step.optInt("met"),
+                            total = step.optInt("total"),
+                        ),
+                    )
+                }
+
+                val starred = obj.optJSONArray("starred") ?: JSONArray()
+                for (j in 0 until starred.length()) {
+                    val star = starred.getJSONObject(j)
+                    val clientId = star.stringOrNull("clientId") ?: continue
+                    dao.put(
+                        GoalStar(
+                            clientId = clientId,
+                            goalSlug = slug,
+                            stepNumber = star.optInt("stepNumber"),
+                            label = star.optString("label"),
+                            attempts = star.optInt("attempts"),
+                        ),
+                    )
+                }
+            }
+            true
+        }.getOrElse {
+            Log.w(TAG, "goals refresh failed", it)
+            false
         }
     }
 

@@ -27,17 +27,20 @@ object Notifier {
     private const val CHANNEL_RETIREMENT = "retirement"
     const val CHANNEL_IDEAS = "ideas"
     const val CHANNEL_PEOPLE = "people"
+    const val CHANNEL_STARRED = "starred"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
     private const val ID_IDEAS = 3
     private const val ID_PEOPLE = 4
+    private const val ID_STARRED = 5
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
     const val DESTINATION_RETIREMENT = "retirement"
     const val DESTINATION_IDEAS = "ideas"
     const val DESTINATION_PEOPLE = "people"
+    const val DESTINATION_GOALS = "goals"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -70,6 +73,36 @@ object Notifier {
                 "People",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "One thing a day about someone you want to remember." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_STARRED,
+                "Starred problems",
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply { description = "Once a week: the problems that beat you." },
+        )
+    }
+
+    /**
+     * The weekly starred reminder.
+     *
+     * It carries a count and not a problem, which makes it the least helpful
+     * notification in the app on purpose. Naming one would turn it into a
+     * flashcard, and the point is to sit down and produce the proofs cold
+     * rather than to recognise a sentence on a lock screen — the same reason
+     * a review reminder withholds the quote.
+     */
+    fun starred(context: Context, count: Int) {
+        notify(
+            context,
+            ID_STARRED,
+            build(
+                context,
+                channel = CHANNEL_STARRED,
+                title = if (count == 1) "One problem is waiting" else "$count problems are waiting",
+                text = "The ones that beat you. Book closed.",
+                destination = DESTINATION_GOALS,
+            ),
         )
     }
 

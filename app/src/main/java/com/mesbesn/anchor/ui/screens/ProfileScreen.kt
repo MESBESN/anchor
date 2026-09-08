@@ -83,6 +83,8 @@ fun ProfileScreen(
     onOpenIdeas: () -> Unit,
     people: com.mesbesn.anchor.people.PeopleView,
     onOpenPeople: () -> Unit,
+    goals: com.mesbesn.anchor.goals.GoalsView,
+    onOpenGoals: () -> Unit,
     onBack: () -> Unit,
 ) {
     val rated = ui.entries.filter { it.appearances > 0 }
@@ -135,6 +137,8 @@ fun ProfileScreen(
             IdeasCard(ideas, now, onOpenIdeas)
             Spacer(Modifier.height(12.dp))
             PeopleCard(people, onOpenPeople)
+            Spacer(Modifier.height(12.dp))
+            GoalsCard(goals, onOpenGoals)
             Spacer(Modifier.height(28.dp))
         }
 
@@ -424,6 +428,49 @@ private fun ScoreRow(entry: Entry) {
  * Ideas, reduced to the only question the profile needs to answer: is there
  * anything to sit down to. The list itself says the rest.
  */
+/**
+ * Goals, from the profile.
+ *
+ * Two numbers, and neither is a percentage: what is underway, and how many
+ * problems are still standing. The second is the one that should make you
+ * uncomfortable, which is why it is not hidden behind a tap.
+ */
+@Composable
+private fun GoalsCard(
+    goals: com.mesbesn.anchor.goals.GoalsView,
+    onOpen: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        val active = goals.goals.sumOf { it.active.size }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Goals", Modifier.weight(1f))
+            Text(
+                "${goals.goals.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            when {
+                goals.goals.isEmpty() -> "Nothing here yet."
+                active == 0 -> "Nothing underway."
+                goals.starred.isEmpty() -> "$active underway."
+                else -> "$active underway · ${goals.starred.size} problems still standing."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 /**
  * People, from the profile.
  *

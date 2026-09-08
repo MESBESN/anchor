@@ -58,6 +58,7 @@ import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
 import com.mesbesn.anchor.ui.screens.IdeaTestFlow
 import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
+import com.mesbesn.anchor.ui.screens.GoalsScreen
 import com.mesbesn.anchor.ui.screens.PeopleScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
@@ -83,6 +84,7 @@ object Routes {
     const val HABIT_DETAIL = "habit/{syncId}"
     const val WORK = "work"
     const val PEOPLE = "people"
+    const val GOALS = "goals"
     const val IDEAS = "ideas"
     const val IDEA_DETAIL = "idea/{clientId}"
     const val IDEA_TEST = "idea/{clientId}/test"
@@ -104,6 +106,7 @@ fun AnchorApp(
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
     val people by viewModel.people.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
@@ -123,6 +126,7 @@ fun AnchorApp(
             // always somewhere worth landing.
             Routes.IDEAS -> nav.navigate(Routes.IDEAS)
             Routes.PEOPLE -> nav.navigate(Routes.PEOPLE)
+            Routes.GOALS -> nav.navigate(Routes.GOALS)
         }
     }
 
@@ -218,10 +222,22 @@ fun AnchorApp(
                     work = work,
                     onOpenWork = { nav.navigate(Routes.WORK) },
                     onOpenPeople = { nav.navigate(Routes.PEOPLE) },
+                    goals = goals,
+                    onOpenGoals = { nav.navigate(Routes.GOALS) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
                     people = people,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.GOALS) {
+                // Asked for on arrival, like Ideas: the summary is only
+                // interesting while you are looking at it, and a stale count
+                // of what is underway is worse than a moment's wait.
+                LaunchedEffect(Unit) { viewModel.refreshGoals() }
+                GoalsScreen(
+                    view = goals,
                     onBack = { nav.popBackStack() },
                 )
             }

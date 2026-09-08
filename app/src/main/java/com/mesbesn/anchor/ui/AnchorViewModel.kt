@@ -77,6 +77,26 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
             com.mesbesn.anchor.people.PeopleView(emptyList()),
         )
 
+    // ---- goals -------------------------------------------------------
+
+    private val goalsRepository = com.mesbesn.anchor.goals.GoalsRepository.get(app)
+
+    /**
+     * A cached summary the website computes. The phone writes nothing here,
+     * so there is no state to hold beyond the flow itself.
+     */
+    val goals: StateFlow<com.mesbesn.anchor.goals.GoalsView> =
+        goalsRepository.view.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.goals.GoalsView(emptyList()),
+        )
+
+    /** Asked for on arrival at the screen: a stale count is worse than a wait. */
+    fun refreshGoals() = viewModelScope.launch {
+        SyncManager.get(getApplication()).refreshGoals()
+    }
+
     // ---- ideas -------------------------------------------------------
 
     private val ideaRepository = com.mesbesn.anchor.ideas.IdeaRepository.get(app)

@@ -22,8 +22,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Person::class,
         PersonNote::class,
         PersonReminder::class,
+        GoalSummary::class,
+        GoalActiveStep::class,
+        GoalStar::class,
     ],
-    version = 10,
+    version = 11,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -365,6 +368,61 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Goals, as a cached summary. The ladder never comes down -- these
+         * three tables hold what a phone can use: what is underway, and the
+         * problems that beat you.
+         */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_summaries` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `slug` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subtitle` TEXT DEFAULT NULL,
+                        `placed` INTEGER NOT NULL DEFAULT 0,
+                        `groupLabel` TEXT DEFAULT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_summaries_slug` ON `goal_summaries` (`slug`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_active_steps` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `goalSlug` TEXT NOT NULL,
+                        `number` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `course` TEXT DEFAULT NULL,
+                        `met` INTEGER NOT NULL DEFAULT 0,
+                        `total` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_active_steps_goalSlug` ON `goal_active_steps` (`goalSlug`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_active_steps_goalSlug_number` ON `goal_active_steps` (`goalSlug`, `number`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_stars` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `goalSlug` TEXT NOT NULL,
+                        `stepNumber` INTEGER NOT NULL,
+                        `label` TEXT NOT NULL,
+                        `attempts` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_stars_clientId` ON `goal_stars` (`clientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_stars_goalSlug` ON `goal_stars` (`goalSlug`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -380,7 +438,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build().also { instance = it }
             }
     }
 }
