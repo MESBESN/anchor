@@ -276,8 +276,87 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
 | `auth/` | Login (email + code), session storage, profile picture upload |
 | `sync/` | Website sync: push/pull, bookkeeping, due-review ping |
 | `ui/` | Compose screens and the theme |
+| `goals/` | The cached ladder summary and the weekly starred reminder |
 | `people/` | The reminder rotation, its alarm, and the read-only map |
 | `web/` | The companion website (Next.js on Vercel) |
+
+## Goals
+
+The things you mean to be one in a billion at.
+
+The arithmetic of that is discouraging enough to stop you starting. Ten
+thousand hours is a true number and a useless one — knowing a thing takes a
+decade gives you direction and takes the legs off you at the same time. So a
+goal is **fifty steps**, the total is computed and never displayed, and what
+the screen says is *step 14*, which is something you can start on a Tuesday.
+
+A step is done when its **proof** is true, not when time has passed. There are
+no hours in this section, no weeks, no dates and no percentages, because time
+spent is exactly the measure that lets you feel finished without being it.
+
+### Why the proofs are written the way they are
+
+Every criterion uses material you have not worked before, and asks for several
+varied instances. That is the rule the whole format turns on.
+
+A single fixed criterion can be satisfied by overfitting to it. Spend twenty
+hours on the one problem the criterion names and you have that problem, not the
+skill — the test passes and nothing was built. The defence is novelty and
+variation: three unseen references, six unlabelled equations, a counterexample
+you construct yourself. You cannot memorise your way through those, which is
+the point.
+
+It is the same distinction the book curriculum makes when it puts recall before
+the multiple choice. Recognition feels like knowing without being it.
+
+### The shape
+
+- **Seven groups**, unlocking in order. Order between groups is real — measure
+  theory cannot precede analysis. Order *inside* a group is mostly an accident
+  of which semester a course falls in, so any step in the open group can be
+  started, in any order.
+- **Four at once.** Not about difficulty: four active steps is already twelve
+  recurring drills once your own is counted, and a practice nobody does is
+  worse than none. The list stops being true and then stops being read.
+- **Two drills a step, and one you write.** The step says what to practise; the
+  third is yours.
+- **Nothing derived is stored.** Which group is open, whether a step has
+  passed, how many are underway — all read off the rows, so the status and the
+  record cannot drift apart.
+- **Placement runs once.** You walk the ladder, tick what is already true, and
+  the first one you leave is where you stand. Ticks are recorded as *claimed*
+  rather than *passed*, because a step you claimed was never proved to anybody,
+  including you.
+
+### Starred problems
+
+The one part of Goals that comes back to you unasked. You star a problem that
+beat you; once a week they return, book closed, and **a star clears only when
+you produce it cold**. Trying and failing counts an attempt and leaves the star
+where it is — which is what makes the list a record of what you cannot do
+rather than a list of things you have seen.
+
+The weekly notification carries a count and never a problem. Naming one would
+turn it into a flashcard.
+
+### Where it lives
+
+The ladder is content, in `content/goals/`, carried in by `npm run seed-goals`
+as one document on the goal row. Mathematics ships with all fifty steps, and
+*The Build* — the ten steps of a Mathematical Engineering degree — authored in
+full: what each trains, two books, how to work it, two drills, and a proof.
+Later groups are titles only, deliberately. Writing step 43 before step 20 has
+been walked produces fiction, and a novice cannot tell fiction from a plan.
+
+`npm run check-goals` asserts the ladder and the rules. One check matters more
+than the rest: `goal_criteria` stores a criterion's *position*, so inserting one
+mid-proof would silently mark the wrong criterion as met on every existing
+account. The counts are recorded in the check, so that change has to be
+deliberate.
+
+The phone shows what is underway and what is starred, and fires the weekly
+reminder. The ladder itself stays on the website — it is a desk activity,
+worked through with the books open.
 
 ## People
 
