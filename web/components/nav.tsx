@@ -4,6 +4,7 @@ import {
   CheckIcon,
   IdeaIcon,
   LibraryIcon,
+  PeopleIcon,
   PileIcon,
   ProfileIcon,
   QuoteIcon,
@@ -31,6 +32,10 @@ export const PRIMARY_NAV: NavEntry[] = [
   // material comes in.
   { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
+  // People sits last among the writing surfaces. Entries look backward,
+  // Habits and Work look forward, and this one looks sideways -- at the
+  // people the rest of it happens among.
+  { href: "/people", label: "People", icon: (p) => <PeopleIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

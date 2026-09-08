@@ -813,3 +813,88 @@ CREATE INDEX IF NOT EXISTS book_sections_book_idx ON book_sections (user_id, boo
 CREATE INDEX IF NOT EXISTS book_questions_section_idx ON book_questions (user_id, book_client_id, section_ordinal);
 CREATE INDEX IF NOT EXISTS book_sessions_book_idx ON book_sessions (user_id, book_client_id);
 CREATE INDEX IF NOT EXISTS book_commits_book_idx ON book_commits (user_id, book_client_id);
+
+-- ---- People --------------------------------------------------------------
+-- A mind map about someone you care to remember properly: what they like,
+-- what they do not, what to watch for. The shape is the Work goal tree with
+-- the two axes Work needs and this does not -- time and doneness -- taken
+-- out. A note about a person is never "done", and it does not belong to a
+-- week, so there is no cleared_at here and no week_start.
+--
+-- The website is the only writer, exactly as in Work: one writer, so there is
+-- nothing to reconcile. The phone reads these tables and shows them.
+
+CREATE TABLE IF NOT EXISTS people (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    photo_url TEXT,
+    position INTEGER,
+    -- Archiving is the ordinary end: someone you have stopped adding to, whose
+    -- map you still want to be able to read. Deleting is the other case.
+    archived_at TIMESTAMPTZ,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One line of the map. parent_client_id NULL means a top-level branch, and
+-- the branches are yours to name -- nothing here fixes "Likes" and "Dislikes"
+-- as headings, because the interesting things about a person rarely divide
+-- that neatly.
+--
+-- reminder marks a line written with a leading #. Those are the sentences the
+-- daily reminder may choose from. A person with no marked line is skipped
+-- rather than reminded with their name alone, which would say nothing.
+CREATE TABLE IF NOT EXISTS person_notes (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    person_client_id TEXT NOT NULL,
+    parent_client_id TEXT,
+    title TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    reminder BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Every reminder that has been delivered, appended and never rewritten.
+--
+-- No rotation state is stored anywhere. Which person is due, and which of
+-- their marked lines goes out, is derived by replaying this log: the person
+-- longest unreminded is next, and within them the line longest unsent. That
+-- is the same discipline the review queue follows, and it means a reinstall
+-- rebuilds the rotation exactly rather than starting the cycle again.
+--
+-- The phone is the only writer here, because the phone is what fires the
+-- daily reminder at a local hour the server cannot know.
+CREATE TABLE IF NOT EXISTS person_reminders (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    person_client_id TEXT NOT NULL,
+    note_client_id TEXT NOT NULL,
+    sent_on DATE NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS people_user_client_idx ON people (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS person_notes_user_client_idx ON person_notes (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS person_reminders_user_client_idx ON person_reminders (user_id, client_id);
+
+-- One reminder a day. Two devices that both wake up cannot double-send, and a
+-- retry after a lost response lands on the row that already exists.
+
+CREATE UNIQUE INDEX IF NOT EXISTS person_reminders_day_idx ON person_reminders (user_id, sent_on);
+
+CREATE INDEX IF NOT EXISTS people_seq_idx ON people (user_id, seq);
+CREATE INDEX IF NOT EXISTS person_notes_seq_idx ON person_notes (user_id, seq);
+CREATE INDEX IF NOT EXISTS person_reminders_seq_idx ON person_reminders (user_id, seq);
+
+CREATE INDEX IF NOT EXISTS person_notes_person_idx ON person_notes (user_id, person_client_id);

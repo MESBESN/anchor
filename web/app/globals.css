@@ -2754,3 +2754,143 @@ label {
   border-radius: var(--radius-md);
   padding: var(--space-5);
 }
+
+/* ---------------------------------------------------------------------- */
+/* People                                                                  */
+/* ---------------------------------------------------------------------- */
+
+/* The map reuses the Work outline wholesale -- .goal-outline, .goal-line,
+   .goal-rail, .goal-dot and .goal-input all apply here unchanged. Only the
+   two things People has and Work does not are defined below: a face, and the
+   mark on a line the daily reminder may choose. */
+
+.person-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.person-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+}
+
+.person-card:hover {
+  background: var(--color-surface-hover);
+}
+
+.person-avatar,
+.person-photo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.person-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.person-photo {
+  width: 72px;
+  height: 72px;
+  cursor: pointer;
+}
+
+.person-avatar-image,
+.person-photo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A letter is a better placeholder than a silhouette: it is already the thing
+   that tells two people apart in a list. */
+.person-avatar-initial,
+.person-photo-initial {
+  font-family: var(--font-serif);
+  color: var(--color-text-secondary);
+}
+
+.person-avatar-initial {
+  font-size: 17px;
+}
+
+.person-photo-initial {
+  font-size: 28px;
+}
+
+.person-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.person-card-name {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--color-text-primary);
+}
+
+.person-card-meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.person-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.person-header-text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.person-inline-form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.person-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  flex-wrap: wrap;
+}
+
+/* A marked line is one the daily reminder may choose, and the mark is the
+   only feedback the section gives -- the same rule Work's sigils follow. It
+   may change colour and weight and nothing else: a pill or a chip would carry
+   its own width, and the line would move as you typed the character. */
+.goal-line.is-reminder .goal-input {
+  color: var(--color-accent-ink);
+}
+
+.goal-line.is-reminder .goal-dot {
+  background: var(--color-accent-ink);
+}

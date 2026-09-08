@@ -248,3 +248,18 @@ export function LibraryIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/**
+ * Two figures. ProfileIcon is one person and means you; this is the others,
+ * and the map you keep of them.
+ */
+export function PeopleIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 20v-1.2A4.3 4.3 0 0 1 7.8 14.5h2.4a4.3 4.3 0 0 1 4.3 4.3V20" />
+      <path d="M16.2 5.2a3.2 3.2 0 0 1 0 6" />
+      <path d="M17.6 14.6h.6a4.3 4.3 0 0 1 4.3 4.3V20" />
+    </svg>
+  );
+}

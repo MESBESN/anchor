@@ -1901,3 +1901,254 @@ export async function entriesByClientIds(
   `;
   return rows as EntryRow[];
 }
+
+// ---- people: the map, its lines, and the reminders delivered -------------
+// The website is the only writer of people and person_notes, exactly as in
+// Work. The phone is the only writer of person_reminders, because the phone
+// is what fires the daily reminder at a local hour the server cannot know.
+//
+// The same rule as the Work tables applies to every write here: a row edited
+// in place is pushed to the end of the seq sequence, because BIGSERIAL is
+// handed out on insert and never again, and a row the phone has already read
+// past would otherwise never arrive.
+
+export type PersonRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  name: string;
+  photo_url: string | null;
+  position: number | null;
+  archived_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PersonNoteRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  person_client_id: string;
+  parent_client_id: string | null;
+  title: string;
+  position: number;
+  reminder: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PersonReminderRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  person_client_id: string;
+  note_client_id: string;
+  sent_on: string;
+  created_at: string;
+};
+
+export async function listPeople(userId: number): Promise<PersonRow[]> {
+  const rows = await sql`
+    SELECT * FROM people WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY COALESCE(position, 0), created_at
+  `;
+  return rows as PersonRow[];
+}
+
+export async function insertPerson(person: {
+  userId: number;
+  clientId: string;
+  name: string;
+  position?: number | null;
+}): Promise<PersonRow> {
+  const rows = await sql`
+    INSERT INTO people (user_id, client_id, name, position)
+    VALUES (${person.userId}, ${person.clientId}, ${person.name}, ${person.position ?? null})
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as PersonRow;
+  const existing = await sql`
+    SELECT * FROM people WHERE user_id = ${person.userId} AND client_id = ${person.clientId}
+  `;
+  return existing[0] as PersonRow;
+}
+
+/**
+ * Renaming, archiving, and setting the photo.
+ *
+ * Archiving is the ordinary end: the map stays readable and the person stops
+ * appearing in the reminder rotation. Un-archiving is allowed, because
+ * deciding someone matters again is not a mistake.
+ */
+export async function updatePerson(params: {
+  userId: number;
+  clientId: string;
+  name?: string;
+  archived?: boolean;
+  photoUrl?: string | null;
+}): Promise<void> {
+  if (params.name !== undefined) {
+    await sql`
+      UPDATE people
+      SET name = ${params.name}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+  if (params.archived !== undefined) {
+    await sql`
+      UPDATE people
+      SET archived_at = ${params.archived ? new Date().toISOString() : null}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+  if (params.photoUrl !== undefined) {
+    await sql`
+      UPDATE people
+      SET photo_url = ${params.photoUrl}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+}
+
+/**
+ * Deleting a person and their whole map.
+ *
+ * Archiving is the ordinary end and stays the recommended one. This is for
+ * the entry that should not exist -- a duplicate, a mistyped name.
+ * Tombstoned rather than dropped, so the phone hears about it on the next
+ * pull instead of holding a copy nobody can reach.
+ */
+export async function deletePerson(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE people
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('people', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  await sql`
+    UPDATE person_notes
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    WHERE user_id = ${userId} AND person_client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function personExists(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM people WHERE user_id = ${userId} AND client_id = ${clientId} LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+export async function getPerson(userId: number, clientId: string): Promise<PersonRow | null> {
+  const rows = await sql`
+    SELECT * FROM people
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  return (rows[0] as PersonRow) ?? null;
+}
+
+export async function listPersonNotes(userId: number): Promise<PersonNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_notes WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY person_client_id, position, created_at
+  `;
+  return rows as PersonNoteRow[];
+}
+
+/**
+ * The outline saves whole. A line is identified by a client id minted in the
+ * browser, so retitling, re-parenting, marking with # and reordering are all
+ * the same write, and an autosave mid-sentence cannot split one line in two.
+ */
+export async function upsertPersonNote(note: {
+  userId: number;
+  clientId: string;
+  personClientId: string;
+  parentClientId?: string | null;
+  title: string;
+  position: number;
+  reminder: boolean;
+}): Promise<PersonNoteRow> {
+  const rows = await sql`
+    INSERT INTO person_notes
+      (user_id, client_id, person_client_id, parent_client_id, title, position, reminder)
+    VALUES (
+      ${note.userId}, ${note.clientId}, ${note.personClientId},
+      ${note.parentClientId ?? null}, ${note.title}, ${note.position}, ${note.reminder}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      parent_client_id = EXCLUDED.parent_client_id,
+      title = EXCLUDED.title,
+      position = EXCLUDED.position,
+      reminder = EXCLUDED.reminder,
+      deleted_at = NULL,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    RETURNING *
+  `;
+  return rows[0] as PersonNoteRow;
+}
+
+export async function deletePersonNote(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE person_notes
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function listPersonReminders(userId: number): Promise<PersonReminderRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_reminders WHERE user_id = ${userId}
+    ORDER BY sent_on ASC, created_at ASC
+  `;
+  return rows as PersonReminderRow[];
+}
+
+/**
+ * Recording a delivered reminder. One a day: the unique index on (user, day)
+ * means a second device waking up, or a retry after a lost response, lands on
+ * the row already there rather than moving the rotation twice.
+ */
+export async function insertPersonReminder(reminder: {
+  userId: number;
+  clientId: string;
+  personClientId: string;
+  noteClientId: string;
+  sentOn: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO person_reminders
+      (user_id, client_id, person_client_id, note_client_id, sent_on)
+    VALUES (
+      ${reminder.userId}, ${reminder.clientId}, ${reminder.personClientId},
+      ${reminder.noteClientId}, ${reminder.sentOn}
+    )
+    ON CONFLICT DO NOTHING
+  `;
+}
+
+export async function peopleAfterSeq(userId: number, seq: number): Promise<PersonRow[]> {
+  const rows = await sql`
+    SELECT * FROM people WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as PersonRow[];
+}
+
+export async function personNotesAfterSeq(userId: number, seq: number): Promise<PersonNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_notes WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as PersonNoteRow[];
+}
