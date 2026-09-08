@@ -2894,3 +2894,355 @@ label {
 .goal-line.is-reminder .goal-dot {
   background: var(--color-accent-ink);
 }
+
+/* ---------------------------------------------------------------------- */
+/* Goals                                                                   */
+/* ---------------------------------------------------------------------- */
+
+/* There is no progress bar anywhere in this section and no percentage. A
+   ladder is drawn as a list of rungs with a mark on the ones behind you,
+   because "step 14, and The Build is 1 of 10" is something you can act on
+   while "14% of the way to being a mathematician" only makes the next problem
+   set feel pointless. */
+
+.goal-cards,
+.ladder-list,
+.ladder-active-list,
+.placement-list,
+.starred-list,
+.step-list,
+.step-proof,
+.step-drills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.goal-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+}
+
+.goal-card:hover {
+  background: var(--color-surface-hover);
+}
+
+.goal-card-name {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--color-text-primary);
+}
+
+.goal-card-subtitle {
+  margin-left: var(--space-2);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.goal-card-meta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.goal-card-active {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ---- the ladder ------------------------------------------------------- */
+
+.ladder-active,
+.ladder-group,
+.ladder-starred {
+  margin-bottom: var(--space-8);
+}
+
+.ladder-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.ladder-group-count {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* A locked group is dimmed and still readable. Hiding it would make the road
+   look shorter than it is, and a map's job is not to be encouraging. */
+.ladder-group.is-locked {
+  opacity: 0.55;
+}
+
+.ladder-list,
+.ladder-active-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-3);
+}
+
+.ladder-line,
+.ladder-active-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 34px;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.ladder-active-line {
+  cursor: pointer;
+}
+
+/* Hollow is ahead of you, filled is behind. Half-filled is underway. The dot
+   carries the state on its own, so the row does not need a badge. */
+.ladder-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-accent-ink);
+  background: transparent;
+}
+
+.ladder-line.is-done .ladder-dot,
+.ladder-line.is-passed .ladder-dot {
+  background: var(--color-accent-ink);
+}
+
+.ladder-line.is-active .ladder-dot {
+  background: var(--color-highlight);
+  border-color: var(--color-text-secondary);
+}
+
+.ladder-line.is-locked {
+  color: var(--color-text-muted);
+}
+
+.ladder-number {
+  flex: none;
+  width: 24px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder-title {
+  flex: 1;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: inherit;
+}
+
+button.ladder-title:not(:disabled) {
+  cursor: pointer;
+}
+
+.ladder-line.is-done .ladder-title,
+.ladder-line.is-passed .ladder-title {
+  color: var(--color-text-secondary);
+}
+
+.ladder-unwritten,
+.ladder-progress {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ---- placement -------------------------------------------------------- */
+
+.placement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--space-3);
+}
+
+.placement-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.placement-line.is-ticked .placement-title {
+  color: var(--color-text-secondary);
+}
+
+.placement-number {
+  width: 24px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.placement-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+}
+
+.placement-footer {
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* ---- one step --------------------------------------------------------- */
+
+.step-card {
+  margin: var(--space-6) 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.step-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.step-card-number {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.step-section {
+  margin-bottom: var(--space-6);
+}
+
+.step-prose {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-3);
+}
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.step-book {
+  display: block;
+  color: var(--color-text-primary);
+}
+
+.step-book-note,
+.starred-meta {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.step-drills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: 14px;
+}
+
+.step-drill-cadence {
+  display: inline-block;
+  min-width: 62px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* A criterion is not a checklist item to be got through. It is the definition
+   of the step, so it is set in the reading face and given room. */
+.step-proof {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step-proof label {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.step-proof label.is-met {
+  color: var(--color-text-muted);
+}
+
+.step-card-foot {
+  display: flex;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  flex-wrap: wrap;
+}
+
+/* ---- starred ---------------------------------------------------------- */
+
+.starred-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.starred-line,
+.step-starred {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.starred-step {
+  width: 24px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.starred-label {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-text-primary);
+}
+
+.step-starred-actions {
+  display: flex;
+  gap: var(--space-2);
+}

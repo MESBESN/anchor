@@ -250,6 +250,22 @@ export function LibraryIcon({ size = 18, className }: IconProps) {
 }
 
 /**
+ * A ladder. Not a summit and not a target: the whole design of Goals is that
+ * you are shown the next rung and never the height.
+ */
+export function GoalIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M7 3v18" />
+      <path d="M17 3v18" />
+      <path d="M7 8h10" />
+      <path d="M7 13h10" />
+      <path d="M7 18h10" />
+    </svg>
+  );
+}
+
+/**
  * Two figures. ProfileIcon is one person and means you; this is the others,
  * and the map you keep of them.
  */

@@ -2152,3 +2152,301 @@ export async function personNotesAfterSeq(userId: number, seq: number): Promise<
   `;
   return rows as PersonNoteRow[];
 }
+
+// ---- goals: the ladder's state, and the problems that beat you -----------
+// The ladder itself is content, seeded from content/goals. Nothing here
+// stores a status that could be derived: which group is open and whether a
+// step has passed are read off these rows by lib/goals.ts.
+
+export type GoalRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  /** The whole ladder, as seeded from content/goals. */
+  ladder: unknown;
+  placed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalStepRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  step_number: number;
+  started_at: string | null;
+  passed_at: string | null;
+  placed: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalCriterionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  step_number: number;
+  criterion_index: number;
+  met_at: string;
+  created_at: string;
+};
+
+export type GoalStarredRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  goal_slug: string;
+  step_number: number;
+  label: string;
+  attempts: number;
+  last_tried_on: string | null;
+  cleared_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalSourceRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  kind: string;
+  ref_client_id: string;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export async function listGoals(userId: number): Promise<GoalRow[]> {
+  const rows = await sql`SELECT * FROM goals WHERE user_id = ${userId} ORDER BY created_at`;
+  return rows as GoalRow[];
+}
+
+export async function getGoal(userId: number, slug: string): Promise<GoalRow | null> {
+  const rows = await sql`SELECT * FROM goals WHERE user_id = ${userId} AND slug = ${slug}`;
+  return (rows[0] as GoalRow) ?? null;
+}
+
+/** Seeding. Title and subtitle are reference material and may be corrected. */
+export async function upsertGoal(goal: {
+  userId: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  ladder: unknown;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goals (user_id, slug, title, subtitle, ladder)
+    VALUES (
+      ${goal.userId}, ${goal.slug}, ${goal.title}, ${goal.subtitle},
+      ${JSON.stringify(goal.ladder)}
+    )
+    ON CONFLICT (user_id, slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      subtitle = EXCLUDED.subtitle,
+      ladder = EXCLUDED.ladder,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goals', 'seq'))
+  `;
+}
+
+export async function markGoalPlaced(userId: number, slug: string): Promise<void> {
+  await sql`
+    UPDATE goals SET placed_at = now(), updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goals', 'seq'))
+    WHERE user_id = ${userId} AND slug = ${slug} AND placed_at IS NULL
+  `;
+}
+
+export async function listGoalSteps(userId: number, slug: string): Promise<GoalStepRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_steps WHERE user_id = ${userId} AND goal_slug = ${slug}
+    ORDER BY step_number
+  `;
+  return rows as GoalStepRow[];
+}
+
+/**
+ * Starting a step, passing it, or claiming it during placement.
+ *
+ * Passing is one-way. Nothing in the app un-passes a step, because the proof
+ * that closed it was either true or it was not, and re-opening it would make
+ * the record a description of how you feel about the step today.
+ */
+export async function upsertGoalStep(step: {
+  userId: number;
+  goalSlug: string;
+  stepNumber: number;
+  started?: boolean;
+  passed?: boolean;
+  placed?: boolean;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goal_steps (user_id, goal_slug, step_number, started_at, passed_at, placed)
+    VALUES (
+      ${step.userId}, ${step.goalSlug}, ${step.stepNumber},
+      ${step.started ? new Date().toISOString() : null},
+      ${step.passed ? new Date().toISOString() : null},
+      ${step.placed ?? false}
+    )
+    ON CONFLICT (user_id, goal_slug, step_number) DO UPDATE SET
+      started_at = COALESCE(goal_steps.started_at, EXCLUDED.started_at),
+      passed_at = COALESCE(goal_steps.passed_at, EXCLUDED.passed_at),
+      placed = goal_steps.placed OR EXCLUDED.placed,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goal_steps', 'seq'))
+  `;
+}
+
+/** Giving a step back. Only ever an unstarted one — a pass is not undone. */
+export async function abandonGoalStep(
+  userId: number,
+  slug: string,
+  stepNumber: number,
+): Promise<void> {
+  await sql`
+    DELETE FROM goal_steps
+    WHERE user_id = ${userId} AND goal_slug = ${slug} AND step_number = ${stepNumber}
+      AND passed_at IS NULL AND placed = FALSE
+  `;
+}
+
+export async function listGoalCriteria(
+  userId: number,
+  slug: string,
+): Promise<GoalCriterionRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_criteria WHERE user_id = ${userId} AND goal_slug = ${slug}
+    ORDER BY step_number, criterion_index
+  `;
+  return rows as GoalCriterionRow[];
+}
+
+export async function setGoalCriterion(params: {
+  userId: number;
+  goalSlug: string;
+  stepNumber: number;
+  criterionIndex: number;
+  met: boolean;
+}): Promise<void> {
+  if (params.met) {
+    await sql`
+      INSERT INTO goal_criteria (user_id, goal_slug, step_number, criterion_index)
+      VALUES (${params.userId}, ${params.goalSlug}, ${params.stepNumber}, ${params.criterionIndex})
+      ON CONFLICT DO NOTHING
+    `;
+  } else {
+    await sql`
+      DELETE FROM goal_criteria
+      WHERE user_id = ${params.userId} AND goal_slug = ${params.goalSlug}
+        AND step_number = ${params.stepNumber} AND criterion_index = ${params.criterionIndex}
+    `;
+  }
+}
+
+export async function listGoalStarred(userId: number): Promise<GoalStarredRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_starred WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY created_at
+  `;
+  return rows as GoalStarredRow[];
+}
+
+export async function insertGoalStarred(star: {
+  userId: number;
+  clientId: string;
+  goalSlug: string;
+  stepNumber: number;
+  label: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goal_starred (user_id, client_id, goal_slug, step_number, label)
+    VALUES (
+      ${star.userId}, ${star.clientId}, ${star.goalSlug}, ${star.stepNumber}, ${star.label}
+    )
+    ON CONFLICT (user_id, client_id) DO NOTHING
+  `;
+}
+
+/**
+ * What happened when a starred problem came back.
+ *
+ * Clearing it means you produced it cold. Failing again counts an attempt and
+ * leaves the star where it is, which is the point: the list is a record of
+ * what you cannot do, and a star that cleared on a second look would make it a
+ * record of what you have seen.
+ */
+export async function recordStarredAttempt(params: {
+  userId: number;
+  clientId: string;
+  cleared: boolean;
+  triedOn: string;
+}): Promise<void> {
+  await sql`
+    UPDATE goal_starred
+    SET attempts = attempts + 1,
+        last_tried_on = ${params.triedOn},
+        cleared_at = ${params.cleared ? new Date().toISOString() : null},
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('goal_starred', 'seq'))
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+      AND cleared_at IS NULL AND deleted_at IS NULL
+  `;
+}
+
+export async function deleteGoalStarred(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE goal_starred
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('goal_starred', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function listGoalSources(userId: number, slug: string): Promise<GoalSourceRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_sources
+    WHERE user_id = ${userId} AND goal_slug = ${slug} AND deleted_at IS NULL
+    ORDER BY created_at
+  `;
+  return rows as GoalSourceRow[];
+}
+
+export async function setGoalSource(params: {
+  userId: number;
+  goalSlug: string;
+  kind: "habit" | "project";
+  refClientId: string;
+  serving: boolean;
+}): Promise<void> {
+  if (params.serving) {
+    await sql`
+      INSERT INTO goal_sources (user_id, goal_slug, kind, ref_client_id)
+      VALUES (${params.userId}, ${params.goalSlug}, ${params.kind}, ${params.refClientId})
+      ON CONFLICT (user_id, goal_slug, kind, ref_client_id) DO UPDATE SET deleted_at = NULL
+    `;
+  } else {
+    await sql`
+      UPDATE goal_sources SET deleted_at = now()
+      WHERE user_id = ${params.userId} AND goal_slug = ${params.goalSlug}
+        AND kind = ${params.kind} AND ref_client_id = ${params.refClientId}
+    `;
+  }
+}
+
+export async function goalStarredAfterSeq(
+  userId: number,
+  seq: number,
+): Promise<GoalStarredRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_starred WHERE user_id = ${userId} AND seq > ${seq}
+    ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as GoalStarredRow[];
+}

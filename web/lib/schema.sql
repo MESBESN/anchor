@@ -898,3 +898,132 @@ CREATE INDEX IF NOT EXISTS person_notes_seq_idx ON person_notes (user_id, seq);
 CREATE INDEX IF NOT EXISTS person_reminders_seq_idx ON person_reminders (user_id, seq);
 
 CREATE INDEX IF NOT EXISTS person_notes_person_idx ON person_notes (user_id, person_client_id);
+
+-- ---- Goals ---------------------------------------------------------------
+-- A goal is fifty steps in seven groups, and none of it is stored here: the
+-- ladder lives in content/goals and is carried in by seed-goals. What these
+-- tables hold is only what you have done against it.
+--
+-- Nothing derived is stored either. Which group is open, how many steps are
+-- active, whether a step has passed -- all of it is read off these rows, the
+-- same way a parent goal in Work has no state of its own. A second copy of the
+-- truth is a second thing to disagree with.
+--
+-- There are no hours anywhere in this section, and that is a design decision
+-- rather than an omission. A step is done when its proof is true, not when
+-- time has been spent, because time spent is exactly the measure that lets you
+-- feel finished without being it.
+
+CREATE TABLE IF NOT EXISTS goals (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    slug TEXT NOT NULL,
+    title TEXT NOT NULL,
+    subtitle TEXT,
+    -- The ladder itself, as one document: fifty steps and seven groups,
+    -- carried across from content/goals by seed-goals.
+    --
+    -- One column rather than ten, because the ladder is a document and the
+    -- app never queries inside it -- it reads the whole thing to draw a page.
+    -- Mirroring the file as tables would invent a second shape to keep in
+    -- step with the first, for no question anybody asks of it.
+    ladder JSONB NOT NULL DEFAULT '{}'::jsonb,
+    -- Set when you walk the ladder and say where you already stand. Until
+    -- then the goal has not started and shows the placement instead.
+    placed_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One row per step you have touched. A step nobody has started has no row,
+-- which is why the ladder can be fifty long while the table stays small.
+--
+-- started_at and passed_at are both nullable and both meaningful: a row with
+-- neither is one you ticked during placement as already true, which is not the
+-- same as having worked it here.
+CREATE TABLE IF NOT EXISTS goal_steps (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    goal_slug TEXT NOT NULL,
+    step_number INTEGER NOT NULL,
+    started_at TIMESTAMPTZ,
+    passed_at TIMESTAMPTZ,
+    -- True for a step you marked as already true when you walked the ladder,
+    -- rather than one you worked. The distinction is worth keeping: a step
+    -- claimed at placement was never proved to anybody, including you.
+    placed BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Which proof criteria are met. Indexed by position in the authored list,
+-- because the criteria are content and content is addressed by where it sits.
+--
+-- Editing a step's proof in content/goals therefore re-points these rows. That
+-- is a real hazard and the reason check-goals asserts the count: adding a
+-- criterion in the middle would silently mark the wrong one as met.
+CREATE TABLE IF NOT EXISTS goal_criteria (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    goal_slug TEXT NOT NULL,
+    step_number INTEGER NOT NULL,
+    criterion_index INTEGER NOT NULL,
+    met_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- A problem that beat you.
+--
+-- This is the only thing in Goals that comes back on its own. Once a week the
+-- starred problems return, book closed, and a star clears only when you
+-- produce it cold -- which is what makes the list a record of what you cannot
+-- do rather than a list of things you have seen.
+--
+-- attempts counts the times it has beaten you. It is not a score. A problem
+-- that has beaten you three times is the most useful sentence in the section.
+CREATE TABLE IF NOT EXISTS goal_starred (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    goal_slug TEXT NOT NULL,
+    step_number INTEGER NOT NULL,
+    label TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    last_tried_on DATE,
+    cleared_at TIMESTAMPTZ,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- The habits and Work projects serving a goal. Direction, never arithmetic:
+-- nothing here is counted towards anything. It answers "what am I actually
+-- doing about this", and exposes a goal with nothing under it as neglected,
+-- which is the honest thing for the page to say.
+CREATE TABLE IF NOT EXISTS goal_sources (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    goal_slug TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    ref_client_id TEXT NOT NULL,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS goals_user_slug_idx ON goals (user_id, slug);
+CREATE UNIQUE INDEX IF NOT EXISTS goal_steps_idx ON goal_steps (user_id, goal_slug, step_number);
+CREATE UNIQUE INDEX IF NOT EXISTS goal_criteria_idx
+    ON goal_criteria (user_id, goal_slug, step_number, criterion_index);
+CREATE UNIQUE INDEX IF NOT EXISTS goal_starred_user_client_idx ON goal_starred (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS goal_sources_idx
+    ON goal_sources (user_id, goal_slug, kind, ref_client_id);
+
+CREATE INDEX IF NOT EXISTS goals_seq_idx ON goals (user_id, seq);
+CREATE INDEX IF NOT EXISTS goal_steps_seq_idx ON goal_steps (user_id, seq);
+CREATE INDEX IF NOT EXISTS goal_criteria_seq_idx ON goal_criteria (user_id, seq);
+CREATE INDEX IF NOT EXISTS goal_starred_seq_idx ON goal_starred (user_id, seq);

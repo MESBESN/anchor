@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   BookIcon,
   CheckIcon,
+  GoalIcon,
   IdeaIcon,
   LibraryIcon,
   PeopleIcon,
@@ -32,6 +33,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // material comes in.
   { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
+  // Goals sits after Work because it is the same axis at a longer range: a
+  // week of goals, and the decade the weeks are for.
+  { href: "/goals", label: "Goals", icon: (p) => <GoalIcon {...p} /> },
   // People sits last among the writing surfaces. Entries look backward,
   // Habits and Work look forward, and this one looks sideways -- at the
   // people the rest of it happens among.
