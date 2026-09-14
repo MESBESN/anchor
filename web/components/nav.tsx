@@ -9,6 +9,7 @@ import {
   QuoteIcon,
   RepeatIcon,
   SettingsIcon,
+  TargetIcon,
   WorkIcon,
 } from "./icons";
 
@@ -31,6 +32,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // material comes in.
   { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
+  // Goals sits after Work: Work is the week's jobs, Goals is the long road
+  // those weeks are spent on.
+  { href: "/goals", label: "Goals", icon: (p) => <TargetIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

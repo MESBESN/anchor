@@ -251,6 +251,90 @@ interface AnchorDao {
     @Query("DELETE FROM ideas WHERE clientId NOT IN (:keep)")
     suspend fun deleteIdeasMissingFrom(keep: List<String>)
 
+    // ---- roadmaps ------------------------------------------------------
+    // Structure comes down and replaces what is here. State and time also go
+    // up: see RoadmapRepository for the local half and SyncManager for the
+    // push.
+
+    @androidx.room.Upsert
+    suspend fun putRoadmap(roadmap: Roadmap)
+
+    @androidx.room.Upsert
+    suspend fun putRoadmapCategory(category: RoadmapCategory)
+
+    @androidx.room.Upsert
+    suspend fun putRoadmapNode(node: RoadmapNode)
+
+    @androidx.room.Upsert
+    suspend fun putRoadmapTimerSession(session: RoadmapTimerSession)
+
+    @Insert
+    suspend fun insertRoadmapNodeAction(action: RoadmapNodeAction)
+
+    @Query("SELECT * FROM roadmaps ORDER BY id ASC")
+    fun allRoadmaps(): Flow<List<Roadmap>>
+
+    @Query("SELECT * FROM roadmap_categories ORDER BY position ASC")
+    fun allRoadmapCategories(): Flow<List<RoadmapCategory>>
+
+    @Query("SELECT * FROM roadmap_nodes ORDER BY position ASC")
+    fun allRoadmapNodes(): Flow<List<RoadmapNode>>
+
+    @Query("SELECT * FROM roadmap_timer_sessions WHERE deleted = 0 ORDER BY startedAt ASC")
+    fun allRoadmapTimerSessions(): Flow<List<RoadmapTimerSession>>
+
+    @Query("SELECT * FROM roadmaps ORDER BY id ASC")
+    suspend fun roadmapsNow(): List<Roadmap>
+
+    @Query("SELECT * FROM roadmap_categories ORDER BY position ASC")
+    suspend fun roadmapCategoriesNow(): List<RoadmapCategory>
+
+    @Query("SELECT * FROM roadmap_nodes ORDER BY position ASC")
+    suspend fun roadmapNodesNow(): List<RoadmapNode>
+
+    @Query("SELECT * FROM roadmap_timer_sessions WHERE deleted = 0 ORDER BY startedAt ASC")
+    suspend fun roadmapTimerSessionsNow(): List<RoadmapTimerSession>
+
+    @Query("SELECT * FROM roadmaps WHERE clientId = :clientId")
+    suspend fun roadmapByClientId(clientId: String): Roadmap?
+
+    @Query("SELECT * FROM roadmap_categories WHERE clientId = :clientId")
+    suspend fun roadmapCategoryByClientId(clientId: String): RoadmapCategory?
+
+    @Query("SELECT * FROM roadmap_nodes WHERE clientId = :clientId")
+    suspend fun roadmapNodeByClientId(clientId: String): RoadmapNode?
+
+    @Query("SELECT * FROM roadmap_timer_sessions WHERE clientId = :clientId")
+    suspend fun roadmapTimerSessionByClientId(clientId: String): RoadmapTimerSession?
+
+    /** The one running timer, if any. Starting another stops this first. */
+    @Query("SELECT * FROM roadmap_timer_sessions WHERE endedAt IS NULL AND deleted = 0 LIMIT 1")
+    suspend fun runningRoadmapTimer(): RoadmapTimerSession?
+
+    @Query("SELECT * FROM roadmap_timer_sessions WHERE dirty = 1")
+    suspend fun dirtyRoadmapTimerSessions(): List<RoadmapTimerSession>
+
+    @Query("UPDATE roadmap_timer_sessions SET dirty = 0 WHERE clientId IN (:clientIds)")
+    suspend fun markRoadmapTimerSessionsClean(clientIds: List<String>)
+
+    @Query("SELECT * FROM roadmap_node_actions ORDER BY actedAt ASC, id ASC")
+    suspend fun pendingRoadmapNodeActions(): List<RoadmapNodeAction>
+
+    @Query("SELECT COUNT(*) FROM roadmap_node_actions WHERE nodeClientId = :nodeClientId")
+    suspend fun pendingRoadmapNodeActionCount(nodeClientId: String): Int
+
+    @Query("DELETE FROM roadmap_node_actions WHERE id IN (:ids)")
+    suspend fun deleteRoadmapNodeActions(ids: List<Long>)
+
+    @Query("DELETE FROM roadmaps WHERE clientId = :clientId")
+    suspend fun deleteRoadmap(clientId: String)
+
+    @Query("DELETE FROM roadmap_categories WHERE clientId = :clientId")
+    suspend fun deleteRoadmapCategory(clientId: String)
+
+    @Query("DELETE FROM roadmap_nodes WHERE clientId = :clientId")
+    suspend fun deleteRoadmapNode(clientId: String)
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

@@ -239,6 +239,16 @@ export function IdeaIcon({ size = 18, className }: IconProps) {
  * Books on a shelf. Deliberately not BookIcon, which the Lessons tab already
  * uses -- two identical marks in one sidebar is worse than one extra icon.
  */
+export function TargetIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="0.8" />
+    </svg>
+  );
+}
+
 export function LibraryIcon({ size = 18, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">

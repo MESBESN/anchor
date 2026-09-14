@@ -14,6 +14,7 @@ export const config = {
     "/habits/:path*",
     "/books",
     "/books/:path*",
+    "/goals",
   ],
 };
 

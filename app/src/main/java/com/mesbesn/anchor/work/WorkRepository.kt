@@ -196,11 +196,26 @@ class WorkRepository private constructor(context: Context) {
         fun flatten(nodes: List<GoalNode>): List<GoalNode> =
             nodes.flatMap { listOf(it) + flatten(it.children) }
 
-        /** Goals placed in this week, plus the ancestors they hang from. */
+        /**
+         * True when a goal is in this week because it was left open in an
+         * earlier one. Same rule as isCarried on the website: dates are ISO
+         * strings, so comparing them as text compares them as days.
+         */
+        fun isCarried(node: GoalNode, monday: String): Boolean {
+            val week = node.goal.weekStart ?: return false
+            return week < monday && !node.done
+        }
+
+        /**
+         * Goals placed in this week or carried into it from an earlier one,
+         * plus the ancestors they hang from. This used to keep only the goals
+         * placed in the exact week, so an open goal from last week vanished
+         * from the phone while the website still showed it.
+         */
         fun pruneToWeek(nodes: List<GoalNode>, monday: String): List<GoalNode> {
             val keep = mutableSetOf<String>()
             fun walk(node: GoalNode, ancestors: List<GoalNode>) {
-                if (node.goal.weekStart == monday) {
+                if (node.goal.weekStart == monday || isCarried(node, monday)) {
                     keep.add(node.clientId)
                     ancestors.forEach { keep.add(it.clientId) }
                 }

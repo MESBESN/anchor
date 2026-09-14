@@ -1,0 +1,1803 @@
+{
+  "id": "math26",
+  "title": "Üniversite matematiği — 5 ders",
+  "startDate": "2026-09-14",
+  "weeklyHours": 9,
+  "speedFactor": 4,
+  "note": "Built with Claude on 2026-09-14 from buders.com video playlists. baseHours is real YouTube video time; exam nodes use solution videos, or questions x 10 min where the videos are unpublished. Written-only content left out by choice.",
+  "categories": [
+    {
+      "id": "math26-calc2",
+      "title": "Calculus-2",
+      "sourceUrl": "https://www.buders.com/altsayfa/calculus_2_videolari.html",
+      "deadline": "2026-12-01",
+      "position": 0
+    },
+    {
+      "id": "math26-de",
+      "title": "Diferansiyel Denklemler",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklemler_videolari.html",
+      "deadline": "2026-12-12",
+      "position": 1
+    },
+    {
+      "id": "math26-sayan",
+      "title": "Sayısal Analiz",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayisal_analiz_videolari.html",
+      "deadline": "2026-12-27",
+      "position": 2
+    },
+    {
+      "id": "math26-stat",
+      "title": "Olasılık ve İstatistik",
+      "sourceUrl": "https://www.buders.com/altsayfa/olasilik_istatistik_videolari.html",
+      "deadline": "2026-12-31",
+      "position": 3
+    },
+    {
+      "id": "math26-ayrik",
+      "title": "Ayrık Matematik",
+      "sourceUrl": "https://www.buders.com/altsayfa/ayrik_matematik_videolari.html",
+      "deadline": "2027-01-03",
+      "position": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "math26-c1",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Diziler ve Seriler",
+      "sourceUrl": "https://www.buders.com/altsayfa/diziler_ve_seriler.html",
+      "videoCount": 63,
+      "baseHours": 11.0,
+      "hardship": 1.4,
+      "prereqs": [],
+      "estimated": false,
+      "position": 0
+    },
+    {
+      "id": "math26-c2",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Seri Testleri Örnek Sorular",
+      "sourceUrl": "https://www.buders.com/altsayfa/seri_testleri_ornek_sorular.html",
+      "videoCount": 25,
+      "baseHours": 2.2,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c1"
+      ],
+      "estimated": false,
+      "position": 1
+    },
+    {
+      "id": "math26-c3",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Kuvvet Serileri",
+      "sourceUrl": "https://www.buders.com/altsayfa/kuvvet_serileri.html",
+      "videoCount": 9,
+      "baseHours": 2.1,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c1"
+      ],
+      "estimated": false,
+      "position": 2
+    },
+    {
+      "id": "math26-c4",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Taylor ve Maclaurin",
+      "sourceUrl": "https://www.buders.com/altsayfa/taylor_ve_maclaurin_serileri.html",
+      "videoCount": 34,
+      "baseHours": 6.0,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c3"
+      ],
+      "estimated": false,
+      "position": 3
+    },
+    {
+      "id": "math26-c5",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Çıkmış Seri Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikmis_seri_sorulari.html",
+      "videoCount": 32,
+      "baseHours": 5.0,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c2",
+        "math26-c4"
+      ],
+      "estimated": false,
+      "position": 4
+    },
+    {
+      "id": "math26-c6",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Vektörler",
+      "sourceUrl": "https://www.buders.com/altsayfa/vektorler.html",
+      "videoCount": 28,
+      "baseHours": 3.4,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 5
+    },
+    {
+      "id": "math26-c7",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Uzay Geometri",
+      "sourceUrl": "https://www.buders.com/altsayfa/uzay_geometri.html",
+      "videoCount": 24,
+      "baseHours": 3.3,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-c6"
+      ],
+      "estimated": false,
+      "position": 6
+    },
+    {
+      "id": "math26-c8",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Vektör Değerli Fonksiyonlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/vector_degerli_fonksiyonlar.html",
+      "videoCount": 21,
+      "baseHours": 2.9,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c7"
+      ],
+      "estimated": false,
+      "position": 7
+    },
+    {
+      "id": "math26-c9",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Parametrik Eğriler",
+      "sourceUrl": "https://www.buders.com/altsayfa/parametrik_egriler.html",
+      "videoCount": 10,
+      "baseHours": 1.7,
+      "hardship": 1.1,
+      "prereqs": [],
+      "estimated": false,
+      "position": 8
+    },
+    {
+      "id": "math26-c10",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Kutupsal Koordinatlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/kutupsal_koordinatlar.html",
+      "videoCount": 20,
+      "baseHours": 4.0,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c9"
+      ],
+      "estimated": false,
+      "position": 9
+    },
+    {
+      "id": "math26-c11",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Çok Değişkenli Fonksiyonlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/cok_degiskenli_fonksiyonlar.html",
+      "videoCount": 10,
+      "baseHours": 1.6,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-c7"
+      ],
+      "estimated": false,
+      "position": 10
+    },
+    {
+      "id": "math26-c12",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Kuadrik Yüzeyler",
+      "sourceUrl": "https://www.buders.com/altsayfa/kuadrik_yuzeyler.html",
+      "videoCount": 15,
+      "baseHours": 1.7,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c7"
+      ],
+      "estimated": false,
+      "position": 11
+    },
+    {
+      "id": "math26-c13",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Çok Değişkenli Limit",
+      "sourceUrl": "https://www.buders.com/altsayfa/cok_degiskenli_fonksiyonlarda_limit.html",
+      "videoCount": 22,
+      "baseHours": 3.8,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-c11"
+      ],
+      "estimated": false,
+      "position": 12
+    },
+    {
+      "id": "math26-c14",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Çok Değişkenli Süreklilik",
+      "sourceUrl": "https://www.buders.com/altsayfa/cok_degiskenli_fonksiyonlarda_sureklilik.html",
+      "videoCount": 3,
+      "baseHours": 0.6,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c13"
+      ],
+      "estimated": false,
+      "position": 13
+    },
+    {
+      "id": "math26-c15",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Kısmi Türev",
+      "sourceUrl": "https://www.buders.com/altsayfa/kismi_turev.html",
+      "videoCount": 17,
+      "baseHours": 2.9,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-c11"
+      ],
+      "estimated": false,
+      "position": 14
+    },
+    {
+      "id": "math26-c16",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Gradyan ve Yönlü Türev",
+      "sourceUrl": "https://www.buders.com/altsayfa/gradyan_vektor_ve_yonlu_turev.html",
+      "videoCount": 5,
+      "baseHours": 1.0,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c15",
+        "math26-c6"
+      ],
+      "estimated": false,
+      "position": 15
+    },
+    {
+      "id": "math26-c17",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Teğet Düzlem ve Normal Doğru",
+      "sourceUrl": "https://www.buders.com/altsayfa/teget_duzlem_ve_normal_dogru.html",
+      "videoCount": 6,
+      "baseHours": 1.2,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c16"
+      ],
+      "estimated": false,
+      "position": 16
+    },
+    {
+      "id": "math26-c18",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Ekstremum Noktalar",
+      "sourceUrl": "https://www.buders.com/altsayfa/cok_degiskenli_fonksiyonlarda_ekstremum_noktalar.html",
+      "videoCount": 20,
+      "baseHours": 5.1,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c15"
+      ],
+      "estimated": false,
+      "position": 17
+    },
+    {
+      "id": "math26-c19",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "İki Katlı İntegral",
+      "sourceUrl": "https://www.buders.com/altsayfa/iki_katli_integral.html",
+      "videoCount": 57,
+      "baseHours": 10.6,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-c11"
+      ],
+      "estimated": false,
+      "position": 18
+    },
+    {
+      "id": "math26-c21",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Kartezyen/Silindirik/Küresel",
+      "sourceUrl": "https://www.buders.com/altsayfa/kartezyen_silindirik_kuresel_koordinatlar.html",
+      "videoCount": 8,
+      "baseHours": 1.6,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-c10",
+        "math26-c12"
+      ],
+      "estimated": false,
+      "position": 19
+    },
+    {
+      "id": "math26-c23",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Üç Katlı İntegral",
+      "sourceUrl": "https://www.buders.com/altsayfa/uc_katli_integral.html",
+      "videoCount": 33,
+      "baseHours": 9.0,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-c19",
+        "math26-c21"
+      ],
+      "estimated": false,
+      "position": 20
+    },
+    {
+      "id": "math26-c24",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Eğrisel İntegraller",
+      "sourceUrl": "https://www.buders.com/altsayfa/egrisel_integraller.html",
+      "videoCount": 40,
+      "baseHours": 9.9,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-c8",
+        "math26-c16",
+        "math26-c19"
+      ],
+      "estimated": false,
+      "position": 21
+    },
+    {
+      "id": "math26-c25",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Yüzey İntegralleri",
+      "sourceUrl": "https://www.buders.com/altsayfa/yuzey_integralleri.html",
+      "videoCount": 28,
+      "baseHours": 9.1,
+      "hardship": 1.6,
+      "prereqs": [
+        "math26-c23",
+        "math26-c24"
+      ],
+      "estimated": false,
+      "position": 22
+    },
+    {
+      "id": "math26-c27",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Vize-Final Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikabilecek_sorular_calculus_2.html",
+      "videoCount": 58,
+      "baseHours": 9.2,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c5",
+        "math26-c14",
+        "math26-c17",
+        "math26-c18",
+        "math26-c25",
+        "math26-c19",
+        "math26-c15",
+        "math26-c21",
+        "math26-c16"
+      ],
+      "estimated": false,
+      "position": 23
+    },
+    {
+      "id": "math26-c28",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Vize-Final Sınav Örneği",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_final_sinav_ornegi_calculus_2.html",
+      "videoCount": 2,
+      "baseHours": 1.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c27"
+      ],
+      "estimated": false,
+      "position": 24
+    },
+    {
+      "id": "math26-c29",
+      "category": "math26-calc2",
+      "alsoCategories": [],
+      "title": "Yazılı Sınav Provaları (6 sınav, 38 çözüm videosu)",
+      "sourceUrl": "https://www.buders.com/altsayfa/calculus_2_vize_ve_final_ornekleri.html",
+      "videoCount": 38,
+      "baseHours": 5.92,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-c28"
+      ],
+      "estimated": false,
+      "position": 25
+    },
+    {
+      "id": "math26-d0a",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Türev Kuralları (tekrar)",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_icin_turev.html",
+      "videoCount": 3,
+      "baseHours": 1.4,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 26
+    },
+    {
+      "id": "math26-d0b",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "İntegral Bilgileri (tekrar)",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_icin_integral.html",
+      "videoCount": 11,
+      "baseHours": 3.2,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 27
+    },
+    {
+      "id": "math26-d1",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Giriş",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklemlere_giris.html",
+      "videoCount": 2,
+      "baseHours": 0.4,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 28
+    },
+    {
+      "id": "math26-d2",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "1. Mertebe ODE",
+      "sourceUrl": "https://www.buders.com/altsayfa/birinci_mertebe_diferansiyel_denklemler.html",
+      "videoCount": 46,
+      "baseHours": 10.3,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-d1",
+        "math26-c15"
+      ],
+      "estimated": false,
+      "position": 29
+    },
+    {
+      "id": "math26-d3",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Eğriler Ailesi",
+      "sourceUrl": "https://www.buders.com/altsayfa/egriler_ailesi.html",
+      "videoCount": 9,
+      "baseHours": 1.2,
+      "hardship": 1.0,
+      "prereqs": [
+        "math26-d2"
+      ],
+      "estimated": false,
+      "position": 30
+    },
+    {
+      "id": "math26-d4",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Varlık ve Teklik",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklemlerde_cozumun_varligi_ve_tekligi.html",
+      "videoCount": 7,
+      "baseHours": 1.4,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-d2"
+      ],
+      "estimated": false,
+      "position": 31
+    },
+    {
+      "id": "math26-d5",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "1. Mertebe Günlük Hayat",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklemde_gunluk_hayat_problemleri.html",
+      "videoCount": 17,
+      "baseHours": 3.6,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-d2"
+      ],
+      "estimated": false,
+      "position": 32
+    },
+    {
+      "id": "math26-d7",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "2. Mertebe Sabit Katsayılı",
+      "sourceUrl": "https://www.buders.com/altsayfa/ikinci_mertebe_sabit_katsayili_diferansiyel_denklemler.html",
+      "videoCount": 17,
+      "baseHours": 4.4,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-d2"
+      ],
+      "estimated": false,
+      "position": 33
+    },
+    {
+      "id": "math26-d9",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Cauchy-Euler",
+      "sourceUrl": "https://www.buders.com/altsayfa/cauchy_euler_diferansiyel_denklemi.html",
+      "videoCount": 6,
+      "baseHours": 2.4,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 34
+    },
+    {
+      "id": "math26-d10",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Mertebe İndirgeme",
+      "sourceUrl": "https://www.buders.com/altsayfa/mertebe_indirgeme_metodu.html",
+      "videoCount": 4,
+      "baseHours": 1.3,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 35
+    },
+    {
+      "id": "math26-d11",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Abel Teoremi",
+      "sourceUrl": "https://www.buders.com/altsayfa/abels_teorem.html",
+      "videoCount": 4,
+      "baseHours": 0.8,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 36
+    },
+    {
+      "id": "math26-d12",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Yüksek Mertebe ODE",
+      "sourceUrl": "https://www.buders.com/altsayfa/yuksek_mertebe_diferansiyel_denklemler.html",
+      "videoCount": 13,
+      "baseHours": 3.3,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 37
+    },
+    {
+      "id": "math26-d13",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Türev Operatörü",
+      "sourceUrl": "https://www.buders.com/altsayfa/turev_operatoru_ile_diferansiyel_cozumu.html",
+      "videoCount": 18,
+      "baseHours": 2.4,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-d12"
+      ],
+      "estimated": false,
+      "position": 38
+    },
+    {
+      "id": "math26-d14",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Seri Çözümler",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklem_cozumunde_seri_yaklasimi.html",
+      "videoCount": 17,
+      "baseHours": 4.6,
+      "hardship": 1.6,
+      "prereqs": [
+        "math26-d7",
+        "math26-c4"
+      ],
+      "estimated": false,
+      "position": 39
+    },
+    {
+      "id": "math26-d15",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Laplace Dönüşümü",
+      "sourceUrl": "https://www.buders.com/altsayfa/laplace_donusumu.html",
+      "videoCount": 56,
+      "baseHours": 12.0,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 40
+    },
+    {
+      "id": "math26-d16",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Denklem Sistemleri",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklem_sistemi.html",
+      "videoCount": 22,
+      "baseHours": 6.8,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-d12"
+      ],
+      "estimated": false,
+      "position": 41
+    },
+    {
+      "id": "math26-d17",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Fourier Serileri",
+      "sourceUrl": "https://www.buders.com/altsayfa/fourier_serileri_pde.html",
+      "videoCount": 30,
+      "baseHours": 8.8,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-d14"
+      ],
+      "estimated": false,
+      "position": 42
+    },
+    {
+      "id": "math26-d18",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Kısmi Dif. Denklemler",
+      "sourceUrl": "https://www.buders.com/altsayfa/kismi_diferansiyel_denklemler.html",
+      "videoCount": 7,
+      "baseHours": 3.0,
+      "hardship": 1.6,
+      "prereqs": [
+        "math26-d17",
+        "math26-c15"
+      ],
+      "estimated": false,
+      "position": 43
+    },
+    {
+      "id": "math26-d19",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Vize-Final Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikabilecek_sorular_diferansiyel_denklemler.html",
+      "videoCount": 45,
+      "baseHours": 6.9,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-d3",
+        "math26-d4",
+        "math26-d5",
+        "math26-d9",
+        "math26-d10",
+        "math26-d11",
+        "math26-d13",
+        "math26-d15",
+        "math26-d16",
+        "math26-d18",
+        "math26-d2",
+        "math26-d7"
+      ],
+      "estimated": false,
+      "position": 44
+    },
+    {
+      "id": "math26-d19b",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Vize-Final Sınav Örnekleri",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_final_sinav_ornekleri_diferansiyel_denklemler.html",
+      "videoCount": 5,
+      "baseHours": 3.9,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-d19"
+      ],
+      "estimated": false,
+      "position": 45
+    },
+    {
+      "id": "math26-d20",
+      "category": "math26-de",
+      "alsoCategories": [],
+      "title": "Yazılı Sınav Provaları (9 sınav, 48 çözüm videosu)",
+      "sourceUrl": "https://www.buders.com/altsayfa/diferansiyel_denklemler_vize_ve_final_ornekleri.html",
+      "videoCount": 48,
+      "baseHours": 9.68,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-d19b"
+      ],
+      "estimated": false,
+      "position": 46
+    },
+    {
+      "id": "math26-a0a",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Calculus Tekrarı",
+      "sourceUrl": "https://www.buders.com/altsayfa/calculustan_bilinmesi_gerekenler.html",
+      "videoCount": 11,
+      "baseHours": 3.0,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 47
+    },
+    {
+      "id": "math26-a0b",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Lineer Cebir Tekrarı",
+      "sourceUrl": "https://www.buders.com/altsayfa/lineer_cebir_dersinden_bilinmesi_gerekenler.html",
+      "videoCount": 24,
+      "baseHours": 7.1,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 48
+    },
+    {
+      "id": "math26-a1",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Sayısal Analize Giriş",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayisal_analize_giris.html",
+      "videoCount": 8,
+      "baseHours": 2.5,
+      "hardship": 1.0,
+      "prereqs": [
+        "math26-c4"
+      ],
+      "estimated": false,
+      "position": 49
+    },
+    {
+      "id": "math26-a2",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Lineer Olmayan Denklemler",
+      "sourceUrl": "https://www.buders.com/altsayfa/bir_bilinmeyenli_lineer_olmayan_denklemler.html",
+      "videoCount": 24,
+      "baseHours": 8.5,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-a1"
+      ],
+      "estimated": false,
+      "position": 50
+    },
+    {
+      "id": "math26-a3",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Newton-Raphson",
+      "sourceUrl": "https://www.buders.com/altsayfa/newton_raphson_metodu.html",
+      "videoCount": 3,
+      "baseHours": 1.2,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-a2"
+      ],
+      "estimated": false,
+      "position": 51
+    },
+    {
+      "id": "math26-a4",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Lineer Denklem Sistemleri (sayısal)",
+      "sourceUrl": "https://www.buders.com/altsayfa/lineer_denklem_sistemlerinin_sayisal_analiz_ile_cozumu.html",
+      "videoCount": 12,
+      "baseHours": 3.2,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-a1"
+      ],
+      "estimated": false,
+      "position": 52
+    },
+    {
+      "id": "math26-a5",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Eğri Uydurma",
+      "sourceUrl": "https://www.buders.com/altsayfa/bir_veri_grubuna_egri_uydurma.html",
+      "videoCount": 5,
+      "baseHours": 1.3,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-a4"
+      ],
+      "estimated": false,
+      "position": 53
+    },
+    {
+      "id": "math26-a6",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "SVD",
+      "sourceUrl": "https://www.buders.com/altsayfa/tekil_deger_ayrisimi_svd.html",
+      "videoCount": 4,
+      "baseHours": 1.5,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-a4"
+      ],
+      "estimated": false,
+      "position": 54
+    },
+    {
+      "id": "math26-a7",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "İnterpolasyon",
+      "sourceUrl": "https://www.buders.com/altsayfa/interpolasyon_metodlari.html",
+      "videoCount": 17,
+      "baseHours": 4.6,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-a1"
+      ],
+      "estimated": false,
+      "position": 55
+    },
+    {
+      "id": "math26-a8",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Neville Metodu",
+      "sourceUrl": "https://www.buders.com/altsayfa/neville_metodu.html",
+      "videoCount": 4,
+      "baseHours": 1.4,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-a7"
+      ],
+      "estimated": false,
+      "position": 56
+    },
+    {
+      "id": "math26-a9",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Newton Polinomları ve Bölünmüş Farklar",
+      "sourceUrl": "https://www.buders.com/altsayfa/newton_polinomlari_ve_bolunmus_farklar.html",
+      "videoCount": 17,
+      "baseHours": 4.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-a7"
+      ],
+      "estimated": false,
+      "position": 57
+    },
+    {
+      "id": "math26-a10",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Sayısal Türev",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayisal_turev.html",
+      "videoCount": 7,
+      "baseHours": 2.2,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-a9"
+      ],
+      "estimated": false,
+      "position": 58
+    },
+    {
+      "id": "math26-a11",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Sayısal İntegrasyon",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayisal_integrasyon.html",
+      "videoCount": 10,
+      "baseHours": 2.1,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-a9"
+      ],
+      "estimated": false,
+      "position": 59
+    },
+    {
+      "id": "math26-a12",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "ODE Sayısal Çözüm",
+      "sourceUrl": "https://www.buders.com/altsayfa/adi_diferansiyel_denklemleri_sayisal_yontemler_ile_cozumleri.html",
+      "videoCount": 21,
+      "baseHours": 5.9,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-a10",
+        "math26-d2"
+      ],
+      "estimated": false,
+      "position": 60
+    },
+    {
+      "id": "math26-a13",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Vize-Final Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikabilecek_sorular_sayisal_analiz.html",
+      "videoCount": 17,
+      "baseHours": 4.1,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-a3",
+        "math26-a5",
+        "math26-a6",
+        "math26-a8",
+        "math26-a11",
+        "math26-a12"
+      ],
+      "estimated": false,
+      "position": 61
+    },
+    {
+      "id": "math26-a14",
+      "category": "math26-sayan",
+      "alsoCategories": [],
+      "title": "Yazılı Sınav Provaları (6 sınav, 36 soru, video yok ~est)",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayisal_analiz_vize_ve_final_ornekleri.html",
+      "videoCount": 0,
+      "baseHours": 6.0,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-a13"
+      ],
+      "estimated": true,
+      "position": 62
+    },
+    {
+      "id": "math26-m1",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Mantık",
+      "sourceUrl": "https://www.buders.com/altsayfa/mantik_ayrik_matematik.html",
+      "videoCount": 28,
+      "baseHours": 5.1,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 63
+    },
+    {
+      "id": "math26-m2",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Çıkarım Kuralları",
+      "sourceUrl": "https://www.buders.com/altsayfa/rules_of_inference.html",
+      "videoCount": 15,
+      "baseHours": 2.7,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-m1"
+      ],
+      "estimated": false,
+      "position": 64
+    },
+    {
+      "id": "math26-m3",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "İspat Yöntemleri",
+      "sourceUrl": "https://www.buders.com/altsayfa/ispat_yontemleri.html",
+      "videoCount": 24,
+      "baseHours": 4.3,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-m2"
+      ],
+      "estimated": false,
+      "position": 65
+    },
+    {
+      "id": "math26-m4",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Küme Teorisi",
+      "sourceUrl": "https://www.buders.com/altsayfa/kume_teorisi.html",
+      "videoCount": 33,
+      "baseHours": 5.1,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-m1"
+      ],
+      "estimated": false,
+      "position": 66
+    },
+    {
+      "id": "math26-m5",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Kartezyen Çarpım ve Bağıntı",
+      "sourceUrl": "https://www.buders.com/altsayfa/kartezyen_carpim_ve_baginti.html",
+      "videoCount": 26,
+      "baseHours": 3.9,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-m4"
+      ],
+      "estimated": false,
+      "position": 67
+    },
+    {
+      "id": "math26-m6",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Fonksiyonlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/fonksiyonlar_ayrik_matematik.html",
+      "videoCount": 39,
+      "baseHours": 7.8,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-m5"
+      ],
+      "estimated": false,
+      "position": 68
+    },
+    {
+      "id": "math26-m7",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Sayı Teorisi",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayi_teorisi.html",
+      "videoCount": 21,
+      "baseHours": 4.6,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-m3"
+      ],
+      "estimated": false,
+      "position": 69
+    },
+    {
+      "id": "math26-m8",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Modüler Aritmetik",
+      "sourceUrl": "https://www.buders.com/altsayfa/moduler_aritmetik.html",
+      "videoCount": 17,
+      "baseHours": 3.2,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-m7"
+      ],
+      "estimated": false,
+      "position": 70
+    },
+    {
+      "id": "math26-m9",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Fermat ve Wilson",
+      "sourceUrl": "https://www.buders.com/altsayfa/fermatin_kucuk_teoremi_ve_wilson_teoremi.html",
+      "videoCount": 7,
+      "baseHours": 0.7,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-m8"
+      ],
+      "estimated": false,
+      "position": 71
+    },
+    {
+      "id": "math26-m10",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Çin Kalan Teoremi",
+      "sourceUrl": "https://www.buders.com/altsayfa/cinlilerin_kalan_teoremi.html",
+      "videoCount": 8,
+      "baseHours": 1.4,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-m8"
+      ],
+      "estimated": false,
+      "position": 72
+    },
+    {
+      "id": "math26-m11",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Diophantine Denklemler",
+      "sourceUrl": "https://www.buders.com/altsayfa/diophantine_equation.html",
+      "videoCount": 7,
+      "baseHours": 1.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-m8"
+      ],
+      "estimated": false,
+      "position": 73
+    },
+    {
+      "id": "math26-m12",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Kriptoloji",
+      "sourceUrl": "https://www.buders.com/altsayfa/kriptoloji.html",
+      "videoCount": 5,
+      "baseHours": 0.7,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-m8"
+      ],
+      "estimated": false,
+      "position": 74
+    },
+    {
+      "id": "math26-m13",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "RSA Şifrelemesi",
+      "sourceUrl": "https://www.buders.com/altsayfa/rsa_sifrelemesi.html",
+      "videoCount": 6,
+      "baseHours": 1.6,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-m9",
+        "math26-m12"
+      ],
+      "estimated": false,
+      "position": 75
+    },
+    {
+      "id": "math26-m15",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Binom Formülü",
+      "sourceUrl": "https://www.buders.com/altsayfa/binom_formulu_ayrik_matematik.html",
+      "videoCount": 19,
+      "baseHours": 2.8,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s1"
+      ],
+      "estimated": false,
+      "position": 76
+    },
+    {
+      "id": "math26-m16",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Güvercin Yuvası",
+      "sourceUrl": "https://www.buders.com/altsayfa/guvercin_yuvasi_ilkesi.html",
+      "videoCount": 7,
+      "baseHours": 1.0,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s1"
+      ],
+      "estimated": false,
+      "position": 77
+    },
+    {
+      "id": "math26-m17",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "İçerme-Dışlama",
+      "sourceUrl": "https://www.buders.com/altsayfa/icerme_dislama_ilkesi.html",
+      "videoCount": 5,
+      "baseHours": 1.1,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s1"
+      ],
+      "estimated": false,
+      "position": 78
+    },
+    {
+      "id": "math26-m18",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Rekürans Bağıntıları",
+      "sourceUrl": "https://www.buders.com/altsayfa/rekurans_bagintilari.html",
+      "videoCount": 19,
+      "baseHours": 4.7,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-m15"
+      ],
+      "estimated": false,
+      "position": 79
+    },
+    {
+      "id": "math26-m19",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Üretici Fonksiyonlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/uretici_fonksiyonlar.html",
+      "videoCount": 11,
+      "baseHours": 2.3,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-m18",
+        "math26-c4"
+      ],
+      "estimated": false,
+      "position": 80
+    },
+    {
+      "id": "math26-m20",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Büyük O Notasyonu",
+      "sourceUrl": "https://www.buders.com/altsayfa/buyuk_o_notasyonu.html",
+      "videoCount": 23,
+      "baseHours": 3.1,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-m6"
+      ],
+      "estimated": false,
+      "position": 81
+    },
+    {
+      "id": "math26-m21",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Graf Teorisi",
+      "sourceUrl": "https://www.buders.com/altsayfa/graf_teorisi.html",
+      "videoCount": 59,
+      "baseHours": 9.2,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-m5",
+        "math26-m3"
+      ],
+      "estimated": false,
+      "position": 82
+    },
+    {
+      "id": "math26-m22",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Vize-Final Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikabilecek_sorular_ayrik_matematik.html",
+      "videoCount": 81,
+      "baseHours": 9.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-m10",
+        "math26-m11",
+        "math26-m13",
+        "math26-m16",
+        "math26-m17",
+        "math26-m19",
+        "math26-m20",
+        "math26-m21"
+      ],
+      "estimated": false,
+      "position": 83
+    },
+    {
+      "id": "math26-m23",
+      "category": "math26-ayrik",
+      "alsoCategories": [],
+      "title": "Yazılı Sınav Provaları (7 sınav; 9 video + 40 soru ~est)",
+      "sourceUrl": "https://www.buders.com/altsayfa/ayrik_matematik_vize_ve_final_ornekleri.html",
+      "videoCount": 9,
+      "baseHours": 7.67,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-m22"
+      ],
+      "estimated": true,
+      "position": 84
+    },
+    {
+      "id": "math26-s1",
+      "category": "math26-stat",
+      "alsoCategories": [
+        "math26-ayrik"
+      ],
+      "title": "Kombinatorik (ortak)",
+      "sourceUrl": "https://www.buders.com/altsayfa/kombinatorik.html",
+      "videoCount": 32,
+      "baseHours": 5.6,
+      "hardship": 1.0,
+      "prereqs": [],
+      "estimated": false,
+      "position": 85
+    },
+    {
+      "id": "math26-s2",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Olasılık",
+      "sourceUrl": "https://www.buders.com/altsayfa/olasilik_universite.html",
+      "videoCount": 23,
+      "baseHours": 4.5,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s1"
+      ],
+      "estimated": false,
+      "position": 86
+    },
+    {
+      "id": "math26-s3",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "İngilizce Sorular",
+      "sourceUrl": "https://www.buders.com/altsayfa/sayma_olasilik_ingilizce_sorular.html",
+      "videoCount": 11,
+      "baseHours": 0.8,
+      "hardship": 1.0,
+      "prereqs": [
+        "math26-s2"
+      ],
+      "estimated": false,
+      "position": 87
+    },
+    {
+      "id": "math26-s4",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Bayes",
+      "sourceUrl": "https://www.buders.com/altsayfa/bayes_teoremi.html",
+      "videoCount": 7,
+      "baseHours": 1.3,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s2"
+      ],
+      "estimated": false,
+      "position": 88
+    },
+    {
+      "id": "math26-s5",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Kesikli Dağılım",
+      "sourceUrl": "https://www.buders.com/altsayfa/kesikli_olasilik_dagilimi.html",
+      "videoCount": 11,
+      "baseHours": 1.7,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s2"
+      ],
+      "estimated": false,
+      "position": 89
+    },
+    {
+      "id": "math26-s6",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Sürekli Dağılım",
+      "sourceUrl": "https://www.buders.com/altsayfa/surekli_olasilik_dagilimi.html",
+      "videoCount": 11,
+      "baseHours": 1.6,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s5"
+      ],
+      "estimated": false,
+      "position": 90
+    },
+    {
+      "id": "math26-s7",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "CDF",
+      "sourceUrl": "https://www.buders.com/altsayfa/birikimli_dagilim_fonksiyonu.html",
+      "videoCount": 7,
+      "baseHours": 1.3,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s6"
+      ],
+      "estimated": false,
+      "position": 91
+    },
+    {
+      "id": "math26-s8",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Moment Üreten Fonk.",
+      "sourceUrl": "https://www.buders.com/altsayfa/moment_ureten_fonksiyon.html",
+      "videoCount": 9,
+      "baseHours": 1.9,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-s6",
+        "math26-c4"
+      ],
+      "estimated": false,
+      "position": 92
+    },
+    {
+      "id": "math26-s9",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Özel Kesikli Dağılımlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/ozel_kesikli_olasilik_dagilimlari.html",
+      "videoCount": 21,
+      "baseHours": 3.5,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s5"
+      ],
+      "estimated": false,
+      "position": 93
+    },
+    {
+      "id": "math26-s10",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Özel Sürekli Dağılımlar",
+      "sourceUrl": "https://www.buders.com/altsayfa/ozel_surekli_olasilik_dagilimlari.html",
+      "videoCount": 10,
+      "baseHours": 1.8,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s6"
+      ],
+      "estimated": false,
+      "position": 94
+    },
+    {
+      "id": "math26-s11",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Normal Dağılım",
+      "sourceUrl": "https://www.buders.com/altsayfa/normal_dagilim.html",
+      "videoCount": 21,
+      "baseHours": 4.6,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s10"
+      ],
+      "estimated": false,
+      "position": 95
+    },
+    {
+      "id": "math26-s12",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Binom/Poisson→Normal",
+      "sourceUrl": "https://www.buders.com/altsayfa/binom_ve_poisson_normal_dagilim_yaklasimi.html",
+      "videoCount": 6,
+      "baseHours": 1.7,
+      "hardship": 1.1,
+      "prereqs": [
+        "math26-s9",
+        "math26-s11"
+      ],
+      "estimated": false,
+      "position": 96
+    },
+    {
+      "id": "math26-s13",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Gamma",
+      "sourceUrl": "https://www.buders.com/altsayfa/gamma_fonksiyonu_ve_dagilimi.html",
+      "videoCount": 4,
+      "baseHours": 0.4,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-s10"
+      ],
+      "estimated": false,
+      "position": 97
+    },
+    {
+      "id": "math26-s14",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Chebyshev-Markov",
+      "sourceUrl": "https://www.buders.com/altsayfa/chebyshev_ve_markov_esitsizligi.html",
+      "videoCount": 4,
+      "baseHours": 0.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s6"
+      ],
+      "estimated": false,
+      "position": 98
+    },
+    {
+      "id": "math26-s15",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Hafızasızlık",
+      "sourceUrl": "https://www.buders.com/altsayfa/hafizasizlik_ozelligi.html",
+      "videoCount": 9,
+      "baseHours": 1.2,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s9",
+        "math26-s10"
+      ],
+      "estimated": false,
+      "position": 99
+    },
+    {
+      "id": "math26-s16",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "z Dönüşümü",
+      "sourceUrl": "https://www.buders.com/altsayfa/z_donusumu.html",
+      "videoCount": 9,
+      "baseHours": 1.5,
+      "hardship": 1.0,
+      "prereqs": [
+        "math26-s11"
+      ],
+      "estimated": false,
+      "position": 100
+    },
+    {
+      "id": "math26-s17",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "RV Dönüşümü",
+      "sourceUrl": "https://www.buders.com/altsayfa/rastgele_degiskenlerin_donusumu.html",
+      "videoCount": 7,
+      "baseHours": 1.2,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-s7",
+        "math26-c19"
+      ],
+      "estimated": false,
+      "position": 101
+    },
+    {
+      "id": "math26-s18",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Kesikli Ortak Dağılım",
+      "sourceUrl": "https://www.buders.com/altsayfa/kesikli_ortak_olasilik_dagilimi.html",
+      "videoCount": 13,
+      "baseHours": 3.0,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s9"
+      ],
+      "estimated": false,
+      "position": 102
+    },
+    {
+      "id": "math26-s19",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Sürekli Ortak Dağılım",
+      "sourceUrl": "https://www.buders.com/altsayfa/surekli_ortak_olasilik_dagilimi.html",
+      "videoCount": 15,
+      "baseHours": 3.2,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-s18",
+        "math26-c19"
+      ],
+      "estimated": false,
+      "position": 103
+    },
+    {
+      "id": "math26-s20",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Çoklu RV",
+      "sourceUrl": "https://www.buders.com/altsayfa/coklu_rastgele_degiskenler.html",
+      "videoCount": 2,
+      "baseHours": 0.2,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s19"
+      ],
+      "estimated": false,
+      "position": 104
+    },
+    {
+      "id": "math26-s21",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Kovaryans",
+      "sourceUrl": "https://www.buders.com/altsayfa/kovaryans_ozellikleri.html",
+      "videoCount": 8,
+      "baseHours": 0.7,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s19"
+      ],
+      "estimated": false,
+      "position": 105
+    },
+    {
+      "id": "math26-s22",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Korelasyon",
+      "sourceUrl": "https://www.buders.com/altsayfa/korelasyon_katsayisi.html",
+      "videoCount": 9,
+      "baseHours": 2.3,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s21"
+      ],
+      "estimated": false,
+      "position": 106
+    },
+    {
+      "id": "math26-s25",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Nokta Tahmini",
+      "sourceUrl": "https://www.buders.com/altsayfa/nokta_tahmini.html",
+      "videoCount": 40,
+      "baseHours": 10.3,
+      "hardship": 1.5,
+      "prereqs": [
+        "math26-s11",
+        "math26-s21"
+      ],
+      "estimated": false,
+      "position": 107
+    },
+    {
+      "id": "math26-s26",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Güven Aralığı",
+      "sourceUrl": "https://www.buders.com/altsayfa/guven_araligi.html",
+      "videoCount": 39,
+      "baseHours": 9.5,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s25",
+        "math26-s16"
+      ],
+      "estimated": false,
+      "position": 108
+    },
+    {
+      "id": "math26-s27",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Hipotez Testleri",
+      "sourceUrl": "https://www.buders.com/altsayfa/hipotez_testleri.html",
+      "videoCount": 37,
+      "baseHours": 9.9,
+      "hardship": 1.4,
+      "prereqs": [
+        "math26-s26"
+      ],
+      "estimated": false,
+      "position": 109
+    },
+    {
+      "id": "math26-s28",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "En Küçük Kareler",
+      "sourceUrl": "https://www.buders.com/altsayfa/en_kucuk_kareler_yontemi_olasilik_istatistik.html",
+      "videoCount": 5,
+      "baseHours": 1.1,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s22"
+      ],
+      "estimated": false,
+      "position": 110
+    },
+    {
+      "id": "math26-s29",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Ki-Kare",
+      "sourceUrl": "https://www.buders.com/altsayfa/ki_kare_testi.html",
+      "videoCount": 11,
+      "baseHours": 3.4,
+      "hardship": 1.2,
+      "prereqs": [
+        "math26-s27"
+      ],
+      "estimated": false,
+      "position": 111
+    },
+    {
+      "id": "math26-s30",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Vize-Final Soruları",
+      "sourceUrl": "https://www.buders.com/altsayfa/vize_ve_finalde_cikabilecek_sorular_olasilik_istatistik.html",
+      "videoCount": 59,
+      "baseHours": 7.2,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s3",
+        "math26-s4",
+        "math26-s8",
+        "math26-s12",
+        "math26-s13",
+        "math26-s15",
+        "math26-s17",
+        "math26-s20",
+        "math26-s28",
+        "math26-s29",
+        "math26-s14",
+        "math26-s11",
+        "math26-s21"
+      ],
+      "estimated": false,
+      "position": 112
+    },
+    {
+      "id": "math26-s31",
+      "category": "math26-stat",
+      "alsoCategories": [],
+      "title": "Yazılı Sınav Provaları (4 sınav; 20 video + 6 soru ~est)",
+      "sourceUrl": "https://www.buders.com/altsayfa/olasilik_ve_istatistik_vize_ve_final_ornekleri.html",
+      "videoCount": 20,
+      "baseHours": 3.63,
+      "hardship": 1.3,
+      "prereqs": [
+        "math26-s30"
+      ],
+      "estimated": true,
+      "position": 113
+    }
+  ]
+}

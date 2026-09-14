@@ -78,6 +78,8 @@ fun ProfileScreen(
     ui: AnchorUiState,
     work: WorkView,
     onOpenWork: () -> Unit,
+    roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>,
+    onOpenGoals: () -> Unit,
     ideas: List<com.mesbesn.anchor.data.Idea>,
     now: Long,
     onOpenIdeas: () -> Unit,
@@ -129,6 +131,8 @@ fun ProfileScreen(
             // opens the picker — so Work needs a card of its own rather than
             // borrowing the avatar.
             WorkCard(work, onOpenWork)
+            Spacer(Modifier.height(12.dp))
+            GoalsCard(roadmaps, onOpenGoals)
             Spacer(Modifier.height(12.dp))
             IdeasCard(ideas, now, onOpenIdeas)
             Spacer(Modifier.height(28.dp))
@@ -471,6 +475,43 @@ private fun IdeasCard(
             Spacer(Modifier.height(6.dp))
             Text(
                 ready.take(3).joinToString(" · ") { it.title },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** The long road in one line: what is in progress and how far along it is. */
+@Composable
+private fun GoalsCard(roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>, onOpen: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        SectionLabel("Goals")
+        Spacer(Modifier.height(12.dp))
+        val view = roadmaps.firstOrNull()
+        if (view == null) {
+            Text(
+                "No roadmap yet.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            val format = com.mesbesn.anchor.roadmap.RoadmapRepository.Companion::formatHours
+            Text(
+                "${format(view.doneYouHours)} of ${format(view.youHours)} done",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (view.active.isEmpty()) "Nothing in progress." else view.active.joinToString(" · ") { it.title },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

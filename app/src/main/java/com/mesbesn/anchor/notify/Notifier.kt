@@ -26,15 +26,20 @@ object Notifier {
     const val CHANNEL_REVIEW = "review"
     private const val CHANNEL_RETIREMENT = "retirement"
     const val CHANNEL_IDEAS = "ideas"
+    const val CHANNEL_GOALS = "goals"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
     private const val ID_IDEAS = 3
+    private const val ID_GOALS_DEADLINE = 4
+    private const val ID_GOALS_PACE = 5
+    private const val ID_TIMER = 6
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
     const val DESTINATION_RETIREMENT = "retirement"
     const val DESTINATION_IDEAS = "ideas"
+    const val DESTINATION_GOALS = "goals"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -60,6 +65,77 @@ object Notifier {
                 "Ideas",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "When an idea is ready to be answered for." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_GOALS,
+                "Goals",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "Roadmap deadlines, the Sunday pace summary, and a timer left running." },
+        )
+    }
+
+    /** A category due tomorrow, or one whose deadline has passed. */
+    fun roadmapDeadline(context: Context, title: String, text: String) {
+        notify(
+            context,
+            // One per category, so two deadlines on the same evening both show;
+            // offset clear of the fixed ids above.
+            ID_GOALS_DEADLINE * 100_000 + (title.hashCode() and 0xFFFF),
+            build(context, channel = CHANNEL_GOALS, title = title, text = text, destination = DESTINATION_GOALS),
+        )
+    }
+
+    /** Sunday evening: where each unfinished category stands against its straight line. */
+    fun roadmapPace(context: Context, roadmapTitle: String, lines: List<String>) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_GOALS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("This week on $roadmapTitle")
+            .setContentText(lines.first())
+            .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
+            .setContentIntent(openIntent(context, DESTINATION_GOALS))
+            .setAutoCancel(true)
+            .build()
+        notify(context, ID_GOALS_PACE, notification)
+    }
+
+    /**
+     * Three hours on one timer with no word. The button keeps it running; doing
+     * nothing lets it stop itself at the three-hour mark.
+     */
+    fun timerStillRunning(context: Context, stepTitle: String) {
+        val confirm = PendingIntent.getBroadcast(
+            context,
+            ID_TIMER,
+            Intent(context, com.mesbesn.anchor.roadmap.TimerConfirmReceiver::class.java)
+                .setAction(com.mesbesn.anchor.roadmap.TimerCheck.ACTION_CONFIRM),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL_GOALS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Still working on $stepTitle?")
+            .setContentText("The timer has run three hours. It pauses itself in 15 minutes.")
+            .setContentIntent(openIntent(context, DESTINATION_GOALS))
+            .addAction(0, "Still working", confirm)
+            .setAutoCancel(true)
+            .build()
+        notify(context, ID_TIMER, notification)
+    }
+
+    fun cancelTimerPrompt(context: Context) {
+        NotificationManagerCompat.from(context).cancel(ID_TIMER)
+    }
+
+    private fun openIntent(context: Context, destination: String): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_DESTINATION, destination)
+        }
+        return PendingIntent.getActivity(
+            context,
+            destination.hashCode(),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 

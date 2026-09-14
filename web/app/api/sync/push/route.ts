@@ -12,7 +12,9 @@ import {
   setHabitArchived,
   setHabitPositionIfNewer,
   upsertHabitCompletion,
+  upsertRoadmapTimerSession,
 } from "@/lib/db";
+import { applyNodeAction, NODE_ACTIONS, type NodeAction } from "@/lib/roadmapActions";
 
 // Called by the phone with whatever it has that the server does not.
 // Everything here is append-only and deduped by (user_id, client_id), so
@@ -153,6 +155,47 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  // Roadmaps are the one work surface the phone writes to: it measures time
+  // (the website never does) and it can pick up and finish steps. Sessions go
+  // first so a done click pushed alongside them logs the time just measured.
+  const roadmapTimerSessions = Array.isArray(body?.roadmapTimerSessions) ? body.roadmapTimerSessions : [];
+  const roadmapNodeActions = Array.isArray(body?.roadmapNodeActions) ? body.roadmapNodeActions : [];
+
+  for (const s of roadmapTimerSessions) {
+    if (typeof s?.clientId !== "string" || typeof s?.nodeClientId !== "string") continue;
+    if (typeof s.startedAt !== "string") continue;
+    await upsertRoadmapTimerSession({
+      userId,
+      clientId: s.clientId,
+      nodeClientId: s.nodeClientId,
+      startedAt: s.startedAt,
+      endedAt: typeof s.endedAt === "string" ? s.endedAt : null,
+      autoPaused: s.autoPaused === true,
+      deleted: s.deleted === true,
+    });
+  }
+
+  // Applied in the order they happened. Each one is guarded by when it was
+  // made, so re-sending an action the server already has changes nothing.
+  const actions = roadmapNodeActions
+    .filter(
+      (a: { nodeClientId?: unknown; action?: unknown; actedAt?: unknown }) =>
+        typeof a?.nodeClientId === "string" &&
+        NODE_ACTIONS.includes(a.action as NodeAction) &&
+        typeof a.actedAt === "string",
+    )
+    .sort((a: { actedAt: string }, b: { actedAt: string }) => a.actedAt.localeCompare(b.actedAt));
+  for (const a of actions) {
+    await applyNodeAction({
+      userId,
+      nodeClientId: a.nodeClientId,
+      action: a.action,
+      localDate: a.localDate,
+      actedAt: a.actedAt,
+      enforceLimit: false,
+    });
+  }
+
   return NextResponse.json({
     ok: true,
     entries: entries.length,
@@ -160,5 +203,7 @@ export async function POST(request: NextRequest) {
     habits: habits.length,
     habitVersions: habitVersions.length,
     habitCompletions: habitCompletions.length,
+    roadmapTimerSessions: roadmapTimerSessions.length,
+    roadmapNodeActions: actions.length,
   });
 }

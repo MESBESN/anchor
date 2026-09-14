@@ -29,9 +29,12 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         habits: List<JSONObject> = emptyList(),
         habitVersions: List<JSONObject> = emptyList(),
         habitCompletions: List<JSONObject> = emptyList(),
+        roadmapTimerSessions: List<JSONObject> = emptyList(),
+        roadmapNodeActions: List<JSONObject> = emptyList(),
     ) {
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
-            habitVersions.isEmpty() && habitCompletions.isEmpty()
+            habitVersions.isEmpty() && habitCompletions.isEmpty() &&
+            roadmapTimerSessions.isEmpty() && roadmapNodeActions.isEmpty()
         ) {
             return
         }
@@ -41,6 +44,8 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             put("habits", JSONArray(habits))
             put("habitVersions", JSONArray(habitVersions))
             put("habitCompletions", JSONArray(habitCompletions))
+            put("roadmapTimerSessions", JSONArray(roadmapTimerSessions))
+            put("roadmapNodeActions", JSONArray(roadmapNodeActions))
         }
         request("$baseUrl/api/sync/push", "POST", body)
     }
@@ -62,6 +67,10 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "projectsSeq" to cursors.projects,
             "workGoalsSeq" to cursors.workGoals,
             "workNotesSeq" to cursors.workNotes,
+            "roadmapsSeq" to cursors.roadmaps,
+            "roadmapCategoriesSeq" to cursors.roadmapCategories,
+            "roadmapNodesSeq" to cursors.roadmapNodes,
+            "roadmapTimerSessionsSeq" to cursors.roadmapTimerSessions,
         ).joinToString("&") { (key, value) -> "$key=$value" }
 
         return request("$baseUrl/api/sync/pull?$query", "GET", null)

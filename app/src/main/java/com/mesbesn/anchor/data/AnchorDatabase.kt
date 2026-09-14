@@ -19,8 +19,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         WorkGoal::class,
         WorkNote::class,
         Idea::class,
+        Roadmap::class,
+        RoadmapCategory::class,
+        RoadmapNode::class,
+        RoadmapTimerSession::class,
+        RoadmapNodeAction::class,
     ],
-    version = 9,
+    version = 10,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -301,6 +306,115 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Roadmaps. The first work tables the phone writes to, so two of them
+         * carry bookkeeping the Work tables never needed: a dirty flag on timer
+         * sessions and a queue of acts on steps waiting to be pushed.
+         */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `roadmaps` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `clientId` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `note` TEXT,
+                        `startDate` TEXT NOT NULL,
+                        `weeklyHours` REAL NOT NULL,
+                        `speedFactor` REAL NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmaps_clientId` ON `roadmaps` (`clientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `roadmap_categories` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `clientId` TEXT NOT NULL,
+                        `roadmapClientId` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `sourceUrl` TEXT,
+                        `position` INTEGER NOT NULL,
+                        `deadline` TEXT NOT NULL,
+                        `originalDeadline` TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_categories_clientId` ON `roadmap_categories` (`clientId`)",
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `roadmap_nodes` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `clientId` TEXT NOT NULL,
+                        `roadmapClientId` TEXT NOT NULL,
+                        `categoryClientId` TEXT NOT NULL,
+                        `alsoCategoryClientIds` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `sourceUrl` TEXT,
+                        `videoCount` INTEGER NOT NULL,
+                        `baseHours` REAL NOT NULL,
+                        `hardship` REAL NOT NULL,
+                        `estimated` INTEGER NOT NULL,
+                        `prereqClientIds` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL,
+                        `startedAt` INTEGER,
+                        `doneAt` INTEGER,
+                        `doneOn` TEXT
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_nodes_clientId` ON `roadmap_nodes` (`clientId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_roadmap_nodes_categoryClientId` ON `roadmap_nodes` (`categoryClientId`)",
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `roadmap_timer_sessions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `clientId` TEXT NOT NULL,
+                        `nodeClientId` TEXT NOT NULL,
+                        `startedAt` INTEGER NOT NULL,
+                        `endedAt` INTEGER,
+                        `autoPaused` INTEGER NOT NULL,
+                        `confirmedAt` INTEGER,
+                        `promptedAt` INTEGER,
+                        `deleted` INTEGER NOT NULL,
+                        `dirty` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_timer_sessions_clientId` ON `roadmap_timer_sessions` (`clientId`)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_roadmap_timer_sessions_nodeClientId` ON `roadmap_timer_sessions` (`nodeClientId`)",
+                )
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `roadmap_node_actions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `nodeClientId` TEXT NOT NULL,
+                        `action` TEXT NOT NULL,
+                        `actedAt` INTEGER NOT NULL,
+                        `localDate` TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_roadmap_node_actions_nodeClientId` ON `roadmap_node_actions` (`nodeClientId`)",
+                )
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -316,7 +430,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
             }
     }
 }
