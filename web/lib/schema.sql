@@ -813,3 +813,113 @@ CREATE INDEX IF NOT EXISTS book_sections_book_idx ON book_sections (user_id, boo
 CREATE INDEX IF NOT EXISTS book_questions_section_idx ON book_questions (user_id, book_client_id, section_ordinal);
 CREATE INDEX IF NOT EXISTS book_sessions_book_idx ON book_sessions (user_id, book_client_id);
 CREATE INDEX IF NOT EXISTS book_commits_book_idx ON book_commits (user_id, book_client_id);
+
+-- ---- roadmaps --------------------------------------------------------------
+--
+-- A roadmap is a big goal written out in full beforehand: every step already
+-- typed, in categories, with prerequisites between steps. Nothing is authored
+-- day to day. You pick an unlocked step, do it, and mark it done -- a click on
+-- the website or on the phone, never a # in a note. That is the difference
+-- from work_goals, which stay exactly as they are for the week's own jobs.
+--
+-- The steps are seeded from content/roadmaps (scripts/seed-roadmap.mjs), so
+-- the plan lives in the repo and a re-seed can correct a title or an estimate
+-- without touching progress.
+CREATE TABLE IF NOT EXISTS roadmaps (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    note TEXT,
+    start_date DATE NOT NULL,
+    -- The hours a week you mean to give it. Deadlines were planned from this.
+    weekly_hours NUMERIC NOT NULL,
+    -- How much faster than the video you expect to go. A step's estimate is
+    -- video hours x hardship / speed_factor.
+    speed_factor NUMERIC NOT NULL DEFAULT 1,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Deadlines live on the category, not the step, because steps are taken in
+-- any order. original_deadline is written once at seed time, so a shifted
+-- deadline still shows the date it was first meant for.
+CREATE TABLE IF NOT EXISTS roadmap_categories (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    roadmap_client_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source_url TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    deadline DATE NOT NULL,
+    original_deadline DATE NOT NULL,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- One step. prereqs and also_categories are id lists rather than join tables
+-- because they are only ever read whole, alongside the step. A step shared by
+-- two categories (the same playlist in both courses) belongs to one and is
+-- counted in the other.
+--
+-- started_at / done_at are the step's only mutable state. done_log_line is the
+-- exact line the done click wrote into that day's work note, kept so undo
+-- removes that line and nothing else.
+CREATE TABLE IF NOT EXISTS roadmap_nodes (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    roadmap_client_id TEXT NOT NULL,
+    category_client_id TEXT NOT NULL,
+    also_category_client_ids TEXT[] NOT NULL DEFAULT '{}',
+    title TEXT NOT NULL,
+    source_url TEXT,
+    video_count INTEGER NOT NULL DEFAULT 0,
+    base_hours NUMERIC NOT NULL,
+    hardship NUMERIC NOT NULL DEFAULT 1,
+    estimated BOOLEAN NOT NULL DEFAULT FALSE,
+    prereq_client_ids TEXT[] NOT NULL DEFAULT '{}',
+    position INTEGER NOT NULL DEFAULT 0,
+    started_at TIMESTAMPTZ,
+    done_at TIMESTAMPTZ,
+    done_on DATE,
+    done_log_line TEXT,
+    -- When started/done last changed, so a late push from the phone cannot
+    -- undo a newer click on the website.
+    state_updated_at TIMESTAMPTZ,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Time spent, measured only by the phone's start/stop button. ended_at is null
+-- while the timer runs. A session is re-pushed as it changes, so it upserts.
+CREATE TABLE IF NOT EXISTS roadmap_timer_sessions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    node_client_id TEXT NOT NULL,
+    started_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ,
+    auto_paused BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS roadmaps_user_client_idx ON roadmaps (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS roadmap_categories_user_client_idx ON roadmap_categories (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS roadmap_nodes_user_client_idx ON roadmap_nodes (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS roadmap_timer_sessions_user_client_idx ON roadmap_timer_sessions (user_id, client_id);
+CREATE INDEX IF NOT EXISTS roadmaps_seq_idx ON roadmaps (user_id, seq);
+CREATE INDEX IF NOT EXISTS roadmap_categories_seq_idx ON roadmap_categories (user_id, seq);
+CREATE INDEX IF NOT EXISTS roadmap_nodes_seq_idx ON roadmap_nodes (user_id, seq);
+CREATE INDEX IF NOT EXISTS roadmap_timer_sessions_seq_idx ON roadmap_timer_sessions (user_id, seq);
+CREATE INDEX IF NOT EXISTS roadmap_timer_sessions_node_idx ON roadmap_timer_sessions (user_id, node_client_id);

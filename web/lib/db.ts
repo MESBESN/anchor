@@ -956,6 +956,75 @@ export async function upsertWorkGoal(goal: {
   return rows[0] as WorkGoalRow;
 }
 
+/**
+ * A whole outline saved as one transaction. Writing it line by line meant a
+ * save that failed half-way left some lines renamed and others not, and a
+ * removed parent could land while its moved children did not.
+ */
+export async function saveWorkOutline(params: {
+  userId: number;
+  projectClientId: string;
+  goals: {
+    clientId: string;
+    parentClientId: string | null;
+    title: string;
+    position: number;
+    weekStart: string | null;
+  }[];
+  removed: string[];
+}): Promise<void> {
+  const queries = params.goals.map(
+    (goal) => sql`
+      INSERT INTO work_goals
+        (user_id, client_id, project_client_id, parent_client_id, title, position, week_start)
+      VALUES (
+        ${params.userId}, ${goal.clientId}, ${params.projectClientId},
+        ${goal.parentClientId}, ${goal.title}, ${goal.position}, ${goal.weekStart}
+      )
+      ON CONFLICT (user_id, client_id) DO UPDATE SET
+        parent_client_id = EXCLUDED.parent_client_id,
+        title = EXCLUDED.title,
+        position = EXCLUDED.position,
+        week_start = EXCLUDED.week_start,
+        deleted_at = NULL,
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
+    `,
+  );
+  if (params.removed.length > 0) {
+    queries.push(sql`
+      UPDATE work_goals
+      SET deleted_at = now(), updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ANY(${params.removed}) AND deleted_at IS NULL
+    `);
+  }
+  if (queries.length === 0) return;
+  await sql.transaction(queries);
+}
+
+/**
+ * Reopening goals a note no longer calls. Only a goal cleared on that same day
+ * can reopen: deleting today's # line takes back today's clear, while a goal
+ * finished last week keeps its day however today's note is edited.
+ */
+export async function reopenWorkGoals(params: {
+  userId: number;
+  clientIds: string[];
+  clearedOn: string;
+}): Promise<void> {
+  if (params.clientIds.length === 0) return;
+  await sql`
+    UPDATE work_goals
+    SET cleared_at = NULL, cleared_on = NULL, updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
+    WHERE user_id = ${params.userId}
+      AND client_id = ANY(${params.clientIds})
+      AND cleared_on = ${params.clearedOn}
+      AND deleted_at IS NULL
+  `;
+}
+
 /** Removing a line from the outline. Tombstoned so the phone learns about it. */
 export async function deleteWorkGoal(userId: number, clientId: string): Promise<void> {
   await sql`
@@ -1060,6 +1129,290 @@ export async function workNotesAfterSeq(userId: number, seq: number): Promise<Wo
     SELECT * FROM work_notes WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
   `;
   return rows as WorkNoteRow[];
+}
+
+// ---- roadmaps --------------------------------------------------------
+
+// NUMERIC columns arrive as strings from the driver; lib/roadmap.ts converts.
+export type RoadmapRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  title: string;
+  note: string | null;
+  start_date: string;
+  weekly_hours: string;
+  speed_factor: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoadmapCategoryRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  roadmap_client_id: string;
+  title: string;
+  source_url: string | null;
+  position: number;
+  deadline: string;
+  original_deadline: string;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoadmapNodeRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  roadmap_client_id: string;
+  category_client_id: string;
+  also_category_client_ids: string[];
+  title: string;
+  source_url: string | null;
+  video_count: number;
+  base_hours: string;
+  hardship: string;
+  estimated: boolean;
+  prereq_client_ids: string[];
+  position: number;
+  started_at: string | null;
+  done_at: string | null;
+  done_on: string | null;
+  done_log_line: string | null;
+  state_updated_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoadmapTimerSessionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  node_client_id: string;
+  started_at: string;
+  ended_at: string | null;
+  auto_paused: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type RoadmapData = {
+  roadmaps: RoadmapRow[];
+  categories: RoadmapCategoryRow[];
+  nodes: RoadmapNodeRow[];
+  sessions: RoadmapTimerSessionRow[];
+};
+
+export async function loadRoadmaps(userId: number): Promise<RoadmapData> {
+  const [roadmaps, categories, nodes, sessions] = await Promise.all([
+    sql`SELECT * FROM roadmaps WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY created_at`,
+    sql`SELECT * FROM roadmap_categories WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY position`,
+    sql`SELECT * FROM roadmap_nodes WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY position`,
+    sql`SELECT * FROM roadmap_timer_sessions WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY started_at`,
+  ]);
+  return {
+    roadmaps: roadmaps as RoadmapRow[],
+    categories: categories as RoadmapCategoryRow[],
+    nodes: nodes as RoadmapNodeRow[],
+    sessions: sessions as RoadmapTimerSessionRow[],
+  };
+}
+
+/**
+ * Picking a step up or setting it aside. Only a step that is not done moves,
+ * and only when this act is at least as new as the last one, so a phone that
+ * syncs late cannot undo a newer click made on the website.
+ */
+export async function setRoadmapNodeStarted(params: {
+  userId: number;
+  clientId: string;
+  started: boolean;
+  actedAt: string;
+}): Promise<RoadmapNodeRow | null> {
+  const rows = await sql`
+    UPDATE roadmap_nodes
+    SET started_at = ${params.started ? params.actedAt : null},
+        state_updated_at = ${params.actedAt},
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+      AND deleted_at IS NULL AND done_at IS NULL
+      AND (state_updated_at IS NULL OR state_updated_at <= ${params.actedAt})
+    RETURNING *
+  `;
+  return (rows[0] as RoadmapNodeRow) ?? null;
+}
+
+/**
+ * Marking a step done, and writing that into the day's work note, as one
+ * statement: the step and its line in the record either both land or neither
+ * does. The line goes into the project-less note for that day, appended under
+ * whatever is already written there.
+ */
+export async function markRoadmapNodeDone(params: {
+  userId: number;
+  clientId: string;
+  localDate: string;
+  actedAt: string;
+  logLine: string;
+}): Promise<RoadmapNodeRow | null> {
+  const rows = await sql`
+    WITH done AS (
+      UPDATE roadmap_nodes
+      SET done_at = ${params.actedAt},
+          done_on = ${params.localDate},
+          done_log_line = ${params.logLine},
+          started_at = COALESCE(started_at, ${params.actedAt}),
+          state_updated_at = ${params.actedAt},
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+        AND deleted_at IS NULL AND done_at IS NULL
+        AND (state_updated_at IS NULL OR state_updated_at <= ${params.actedAt})
+      RETURNING *
+    ),
+    note AS (
+      INSERT INTO work_notes (user_id, client_id, project_client_id, local_date, body)
+      SELECT ${params.userId}, gen_random_uuid()::text, NULL, done.done_on, done.done_log_line
+      FROM done
+      ON CONFLICT (user_id, COALESCE(project_client_id, ''), local_date) DO UPDATE SET
+        body = CASE
+          WHEN work_notes.body = '' THEN EXCLUDED.body
+          ELSE work_notes.body || E'\n' || EXCLUDED.body
+        END,
+        deleted_at = NULL,
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('work_notes', 'seq'))
+    )
+    SELECT * FROM done
+  `;
+  return (rows[0] as RoadmapNodeRow) ?? null;
+}
+
+/**
+ * Undoing a done click. The line that click wrote is taken back out of the
+ * note it went into -- that exact line, so anything written around it stays.
+ */
+export async function undoRoadmapNodeDone(params: {
+  userId: number;
+  clientId: string;
+  actedAt: string;
+}): Promise<RoadmapNodeRow | null> {
+  const rows = await sql`
+    WITH before AS (
+      SELECT client_id, done_on, done_log_line FROM roadmap_nodes
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+        AND deleted_at IS NULL AND done_at IS NOT NULL
+        AND (state_updated_at IS NULL OR state_updated_at <= ${params.actedAt})
+      FOR UPDATE
+    ),
+    undone AS (
+      UPDATE roadmap_nodes n
+      SET done_at = NULL, done_on = NULL, done_log_line = NULL,
+          state_updated_at = ${params.actedAt},
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
+      FROM before
+      WHERE n.user_id = ${params.userId} AND n.client_id = before.client_id
+      RETURNING n.*
+    ),
+    note AS (
+      UPDATE work_notes w
+      SET body = array_to_string(array_remove(string_to_array(w.body, E'\n'), before.done_log_line), E'\n'),
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('work_notes', 'seq'))
+      FROM before
+      WHERE w.user_id = ${params.userId} AND w.project_client_id IS NULL
+        AND w.local_date = before.done_on AND before.done_log_line IS NOT NULL
+    )
+    SELECT * FROM undone
+  `;
+  return (rows[0] as RoadmapNodeRow) ?? null;
+}
+
+/**
+ * The shift button: every deadline not yet passed moves by the same number of
+ * days. original_deadline is left alone, so the delay stays visible.
+ */
+export async function shiftRoadmapDeadlines(params: {
+  userId: number;
+  roadmapClientId: string;
+  days: number;
+  today: string;
+}): Promise<number> {
+  const rows = await sql`
+    UPDATE roadmap_categories
+    SET deadline = deadline + ${params.days}::int,
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('roadmap_categories', 'seq'))
+    WHERE user_id = ${params.userId} AND roadmap_client_id = ${params.roadmapClientId}
+      AND deleted_at IS NULL AND deadline >= ${params.today}
+    RETURNING id
+  `;
+  return rows.length;
+}
+
+/** Timer sessions come from the phone and are re-sent as they change. */
+export async function upsertRoadmapTimerSession(session: {
+  userId: number;
+  clientId: string;
+  nodeClientId: string;
+  startedAt: string;
+  endedAt: string | null;
+  autoPaused: boolean;
+  deleted: boolean;
+}): Promise<void> {
+  await sql`
+    INSERT INTO roadmap_timer_sessions
+      (user_id, client_id, node_client_id, started_at, ended_at, auto_paused, deleted_at)
+    SELECT ${session.userId}, ${session.clientId}, ${session.nodeClientId},
+           ${session.startedAt}, ${session.endedAt}, ${session.autoPaused},
+           ${session.deleted ? new Date().toISOString() : null}
+    WHERE EXISTS (
+      SELECT 1 FROM roadmap_nodes
+      WHERE user_id = ${session.userId} AND client_id = ${session.nodeClientId}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      ended_at = EXCLUDED.ended_at,
+      auto_paused = EXCLUDED.auto_paused,
+      deleted_at = EXCLUDED.deleted_at,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('roadmap_timer_sessions', 'seq'))
+  `;
+}
+
+export async function roadmapsAfterSeq(userId: number, seq: number): Promise<RoadmapRow[]> {
+  const rows = await sql`SELECT * FROM roadmaps WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows as RoadmapRow[];
+}
+
+export async function roadmapCategoriesAfterSeq(userId: number, seq: number): Promise<RoadmapCategoryRow[]> {
+  const rows = await sql`SELECT * FROM roadmap_categories WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows as RoadmapCategoryRow[];
+}
+
+export async function roadmapNodesAfterSeq(userId: number, seq: number): Promise<RoadmapNodeRow[]> {
+  const rows = await sql`SELECT * FROM roadmap_nodes WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows as RoadmapNodeRow[];
+}
+
+export async function roadmapTimerSessionsAfterSeq(
+  userId: number,
+  seq: number,
+): Promise<RoadmapTimerSessionRow[]> {
+  const rows = await sql`
+    SELECT * FROM roadmap_timer_sessions WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC
+  `;
+  return rows as RoadmapTimerSessionRow[];
 }
 
 /** One of your own quotes, for the export header. Nothing generic. */

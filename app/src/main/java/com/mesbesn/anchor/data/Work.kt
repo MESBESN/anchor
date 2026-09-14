@@ -37,7 +37,8 @@ data class Project(
  * [parentClientId] is the whole structure: null means a main goal, which
  * belongs to the project rather than to any week. [weekStart] is the Monday of
  * the week the goal was placed in, and it is a lens rather than a container —
- * a goal is only drawn in the week it names.
+ * a goal is drawn in the week it names, and in every later week while it is
+ * still open (see WorkRepository.pruneToWeek).
  *
  * There is no done flag on a parent anywhere in this system. A parent closes
  * when its last leaf closes, derived on read, so the status and the record

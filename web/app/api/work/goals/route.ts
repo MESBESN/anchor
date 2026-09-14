@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { deleteWorkGoal, projectExists, upsertWorkGoal } from "@/lib/db";
+import { projectExists, saveWorkOutline } from "@/lib/db";
 import { isValidLocalDate, weekStart } from "@/lib/work";
 
 type IncomingGoal = {
@@ -48,6 +48,7 @@ export async function PUT(request: NextRequest) {
     goals.map((g) => (typeof g.clientId === "string" ? g.clientId : "")).filter(Boolean),
   );
 
+  const lines = [];
   for (let i = 0; i < goals.length; i++) {
     const goal = goals[i];
     const clientId = typeof goal.clientId === "string" ? goal.clientId : "";
@@ -62,10 +63,8 @@ export async function PUT(request: NextRequest) {
         ? goal.parentClientId
         : null;
 
-    await upsertWorkGoal({
-      userId,
+    lines.push({
       clientId,
-      projectClientId,
       parentClientId: parent,
       title,
       position: typeof goal.position === "number" ? goal.position : i,
@@ -73,9 +72,9 @@ export async function PUT(request: NextRequest) {
     });
   }
 
-  for (const clientId of removed) {
-    await deleteWorkGoal(userId, clientId);
-  }
+  // One transaction, so a save that fails part-way leaves the outline as it
+  // was rather than half rewritten.
+  await saveWorkOutline({ userId, projectClientId, goals: lines, removed });
 
   return NextResponse.json({ ok: true, saved: goals.length, removed: removed.length });
 }

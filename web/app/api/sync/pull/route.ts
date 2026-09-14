@@ -7,6 +7,10 @@ import {
   habitsAfterSeq,
   projectsAfterSeq,
   reviewsAfterSeq,
+  roadmapCategoriesAfterSeq,
+  roadmapNodesAfterSeq,
+  roadmapsAfterSeq,
+  roadmapTimerSessionsAfterSeq,
   workGoalsAfterSeq,
   workNotesAfterSeq,
 } from "@/lib/db";
@@ -33,6 +37,13 @@ export async function GET(request: NextRequest) {
   // The work tables travel one way only: the website writes them, the phone
   // displays them. They still page on seq like everything else, so a phone
   // that has been away catches up the same way.
+  const [roadmaps, roadmapCategories, roadmapNodes, roadmapTimerSessions] = await Promise.all([
+    roadmapsAfterSeq(userId, cursor("roadmapsSeq")),
+    roadmapCategoriesAfterSeq(userId, cursor("roadmapCategoriesSeq")),
+    roadmapNodesAfterSeq(userId, cursor("roadmapNodesSeq")),
+    roadmapTimerSessionsAfterSeq(userId, cursor("roadmapTimerSessionsSeq")),
+  ]);
+
   const [entries, reviews, habits, habitVersions, habitCompletions, projects, workGoals, workNotes] =
     await Promise.all([
       // A client that knows about the pile asks for it; one that does not gets
@@ -60,7 +71,15 @@ export async function GET(request: NextRequest) {
     projects,
     workGoals,
     workNotes,
+    roadmaps,
+    roadmapCategories,
+    roadmapNodes,
+    roadmapTimerSessions,
     cursors: {
+      roadmapsSeq: maxSeq(roadmaps, cursor("roadmapsSeq")),
+      roadmapCategoriesSeq: maxSeq(roadmapCategories, cursor("roadmapCategoriesSeq")),
+      roadmapNodesSeq: maxSeq(roadmapNodes, cursor("roadmapNodesSeq")),
+      roadmapTimerSessionsSeq: maxSeq(roadmapTimerSessions, cursor("roadmapTimerSessionsSeq")),
       entriesSeq: maxSeq(entries, cursor("entriesSeq")),
       reviewsSeq: maxSeq(reviews, cursor("reviewsSeq")),
       habitsSeq: maxSeq(habits, cursor("habitsSeq")),
