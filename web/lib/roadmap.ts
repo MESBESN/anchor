@@ -5,6 +5,7 @@ import type {
   RoadmapRow,
   RoadmapTimerSessionRow,
 } from "@/lib/db";
+import { isoDay } from "@/lib/work";
 
 // A roadmap is a big goal written out in full beforehand. Steps sit in
 // categories and unlock through prerequisites, so it reads as a skill tree:
@@ -92,7 +93,7 @@ const num = (value: string | number | null | undefined): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
-const day = (value: string | null): string | null => (value ? String(value).slice(0, 10) : null);
+const day = (value: string | null): string | null => isoDay(value);
 
 function daysBetween(from: string, to: string): number {
   const a = Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10));

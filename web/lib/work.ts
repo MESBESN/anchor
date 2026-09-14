@@ -16,6 +16,26 @@ export const TOMORROW_SIGIL = "->";
 
 // ---- dates ---------------------------------------------------------------
 
+/**
+ * A DATE column as yyyy-MM-dd, whichever shape it arrives in.
+ *
+ * In the browser it is a string off the JSON. On the server the driver hands
+ * back a Date set to local midnight, and String() of that is "Mon Aug 10 2026",
+ * not a date -- which is how a server-side comparison against a day silently
+ * never matched. Local components are the right ones to read, because local
+ * midnight is what the driver built.
+ */
+export function isoDay(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    const y = value.getFullYear();
+    const m = String(value.getMonth() + 1).padStart(2, "0");
+    const d = String(value.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  return String(value).slice(0, 10);
+}
+
 export function isValidLocalDate(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
@@ -179,9 +199,9 @@ export function buildGoalTree(goals: WorkGoalRow[]): GoalNode[] {
       projectClientId: row.project_client_id,
       parentClientId: row.parent_client_id,
       title: row.title,
-      weekStart: row.week_start ? String(row.week_start).slice(0, 10) : null,
+      weekStart: isoDay(row.week_start),
       clearedAt: row.cleared_at,
-      clearedOn: row.cleared_on ? String(row.cleared_on).slice(0, 10) : null,
+      clearedOn: isoDay(row.cleared_on),
       position: row.position,
       depth: 0,
       children: [],
