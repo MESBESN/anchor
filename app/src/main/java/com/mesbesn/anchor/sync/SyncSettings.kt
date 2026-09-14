@@ -36,6 +36,10 @@ class SyncSettings(private val context: Context) {
         val PROJECTS_SEQ = longPreferencesKey("projects_seq")
         val WORK_GOALS_SEQ = longPreferencesKey("work_goals_seq")
         val WORK_NOTES_SEQ = longPreferencesKey("work_notes_seq")
+        val ROADMAPS_SEQ = longPreferencesKey("roadmaps_seq")
+        val ROADMAP_CATEGORIES_SEQ = longPreferencesKey("roadmap_categories_seq")
+        val ROADMAP_NODES_SEQ = longPreferencesKey("roadmap_nodes_seq")
+        val ROADMAP_TIMER_SESSIONS_SEQ = longPreferencesKey("roadmap_timer_sessions_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -56,6 +60,10 @@ class SyncSettings(private val context: Context) {
                 projects = prefs[Keys.PROJECTS_SEQ] ?: 0L,
                 workGoals = prefs[Keys.WORK_GOALS_SEQ] ?: 0L,
                 workNotes = prefs[Keys.WORK_NOTES_SEQ] ?: 0L,
+                roadmaps = prefs[Keys.ROADMAPS_SEQ] ?: 0L,
+                roadmapCategories = prefs[Keys.ROADMAP_CATEGORIES_SEQ] ?: 0L,
+                roadmapNodes = prefs[Keys.ROADMAP_NODES_SEQ] ?: 0L,
+                roadmapTimerSessions = prefs[Keys.ROADMAP_TIMER_SESSIONS_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -87,6 +95,10 @@ class SyncSettings(private val context: Context) {
             it[Keys.PROJECTS_SEQ] = cursors.projects
             it[Keys.WORK_GOALS_SEQ] = cursors.workGoals
             it[Keys.WORK_NOTES_SEQ] = cursors.workNotes
+            it[Keys.ROADMAPS_SEQ] = cursors.roadmaps
+            it[Keys.ROADMAP_CATEGORIES_SEQ] = cursors.roadmapCategories
+            it[Keys.ROADMAP_NODES_SEQ] = cursors.roadmapNodes
+            it[Keys.ROADMAP_TIMER_SESSIONS_SEQ] = cursors.roadmapTimerSessions
         }
     }
 
@@ -108,6 +120,14 @@ class SyncSettings(private val context: Context) {
         val projects: Long = 0,
         val workGoals: Long = 0,
         val workNotes: Long = 0,
+
+        // Roadmaps come down on these like everything else. Their state also
+        // goes up, but through queued acts rather than a watermark, so there
+        // is nothing push-side to record here.
+        val roadmaps: Long = 0,
+        val roadmapCategories: Long = 0,
+        val roadmapNodes: Long = 0,
+        val roadmapTimerSessions: Long = 0,
     )
 
     data class Config(

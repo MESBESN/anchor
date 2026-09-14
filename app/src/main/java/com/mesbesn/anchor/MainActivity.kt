@@ -100,6 +100,7 @@ class MainActivity : ComponentActivity() {
             // the notification collapses them, so it cannot name a single one
             // to open without guessing which was meant.
             Notifier.DESTINATION_IDEAS -> Routes.IDEAS
+            Notifier.DESTINATION_GOALS -> Routes.GOALS
             else -> null
         }
 }

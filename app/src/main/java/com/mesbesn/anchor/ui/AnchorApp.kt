@@ -52,6 +52,8 @@ import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
+import com.mesbesn.anchor.ui.screens.GoalsActions
+import com.mesbesn.anchor.ui.screens.GoalsScreen
 import com.mesbesn.anchor.ui.screens.HabitDetailScreen
 import com.mesbesn.anchor.ui.screens.HabitsScreen
 import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
@@ -82,6 +84,7 @@ object Routes {
     const val HABIT_DETAIL = "habit/{syncId}"
     const val WORK = "work"
     const val IDEAS = "ideas"
+    const val GOALS = "goals"
     const val IDEA_DETAIL = "idea/{clientId}"
     const val IDEA_TEST = "idea/{clientId}/test"
     fun detail(id: Long) = "detail/$id"
@@ -102,6 +105,7 @@ fun AnchorApp(
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
+    val roadmaps by viewModel.roadmaps.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -119,6 +123,7 @@ fun AnchorApp(
             // notification was about still exists, and the ideas list is
             // always somewhere worth landing.
             Routes.IDEAS -> nav.navigate(Routes.IDEAS)
+            Routes.GOALS -> nav.navigate(Routes.GOALS)
         }
     }
 
@@ -213,6 +218,8 @@ fun AnchorApp(
                     ui = ui,
                     work = work,
                     onOpenWork = { nav.navigate(Routes.WORK) },
+                    roadmaps = roadmaps,
+                    onOpenGoals = { nav.navigate(Routes.GOALS) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
@@ -223,6 +230,21 @@ fun AnchorApp(
                 WorkScreen(
                     view = work,
                     onWeek = { viewModel.shiftWorkWeek(it) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.GOALS) {
+                GoalsScreen(
+                    roadmaps = roadmaps,
+                    now = now,
+                    actions = GoalsActions(
+                        start = { viewModel.startStep(it) },
+                        setAside = { viewModel.setStepAside(it) },
+                        done = { viewModel.markStepDone(it) },
+                        undo = { viewModel.undoStep(it) },
+                        startTimer = { viewModel.startStepTimer(it) },
+                        stopTimer = { viewModel.stopStepTimer() },
+                    ),
                     onBack = { nav.popBackStack() },
                 )
             }

@@ -10,6 +10,11 @@ import com.mesbesn.anchor.data.HabitCompletion
 import com.mesbesn.anchor.data.HabitVersion
 import com.mesbesn.anchor.data.Project
 import com.mesbesn.anchor.data.Review
+import com.mesbesn.anchor.data.Roadmap
+import com.mesbesn.anchor.data.RoadmapCategory
+import com.mesbesn.anchor.data.RoadmapNode
+import com.mesbesn.anchor.data.RoadmapNodeAction
+import com.mesbesn.anchor.data.RoadmapTimerSession
 import com.mesbesn.anchor.data.WorkGoal
 import com.mesbesn.anchor.data.WorkNote
 import com.mesbesn.anchor.review.ReviewEngine
@@ -194,6 +199,7 @@ class SyncManager private constructor(private val context: Context) {
         val count = ReviewEngine.get(context).restore(restoredEntries, restoredReviews)
         applyHabits(response)
         applyWork(response)
+        applyRoadmaps(response)
         settings.recordCursors(response.cursors())
         settings.markRestored()
 
@@ -212,9 +218,12 @@ class SyncManager private constructor(private val context: Context) {
         val habits = dao.habitsAfter(config.lastPushedHabitId)
         val versions = dao.habitVersionsAfter(config.lastPushedHabitVersionId)
         val completions = dao.dirtyCompletions()
+        val timerSessions = dao.dirtyRoadmapTimerSessions()
+        val nodeActions = dao.pendingRoadmapNodeActions()
 
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
-            versions.isEmpty() && completions.isEmpty()
+            versions.isEmpty() && completions.isEmpty() &&
+            timerSessions.isEmpty() && nodeActions.isEmpty()
         ) {
             return 0 to 0
         }
@@ -225,7 +234,17 @@ class SyncManager private constructor(private val context: Context) {
             habits = habits.map { it.toJson() },
             habitVersions = versions.map { it.toJson() },
             habitCompletions = completions.map { it.toJson() },
+            roadmapTimerSessions = timerSessions.map { it.toJson() },
+            roadmapNodeActions = nodeActions.map { it.toJson() },
         )
+
+        // Sent, so the queue empties and the sessions are clean -- unless a
+        // session changed again while the request was out, in which case its
+        // newer copy stays dirty for the next push.
+        dao.deleteRoadmapNodeActions(nodeActions.map { it.id })
+        timerSessions
+            .filter { sent -> dao.roadmapTimerSessionByClientId(sent.clientId) == sent }
+            .let { clean -> if (clean.isNotEmpty()) dao.markRoadmapTimerSessionsClean(clean.map { it.clientId }) }
 
         settings.recordPush(
             entryWatermark = entries.maxOfOrNull { it.id },
@@ -300,6 +319,7 @@ class SyncManager private constructor(private val context: Context) {
 
         applyHabits(response)
         applyWork(response)
+        applyRoadmaps(response)
         settings.recordCursors(response.cursors())
         return addedEntries to addedReviews
     }
@@ -496,7 +516,141 @@ class SyncManager private constructor(private val context: Context) {
         }
     }
 
+    /**
+     * Roadmaps, coming down.
+     *
+     * Structure is the website's and simply replaces what is here. A step's
+     * state is kept from the local copy while an act on that step is still in
+     * the queue: the pull runs after the push, so normally the queue is empty
+     * and the server's copy already includes the act, but a push that failed
+     * must not have its tap undone by the pull behind it.
+     */
+    private suspend fun applyRoadmaps(response: JSONObject) {
+        val roadmaps = response.array("roadmaps")
+        for (i in 0 until roadmaps.length()) {
+            val obj = roadmaps.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteRoadmap(clientId)
+                continue
+            }
+            dao.putRoadmap(
+                Roadmap(
+                    id = dao.roadmapByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    title = obj.optString("title"),
+                    note = obj.stringOrNull("note"),
+                    startDate = obj.stringOrNull("start_date")?.take(10) ?: continue,
+                    weeklyHours = obj.optString("weekly_hours").toDoubleOrNull() ?: 0.0,
+                    speedFactor = obj.optString("speed_factor").toDoubleOrNull() ?: 1.0,
+                ),
+            )
+        }
+
+        val categories = response.array("roadmapCategories")
+        for (i in 0 until categories.length()) {
+            val obj = categories.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteRoadmapCategory(clientId)
+                continue
+            }
+            dao.putRoadmapCategory(
+                RoadmapCategory(
+                    id = dao.roadmapCategoryByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    roadmapClientId = obj.stringOrNull("roadmap_client_id") ?: continue,
+                    title = obj.optString("title"),
+                    sourceUrl = obj.stringOrNull("source_url"),
+                    position = obj.optInt("position"),
+                    deadline = obj.stringOrNull("deadline")?.take(10) ?: continue,
+                    originalDeadline = obj.stringOrNull("original_deadline")?.take(10) ?: continue,
+                ),
+            )
+        }
+
+        val nodes = response.array("roadmapNodes")
+        for (i in 0 until nodes.length()) {
+            val obj = nodes.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteRoadmapNode(clientId)
+                continue
+            }
+            val existing = dao.roadmapNodeByClientId(clientId)
+            val keepLocalState = existing != null && dao.pendingRoadmapNodeActionCount(clientId) > 0
+            dao.putRoadmapNode(
+                RoadmapNode(
+                    id = existing?.id ?: 0,
+                    clientId = clientId,
+                    roadmapClientId = obj.stringOrNull("roadmap_client_id") ?: continue,
+                    categoryClientId = obj.stringOrNull("category_client_id") ?: continue,
+                    alsoCategoryClientIds = obj.stringList("also_category_client_ids").joinToString(","),
+                    title = obj.optString("title"),
+                    sourceUrl = obj.stringOrNull("source_url"),
+                    videoCount = obj.optInt("video_count"),
+                    baseHours = obj.optString("base_hours").toDoubleOrNull() ?: 0.0,
+                    hardship = obj.optString("hardship").toDoubleOrNull() ?: 1.0,
+                    estimated = obj.optBoolean("estimated", false),
+                    prereqClientIds = obj.stringList("prereq_client_ids").joinToString(","),
+                    position = obj.optInt("position"),
+                    startedAt = if (keepLocalState) existing!!.startedAt
+                    else obj.stringOrNull("started_at")?.let { parseInstant(it) },
+                    doneAt = if (keepLocalState) existing!!.doneAt
+                    else obj.stringOrNull("done_at")?.let { parseInstant(it) },
+                    doneOn = if (keepLocalState) existing!!.doneOn
+                    else obj.stringOrNull("done_on")?.take(10),
+                ),
+            )
+        }
+
+        // Sessions are the phone's own, coming back. A local copy that has
+        // changed since it was sent is newer than anything the server holds.
+        val sessions = response.array("roadmapTimerSessions")
+        for (i in 0 until sessions.length()) {
+            val obj = sessions.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            val existing = dao.roadmapTimerSessionByClientId(clientId)
+            if (existing?.dirty == true) continue
+            dao.putRoadmapTimerSession(
+                RoadmapTimerSession(
+                    id = existing?.id ?: 0,
+                    clientId = clientId,
+                    nodeClientId = obj.stringOrNull("node_client_id") ?: continue,
+                    startedAt = parseInstant(obj.optString("started_at")),
+                    endedAt = obj.stringOrNull("ended_at")?.let { parseInstant(it) },
+                    autoPaused = obj.optBoolean("auto_paused", false),
+                    confirmedAt = existing?.confirmedAt,
+                    promptedAt = existing?.promptedAt,
+                    deleted = obj.stringOrNull("deleted_at") != null,
+                    dirty = false,
+                ),
+            )
+        }
+    }
+
     // ---- serialisation -----------------------------------------------------
+
+    private fun RoadmapTimerSession.toJson() = JSONObject().apply {
+        put("clientId", clientId)
+        put("nodeClientId", nodeClientId)
+        put("startedAt", Instant.ofEpochMilli(startedAt).toString())
+        put("endedAt", endedAt?.let { Instant.ofEpochMilli(it).toString() } ?: JSONObject.NULL)
+        put("autoPaused", autoPaused)
+        put("deleted", deleted)
+    }
+
+    private fun RoadmapNodeAction.toJson() = JSONObject().apply {
+        put("nodeClientId", nodeClientId)
+        put("action", action)
+        put("actedAt", Instant.ofEpochMilli(actedAt).toString())
+        put("localDate", localDate)
+    }
+
+    private fun JSONObject.stringList(key: String): List<String> {
+        val array = optJSONArray(key) ?: return emptyList()
+        return (0 until array.length()).mapNotNull { array.optString(it).takeIf { s -> s.isNotBlank() } }
+    }
 
     private suspend fun ensureSyncId(entry: Entry): Entry {
         if (entry.syncId != null) return entry
@@ -594,6 +748,10 @@ class SyncManager private constructor(private val context: Context) {
             projects = c.optLong("projectsSeq"),
             workGoals = c.optLong("workGoalsSeq"),
             workNotes = c.optLong("workNotesSeq"),
+            roadmaps = c.optLong("roadmapsSeq"),
+            roadmapCategories = c.optLong("roadmapCategoriesSeq"),
+            roadmapNodes = c.optLong("roadmapNodesSeq"),
+            roadmapTimerSessions = c.optLong("roadmapTimerSessionsSeq"),
         )
     }
 

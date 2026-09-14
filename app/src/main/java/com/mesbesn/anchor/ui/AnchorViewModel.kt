@@ -62,6 +62,21 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         workWeek.value = WorkRepository.shiftWeeks(workWeek.value, weeks)
     }
 
+    // ---- goals (roadmaps) ----------------------------------------------
+
+    private val roadmapRepository = com.mesbesn.anchor.roadmap.RoadmapRepository.get(app)
+
+    val roadmaps: StateFlow<List<com.mesbesn.anchor.roadmap.RoadmapView>> =
+        roadmapRepository.roadmaps()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun startStep(clientId: String) = viewModelScope.launch { roadmapRepository.start(clientId) }
+    fun setStepAside(clientId: String) = viewModelScope.launch { roadmapRepository.setAside(clientId) }
+    fun markStepDone(clientId: String) = viewModelScope.launch { roadmapRepository.done(clientId) }
+    fun undoStep(clientId: String) = viewModelScope.launch { roadmapRepository.undo(clientId) }
+    fun startStepTimer(clientId: String) = viewModelScope.launch { roadmapRepository.startTimer(clientId) }
+    fun stopStepTimer() = viewModelScope.launch { roadmapRepository.stopTimer() }
+
     // ---- ideas -------------------------------------------------------
 
     private val ideaRepository = com.mesbesn.anchor.ideas.IdeaRepository.get(app)

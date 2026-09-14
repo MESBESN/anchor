@@ -43,6 +43,10 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
         engine.announcePending()
         SyncManager.get(applicationContext).syncNowAsync()
         announceReadyIdeas()
+        // Roadmap deadlines and the Sunday pace summary ride the same hourly
+        // loop; the timer's own three-hour check is scheduled separately.
+        runCatching { com.mesbesn.anchor.roadmap.RoadmapNotifications.check(applicationContext) }
+        runCatching { com.mesbesn.anchor.roadmap.RoadmapRepository.get(applicationContext).checkTimer() }
         return Result.success()
     }
 
