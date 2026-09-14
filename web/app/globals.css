@@ -3246,3 +3246,55 @@ button.ladder-title:not(:disabled) {
   display: flex;
   gap: var(--space-2);
 }
+
+/* The form defaults make a `label` a field caption -- block, uppercase, 12px,
+   muted -- and give every `input` width:100%. That is right for a form and
+   wrong for a line you tick: the checkbox stretched to the full column and
+   shoved the number and title out of line, and the titles came out as
+   captions. Both are turned off here rather than globally, because the
+   defaults are still correct everywhere else. */
+
+.placement-line,
+.step-proof label {
+  display: flex;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: inherit;
+  color: inherit;
+  margin-bottom: 0;
+}
+
+.placement-line input[type="checkbox"],
+.step-proof input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin: 0;
+  padding: 0;
+  /* The one accent that may carry meaning at this size. */
+  accent-color: var(--color-accent-ink);
+}
+
+.step-proof input[type="checkbox"] {
+  margin-top: 3px;
+}
+
+/* A placement row is a line of type, so the title takes the reading face and
+   the number stays out of its way. */
+.placement-line .placement-title {
+  flex: 1;
+  color: var(--color-text-primary);
+}
+
+.placement-line.is-ticked .placement-title {
+  color: var(--color-text-muted);
+}
+
+/* The inline forms borrow the same input, which wants a sane width beside a
+   button rather than the full column. */
+.person-inline-form input {
+  flex: 1;
+  min-width: 200px;
+  width: auto;
+}
