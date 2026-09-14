@@ -77,6 +77,51 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
             com.mesbesn.anchor.people.PeopleView(emptyList()),
         )
 
+    /**
+     * The pile: written down, not taken on.
+     *
+     * Read straight from the dao rather than through the engine, because the
+     * engine is the queue and the pile is deliberately not in it.
+     */
+    val pile: StateFlow<List<Entry>> =
+        com.mesbesn.anchor.data.AnchorDatabase.get(app).dao().pile()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // ---- settings ----------------------------------------------------
+
+    private val appSettings = com.mesbesn.anchor.settings.AppSettings(app)
+
+    val theme: StateFlow<com.mesbesn.anchor.settings.ThemeChoice> =
+        appSettings.theme.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            com.mesbesn.anchor.settings.ThemeChoice.DARK,
+        )
+
+    val reminderHour: StateFlow<Int> =
+        appSettings.reminderHour.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.settings.AppSettings.DEFAULT_REMINDER_HOUR,
+        )
+
+    fun setTheme(choice: com.mesbesn.anchor.settings.ThemeChoice) = viewModelScope.launch {
+        appSettings.setTheme(choice)
+    }
+
+    /**
+     * Moving the hour re-arms the alarm immediately.
+     *
+     * Without that, a change made at nine in the morning would not take effect
+     * until the following day -- the alarm already sitting there still points
+     * at the old hour -- and the setting would look broken in exactly the way
+     * that makes people stop trusting settings.
+     */
+    fun setReminderHour(hour: Int) = viewModelScope.launch {
+        appSettings.setReminderHour(hour)
+        com.mesbesn.anchor.people.PersonReminderAlarm.scheduleNext(getApplication())
+    }
+
     // ---- goals -------------------------------------------------------
 
     private val goalsRepository = com.mesbesn.anchor.goals.GoalsRepository.get(app)

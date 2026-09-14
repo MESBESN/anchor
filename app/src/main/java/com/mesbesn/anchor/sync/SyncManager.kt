@@ -182,6 +182,7 @@ class SyncManager private constructor(private val context: Context) {
                 happened = obj.stringOrNull("happened"),
                 felt = obj.stringOrNull("felt"),
                 createdAt = parseInstant(obj.optString("created_at")),
+                committedAt = obj.stringOrNull("committed_at")?.let { parseInstant(it) },
                 retired = obj.optBoolean("retired", false),
                 retiredAt = obj.stringOrNull("retired_at")?.let { parseInstant(it) },
                 retirementNote = obj.stringOrNull("retirement_note"),
@@ -263,6 +264,14 @@ class SyncManager private constructor(private val context: Context) {
             val syncId = obj.stringOrNull("client_id") ?: continue
             val existing = dao.entryBySyncId(syncId)
             if (existing != null) {
+                // Leaving the pile is the other thing that can change after an
+                // entry is written, and like retirement it only goes one way.
+                // Missing it would leave a lesson you committed to sitting in
+                // the pile on this device for good.
+                val committedAt = obj.stringOrNull("committed_at")?.let { parseInstant(it) }
+                if (committedAt != null && existing.committedAt == null) {
+                    dao.update(existing.copy(committedAt = committedAt))
+                }
                 // Retirement is the one thing about an entry that can change
                 // after it is written, and only ever in one direction.
                 if (obj.optBoolean("retired", false) && !existing.retired) {
@@ -286,6 +295,9 @@ class SyncManager private constructor(private val context: Context) {
                 happened = obj.stringOrNull("happened"),
                 felt = obj.stringOrNull("felt"),
                 createdAt = parseInstant(obj.optString("created_at")),
+                // A candidate arrives with no commitment date and stays out of
+                // the queue until the website says it was taken on.
+                committedAt = obj.stringOrNull("committed_at")?.let { parseInstant(it) },
             )
             addedEntries++
         }

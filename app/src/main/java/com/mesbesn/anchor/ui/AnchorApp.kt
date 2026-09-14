@@ -60,6 +60,8 @@ import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.GoalsScreen
 import com.mesbesn.anchor.ui.screens.PeopleScreen
+import com.mesbesn.anchor.ui.screens.PileScreen
+import com.mesbesn.anchor.ui.screens.SettingsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
@@ -85,6 +87,8 @@ object Routes {
     const val WORK = "work"
     const val PEOPLE = "people"
     const val GOALS = "goals"
+    const val SETTINGS = "settings"
+    const val PILE = "pile"
     const val IDEAS = "ideas"
     const val IDEA_DETAIL = "idea/{clientId}"
     const val IDEA_TEST = "idea/{clientId}/test"
@@ -107,6 +111,7 @@ fun AnchorApp(
     val work by viewModel.work.collectAsStateWithLifecycle()
     val people by viewModel.people.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val pile by viewModel.pile.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
@@ -224,10 +229,28 @@ fun AnchorApp(
                     onOpenPeople = { nav.navigate(Routes.PEOPLE) },
                     goals = goals,
                     onOpenGoals = { nav.navigate(Routes.GOALS) },
+                    onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                    pile = pile,
+                    onOpenPile = { nav.navigate(Routes.PILE) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
                     people = people,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.PILE) {
+                val pile by viewModel.pile.collectAsStateWithLifecycle()
+                PileScreen(pile = pile, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.SETTINGS) {
+                val theme by viewModel.theme.collectAsStateWithLifecycle()
+                val hour by viewModel.reminderHour.collectAsStateWithLifecycle()
+                SettingsScreen(
+                    theme = theme,
+                    reminderHour = hour,
+                    onTheme = { viewModel.setTheme(it) },
+                    onReminderHour = { viewModel.setReminderHour(it) },
                     onBack = { nav.popBackStack() },
                 )
             }

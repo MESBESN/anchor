@@ -64,4 +64,24 @@ data class Entry(
      * every single sync.
      */
     @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
+
+    /**
+     * When this stopped being a candidate and became a lesson you took on.
+     *
+     * Null means it is in the pile: written down, not committed to. The pile
+     * is where borrowed lessons wait -- a sentence you agree with rather than
+     * a mistake you paid for -- and it is deliberately silent. No schedule, no
+     * reminders, no count of how far behind you are, because the failure mode
+     * of learning from other people is hoarding, and a pile that nags is one
+     * you empty carelessly to make it stop.
+     *
+     * Everything the phone wrote itself is committed the moment it is written:
+     * you do not write your own lesson down tentatively. So this is null only
+     * for rows that arrived from the website's pile.
+     *
+     * Every query that feeds the queue filters on it. A candidate that reached
+     * the scheduler would be the app reviewing you on something you never
+     * agreed to learn.
+     */
+    @ColumnInfo(defaultValue = "0") val committedAt: Long? = 0,
 )

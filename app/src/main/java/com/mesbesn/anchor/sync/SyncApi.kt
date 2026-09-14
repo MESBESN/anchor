@@ -64,6 +64,10 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "workNotesSeq" to cursors.workNotes,
             "peopleSeq" to cursors.people,
             "personNotesSeq" to cursors.personNotes,
+            // Says this client knows what a candidate is. Without it the
+            // server sends committed entries only, which is what keeps an
+            // older phone from ever seeing a quote it cannot handle.
+            "pile" to 1,
         ).joinToString("&") { (key, value) -> "$key=$value" }
 
         return request("$baseUrl/api/sync/pull?$query", "GET", null)

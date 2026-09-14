@@ -23,8 +23,18 @@ interface AnchorDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     fun entryFlow(id: Long): Flow<Entry?>
 
-    @Query("SELECT * FROM entries ORDER BY createdAt DESC")
+    /**
+     * The lessons you have taken on. Candidates are excluded here and in every
+     * query below that feeds the queue: the pile is a place things wait, not a
+     * queue, and a candidate that reached the scheduler would be the app
+     * reviewing you on something you never agreed to learn.
+     */
+    @Query("SELECT * FROM entries WHERE committedAt IS NOT NULL ORDER BY createdAt DESC")
     fun allEntries(): Flow<List<Entry>>
+
+    /** The pile: written down, not taken on. Newest first, and silent. */
+    @Query("SELECT * FROM entries WHERE committedAt IS NULL ORDER BY createdAt DESC")
+    fun pile(): Flow<List<Entry>>
 
     /**
      * The head of the queue: the entry whose due position is lowest, oldest
@@ -36,14 +46,17 @@ interface AnchorDao {
     @Query(
         """
         SELECT * FROM entries
-        WHERE retired = 0 AND dueAtCount <= :globalCount
+        WHERE retired = 0 AND committedAt IS NOT NULL AND dueAtCount <= :globalCount
         ORDER BY dueAtCount ASC, createdAt ASC
         LIMIT 1
         """
     )
     suspend fun nextDue(globalCount: Long): Entry?
 
-    @Query("SELECT COUNT(*) FROM entries WHERE retired = 0 AND dueAtCount <= :globalCount")
+    @Query(
+        "SELECT COUNT(*) FROM entries " +
+            "WHERE retired = 0 AND committedAt IS NOT NULL AND dueAtCount <= :globalCount",
+    )
     fun dueCount(globalCount: Long): Flow<Int>
 
     /**
@@ -53,7 +66,10 @@ interface AnchorDao {
      * and this is the back of it. Null when nobody is waiting. See
      * `ReviewEngine.intakeSlot`.
      */
-    @Query("SELECT MAX(dueAtCount) FROM entries WHERE retired = 0 AND appearances = 0")
+    @Query(
+        "SELECT MAX(dueAtCount) FROM entries " +
+            "WHERE retired = 0 AND committedAt IS NOT NULL AND appearances = 0",
+    )
     suspend fun lastIntakeSlot(): Long?
 
     // ---- sync ------------------------------------------------------------

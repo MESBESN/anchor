@@ -10,6 +10,7 @@ import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.PersonReminder
 import com.mesbesn.anchor.goals.StarredReminder
 import com.mesbesn.anchor.notify.Notifier
+import com.mesbesn.anchor.settings.AppSettings
 import com.mesbesn.anchor.sync.SyncManager
 import java.time.LocalDate
 import java.time.LocalTime
@@ -40,17 +41,19 @@ object PersonReminderAlarm {
     private const val REQUEST = 101
 
     /**
-     * The hour it goes off, until the phone grows a settings screen to move
-     * it. Evening rather than morning: a sentence about someone is worth more
-     * before you might see them than after.
+     * The next reminder hour that has not already passed.
+     *
+     * The hour is yours, from Settings, and defaults to the evening: a
+     * sentence about someone is worth more before you might see them than
+     * after. Re-armed from scratch each time rather than repeating, so moving
+     * the hour, changing timezone, or a daylight-saving shift is picked up on
+     * the next round instead of drifting an hour a season.
      */
-    private val HOUR = LocalTime.of(19, 0)
-
-    /** The next [HOUR] that has not already passed. */
-    fun scheduleNext(context: Context) {
+    suspend fun scheduleNext(context: Context) {
+        val hour = AppSettings(context).reminderHourNow()
         val zone = ZoneId.systemDefault()
         val now = java.time.ZonedDateTime.now(zone)
-        var next = now.with(HOUR)
+        var next = now.with(LocalTime.of(hour, 0))
         if (!next.isAfter(now)) next = next.plusDays(1)
         scheduleAt(context, next.toInstant().toEpochMilli())
     }

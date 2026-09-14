@@ -70,6 +70,7 @@ class BootReceiver : BroadcastReceiver() {
                 // Alarms do not survive a reboot, and a daily one that is
                 // never re-armed is a feature that quietly stops.
                 PersonReminderAlarm.scheduleNext(app)
+
             } finally {
                 pending.finish()
             }

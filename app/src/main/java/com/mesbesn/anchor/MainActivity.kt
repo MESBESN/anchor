@@ -22,6 +22,8 @@ import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.notify.ReviewWorker
 import com.mesbesn.anchor.people.PersonReminderAlarm
 import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.settings.AppSettings
+import com.mesbesn.anchor.settings.ThemeChoice
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
 import com.mesbesn.anchor.ui.AnchorViewModel
@@ -38,7 +40,9 @@ class AnchorApplication : Application() {
         ReviewWorker.schedule(this)
         // Armed on every launch as well as after it fires, so a missed alarm
         // costs one day rather than every day after it.
-        PersonReminderAlarm.scheduleNext(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            PersonReminderAlarm.scheduleNext(this@AnchorApplication)
+        }
     }
 }
 
@@ -59,7 +63,11 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AnchorTheme {
+            // Read before anything is drawn, and eagerly, so the app does not
+            // flash the default ramp on every cold start.
+            val settings = remember { AppSettings(applicationContext) }
+            val choice by settings.theme.collectAsState(initial = ThemeChoice.DARK)
+            AnchorTheme(choice = choice) {
                 val authSettings = remember { AuthSettings(applicationContext) }
                 // Signing in only obtains the credential the website/sync features need —
                 // it never gates the local review data itself, which lives in Room either way.

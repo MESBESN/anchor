@@ -26,7 +26,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         GoalActiveStep::class,
         GoalStar::class,
     ],
-    version = 11,
+    version = 12,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -423,6 +423,22 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * The pile: entries written down but not taken on.
+         *
+         * Existing rows default to 0 rather than NULL, and that direction is
+         * the whole migration. Every entry already on a phone got there either
+         * by being written here or by being pulled as a committed lesson, so
+         * defaulting to NULL would empty the queue on upgrade and quietly move
+         * a person's whole history into a pile they never made.
+         */
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "entries", "committedAt", "INTEGER DEFAULT 0")
+                db.execSQL("UPDATE entries SET committedAt = 0 WHERE committedAt IS NULL")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -438,7 +454,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12).build().also { instance = it }
             }
     }
 }

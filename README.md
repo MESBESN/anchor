@@ -262,6 +262,44 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
   it does not go silent). Settings → Apps → Anchor → Alarms & reminders →
   allow. The dashboard (profile screen) surfaces this one too when it's off.
 
+## The phone's settings
+
+The phone had none until now, and the two things that live there arrived for
+the same reason: both were decided once, in code, for everybody.
+
+- **Appearance.** System / Light / Dark, matching what the website has offered
+  since it grew a settings page. Dark stays the default — this is mostly read
+  at the edges of the day — but "mostly" was being enforced as "always". The
+  light ramp is not invented: every value is a token from
+  `design-system/MASTER.md`, so the two surfaces are one palette rather than
+  two answers to the same question.
+- **The daily person reminder's hour.** It fired at seven in the evening
+  because a constant said so. Moving it re-arms the alarm immediately, since a
+  change that only took effect tomorrow would look broken in exactly the way
+  that makes people stop trusting settings.
+
+Deliberately absent: anything about the review schedule. The whole design is
+that the ladder decides and you rate, and a slider would make the spacing
+something you negotiate with on a bad week.
+
+## The pile, on the phone
+
+The website's pile now reaches the phone, read-only. Committing to a candidate
+still happens at a keyboard, because taking a lesson on means writing what it
+is for and a phone would only offer a button that skipped that.
+
+It is silent here as it is there: no badge, no count on the way in, no
+reminder. The failure mode of learning from other people is hoarding, and a
+pile that nags is one you empty carelessly to make it stop.
+
+One thing is worth knowing about how it is stored. Candidates live in the same
+`entries` table the scheduler reads, separated by a single nullable column, so
+every query that feeds the queue filters on it — and `PileIsolationTest` reads
+the DAO source and fails if one of them stops. A candidate reaching the
+scheduler would be the app reviewing you on a lesson you never agreed to
+learn, and nothing on screen would look wrong: it would be an ordinary review
+of a quote you once liked. That is the kind of bug worth a strange test.
+
 ## Layout
 
 | Path | What lives there |
