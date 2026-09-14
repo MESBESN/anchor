@@ -1,59 +1,67 @@
 # After the web version is updated
 
-Two things to come back to, deliberately deferred rather than forgotten. Both
-are about the phone, and both are cheaper to do once the website has settled
-into its new shape than to guess at while it is still moving.
+Written 8 September 2026, during the session that built People and Goals.
+Updated 14 September 2026, when most of it was done in the same session.
 
-Written 8 September 2026, during the session that built People and specced
-Goals.
+Two of the three items below were closed once the website had settled, which
+was the condition they were waiting on. What is left is genuinely left.
 
 ---
 
-## 1. Notifications
+## 1. Notifications — partly done
 
-The app now has three reminder streams where it used to have one, and they
-have never been looked at together.
+The app now has three reminder streams where it used to have one.
 
 - **Reviews.** One at a time, nothing new until the waiting one is rated. The
   founding rule, and it still holds.
-- **People.** One a day, fired locally at 19:00. Cannot stack.
-- **Starred questions** (Goals, not yet built). Once a week.
+- **People.** One a day, at an hour you set. Cannot stack.
+- **Starred problems.** Once every seven days, and it says how many rather than
+  which.
 
-What needs deciding:
+**Done:** the hour is yours now, in the phone's Settings, and changing it
+re-arms the alarm immediately.
 
-- **The hour is hard-coded.** `PersonReminderAlarm.HOUR` is 19:00 with no way
-  to change it, because the phone has no settings screen. It should be yours to
-  set — and once one reminder has a time, they all want one.
-- **Three streams have never been considered as a set.** Each was designed on
-  its own and each is individually well-behaved. Nobody has asked what a day
-  holding all three actually feels like, or whether a quiet hours window is
-  wanted.
-- **`vercel.json` and the code disagree.** The cron is registered daily
+**Still open:**
+
+- **The three streams have never been considered as a set.** Each was designed
+  on its own and each is individually well-behaved. Nobody has asked what a day
+  holding all three feels like, or whether a quiet-hours window is wanted. The
+  ceiling is currently two notifications on an ordinary day and three on one day
+  in seven, which is defensible but was never chosen — it is what the three
+  designs happen to add up to.
+- **`vercel.json` and the code still disagree.** The cron is registered daily
   (`0 6 * * *`) while `/api/cron/promote` and the README both say hourly. On
-  Vercel's Hobby plan daily is the only frequency allowed, so the code comment
-  is the one that is wrong. Either fix the comment or move to a plan or an
-  external pinger that can run it hourly — but stop shipping a file that says
-  one thing and a comment that says another.
+  Vercel's Hobby plan daily is the only frequency allowed, so the comment is
+  what is wrong. Either fix the comment or move to a plan (or an external
+  pinger) that can run it hourly — but stop shipping a file that says one thing
+  and a comment beside it that says another.
 - **Notification permission is asked once and never again.** There is a banner
   when it is off, which is right, but nothing covers a system update quietly
   revoking it.
 
-## 2. App style settings
+## 2. App style settings — done
 
-The website has Settings → Appearance with System / Light / Dark, and a full
-design system in `design-system/MASTER.md`. The phone has neither.
+- **A settings screen exists**, with Appearance (System / Light / Dark) and the
+  daily person reminder's hour.
+- **The phone has a light ramp**, taken token for token from
+  `design-system/MASTER.md` rather than invented, so the two surfaces are one
+  palette. Dark is still the default.
 
-- **No settings screen at all.** Theme, reminder hour, and anything else that
-  accumulates have nowhere to live. This is the blocker for most of the above.
-- **The phone has drifted from the design system.** `MASTER.md` was written
-  from `web/app/globals.css` and the phone's Compose theme has never been
-  reconciled with it. Same brand, two palettes maintained by hand.
-- **Dark mode.** The website has a genuine second ramp rather than an
-  inversion. Whatever the phone does, it should be the same decision, not a
-  second answer to the same question.
+What was *not* done: a full audit of every phone screen against the design
+system. The palette is now shared; the spacing, type scale and component shapes
+have not been compared. That is a design pass rather than a bug, and it wants
+someone looking at both screens side by side.
 
----
+## 3. Still website-only, on purpose
 
-Both are folded into the phone catch-up phase: bringing the app up to whatever
-the website becomes, with People, Goals, and the sections it does not have yet
-(Books, Pile, Settings).
+Worth writing down so it is not mistaken for a gap:
+
+- **Books.** Reading is a desk activity. The phone would only be able to show
+  progress, and a curriculum you cannot work is a curriculum you scroll.
+- **Work.** One writer, which is what makes the whole section conflict-free.
+  The phone reads it.
+- **The Goals ladder.** Fifty steps of prose, their books and their proofs are
+  worked through with books open. The phone shows what is underway and what is
+  starred, which is what survives being away from the desk.
+- **Committing a candidate out of the pile.** It means writing what the lesson
+  is for, and a phone would only offer a button that skipped that.
