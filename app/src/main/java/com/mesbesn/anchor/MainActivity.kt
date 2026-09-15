@@ -41,8 +41,8 @@ class AnchorApplication : Application() {
         // Armed on every launch as well as after it fires, so a missed alarm
         // costs one day rather than every day after it.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-            PersonReminderAlarm.scheduleNext(this@AnchorApplication)
-            com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(this@AnchorApplication)
+            runCatching { PersonReminderAlarm.scheduleNext(this@AnchorApplication) }
+            runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(this@AnchorApplication) }
         }
     }
 }

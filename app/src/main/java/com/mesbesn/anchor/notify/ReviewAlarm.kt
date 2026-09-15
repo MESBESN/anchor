@@ -69,9 +69,8 @@ class BootReceiver : BroadcastReceiver() {
                 ReviewEngine.get(app).advance()
                 // Alarms do not survive a reboot, and a daily one that is
                 // never re-armed is a feature that quietly stops.
-                PersonReminderAlarm.scheduleNext(app)
-                com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(app)
-
+                runCatching { PersonReminderAlarm.scheduleNext(app) }
+                runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(app) }
             } finally {
                 pending.finish()
             }

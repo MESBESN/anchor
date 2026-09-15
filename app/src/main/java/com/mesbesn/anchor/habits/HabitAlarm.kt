@@ -56,10 +56,15 @@ object HabitAlarm {
         }
     }
 
-    /** Every active habit set for [time] that is not already done today. */
+    /**
+     * Every active habit not done today whose time is between [time] and now.
+     * A range, not an exact match, so a late alarm still covers habits it slept past.
+     */
     suspend fun fire(context: Context, time: String) {
+        val now = LocalTime.now().toString().take(5)
+        fun due(at: String) = if (time <= now) at in time..now else at >= time || at <= now
         HabitRepository.get(context).habits().first()
-            .filter { !it.archived && !it.doneToday && it.atTime == time }
+            .filter { !it.archived && !it.doneToday && it.atTime?.let(::due) == true }
             .forEach { Notifier.habit(context, it.syncId, it.title, it.note) }
     }
 
