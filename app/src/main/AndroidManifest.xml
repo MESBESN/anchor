@@ -43,6 +43,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".habits.HabitAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notify.BootReceiver"
             android:exported="true">
             <intent-filter>

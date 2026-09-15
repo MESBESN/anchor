@@ -75,9 +75,8 @@ data class HabitVersion(
     /**
      * Local wall-clock "HH:MM", or null. It lives on the version rather than
      * the habit because moving something from 7am to 6am changes the promise,
-     * and that should leave a trace like any other edit. Nothing fires at it:
-     * habits deliberately send no notifications, so this orders the list and
-     * tells you what you meant.
+     * and that should leave a trace like any other edit. It orders the list, and
+     * the phone notifies at it (see [com.mesbesn.anchor.habits.HabitAlarm]).
      */
     val atTime: String? = null,
 

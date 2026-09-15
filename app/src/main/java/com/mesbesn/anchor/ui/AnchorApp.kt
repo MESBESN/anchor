@@ -137,6 +137,7 @@ fun AnchorApp(
             Routes.PEOPLE -> nav.navigate(Routes.PEOPLE)
             Routes.GOALS -> nav.navigate(Routes.GOALS)
             Routes.ROADMAP -> nav.navigate(Routes.ROADMAP)
+            Routes.HABITS -> nav.navigate(Routes.HABITS)
         }
     }
 

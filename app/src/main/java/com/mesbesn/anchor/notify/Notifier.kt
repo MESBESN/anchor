@@ -29,6 +29,7 @@ object Notifier {
     const val CHANNEL_PEOPLE = "people"
     const val CHANNEL_STARRED = "starred"
     const val CHANNEL_ROADMAP = "roadmap"
+    const val CHANNEL_HABITS = "habits"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -38,6 +39,7 @@ object Notifier {
     private const val ID_ROADMAP_DEADLINE = 6
     private const val ID_ROADMAP_PACE = 7
     private const val ID_TIMER = 8
+    private const val ID_HABIT = 9
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -46,6 +48,7 @@ object Notifier {
     const val DESTINATION_PEOPLE = "people"
     const val DESTINATION_GOALS = "goals"
     const val DESTINATION_ROADMAP = "roadmap"
+    const val DESTINATION_HABITS = "habits"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -92,6 +95,22 @@ object Notifier {
                 "Roadmap",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "Roadmap deadlines, the Sunday pace summary, and a timer left running." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_HABITS,
+                "Habits",
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply { description = "A habit at the time you set for it." },
+        )
+    }
+
+    /** A habit at its time of day. One per habit, so two at 07:00 both show. */
+    fun habit(context: Context, habitSyncId: String, title: String, note: String?) {
+        notify(
+            context,
+            ID_HABIT * 100_000 + (habitSyncId.hashCode() and 0xFFFF),
+            build(context, channel = CHANNEL_HABITS, title = title, text = note ?: "Time for this.", destination = DESTINATION_HABITS),
         )
     }
 

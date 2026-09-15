@@ -47,6 +47,8 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
         // loop; the timer's own three-hour check is scheduled separately.
         runCatching { com.mesbesn.anchor.roadmap.RoadmapNotifications.check(applicationContext) }
         runCatching { com.mesbesn.anchor.roadmap.RoadmapRepository.get(applicationContext).checkTimer() }
+        // Habits edited on the website arrive by sync; re-arm so their new time counts.
+        runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(applicationContext) }
         return Result.success()
     }
 

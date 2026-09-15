@@ -42,6 +42,7 @@ class AnchorApplication : Application() {
         // costs one day rather than every day after it.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             PersonReminderAlarm.scheduleNext(this@AnchorApplication)
+            com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(this@AnchorApplication)
         }
     }
 }
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
             Notifier.DESTINATION_GOALS -> Routes.GOALS
             Notifier.DESTINATION_ROADMAP -> Routes.ROADMAP
             Notifier.DESTINATION_PEOPLE -> Routes.PEOPLE
+            Notifier.DESTINATION_HABITS -> Routes.HABITS
             else -> null
         }
 }
