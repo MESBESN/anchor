@@ -4,7 +4,6 @@ import { SESSION_COOKIE_NAME, verifyToken } from "@/lib/auth";
 export const config = {
   matcher: [
     "/",
-    "/quotes",
     "/lessons",
     "/add",
     "/profile",

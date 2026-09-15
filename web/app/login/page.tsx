@@ -51,7 +51,7 @@ function LoginFlow() {
     const data = await res.json().catch(() => null);
     setLoading(false);
     if (res.ok) {
-      router.push(params.get("next") || "/quotes");
+      router.push(params.get("next") || "/lessons");
     } else {
       setError(data?.error ?? "That code didn't work.");
     }

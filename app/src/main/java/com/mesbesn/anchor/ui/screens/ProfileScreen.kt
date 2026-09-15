@@ -88,8 +88,6 @@ fun ProfileScreen(
     goals: com.mesbesn.anchor.goals.GoalsView,
     onOpenGoals: () -> Unit,
     onOpenSettings: () -> Unit,
-    pile: List<com.mesbesn.anchor.data.Entry>,
-    onOpenPile: () -> Unit,
     onBack: () -> Unit,
 ) {
     val rated = ui.entries.filter { it.appearances > 0 }
@@ -146,8 +144,6 @@ fun ProfileScreen(
             PeopleCard(people, onOpenPeople)
             Spacer(Modifier.height(12.dp))
             GoalsCard(goals, onOpenGoals)
-            Spacer(Modifier.height(12.dp))
-            PileCard(pile, onOpenPile)
             Spacer(Modifier.height(28.dp))
         }
 
@@ -444,44 +440,6 @@ private fun ScoreRow(entry: Entry) {
  * Ideas, reduced to the only question the profile needs to answer: is there
  * anything to sit down to. The list itself says the rest.
  */
-/**
- * The pile, from the profile.
- *
- * A count and nothing else, and no badge anywhere on the way in. The pile is
- * deliberately silent: the failure mode of learning from other people is
- * hoarding, and a pile that nagged would be one you emptied carelessly to make
- * it stop.
- */
-@Composable
-private fun PileCard(
-    pile: List<com.mesbesn.anchor.data.Entry>,
-    onOpen: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Pile", Modifier.weight(1f))
-            Text(
-                "${pile.size}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            if (pile.isEmpty()) "Nothing waiting." else "Written down, not taken on.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
 /**
  * Goals, from the profile.
  *

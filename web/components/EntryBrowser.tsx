@@ -4,18 +4,19 @@ import { useMemo, useState } from "react";
 import type { EntryRow } from "@/lib/db";
 import { SearchField } from "./SearchField";
 import { SegmentedControl } from "./SegmentedControl";
-import { QuoteCard } from "./QuoteCard";
-import { LessonCard } from "./LessonCard";
+import { EntryCard } from "./EntryCard";
 import { EmptyState } from "./EmptyState";
 import { Button } from "./Button";
-import { BookIcon, QuoteIcon } from "./icons";
+import { BookIcon } from "./icons";
 import Link from "next/link";
 
 type Filter = "active" | "retired";
+type View = "quote" | "lesson";
 
-export function EntryBrowser({ entries, mode }: { entries: EntryRow[]; mode: "quote" | "lesson" }) {
+export function EntryBrowser({ entries }: { entries: EntryRow[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("active");
+  const [view, setView] = useState<View>("quote");
 
   const activeCount = entries.filter((e) => !e.retired).length;
   const retiredCount = entries.filter((e) => e.retired).length;
@@ -28,15 +29,15 @@ export function EntryBrowser({ entries, mode }: { entries: EntryRow[]; mode: "qu
       (e) =>
         e.lesson.toLowerCase().includes(q) ||
         e.quote.toLowerCase().includes(q) ||
-        (e.author ?? "").toLowerCase().includes(q),
+        [e.author, e.happened, e.felt, e.source_note].some((f) => (f ?? "").toLowerCase().includes(q)),
     );
   }, [entries, filter, query]);
 
   if (entries.length === 0) {
     return (
       <EmptyState
-        icon={mode === "quote" ? <QuoteIcon size={20} /> : <BookIcon size={20} />}
-        title={mode === "quote" ? "No quotes yet" : "No lessons yet"}
+        icon={<BookIcon size={20} />}
+        title="No lessons yet"
         body="Write your first entry — a lesson, and the quote that holds it."
         action={
           <Link href="/add">
@@ -53,8 +54,17 @@ export function EntryBrowser({ entries, mode }: { entries: EntryRow[]; mode: "qu
         <SearchField
           value={query}
           onChange={setQuery}
-          label={`Search ${mode === "quote" ? "quotes" : "lessons"}`}
-          placeholder={mode === "quote" ? "Search quotes or authors" : "Search lessons"}
+          label="Search lessons"
+          placeholder="Search lessons, quotes or authors"
+        />
+        <SegmentedControl
+          label="Show first"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "quote", label: "Quote" },
+            { value: "lesson", label: "Lesson" },
+          ]}
         />
         <SegmentedControl
           label="Filter by status"
@@ -69,19 +79,15 @@ export function EntryBrowser({ entries, mode }: { entries: EntryRow[]; mode: "qu
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={mode === "quote" ? <QuoteIcon size={20} /> : <BookIcon size={20} />}
+          icon={<BookIcon size={20} />}
           title="Nothing matches"
           body="Try a different search, or switch between active and retired."
         />
       ) : (
         <div className="entry-list">
-          {filtered.map((entry) =>
-            mode === "quote" ? (
-              <QuoteCard key={entry.client_id} entry={entry} />
-            ) : (
-              <LessonCard key={entry.client_id} entry={entry} />
-            ),
-          )}
+          {filtered.map((entry) => (
+            <EntryCard key={entry.client_id} entry={entry} quoteFirst={view === "quote"} />
+          ))}
         </div>
       )}
     </>

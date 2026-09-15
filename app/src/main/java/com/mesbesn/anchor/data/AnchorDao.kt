@@ -24,17 +24,13 @@ interface AnchorDao {
     fun entryFlow(id: Long): Flow<Entry?>
 
     /**
-     * The lessons you have taken on. Candidates are excluded here and in every
-     * query below that feeds the queue: the pile is a place things wait, not a
-     * queue, and a candidate that reached the scheduler would be the app
-     * reviewing you on something you never agreed to learn.
+     * The lessons you have taken on. Candidates (Books extracts not yet
+     * committed) are excluded here and in every query below that feeds the
+     * queue, so the scheduler never reviews something you have not taken on.
      */
     @Query("SELECT * FROM entries WHERE committedAt IS NOT NULL ORDER BY createdAt DESC")
     fun allEntries(): Flow<List<Entry>>
 
-    /** The pile: written down, not taken on. Newest first, and silent. */
-    @Query("SELECT * FROM entries WHERE committedAt IS NULL ORDER BY createdAt DESC")
-    fun pile(): Flow<List<Entry>>
 
     /**
      * The head of the queue: the entry whose due position is lowest, oldest

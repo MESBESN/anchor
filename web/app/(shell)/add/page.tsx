@@ -79,7 +79,7 @@ export default function AddPage() {
     setSaving(false);
     if (res.ok) {
       const body = await res.json().catch(() => null);
-      router.push("/quotes");
+      router.push("/lessons");
       router.refresh();
     } else {
       setError("Couldn't save. Try again.");
@@ -90,7 +90,7 @@ export default function AddPage() {
 
   return (
     <>
-      <Link href="/quotes" className="page-back">
+      <Link href="/lessons" className="page-back">
         <ArrowLeftIcon size={14} />
         Back
       </Link>
@@ -231,7 +231,7 @@ export default function AddPage() {
           <Button type="submit" variant="primary" disabled={!canSave || saving}>
             {saving ? "Keeping…" : "Keep this"}
           </Button>
-          <Link href="/quotes">
+          <Link href="/lessons">
             <Button type="button" variant="ghost">
               Cancel
             </Button>
