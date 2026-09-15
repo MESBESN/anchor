@@ -71,6 +71,12 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "roadmapCategoriesSeq" to cursors.roadmapCategories,
             "roadmapNodesSeq" to cursors.roadmapNodes,
             "roadmapTimerSessionsSeq" to cursors.roadmapTimerSessions,
+            "peopleSeq" to cursors.people,
+            "personNotesSeq" to cursors.personNotes,
+            // Says this client knows what a candidate is. Without it the
+            // server sends committed entries only, which is what keeps an
+            // older phone from ever seeing a quote it cannot handle.
+            "pile" to 1,
         ).joinToString("&") { (key, value) -> "$key=$value" }
 
         return request("$baseUrl/api/sync/pull?$query", "GET", null)
@@ -98,6 +104,58 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         }
         request("$baseUrl/api/sync/due", "POST", body)
     }
+
+    /**
+     * Who the website thinks is due, and which of their sentences to say.
+     *
+     * The phone works this out for itself as well, from the same log, and
+     * prefers its own answer — it may hold reminders it has fired and not yet
+     * pushed. This call exists for the case where it holds nothing: a fresh
+     * install has an empty log and would otherwise start the rotation over.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun personReminder(): JSONObject =
+        request("$baseUrl/api/people/reminder", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
+
+    /**
+     * Recording a reminder this phone delivered.
+     *
+     * The day travels as the phone reckoned it. A reminder belongs to the day
+     * it was shown on, in the zone it was shown in, and re-deriving that on a
+     * server in another timezone would move it.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun recordPersonReminder(
+        clientId: String,
+        personClientId: String,
+        noteClientId: String,
+        sentOn: String,
+    ) {
+        val body = JSONObject().apply {
+            put("clientId", clientId)
+            put("personClientId", personClientId)
+            put("noteClientId", noteClientId)
+            put("sentOn", sentOn)
+        }
+        request("$baseUrl/api/people/reminder", "POST", body)
+    }
+
+    /**
+     * Every goal and the state the server worked out for it.
+     *
+     * Not part of pull, for the reason ideas are not: the unlocking rules live
+     * in one place on the website, and rebuilding this on the phone would mean
+     * a second copy of them to keep in step. The ladder itself never comes
+     * down -- only what is underway and what is starred.
+     *
+     * @throws SyncApiException on any failure.
+     */
+    suspend fun goals(): JSONObject =
+        request("$baseUrl/api/goals", "GET", null)
+            ?: throw SyncApiException("Server returned an empty response.")
 
     /**
      * Every idea and the state the server worked out for it.

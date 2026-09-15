@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import {
   BookIcon,
   CheckIcon,
+  GoalIcon,
   IdeaIcon,
   LibraryIcon,
+  PeopleIcon,
   PileIcon,
   ProfileIcon,
   QuoteIcon,
@@ -35,6 +37,13 @@ export const PRIMARY_NAV: NavEntry[] = [
   // Goals sits after Work: Work is the week's jobs, Goals is the long road
   // those weeks are spent on.
   { href: "/goals", label: "Goals", icon: (p) => <TargetIcon {...p} /> },
+  // Ladders are the earlier shape of goals: fifty ranked steps, no total.
+  // They kept their own page when roadmaps took /goals.
+  { href: "/ladders", label: "Ladders", icon: (p) => <GoalIcon {...p} /> },
+  // People sits last among the writing surfaces. Entries look backward,
+  // Habits and Work look forward, and this one looks sideways -- at the
+  // people the rest of it happens among.
+  { href: "/people", label: "People", icon: (p) => <PeopleIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

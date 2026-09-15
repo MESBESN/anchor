@@ -19,13 +19,19 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         WorkGoal::class,
         WorkNote::class,
         Idea::class,
+        Person::class,
+        PersonNote::class,
+        PersonReminder::class,
+        GoalSummary::class,
+        GoalActiveStep::class,
+        GoalStar::class,
         Roadmap::class,
         RoadmapCategory::class,
         RoadmapNode::class,
         RoadmapTimerSession::class,
         RoadmapNodeAction::class,
     ],
-    version = 10,
+    version = 13,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -307,11 +313,143 @@ abstract class AnchorDatabase : RoomDatabase() {
         }
 
         /**
+         * People: the map, and the reminders this device has delivered.
+         *
+         * The unique index on person_reminders(sentOn) is the rule rather than
+         * an optimisation — one reminder a day, so a phone that wakes twice, or
+         * retries after a lost response, cannot move the rotation twice.
+         */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `people` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `photoUrl` TEXT DEFAULT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `archivedAt` INTEGER DEFAULT NULL,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_people_clientId` ON `people` (`clientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_notes` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `personClientId` TEXT NOT NULL,
+                        `parentClientId` TEXT DEFAULT NULL,
+                        `title` TEXT NOT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0,
+                        `reminder` INTEGER NOT NULL DEFAULT 0,
+                        `deletedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_notes_clientId` ON `person_notes` (`clientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_person_notes_personClientId` ON `person_notes` (`personClientId`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `person_reminders` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `personClientId` TEXT NOT NULL,
+                        `noteClientId` TEXT NOT NULL,
+                        `sentOn` TEXT NOT NULL,
+                        `pushedAt` INTEGER DEFAULT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_clientId` ON `person_reminders` (`clientId`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_sentOn` ON `person_reminders` (`sentOn`)")
+            }
+        }
+
+        /**
+         * Goals, as a cached summary. The ladder never comes down -- these
+         * three tables hold what a phone can use: what is underway, and the
+         * problems that beat you.
+         */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_summaries` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `slug` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `subtitle` TEXT DEFAULT NULL,
+                        `placed` INTEGER NOT NULL DEFAULT 0,
+                        `groupLabel` TEXT DEFAULT NULL,
+                        `position` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_summaries_slug` ON `goal_summaries` (`slug`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_active_steps` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `goalSlug` TEXT NOT NULL,
+                        `number` INTEGER NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `course` TEXT DEFAULT NULL,
+                        `met` INTEGER NOT NULL DEFAULT 0,
+                        `total` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_active_steps_goalSlug` ON `goal_active_steps` (`goalSlug`)")
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_active_steps_goalSlug_number` ON `goal_active_steps` (`goalSlug`, `number`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `goal_stars` (
+                        `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                        `clientId` TEXT NOT NULL,
+                        `goalSlug` TEXT NOT NULL,
+                        `stepNumber` INTEGER NOT NULL,
+                        `label` TEXT NOT NULL,
+                        `attempts` INTEGER NOT NULL DEFAULT 0
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_stars_clientId` ON `goal_stars` (`clientId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_goal_stars_goalSlug` ON `goal_stars` (`goalSlug`)")
+            }
+        }
+
+        /**
+         * The pile: entries written down but not taken on.
+         *
+         * Existing rows default to 0 rather than NULL, and that direction is
+         * the whole migration. Every entry already on a phone got there either
+         * by being written here or by being pulled as a committed lesson, so
+         * defaulting to NULL would empty the queue on upgrade and quietly move
+         * a person's whole history into a pile they never made.
+         */
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "entries", "committedAt", "INTEGER DEFAULT 0")
+                db.execSQL("UPDATE entries SET committedAt = 0 WHERE committedAt IS NULL")
+            }
+        }
+
+        /**
          * Roadmaps. The first work tables the phone writes to, so two of them
          * carry bookkeeping the Work tables never needed: a dirty flag on timer
          * sessions and a queue of acts on steps waiting to be pushed.
          */
-        private val MIGRATION_9_10 = object : Migration(9, 10) {
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     """
@@ -430,7 +568,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13).build().also { instance = it }
             }
     }
 }
