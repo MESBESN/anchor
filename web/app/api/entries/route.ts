@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import { insertEntry, listEntries } from "@/lib/db";
-import { isBorrowed, type Source } from "@/lib/schedule";
+import { type Source } from "@/lib/schedule";
 
 const SOURCES: readonly string[] = ["lived", "witnessed", "learned"];
 
@@ -32,13 +32,6 @@ export async function POST(request: NextRequest) {
   const cue = body?.cue?.trim() || null;
   const response = body?.response?.trim() || null;
 
-  // A lived lesson is committed the moment it is written: the mistake already
-  // happened, and there is nothing left for you to supply. A borrowed one has
-  // to bring a precedent and an if-then, and until it does it stays a
-  // candidate — captured, readable, and out of the queue. Writing it down is
-  // not the same act as deciding to live by it.
-  const ready = !isBorrowed(source) || Boolean(precedent && cue && response);
-
   const entry = await insertEntry({
     userId,
     clientId: crypto.randomUUID(),
@@ -53,8 +46,8 @@ export async function POST(request: NextRequest) {
     precedent,
     cue,
     response,
-    committedAt: ready ? undefined : null,
   });
 
-  return NextResponse.json({ entry, committed: ready }, { status: 201 });
+  // Everything written on the web goes straight into the queue; there is no pile.
+  return NextResponse.json({ entry, committed: true }, { status: 201 });
 }

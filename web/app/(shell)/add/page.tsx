@@ -37,9 +37,6 @@ const SOURCES: { value: Source; label: string; hint: string }[] = [
  * it on a schedule and you get fluency, not change. So a borrowed lesson is
  * asked for the two things a lived one already has: a moment of your own it
  * attaches to, and an if-then that gives it something to fire on.
- *
- * You can still save without them. It just waits in the pile instead of
- * pretending to be a lesson you have taken on.
  */
 export default function AddPage() {
   const router = useRouter();
@@ -58,8 +55,6 @@ export default function AddPage() {
 
   const borrowed = source !== "lived";
   const canSave = Boolean(lesson.trim() && quote.trim());
-  const willCommit =
-    !borrowed || Boolean(precedent.trim() && cue.trim() && response.trim());
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -84,7 +79,7 @@ export default function AddPage() {
     setSaving(false);
     if (res.ok) {
       const body = await res.json().catch(() => null);
-      router.push(body?.committed === false ? "/pile" : "/quotes");
+      router.push("/quotes");
       router.refresh();
     } else {
       setError("Couldn't save. Try again.");
@@ -192,7 +187,7 @@ export default function AddPage() {
             <p className="commit-block-title">To take it on</p>
             <p className="text-description">
               You didn&rsquo;t pay for this one, so it arrives without a memory attached. These three
-              give it one. Leave them blank and it waits in the pile instead.
+              give it one. They are optional.
             </p>
 
             <div className="field">
@@ -234,7 +229,7 @@ export default function AddPage() {
 
         <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-2)" }}>
           <Button type="submit" variant="primary" disabled={!canSave || saving}>
-            {saving ? "Keeping…" : willCommit ? "Keep this" : "Leave it in the pile"}
+            {saving ? "Keeping…" : "Keep this"}
           </Button>
           <Link href="/quotes">
             <Button type="button" variant="ghost">
@@ -243,9 +238,7 @@ export default function AddPage() {
           </Link>
         </div>
         <p className="field-hint">
-          {willCommit
-            ? "Entries cannot be edited or deleted, the same way the past cannot."
-            : "It will be saved, but stay out of the queue until you fill in all three."}
+          Entries cannot be edited or deleted, the same way the past cannot.
         </p>
       </form>
     </>

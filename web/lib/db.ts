@@ -328,16 +328,6 @@ export async function hasFired(userId: number, clientId: string): Promise<boolea
   return rows.length > 0;
 }
 
-/** Captured but not committed: the reading pile, deliberately outside the queue. */
-export async function listCandidates(userId: number): Promise<EntryRow[]> {
-  const rows = await sql`
-    SELECT * FROM entries
-    WHERE user_id = ${userId} AND committed_at IS NULL
-    ORDER BY created_at DESC
-  `;
-  return rows as EntryRow[];
-}
-
 /** Does this entry belong to this account? Replaces the dropped foreign key. */
 export async function entryExists(userId: number, clientId: string): Promise<boolean> {
   const rows = await sql`
