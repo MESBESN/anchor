@@ -46,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           onClick={() => setDrawerOpen(true)}
           aria-expanded={drawerOpen}
         />
-        <Link href="/quotes" className="text-brand">
+        <Link href="/lessons" className="text-brand">
           Anchor
         </Link>
         <Link href="/add" className="btn btn-primary" aria-label="New entry">

@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
     people,
     personNotes,
   ] = await Promise.all([
-      // A client that knows about the pile asks for it; one that does not gets
+      // A client that knows about candidates asks for them (`pile=1`); one that does not gets
     // committed entries only, so an older phone cannot start reviewing quotes
     // you never took on.
     entriesAfterSeq(userId, cursor("entriesSeq"), request.nextUrl.searchParams.get("pile") === "1"),

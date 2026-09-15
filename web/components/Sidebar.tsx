@@ -7,7 +7,7 @@ import { LogoutButton } from "./LogoutButton";
 export function Sidebar() {
   return (
     <aside className="sidebar shell-sidebar" aria-label="Primary">
-      <Link href="/quotes" className="sidebar-brand">
+      <Link href="/lessons" className="sidebar-brand">
         <span className="sidebar-brand-mark" aria-hidden="true">
           A
         </span>
