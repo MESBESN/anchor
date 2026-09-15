@@ -20,7 +20,10 @@ import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.auth.LoginScreen
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.notify.ReviewWorker
+import com.mesbesn.anchor.people.PersonReminderAlarm
 import com.mesbesn.anchor.review.ReviewEngine
+import com.mesbesn.anchor.settings.AppSettings
+import com.mesbesn.anchor.settings.ThemeChoice
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
 import com.mesbesn.anchor.ui.AnchorViewModel
@@ -35,6 +38,11 @@ class AnchorApplication : Application() {
         // Re-established on every launch, and by WorkManager itself after a
         // reboot, so the queue keeps advancing even if the alarm is lost.
         ReviewWorker.schedule(this)
+        // Armed on every launch as well as after it fires, so a missed alarm
+        // costs one day rather than every day after it.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            PersonReminderAlarm.scheduleNext(this@AnchorApplication)
+        }
     }
 }
 
@@ -55,7 +63,11 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            AnchorTheme {
+            // Read before anything is drawn, and eagerly, so the app does not
+            // flash the default ramp on every cold start.
+            val settings = remember { AppSettings(applicationContext) }
+            val choice by settings.theme.collectAsState(initial = ThemeChoice.DARK)
+            AnchorTheme(choice = choice) {
                 val authSettings = remember { AuthSettings(applicationContext) }
                 // Signing in only obtains the credential the website/sync features need —
                 // it never gates the local review data itself, which lives in Room either way.
@@ -101,6 +113,8 @@ class MainActivity : ComponentActivity() {
             // to open without guessing which was meant.
             Notifier.DESTINATION_IDEAS -> Routes.IDEAS
             Notifier.DESTINATION_GOALS -> Routes.GOALS
+            Notifier.DESTINATION_ROADMAP -> Routes.ROADMAP
+            Notifier.DESTINATION_PEOPLE -> Routes.PEOPLE
             else -> null
         }
 }

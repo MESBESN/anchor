@@ -2254,3 +2254,552 @@ export async function entriesByClientIds(
   `;
   return rows as EntryRow[];
 }
+
+// ---- people: the map, its lines, and the reminders delivered -------------
+// The website is the only writer of people and person_notes, exactly as in
+// Work. The phone is the only writer of person_reminders, because the phone
+// is what fires the daily reminder at a local hour the server cannot know.
+//
+// The same rule as the Work tables applies to every write here: a row edited
+// in place is pushed to the end of the seq sequence, because BIGSERIAL is
+// handed out on insert and never again, and a row the phone has already read
+// past would otherwise never arrive.
+
+export type PersonRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  name: string;
+  photo_url: string | null;
+  position: number | null;
+  archived_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PersonNoteRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  person_client_id: string;
+  parent_client_id: string | null;
+  title: string;
+  position: number;
+  reminder: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PersonReminderRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  person_client_id: string;
+  note_client_id: string;
+  sent_on: string;
+  created_at: string;
+};
+
+export async function listPeople(userId: number): Promise<PersonRow[]> {
+  const rows = await sql`
+    SELECT * FROM people WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY COALESCE(position, 0), created_at
+  `;
+  return rows as PersonRow[];
+}
+
+export async function insertPerson(person: {
+  userId: number;
+  clientId: string;
+  name: string;
+  position?: number | null;
+}): Promise<PersonRow> {
+  const rows = await sql`
+    INSERT INTO people (user_id, client_id, name, position)
+    VALUES (${person.userId}, ${person.clientId}, ${person.name}, ${person.position ?? null})
+    ON CONFLICT (user_id, client_id) DO NOTHING
+    RETURNING *
+  `;
+  if (rows[0]) return rows[0] as PersonRow;
+  const existing = await sql`
+    SELECT * FROM people WHERE user_id = ${person.userId} AND client_id = ${person.clientId}
+  `;
+  return existing[0] as PersonRow;
+}
+
+/**
+ * Renaming, archiving, and setting the photo.
+ *
+ * Archiving is the ordinary end: the map stays readable and the person stops
+ * appearing in the reminder rotation. Un-archiving is allowed, because
+ * deciding someone matters again is not a mistake.
+ */
+export async function updatePerson(params: {
+  userId: number;
+  clientId: string;
+  name?: string;
+  archived?: boolean;
+  photoUrl?: string | null;
+}): Promise<void> {
+  if (params.name !== undefined) {
+    await sql`
+      UPDATE people
+      SET name = ${params.name}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+  if (params.archived !== undefined) {
+    await sql`
+      UPDATE people
+      SET archived_at = ${params.archived ? new Date().toISOString() : null}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+  if (params.photoUrl !== undefined) {
+    await sql`
+      UPDATE people
+      SET photo_url = ${params.photoUrl}, updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('people', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    `;
+  }
+}
+
+/**
+ * Deleting a person and their whole map.
+ *
+ * Archiving is the ordinary end and stays the recommended one. This is for
+ * the entry that should not exist -- a duplicate, a mistyped name.
+ * Tombstoned rather than dropped, so the phone hears about it on the next
+ * pull instead of holding a copy nobody can reach.
+ */
+export async function deletePerson(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE people
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('people', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  await sql`
+    UPDATE person_notes
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    WHERE user_id = ${userId} AND person_client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function personExists(userId: number, clientId: string): Promise<boolean> {
+  const rows = await sql`
+    SELECT 1 FROM people WHERE user_id = ${userId} AND client_id = ${clientId} LIMIT 1
+  `;
+  return rows.length > 0;
+}
+
+export async function getPerson(userId: number, clientId: string): Promise<PersonRow | null> {
+  const rows = await sql`
+    SELECT * FROM people
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+  return (rows[0] as PersonRow) ?? null;
+}
+
+export async function listPersonNotes(userId: number): Promise<PersonNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_notes WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY person_client_id, position, created_at
+  `;
+  return rows as PersonNoteRow[];
+}
+
+/**
+ * The outline saves whole. A line is identified by a client id minted in the
+ * browser, so retitling, re-parenting, marking with # and reordering are all
+ * the same write, and an autosave mid-sentence cannot split one line in two.
+ */
+export async function upsertPersonNote(note: {
+  userId: number;
+  clientId: string;
+  personClientId: string;
+  parentClientId?: string | null;
+  title: string;
+  position: number;
+  reminder: boolean;
+}): Promise<PersonNoteRow> {
+  const rows = await sql`
+    INSERT INTO person_notes
+      (user_id, client_id, person_client_id, parent_client_id, title, position, reminder)
+    VALUES (
+      ${note.userId}, ${note.clientId}, ${note.personClientId},
+      ${note.parentClientId ?? null}, ${note.title}, ${note.position}, ${note.reminder}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      parent_client_id = EXCLUDED.parent_client_id,
+      title = EXCLUDED.title,
+      position = EXCLUDED.position,
+      reminder = EXCLUDED.reminder,
+      deleted_at = NULL,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    RETURNING *
+  `;
+  return rows[0] as PersonNoteRow;
+}
+
+export async function deletePersonNote(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE person_notes
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('person_notes', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function listPersonReminders(userId: number): Promise<PersonReminderRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_reminders WHERE user_id = ${userId}
+    ORDER BY sent_on ASC, created_at ASC
+  `;
+  return rows as PersonReminderRow[];
+}
+
+/**
+ * Recording a delivered reminder. One a day: the unique index on (user, day)
+ * means a second device waking up, or a retry after a lost response, lands on
+ * the row already there rather than moving the rotation twice.
+ */
+export async function insertPersonReminder(reminder: {
+  userId: number;
+  clientId: string;
+  personClientId: string;
+  noteClientId: string;
+  sentOn: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO person_reminders
+      (user_id, client_id, person_client_id, note_client_id, sent_on)
+    VALUES (
+      ${reminder.userId}, ${reminder.clientId}, ${reminder.personClientId},
+      ${reminder.noteClientId}, ${reminder.sentOn}
+    )
+    ON CONFLICT DO NOTHING
+  `;
+}
+
+export async function peopleAfterSeq(userId: number, seq: number): Promise<PersonRow[]> {
+  const rows = await sql`
+    SELECT * FROM people WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as PersonRow[];
+}
+
+export async function personNotesAfterSeq(userId: number, seq: number): Promise<PersonNoteRow[]> {
+  const rows = await sql`
+    SELECT * FROM person_notes WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as PersonNoteRow[];
+}
+
+// ---- goals: the ladder's state, and the problems that beat you -----------
+// The ladder itself is content, seeded from content/goals. Nothing here
+// stores a status that could be derived: which group is open and whether a
+// step has passed are read off these rows by lib/goals.ts.
+
+export type GoalRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  /** The whole ladder, as seeded from content/goals. */
+  ladder: unknown;
+  placed_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalStepRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  step_number: number;
+  started_at: string | null;
+  passed_at: string | null;
+  placed: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalCriterionRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  step_number: number;
+  criterion_index: number;
+  met_at: string;
+  created_at: string;
+};
+
+export type GoalStarredRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  goal_slug: string;
+  step_number: number;
+  label: string;
+  attempts: number;
+  last_tried_on: string | null;
+  cleared_at: string | null;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type GoalSourceRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  goal_slug: string;
+  kind: string;
+  ref_client_id: string;
+  deleted_at: string | null;
+  created_at: string;
+};
+
+export async function listGoals(userId: number): Promise<GoalRow[]> {
+  const rows = await sql`SELECT * FROM goals WHERE user_id = ${userId} ORDER BY created_at`;
+  return rows as GoalRow[];
+}
+
+export async function getGoal(userId: number, slug: string): Promise<GoalRow | null> {
+  const rows = await sql`SELECT * FROM goals WHERE user_id = ${userId} AND slug = ${slug}`;
+  return (rows[0] as GoalRow) ?? null;
+}
+
+/** Seeding. Title and subtitle are reference material and may be corrected. */
+export async function upsertGoal(goal: {
+  userId: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  ladder: unknown;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goals (user_id, slug, title, subtitle, ladder)
+    VALUES (
+      ${goal.userId}, ${goal.slug}, ${goal.title}, ${goal.subtitle},
+      ${JSON.stringify(goal.ladder)}
+    )
+    ON CONFLICT (user_id, slug) DO UPDATE SET
+      title = EXCLUDED.title,
+      subtitle = EXCLUDED.subtitle,
+      ladder = EXCLUDED.ladder,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goals', 'seq'))
+  `;
+}
+
+export async function markGoalPlaced(userId: number, slug: string): Promise<void> {
+  await sql`
+    UPDATE goals SET placed_at = now(), updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goals', 'seq'))
+    WHERE user_id = ${userId} AND slug = ${slug} AND placed_at IS NULL
+  `;
+}
+
+export async function listGoalSteps(userId: number, slug: string): Promise<GoalStepRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_steps WHERE user_id = ${userId} AND goal_slug = ${slug}
+    ORDER BY step_number
+  `;
+  return rows as GoalStepRow[];
+}
+
+/**
+ * Starting a step, passing it, or claiming it during placement.
+ *
+ * Passing is one-way. Nothing in the app un-passes a step, because the proof
+ * that closed it was either true or it was not, and re-opening it would make
+ * the record a description of how you feel about the step today.
+ */
+export async function upsertGoalStep(step: {
+  userId: number;
+  goalSlug: string;
+  stepNumber: number;
+  started?: boolean;
+  passed?: boolean;
+  placed?: boolean;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goal_steps (user_id, goal_slug, step_number, started_at, passed_at, placed)
+    VALUES (
+      ${step.userId}, ${step.goalSlug}, ${step.stepNumber},
+      ${step.started ? new Date().toISOString() : null},
+      ${step.passed ? new Date().toISOString() : null},
+      ${step.placed ?? false}
+    )
+    ON CONFLICT (user_id, goal_slug, step_number) DO UPDATE SET
+      started_at = COALESCE(goal_steps.started_at, EXCLUDED.started_at),
+      passed_at = COALESCE(goal_steps.passed_at, EXCLUDED.passed_at),
+      placed = goal_steps.placed OR EXCLUDED.placed,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('goal_steps', 'seq'))
+  `;
+}
+
+/** Giving a step back. Only ever an unstarted one — a pass is not undone. */
+export async function abandonGoalStep(
+  userId: number,
+  slug: string,
+  stepNumber: number,
+): Promise<void> {
+  await sql`
+    DELETE FROM goal_steps
+    WHERE user_id = ${userId} AND goal_slug = ${slug} AND step_number = ${stepNumber}
+      AND passed_at IS NULL AND placed = FALSE
+  `;
+}
+
+export async function listGoalCriteria(
+  userId: number,
+  slug: string,
+): Promise<GoalCriterionRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_criteria WHERE user_id = ${userId} AND goal_slug = ${slug}
+    ORDER BY step_number, criterion_index
+  `;
+  return rows as GoalCriterionRow[];
+}
+
+export async function setGoalCriterion(params: {
+  userId: number;
+  goalSlug: string;
+  stepNumber: number;
+  criterionIndex: number;
+  met: boolean;
+}): Promise<void> {
+  if (params.met) {
+    await sql`
+      INSERT INTO goal_criteria (user_id, goal_slug, step_number, criterion_index)
+      VALUES (${params.userId}, ${params.goalSlug}, ${params.stepNumber}, ${params.criterionIndex})
+      ON CONFLICT DO NOTHING
+    `;
+  } else {
+    await sql`
+      DELETE FROM goal_criteria
+      WHERE user_id = ${params.userId} AND goal_slug = ${params.goalSlug}
+        AND step_number = ${params.stepNumber} AND criterion_index = ${params.criterionIndex}
+    `;
+  }
+}
+
+export async function listGoalStarred(userId: number): Promise<GoalStarredRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_starred WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY created_at
+  `;
+  return rows as GoalStarredRow[];
+}
+
+export async function insertGoalStarred(star: {
+  userId: number;
+  clientId: string;
+  goalSlug: string;
+  stepNumber: number;
+  label: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO goal_starred (user_id, client_id, goal_slug, step_number, label)
+    VALUES (
+      ${star.userId}, ${star.clientId}, ${star.goalSlug}, ${star.stepNumber}, ${star.label}
+    )
+    ON CONFLICT (user_id, client_id) DO NOTHING
+  `;
+}
+
+/**
+ * What happened when a starred problem came back.
+ *
+ * Clearing it means you produced it cold. Failing again counts an attempt and
+ * leaves the star where it is, which is the point: the list is a record of
+ * what you cannot do, and a star that cleared on a second look would make it a
+ * record of what you have seen.
+ */
+export async function recordStarredAttempt(params: {
+  userId: number;
+  clientId: string;
+  cleared: boolean;
+  triedOn: string;
+}): Promise<void> {
+  await sql`
+    UPDATE goal_starred
+    SET attempts = attempts + 1,
+        last_tried_on = ${params.triedOn},
+        cleared_at = ${params.cleared ? new Date().toISOString() : null},
+        updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('goal_starred', 'seq'))
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+      AND cleared_at IS NULL AND deleted_at IS NULL
+  `;
+}
+
+export async function deleteGoalStarred(userId: number, clientId: string): Promise<void> {
+  await sql`
+    UPDATE goal_starred
+    SET deleted_at = now(), updated_at = now(),
+        seq = nextval(pg_get_serial_sequence('goal_starred', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function listGoalSources(userId: number, slug: string): Promise<GoalSourceRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_sources
+    WHERE user_id = ${userId} AND goal_slug = ${slug} AND deleted_at IS NULL
+    ORDER BY created_at
+  `;
+  return rows as GoalSourceRow[];
+}
+
+export async function setGoalSource(params: {
+  userId: number;
+  goalSlug: string;
+  kind: "habit" | "project";
+  refClientId: string;
+  serving: boolean;
+}): Promise<void> {
+  if (params.serving) {
+    await sql`
+      INSERT INTO goal_sources (user_id, goal_slug, kind, ref_client_id)
+      VALUES (${params.userId}, ${params.goalSlug}, ${params.kind}, ${params.refClientId})
+      ON CONFLICT (user_id, goal_slug, kind, ref_client_id) DO UPDATE SET deleted_at = NULL
+    `;
+  } else {
+    await sql`
+      UPDATE goal_sources SET deleted_at = now()
+      WHERE user_id = ${params.userId} AND goal_slug = ${params.goalSlug}
+        AND kind = ${params.kind} AND ref_client_id = ${params.refClientId}
+    `;
+  }
+}
+
+export async function goalStarredAfterSeq(
+  userId: number,
+  seq: number,
+): Promise<GoalStarredRow[]> {
+  const rows = await sql`
+    SELECT * FROM goal_starred WHERE user_id = ${userId} AND seq > ${seq}
+    ORDER BY seq ASC LIMIT 500
+  `;
+  return rows as GoalStarredRow[];
+}

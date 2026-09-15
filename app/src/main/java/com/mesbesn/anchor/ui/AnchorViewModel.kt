@@ -76,6 +76,85 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     fun undoStep(clientId: String) = viewModelScope.launch { roadmapRepository.undo(clientId) }
     fun startStepTimer(clientId: String) = viewModelScope.launch { roadmapRepository.startTimer(clientId) }
     fun stopStepTimer() = viewModelScope.launch { roadmapRepository.stopTimer() }
+    // ---- people ------------------------------------------------------
+
+    private val peopleRepository = com.mesbesn.anchor.people.PeopleRepository.get(app)
+
+    /**
+     * Read-only, like Work. There is no week to page through and no state to
+     * hold, so this is the repository's flow with nothing added to it.
+     */
+    val people: StateFlow<com.mesbesn.anchor.people.PeopleView> =
+        peopleRepository.view.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.people.PeopleView(emptyList()),
+        )
+
+    /**
+     * The pile: written down, not taken on.
+     *
+     * Read straight from the dao rather than through the engine, because the
+     * engine is the queue and the pile is deliberately not in it.
+     */
+    val pile: StateFlow<List<Entry>> =
+        com.mesbesn.anchor.data.AnchorDatabase.get(app).dao().pile()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // ---- settings ----------------------------------------------------
+
+    private val appSettings = com.mesbesn.anchor.settings.AppSettings(app)
+
+    val theme: StateFlow<com.mesbesn.anchor.settings.ThemeChoice> =
+        appSettings.theme.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            com.mesbesn.anchor.settings.ThemeChoice.DARK,
+        )
+
+    val reminderHour: StateFlow<Int> =
+        appSettings.reminderHour.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.settings.AppSettings.DEFAULT_REMINDER_HOUR,
+        )
+
+    fun setTheme(choice: com.mesbesn.anchor.settings.ThemeChoice) = viewModelScope.launch {
+        appSettings.setTheme(choice)
+    }
+
+    /**
+     * Moving the hour re-arms the alarm immediately.
+     *
+     * Without that, a change made at nine in the morning would not take effect
+     * until the following day -- the alarm already sitting there still points
+     * at the old hour -- and the setting would look broken in exactly the way
+     * that makes people stop trusting settings.
+     */
+    fun setReminderHour(hour: Int) = viewModelScope.launch {
+        appSettings.setReminderHour(hour)
+        com.mesbesn.anchor.people.PersonReminderAlarm.scheduleNext(getApplication())
+    }
+
+    // ---- goals -------------------------------------------------------
+
+    private val goalsRepository = com.mesbesn.anchor.goals.GoalsRepository.get(app)
+
+    /**
+     * A cached summary the website computes. The phone writes nothing here,
+     * so there is no state to hold beyond the flow itself.
+     */
+    val goals: StateFlow<com.mesbesn.anchor.goals.GoalsView> =
+        goalsRepository.view.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            com.mesbesn.anchor.goals.GoalsView(emptyList()),
+        )
+
+    /** Asked for on arrival at the screen: a stale count is worse than a wait. */
+    fun refreshGoals() = viewModelScope.launch {
+        SyncManager.get(getApplication()).refreshGoals()
+    }
 
     // ---- ideas -------------------------------------------------------
 

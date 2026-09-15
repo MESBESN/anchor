@@ -23,8 +23,18 @@ interface AnchorDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     fun entryFlow(id: Long): Flow<Entry?>
 
-    @Query("SELECT * FROM entries ORDER BY createdAt DESC")
+    /**
+     * The lessons you have taken on. Candidates are excluded here and in every
+     * query below that feeds the queue: the pile is a place things wait, not a
+     * queue, and a candidate that reached the scheduler would be the app
+     * reviewing you on something you never agreed to learn.
+     */
+    @Query("SELECT * FROM entries WHERE committedAt IS NOT NULL ORDER BY createdAt DESC")
     fun allEntries(): Flow<List<Entry>>
+
+    /** The pile: written down, not taken on. Newest first, and silent. */
+    @Query("SELECT * FROM entries WHERE committedAt IS NULL ORDER BY createdAt DESC")
+    fun pile(): Flow<List<Entry>>
 
     /**
      * The head of the queue: the entry whose due position is lowest, oldest
@@ -36,14 +46,17 @@ interface AnchorDao {
     @Query(
         """
         SELECT * FROM entries
-        WHERE retired = 0 AND dueAtCount <= :globalCount
+        WHERE retired = 0 AND committedAt IS NOT NULL AND dueAtCount <= :globalCount
         ORDER BY dueAtCount ASC, createdAt ASC
         LIMIT 1
         """
     )
     suspend fun nextDue(globalCount: Long): Entry?
 
-    @Query("SELECT COUNT(*) FROM entries WHERE retired = 0 AND dueAtCount <= :globalCount")
+    @Query(
+        "SELECT COUNT(*) FROM entries " +
+            "WHERE retired = 0 AND committedAt IS NOT NULL AND dueAtCount <= :globalCount",
+    )
     fun dueCount(globalCount: Long): Flow<Int>
 
     /**
@@ -53,7 +66,10 @@ interface AnchorDao {
      * and this is the back of it. Null when nobody is waiting. See
      * `ReviewEngine.intakeSlot`.
      */
-    @Query("SELECT MAX(dueAtCount) FROM entries WHERE retired = 0 AND appearances = 0")
+    @Query(
+        "SELECT MAX(dueAtCount) FROM entries " +
+            "WHERE retired = 0 AND committedAt IS NOT NULL AND appearances = 0",
+    )
     suspend fun lastIntakeSlot(): Long?
 
     // ---- sync ------------------------------------------------------------
@@ -334,6 +350,96 @@ interface AnchorDao {
 
     @Query("DELETE FROM roadmap_nodes WHERE clientId = :clientId")
     suspend fun deleteRoadmapNode(clientId: String)
+
+    // ---- people ----------------------------------------------------------
+    // The map is pull-only, exactly as Work is: the website is the sole writer
+    // and these are upserts by its client id. The delivered log is the one
+    // thing here the phone writes, because the phone is what fires the daily
+    // reminder at a local hour the server cannot know.
+
+    @androidx.room.Upsert
+    suspend fun put(person: Person)
+
+    @androidx.room.Upsert
+    suspend fun put(note: PersonNote)
+
+    @Query("SELECT * FROM people WHERE clientId = :clientId LIMIT 1")
+    suspend fun personByClientId(clientId: String): Person?
+
+    @Query("SELECT * FROM person_notes WHERE clientId = :clientId LIMIT 1")
+    suspend fun personNoteByClientId(clientId: String): PersonNote?
+
+    @Query("DELETE FROM people WHERE clientId = :clientId")
+    suspend fun deletePerson(clientId: String)
+
+    @Query("DELETE FROM person_notes WHERE personClientId = :personClientId")
+    suspend fun deleteNotesOfPerson(personClientId: String)
+
+    @Query("DELETE FROM person_notes WHERE clientId = :clientId")
+    suspend fun deletePersonNote(clientId: String)
+
+    @Query("SELECT * FROM people WHERE deletedAt IS NULL ORDER BY position ASC, name ASC")
+    fun allPeople(): Flow<List<Person>>
+
+    /** Tombstoned lines never reach the screen; a deleted line is simply gone. */
+    @Query("SELECT * FROM person_notes WHERE deletedAt IS NULL ORDER BY position ASC")
+    fun allPersonNotes(): Flow<List<PersonNote>>
+
+    @Query("SELECT * FROM people WHERE deletedAt IS NULL AND archivedAt IS NULL ORDER BY position ASC")
+    suspend fun peopleForRotation(): List<Person>
+
+    @Query("SELECT * FROM person_notes WHERE deletedAt IS NULL AND reminder = 1 ORDER BY position ASC")
+    suspend fun remindableNotes(): List<PersonNote>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insert(reminder: PersonReminder): Long
+
+    @Query("SELECT * FROM person_reminders ORDER BY sentOn ASC, id ASC")
+    suspend fun personReminders(): List<PersonReminder>
+
+    @Query("SELECT * FROM person_reminders WHERE sentOn = :localDate LIMIT 1")
+    suspend fun personReminderOn(localDate: String): PersonReminder?
+
+    @Query("SELECT * FROM person_reminders WHERE pushedAt IS NULL ORDER BY id ASC")
+    suspend fun unpushedPersonReminders(): List<PersonReminder>
+
+    @Query("UPDATE person_reminders SET pushedAt = :at WHERE clientId = :clientId")
+    suspend fun markPersonReminderPushed(clientId: String, at: Long)
+
+    // ---- goals -----------------------------------------------------------
+    // A cached summary, replaced wholesale on each refresh. The website
+    // computes the state and the phone displays it, so there is nothing to
+    // merge and no reason to keep a row the server no longer sends.
+
+    @androidx.room.Upsert
+    suspend fun put(goal: GoalSummary)
+
+    @androidx.room.Upsert
+    suspend fun put(step: GoalActiveStep)
+
+    @androidx.room.Upsert
+    suspend fun put(star: GoalStar)
+
+    @Query("DELETE FROM goal_summaries")
+    suspend fun clearGoalSummaries()
+
+    @Query("DELETE FROM goal_active_steps")
+    suspend fun clearGoalActiveSteps()
+
+    @Query("DELETE FROM goal_stars")
+    suspend fun clearGoalStars()
+
+    @Query("SELECT * FROM goal_summaries ORDER BY position ASC, title ASC")
+    fun allGoalSummaries(): Flow<List<GoalSummary>>
+
+    @Query("SELECT * FROM goal_active_steps ORDER BY goalSlug ASC, number ASC")
+    fun allGoalActiveSteps(): Flow<List<GoalActiveStep>>
+
+    @Query("SELECT * FROM goal_stars ORDER BY goalSlug ASC, stepNumber ASC")
+    fun allGoalStars(): Flow<List<GoalStar>>
+
+    @Query("SELECT COUNT(*) FROM goal_stars")
+    suspend fun goalStarCount(): Int
 
     // ---- app state -----------------------------------------------------
 

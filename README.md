@@ -262,6 +262,44 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
   it does not go silent). Settings → Apps → Anchor → Alarms & reminders →
   allow. The dashboard (profile screen) surfaces this one too when it's off.
 
+## The phone's settings
+
+The phone had none until now, and the two things that live there arrived for
+the same reason: both were decided once, in code, for everybody.
+
+- **Appearance.** System / Light / Dark, matching what the website has offered
+  since it grew a settings page. Dark stays the default — this is mostly read
+  at the edges of the day — but "mostly" was being enforced as "always". The
+  light ramp is not invented: every value is a token from
+  `design-system/MASTER.md`, so the two surfaces are one palette rather than
+  two answers to the same question.
+- **The daily person reminder's hour.** It fired at seven in the evening
+  because a constant said so. Moving it re-arms the alarm immediately, since a
+  change that only took effect tomorrow would look broken in exactly the way
+  that makes people stop trusting settings.
+
+Deliberately absent: anything about the review schedule. The whole design is
+that the ladder decides and you rate, and a slider would make the spacing
+something you negotiate with on a bad week.
+
+## The pile, on the phone
+
+The website's pile now reaches the phone, read-only. Committing to a candidate
+still happens at a keyboard, because taking a lesson on means writing what it
+is for and a phone would only offer a button that skipped that.
+
+It is silent here as it is there: no badge, no count on the way in, no
+reminder. The failure mode of learning from other people is hoarding, and a
+pile that nags is one you empty carelessly to make it stop.
+
+One thing is worth knowing about how it is stored. Candidates live in the same
+`entries` table the scheduler reads, separated by a single nullable column, so
+every query that feeds the queue filters on it — and `PileIsolationTest` reads
+the DAO source and fails if one of them stops. A candidate reaching the
+scheduler would be the app reviewing you on a lesson you never agreed to
+learn, and nothing on screen would look wrong: it would be an ordinary review
+of a quote you once liked. That is the kind of bug worth a strange test.
+
 ## Layout
 
 | Path | What lives there |
@@ -276,7 +314,142 @@ and `adb install -r app-arm64-v8a-release.apk`. Or copy the APK across and open 
 | `auth/` | Login (email + code), session storage, profile picture upload |
 | `sync/` | Website sync: push/pull, bookkeeping, due-review ping |
 | `ui/` | Compose screens and the theme |
+| `goals/` | The cached ladder summary and the weekly starred reminder |
+| `people/` | The reminder rotation, its alarm, and the read-only map |
 | `web/` | The companion website (Next.js on Vercel) |
+
+## Goals
+
+The things you mean to be one in a billion at.
+
+The arithmetic of that is discouraging enough to stop you starting. Ten
+thousand hours is a true number and a useless one — knowing a thing takes a
+decade gives you direction and takes the legs off you at the same time. So a
+goal is **fifty steps**, the total is computed and never displayed, and what
+the screen says is *step 14*, which is something you can start on a Tuesday.
+
+A step is done when its **proof** is true, not when time has passed. There are
+no hours in this section, no weeks, no dates and no percentages, because time
+spent is exactly the measure that lets you feel finished without being it.
+
+### Why the proofs are written the way they are
+
+Every criterion uses material you have not worked before, and asks for several
+varied instances. That is the rule the whole format turns on.
+
+A single fixed criterion can be satisfied by overfitting to it. Spend twenty
+hours on the one problem the criterion names and you have that problem, not the
+skill — the test passes and nothing was built. The defence is novelty and
+variation: three unseen references, six unlabelled equations, a counterexample
+you construct yourself. You cannot memorise your way through those, which is
+the point.
+
+It is the same distinction the book curriculum makes when it puts recall before
+the multiple choice. Recognition feels like knowing without being it.
+
+### The shape
+
+- **Seven groups**, unlocking in order. Order between groups is real — measure
+  theory cannot precede analysis. Order *inside* a group is mostly an accident
+  of which semester a course falls in, so any step in the open group can be
+  started, in any order.
+- **Four at once.** Not about difficulty: four active steps is already twelve
+  recurring drills once your own is counted, and a practice nobody does is
+  worse than none. The list stops being true and then stops being read.
+- **Two drills a step, and one you write.** The step says what to practise; the
+  third is yours.
+- **Nothing derived is stored.** Which group is open, whether a step has
+  passed, how many are underway — all read off the rows, so the status and the
+  record cannot drift apart.
+- **Placement runs once.** You walk the ladder, tick what is already true, and
+  the first one you leave is where you stand. Ticks are recorded as *claimed*
+  rather than *passed*, because a step you claimed was never proved to anybody,
+  including you.
+
+### Starred problems
+
+The one part of Goals that comes back to you unasked. You star a problem that
+beat you; once a week they return, book closed, and **a star clears only when
+you produce it cold**. Trying and failing counts an attempt and leaves the star
+where it is — which is what makes the list a record of what you cannot do
+rather than a list of things you have seen.
+
+The weekly notification carries a count and never a problem. Naming one would
+turn it into a flashcard.
+
+### Where it lives
+
+The ladder is content, in `content/goals/`, carried in by `npm run seed-goals`
+as one document on the goal row. Mathematics ships with all fifty steps, and
+*The Build* — the ten steps of a Mathematical Engineering degree — authored in
+full: what each trains, two books, how to work it, two drills, and a proof.
+Later groups are titles only, deliberately. Writing step 43 before step 20 has
+been walked produces fiction, and a novice cannot tell fiction from a plan.
+
+`npm run check-goals` asserts the ladder and the rules. One check matters more
+than the rest: `goal_criteria` stores a criterion's *position*, so inserting one
+mid-proof would silently mark the wrong criterion as met on every existing
+account. The counts are recorded in the check, so that change has to be
+deliberate.
+
+The phone shows what is underway and what is starred, and fires the weekly
+reminder. The ladder itself stays on the website — it is a desk activity,
+worked through with the books open.
+
+## People
+
+Entries look backward and Habits and Work look forward. People looks sideways,
+at the people the rest of it happens among: what they like, what they do not,
+what to watch for.
+
+It is the Work goal tree with two axes taken out. A note about someone does not
+belong to a week and is never done — it is either still true or it has been
+replaced — so there is no week here and no clearing. What is left is the part
+that carried the idea: one line per thing, Tab to make a line a child of the
+one above it, Shift+Tab to promote it back, any depth.
+
+Nothing fixes the branches. *Likes* and *Dislikes* are only what you might type
+first; the things worth remembering about a person rarely divide that neatly,
+and a form with two boxes would decide in advance what you are allowed to
+notice.
+
+A line written with a leading `#` is one the daily reminder may choose. The
+sigil colours as you type — the only feedback the section gives, the same rule
+Work's sigils follow — and it is read on the server, so the stored sentence
+never carries the mark.
+
+### One a day
+
+Once a day the phone shows you one person and one of their sentences.
+
+- **The rotation is derived, not stored.** Two rounds of least-recently-used:
+  the person longest unreminded, then their sentence longest unsent.
+  Never-sent sorts first in both, so someone added today does not wait out the
+  cycle, and marking a second line gets you a second sentence rather than a
+  coin toss that keeps landing on the first. A reinstall replays the delivered
+  log and picks the cycle up where it was.
+- **A person with no marked line is skipped.** Their name on its own is a
+  notification with nothing inside it.
+- **The phone fires it, not the server.** A daily reminder wants a local hour,
+  and the server does not know what hour it is where you are standing. So the
+  device that knows the hour fires, and records having fired, and both sides
+  replay the same log. That is a second implementation of the rule — kept
+  honest by `npm run check-people`, the way `check-schedule` keeps the ladder
+  honest.
+- **The row is written before the notification goes out.** If the insert is
+  refused by the unique index on the day, today has already had its reminder
+  and this is a second wake-up. That order makes a duplicate impossible rather
+  than unlikely.
+- **This reminder carries its sentence**, where a review reminder deliberately
+  withholds the quote. The two do opposite jobs: a review is a test, and
+  showing the lesson would spend the recall before the app was opened. There is
+  nothing to recall here — the sentence *is* the reminder.
+- **It never stacks.** The review queue's rule exists because a queue can back
+  up; this cannot. One a day whether or not you read yesterday's. Two
+  notifications a day is the ceiling.
+
+Like Work, the website is the only writer of the map and the phone only shows
+it. The delivered log is the one thing that travels the other way.
 
 ## Books
 

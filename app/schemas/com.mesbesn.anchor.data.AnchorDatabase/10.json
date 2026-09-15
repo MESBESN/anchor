@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "a74799e57a18911f7385741b74e2856b",
+    "identityHash": "31363f79ca258795f813812748dbd48e",
     "entities": [
       {
         "tableName": "entries",
@@ -877,8 +877,8 @@
         "foreignKeys": []
       },
       {
-        "tableName": "roadmaps",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `title` TEXT NOT NULL, `note` TEXT, `startDate` TEXT NOT NULL, `weeklyHours` REAL NOT NULL, `speedFactor` REAL NOT NULL)",
+        "tableName": "people",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `name` TEXT NOT NULL, `photoUrl` TEXT DEFAULT NULL, `position` INTEGER NOT NULL DEFAULT 0, `archivedAt` INTEGER DEFAULT NULL, `deletedAt` INTEGER DEFAULT NULL, `createdAt` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -893,105 +893,43 @@
             "notNull": true
           },
           {
-            "fieldPath": "title",
-            "columnName": "title",
+            "fieldPath": "name",
+            "columnName": "name",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "note",
-            "columnName": "note",
+            "fieldPath": "photoUrl",
+            "columnName": "photoUrl",
             "affinity": "TEXT",
-            "notNull": false
-          },
-          {
-            "fieldPath": "startDate",
-            "columnName": "startDate",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "weeklyHours",
-            "columnName": "weeklyHours",
-            "affinity": "REAL",
-            "notNull": true
-          },
-          {
-            "fieldPath": "speedFactor",
-            "columnName": "speedFactor",
-            "affinity": "REAL",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_roadmaps_clientId",
-            "unique": true,
-            "columnNames": [
-              "clientId"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmaps_clientId` ON `${TABLE_NAME}` (`clientId`)"
-          }
-        ],
-        "foreignKeys": []
-      },
-      {
-        "tableName": "roadmap_categories",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `roadmapClientId` TEXT NOT NULL, `title` TEXT NOT NULL, `sourceUrl` TEXT, `position` INTEGER NOT NULL, `deadline` TEXT NOT NULL, `originalDeadline` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "clientId",
-            "columnName": "clientId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "roadmapClientId",
-            "columnName": "roadmapClientId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "title",
-            "columnName": "title",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "sourceUrl",
-            "columnName": "sourceUrl",
-            "affinity": "TEXT",
-            "notNull": false
+            "notNull": false,
+            "defaultValue": "NULL"
           },
           {
             "fieldPath": "position",
             "columnName": "position",
             "affinity": "INTEGER",
-            "notNull": true
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
-            "fieldPath": "deadline",
-            "columnName": "deadline",
-            "affinity": "TEXT",
-            "notNull": true
+            "fieldPath": "archivedAt",
+            "columnName": "archivedAt",
+            "affinity": "INTEGER",
+            "notNull": false,
+            "defaultValue": "NULL"
           },
           {
-            "fieldPath": "originalDeadline",
-            "columnName": "originalDeadline",
-            "affinity": "TEXT",
+            "fieldPath": "deletedAt",
+            "columnName": "deletedAt",
+            "affinity": "INTEGER",
+            "notNull": false,
+            "defaultValue": "NULL"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
             "notNull": true
           }
         ],
@@ -1003,20 +941,20 @@
         },
         "indices": [
           {
-            "name": "index_roadmap_categories_clientId",
+            "name": "index_people_clientId",
             "unique": true,
             "columnNames": [
               "clientId"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_categories_clientId` ON `${TABLE_NAME}` (`clientId`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_people_clientId` ON `${TABLE_NAME}` (`clientId`)"
           }
         ],
         "foreignKeys": []
       },
       {
-        "tableName": "roadmap_nodes",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `roadmapClientId` TEXT NOT NULL, `categoryClientId` TEXT NOT NULL, `alsoCategoryClientIds` TEXT NOT NULL, `title` TEXT NOT NULL, `sourceUrl` TEXT, `videoCount` INTEGER NOT NULL, `baseHours` REAL NOT NULL, `hardship` REAL NOT NULL, `estimated` INTEGER NOT NULL, `prereqClientIds` TEXT NOT NULL, `position` INTEGER NOT NULL, `startedAt` INTEGER, `doneAt` INTEGER, `doneOn` TEXT)",
+        "tableName": "person_notes",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `personClientId` TEXT NOT NULL, `parentClientId` TEXT DEFAULT NULL, `title` TEXT NOT NULL, `position` INTEGER NOT NULL DEFAULT 0, `reminder` INTEGER NOT NULL DEFAULT 0, `deletedAt` INTEGER DEFAULT NULL, `createdAt` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1031,62 +969,21 @@
             "notNull": true
           },
           {
-            "fieldPath": "roadmapClientId",
-            "columnName": "roadmapClientId",
+            "fieldPath": "personClientId",
+            "columnName": "personClientId",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "categoryClientId",
-            "columnName": "categoryClientId",
+            "fieldPath": "parentClientId",
+            "columnName": "parentClientId",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "alsoCategoryClientIds",
-            "columnName": "alsoCategoryClientIds",
-            "affinity": "TEXT",
-            "notNull": true
+            "notNull": false,
+            "defaultValue": "NULL"
           },
           {
             "fieldPath": "title",
             "columnName": "title",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "sourceUrl",
-            "columnName": "sourceUrl",
-            "affinity": "TEXT",
-            "notNull": false
-          },
-          {
-            "fieldPath": "videoCount",
-            "columnName": "videoCount",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "baseHours",
-            "columnName": "baseHours",
-            "affinity": "REAL",
-            "notNull": true
-          },
-          {
-            "fieldPath": "hardship",
-            "columnName": "hardship",
-            "affinity": "REAL",
-            "notNull": true
-          },
-          {
-            "fieldPath": "estimated",
-            "columnName": "estimated",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "prereqClientIds",
-            "columnName": "prereqClientIds",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -1094,25 +991,28 @@
             "fieldPath": "position",
             "columnName": "position",
             "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "reminder",
+            "columnName": "reminder",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deletedAt",
+            "affinity": "INTEGER",
+            "notNull": false,
+            "defaultValue": "NULL"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
             "notNull": true
-          },
-          {
-            "fieldPath": "startedAt",
-            "columnName": "startedAt",
-            "affinity": "INTEGER",
-            "notNull": false
-          },
-          {
-            "fieldPath": "doneAt",
-            "columnName": "doneAt",
-            "affinity": "INTEGER",
-            "notNull": false
-          },
-          {
-            "fieldPath": "doneOn",
-            "columnName": "doneOn",
-            "affinity": "TEXT",
-            "notNull": false
           }
         ],
         "primaryKey": {
@@ -1123,29 +1023,29 @@
         },
         "indices": [
           {
-            "name": "index_roadmap_nodes_clientId",
+            "name": "index_person_notes_clientId",
             "unique": true,
             "columnNames": [
               "clientId"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_nodes_clientId` ON `${TABLE_NAME}` (`clientId`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_person_notes_clientId` ON `${TABLE_NAME}` (`clientId`)"
           },
           {
-            "name": "index_roadmap_nodes_categoryClientId",
+            "name": "index_person_notes_personClientId",
             "unique": false,
             "columnNames": [
-              "categoryClientId"
+              "personClientId"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_roadmap_nodes_categoryClientId` ON `${TABLE_NAME}` (`categoryClientId`)"
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_person_notes_personClientId` ON `${TABLE_NAME}` (`personClientId`)"
           }
         ],
         "foreignKeys": []
       },
       {
-        "tableName": "roadmap_timer_sessions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `nodeClientId` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER, `autoPaused` INTEGER NOT NULL, `confirmedAt` INTEGER, `promptedAt` INTEGER, `deleted` INTEGER NOT NULL, `dirty` INTEGER NOT NULL)",
+        "tableName": "person_reminders",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `clientId` TEXT NOT NULL, `personClientId` TEXT NOT NULL, `noteClientId` TEXT NOT NULL, `sentOn` TEXT NOT NULL, `pushedAt` INTEGER DEFAULT NULL, `createdAt` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -1160,50 +1060,33 @@
             "notNull": true
           },
           {
-            "fieldPath": "nodeClientId",
-            "columnName": "nodeClientId",
+            "fieldPath": "personClientId",
+            "columnName": "personClientId",
             "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "startedAt",
-            "columnName": "startedAt",
-            "affinity": "INTEGER",
+            "fieldPath": "noteClientId",
+            "columnName": "noteClientId",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "endedAt",
-            "columnName": "endedAt",
-            "affinity": "INTEGER",
-            "notNull": false
-          },
-          {
-            "fieldPath": "autoPaused",
-            "columnName": "autoPaused",
-            "affinity": "INTEGER",
+            "fieldPath": "sentOn",
+            "columnName": "sentOn",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
-            "fieldPath": "confirmedAt",
-            "columnName": "confirmedAt",
+            "fieldPath": "pushedAt",
+            "columnName": "pushedAt",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": false,
+            "defaultValue": "NULL"
           },
           {
-            "fieldPath": "promptedAt",
-            "columnName": "promptedAt",
-            "affinity": "INTEGER",
-            "notNull": false
-          },
-          {
-            "fieldPath": "deleted",
-            "columnName": "deleted",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "dirty",
-            "columnName": "dirty",
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -1216,76 +1099,22 @@
         },
         "indices": [
           {
-            "name": "index_roadmap_timer_sessions_clientId",
+            "name": "index_person_reminders_clientId",
             "unique": true,
             "columnNames": [
               "clientId"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_roadmap_timer_sessions_clientId` ON `${TABLE_NAME}` (`clientId`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_clientId` ON `${TABLE_NAME}` (`clientId`)"
           },
           {
-            "name": "index_roadmap_timer_sessions_nodeClientId",
-            "unique": false,
+            "name": "index_person_reminders_sentOn",
+            "unique": true,
             "columnNames": [
-              "nodeClientId"
+              "sentOn"
             ],
             "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_roadmap_timer_sessions_nodeClientId` ON `${TABLE_NAME}` (`nodeClientId`)"
-          }
-        ],
-        "foreignKeys": []
-      },
-      {
-        "tableName": "roadmap_node_actions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nodeClientId` TEXT NOT NULL, `action` TEXT NOT NULL, `actedAt` INTEGER NOT NULL, `localDate` TEXT NOT NULL)",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "nodeClientId",
-            "columnName": "nodeClientId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "action",
-            "columnName": "action",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "actedAt",
-            "columnName": "actedAt",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "localDate",
-            "columnName": "localDate",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": true,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_roadmap_node_actions_nodeClientId",
-            "unique": false,
-            "columnNames": [
-              "nodeClientId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_roadmap_node_actions_nodeClientId` ON `${TABLE_NAME}` (`nodeClientId`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_person_reminders_sentOn` ON `${TABLE_NAME}` (`sentOn`)"
           }
         ],
         "foreignKeys": []
@@ -1294,7 +1123,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a74799e57a18911f7385741b74e2856b')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '31363f79ca258795f813812748dbd48e')"
     ]
   }
 }

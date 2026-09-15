@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.mesbesn.anchor.people.PersonReminderAlarm
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.sync.SyncManager
 import kotlinx.coroutines.CoroutineScope
@@ -66,6 +67,10 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 ReviewEngine.get(app).advance()
+                // Alarms do not survive a reboot, and a daily one that is
+                // never re-armed is a feature that quietly stops.
+                PersonReminderAlarm.scheduleNext(app)
+
             } finally {
                 pending.finish()
             }

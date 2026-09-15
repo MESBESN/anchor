@@ -52,14 +52,18 @@ import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
-import com.mesbesn.anchor.ui.screens.GoalsActions
-import com.mesbesn.anchor.ui.screens.GoalsScreen
+import com.mesbesn.anchor.ui.screens.RoadmapActions
+import com.mesbesn.anchor.ui.screens.RoadmapScreen
 import com.mesbesn.anchor.ui.screens.HabitDetailScreen
 import com.mesbesn.anchor.ui.screens.HabitsScreen
 import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
 import com.mesbesn.anchor.ui.screens.IdeaTestFlow
 import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
+import com.mesbesn.anchor.ui.screens.GoalsScreen
+import com.mesbesn.anchor.ui.screens.PeopleScreen
+import com.mesbesn.anchor.ui.screens.PileScreen
+import com.mesbesn.anchor.ui.screens.SettingsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
@@ -83,8 +87,12 @@ object Routes {
     const val DETAIL = "detail/{id}"
     const val HABIT_DETAIL = "habit/{syncId}"
     const val WORK = "work"
-    const val IDEAS = "ideas"
+    const val PEOPLE = "people"
     const val GOALS = "goals"
+    const val SETTINGS = "settings"
+    const val PILE = "pile"
+    const val IDEAS = "ideas"
+    const val ROADMAP = "roadmap"
     const val IDEA_DETAIL = "idea/{clientId}"
     const val IDEA_TEST = "idea/{clientId}/test"
     fun detail(id: Long) = "detail/$id"
@@ -104,6 +112,9 @@ fun AnchorApp(
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val habits by viewModel.habits.collectAsStateWithLifecycle()
     val work by viewModel.work.collectAsStateWithLifecycle()
+    val people by viewModel.people.collectAsStateWithLifecycle()
+    val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val pile by viewModel.pile.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val roadmaps by viewModel.roadmaps.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
@@ -123,7 +134,9 @@ fun AnchorApp(
             // notification was about still exists, and the ideas list is
             // always somewhere worth landing.
             Routes.IDEAS -> nav.navigate(Routes.IDEAS)
+            Routes.PEOPLE -> nav.navigate(Routes.PEOPLE)
             Routes.GOALS -> nav.navigate(Routes.GOALS)
+            Routes.ROADMAP -> nav.navigate(Routes.ROADMAP)
         }
     }
 
@@ -219,10 +232,48 @@ fun AnchorApp(
                     work = work,
                     onOpenWork = { nav.navigate(Routes.WORK) },
                     roadmaps = roadmaps,
+                    onOpenRoadmap = { nav.navigate(Routes.ROADMAP) },
+                    onOpenPeople = { nav.navigate(Routes.PEOPLE) },
+                    goals = goals,
                     onOpenGoals = { nav.navigate(Routes.GOALS) },
+                    onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                    pile = pile,
+                    onOpenPile = { nav.navigate(Routes.PILE) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
+                    people = people,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.PILE) {
+                val pile by viewModel.pile.collectAsStateWithLifecycle()
+                PileScreen(pile = pile, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.SETTINGS) {
+                val theme by viewModel.theme.collectAsStateWithLifecycle()
+                val hour by viewModel.reminderHour.collectAsStateWithLifecycle()
+                SettingsScreen(
+                    theme = theme,
+                    reminderHour = hour,
+                    onTheme = { viewModel.setTheme(it) },
+                    onReminderHour = { viewModel.setReminderHour(it) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.GOALS) {
+                // Asked for on arrival, like Ideas: the summary is only
+                // interesting while you are looking at it, and a stale count
+                // of what is underway is worse than a moment's wait.
+                LaunchedEffect(Unit) { viewModel.refreshGoals() }
+                GoalsScreen(
+                    view = goals,
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.PEOPLE) {
+                PeopleScreen(
+                    view = people,
                     onBack = { nav.popBackStack() },
                 )
             }
@@ -233,11 +284,11 @@ fun AnchorApp(
                     onBack = { nav.popBackStack() },
                 )
             }
-            composable(Routes.GOALS) {
-                GoalsScreen(
+            composable(Routes.ROADMAP) {
+                RoadmapScreen(
                     roadmaps = roadmaps,
                     now = now,
-                    actions = GoalsActions(
+                    actions = RoadmapActions(
                         start = { viewModel.startStep(it) },
                         setAside = { viewModel.setStepAside(it) },
                         done = { viewModel.markStepDone(it) },

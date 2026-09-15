@@ -103,6 +103,13 @@ class ReviewEngine private constructor(private val context: Context) {
         happened: String?,
         felt: String?,
         createdAt: Long,
+        /**
+         * Null for a candidate: something written down on the website and not
+         * taken on. It still takes an intake slot, because committing to it
+         * later should not send it to the back of a queue it has been waiting
+         * in -- but nothing will select it while committedAt is null.
+         */
+        committedAt: Long? = 0L,
     ): Long = lock.withLock {
         val state = state()
         val id = dao.insert(
@@ -115,6 +122,7 @@ class ReviewEngine private constructor(private val context: Context) {
                 createdAt = createdAt,
                 dueAtCount = intakeSlot(state.globalCount),
                 syncId = syncId,
+                committedAt = committedAt,
                 // Already on the server by definition — flagged so the push
                 // pass does not send it straight back.
                 remote = true,
@@ -294,6 +302,7 @@ class ReviewEngine private constructor(private val context: Context) {
                     retired = entry.retired || computed.retired,
                     retiredAt = entry.retiredAt ?: computed.retiredAt,
                     retirementNote = entry.retirementNote,
+                    committedAt = entry.committedAt,
                     syncId = entry.syncId,
                     remote = true,
                 ),
@@ -335,6 +344,8 @@ class ReviewEngine private constructor(private val context: Context) {
         val happened: String?,
         val felt: String?,
         val createdAt: Long,
+        /** Null for a candidate. A restore has to keep the pile a pile. */
+        val committedAt: Long?,
         val retired: Boolean,
         val retiredAt: Long?,
         val retirementNote: String?,

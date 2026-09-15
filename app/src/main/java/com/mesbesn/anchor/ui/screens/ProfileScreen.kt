@@ -79,10 +79,17 @@ fun ProfileScreen(
     work: WorkView,
     onOpenWork: () -> Unit,
     roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>,
-    onOpenGoals: () -> Unit,
+    onOpenRoadmap: () -> Unit,
     ideas: List<com.mesbesn.anchor.data.Idea>,
     now: Long,
     onOpenIdeas: () -> Unit,
+    people: com.mesbesn.anchor.people.PeopleView,
+    onOpenPeople: () -> Unit,
+    goals: com.mesbesn.anchor.goals.GoalsView,
+    onOpenGoals: () -> Unit,
+    onOpenSettings: () -> Unit,
+    pile: List<com.mesbesn.anchor.data.Entry>,
+    onOpenPile: () -> Unit,
     onBack: () -> Unit,
 ) {
     val rated = ui.entries.filter { it.appearances > 0 }
@@ -132,13 +139,26 @@ fun ProfileScreen(
             // borrowing the avatar.
             WorkCard(work, onOpenWork)
             Spacer(Modifier.height(12.dp))
-            GoalsCard(roadmaps, onOpenGoals)
+            RoadmapCard(roadmaps, onOpenRoadmap)
             Spacer(Modifier.height(12.dp))
             IdeasCard(ideas, now, onOpenIdeas)
+            Spacer(Modifier.height(12.dp))
+            PeopleCard(people, onOpenPeople)
+            Spacer(Modifier.height(12.dp))
+            GoalsCard(goals, onOpenGoals)
+            Spacer(Modifier.height(12.dp))
+            PileCard(pile, onOpenPile)
             Spacer(Modifier.height(28.dp))
         }
 
         item {
+            Text(
+                "Settings",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clickable(onClick = onOpenSettings),
+            )
+            Spacer(Modifier.height(20.dp))
             AccountSection()
             Spacer(Modifier.height(28.dp))
         }
@@ -424,6 +444,133 @@ private fun ScoreRow(entry: Entry) {
  * Ideas, reduced to the only question the profile needs to answer: is there
  * anything to sit down to. The list itself says the rest.
  */
+/**
+ * The pile, from the profile.
+ *
+ * A count and nothing else, and no badge anywhere on the way in. The pile is
+ * deliberately silent: the failure mode of learning from other people is
+ * hoarding, and a pile that nagged would be one you emptied carelessly to make
+ * it stop.
+ */
+@Composable
+private fun PileCard(
+    pile: List<com.mesbesn.anchor.data.Entry>,
+    onOpen: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Pile", Modifier.weight(1f))
+            Text(
+                "${pile.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            if (pile.isEmpty()) "Nothing waiting." else "Written down, not taken on.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Goals, from the profile.
+ *
+ * Two numbers, and neither is a percentage: what is underway, and how many
+ * problems are still standing. The second is the one that should make you
+ * uncomfortable, which is why it is not hidden behind a tap.
+ */
+@Composable
+private fun GoalsCard(
+    goals: com.mesbesn.anchor.goals.GoalsView,
+    onOpen: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        val active = goals.goals.sumOf { it.active.size }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Goals", Modifier.weight(1f))
+            Text(
+                "${goals.goals.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            when {
+                goals.goals.isEmpty() -> "Nothing here yet."
+                active == 0 -> "Nothing underway."
+                goals.starred.isEmpty() -> "$active underway."
+                else -> "$active underway · ${goals.starred.size} problems still standing."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * People, from the profile.
+ *
+ * The count that matters is not how many people you keep a map of but how
+ * many of those maps can actually reach you. A map with no marked line is one
+ * you will never be reminded of, and it will sit there being silently useless
+ * unless something says so.
+ */
+@Composable
+private fun PeopleCard(
+    people: com.mesbesn.anchor.people.PeopleView,
+    onOpen: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .clickable(onClick = onOpen)
+            .padding(16.dp),
+    ) {
+        val active = people.active
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("People", Modifier.weight(1f))
+            Text(
+                "${active.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+
+        val silent = active.count { it.reminderCount == 0 }
+        Text(
+            when {
+                active.isEmpty() -> "Nobody here yet."
+                silent == 0 -> "One of them comes back to you each day."
+                silent == active.size -> "No line marked, so none of them come back to you."
+                else -> "$silent with no line marked."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun IdeasCard(
     ideas: List<com.mesbesn.anchor.data.Idea>,
@@ -484,7 +631,7 @@ private fun IdeasCard(
 
 /** The long road in one line: what is in progress and how far along it is. */
 @Composable
-private fun GoalsCard(roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>, onOpen: () -> Unit) {
+private fun RoadmapCard(roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>, onOpen: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()

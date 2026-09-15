@@ -26,20 +26,26 @@ object Notifier {
     const val CHANNEL_REVIEW = "review"
     private const val CHANNEL_RETIREMENT = "retirement"
     const val CHANNEL_IDEAS = "ideas"
-    const val CHANNEL_GOALS = "goals"
+    const val CHANNEL_PEOPLE = "people"
+    const val CHANNEL_STARRED = "starred"
+    const val CHANNEL_ROADMAP = "roadmap"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
     private const val ID_IDEAS = 3
-    private const val ID_GOALS_DEADLINE = 4
-    private const val ID_GOALS_PACE = 5
-    private const val ID_TIMER = 6
+    private const val ID_PEOPLE = 4
+    private const val ID_STARRED = 5
+    private const val ID_ROADMAP_DEADLINE = 6
+    private const val ID_ROADMAP_PACE = 7
+    private const val ID_TIMER = 8
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
     const val DESTINATION_RETIREMENT = "retirement"
     const val DESTINATION_IDEAS = "ideas"
+    const val DESTINATION_PEOPLE = "people"
     const val DESTINATION_GOALS = "goals"
+    const val DESTINATION_ROADMAP = "roadmap"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -68,8 +74,22 @@ object Notifier {
         )
         manager.createNotificationChannel(
             NotificationChannel(
-                CHANNEL_GOALS,
-                "Goals",
+                CHANNEL_PEOPLE,
+                "People",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "One thing a day about someone you want to remember." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_STARRED,
+                "Starred problems",
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply { description = "Once a week: the problems that beat you." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ROADMAP,
+                "Roadmap",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "Roadmap deadlines, the Sunday pace summary, and a timer left running." },
         )
@@ -81,22 +101,22 @@ object Notifier {
             context,
             // One per category, so two deadlines on the same evening both show;
             // offset clear of the fixed ids above.
-            ID_GOALS_DEADLINE * 100_000 + (title.hashCode() and 0xFFFF),
-            build(context, channel = CHANNEL_GOALS, title = title, text = text, destination = DESTINATION_GOALS),
+            ID_ROADMAP_DEADLINE * 100_000 + (title.hashCode() and 0xFFFF),
+            build(context, channel = CHANNEL_ROADMAP, title = title, text = text, destination = DESTINATION_ROADMAP),
         )
     }
 
     /** Sunday evening: where each unfinished category stands against its straight line. */
     fun roadmapPace(context: Context, roadmapTitle: String, lines: List<String>) {
-        val notification = NotificationCompat.Builder(context, CHANNEL_GOALS)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ROADMAP)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("This week on $roadmapTitle")
             .setContentText(lines.first())
             .setStyle(NotificationCompat.BigTextStyle().bigText(lines.joinToString("\n")))
-            .setContentIntent(openIntent(context, DESTINATION_GOALS))
+            .setContentIntent(openIntent(context, DESTINATION_ROADMAP))
             .setAutoCancel(true)
             .build()
-        notify(context, ID_GOALS_PACE, notification)
+        notify(context, ID_ROADMAP_PACE, notification)
     }
 
     /**
@@ -111,11 +131,11 @@ object Notifier {
                 .setAction(com.mesbesn.anchor.roadmap.TimerCheck.ACTION_CONFIRM),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_GOALS)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ROADMAP)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Still working on $stepTitle?")
             .setContentText("The timer has run three hours. It pauses itself in 15 minutes.")
-            .setContentIntent(openIntent(context, DESTINATION_GOALS))
+            .setContentIntent(openIntent(context, DESTINATION_ROADMAP))
             .addAction(0, "Still working", confirm)
             .setAutoCancel(true)
             .build()
@@ -136,6 +156,53 @@ object Notifier {
             destination.hashCode(),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    /**
+     * The weekly starred reminder.
+     *
+     * It carries a count and not a problem, which makes it the least helpful
+     * notification in the app on purpose. Naming one would turn it into a
+     * flashcard, and the point is to sit down and produce the proofs cold
+     * rather than to recognise a sentence on a lock screen — the same reason
+     * a review reminder withholds the quote.
+     */
+    fun starred(context: Context, count: Int) {
+        notify(
+            context,
+            ID_STARRED,
+            build(
+                context,
+                channel = CHANNEL_STARRED,
+                title = if (count == 1) "One problem is waiting" else "$count problems are waiting",
+                text = "The ones that beat you. Book closed.",
+                destination = DESTINATION_GOALS,
+            ),
+        )
+    }
+
+    /**
+     * The one reminder a day about a person.
+     *
+     * This one carries its sentence, where a review reminder deliberately does
+     * not. The two are doing opposite jobs: a review is a test, and showing
+     * the lesson on the lock screen would spend the recall before the app was
+     * ever opened. There is nothing to recall here. The sentence *is* the
+     * reminder, and a notification that made you open an app to find out what
+     * it wanted would only be asking for a second tap.
+     */
+    fun person(context: Context, name: String, sentence: String) {
+        notify(
+            context,
+            ID_PEOPLE,
+            build(
+                context,
+                channel = CHANNEL_PEOPLE,
+                title = name,
+                text = sentence,
+                destination = DESTINATION_PEOPLE,
+            ),
         )
     }
 
