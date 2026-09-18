@@ -223,6 +223,7 @@ object Notifier {
                 title = "A lesson from $written",
                 text = "Do you remember it? Open when you are ready.",
                 destination = DESTINATION_REVIEW,
+                sticky = true,
             ),
         )
     }
@@ -300,6 +301,7 @@ object Notifier {
         title: String,
         text: String,
         destination: String,
+        sticky: Boolean = false,
     ): Notification {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -316,8 +318,23 @@ object Notifier {
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(pending)
-            .setAutoCancel(true)
+            // A sticky notification stays until the lesson is rated (rating
+            // cancels it). Tapping leaves it up, and swiping it away wakes the
+            // review receiver, which puts it straight back while a lesson waits.
+            .setAutoCancel(!sticky)
             .setOngoing(false)
+            .apply {
+                if (sticky) {
+                    setDeleteIntent(
+                        PendingIntent.getBroadcast(
+                            context,
+                            ID_REVIEW,
+                            Intent(context, ReviewAlarmReceiver::class.java),
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                        ),
+                    )
+                }
+            }
             .build()
     }
 

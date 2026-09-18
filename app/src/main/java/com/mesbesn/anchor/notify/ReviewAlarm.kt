@@ -67,6 +67,8 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 ReviewEngine.get(app).advance()
+                // A reboot clears the shade; a lesson still waiting goes back up.
+                ReviewEngine.get(app).repostPendingIfMissing()
                 // Alarms do not survive a reboot, and a daily one that is
                 // never re-armed is a feature that quietly stops.
                 PersonReminderAlarm.scheduleNext(app)
