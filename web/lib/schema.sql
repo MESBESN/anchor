@@ -1137,3 +1137,18 @@ CREATE INDEX IF NOT EXISTS roadmap_categories_seq_idx ON roadmap_categories (use
 CREATE INDEX IF NOT EXISTS roadmap_nodes_seq_idx ON roadmap_nodes (user_id, seq);
 CREATE INDEX IF NOT EXISTS roadmap_timer_sessions_seq_idx ON roadmap_timer_sessions (user_id, seq);
 CREATE INDEX IF NOT EXISTS roadmap_timer_sessions_node_idx ON roadmap_timer_sessions (user_id, node_client_id);
+
+-- ---- admin: health reports -------------------------------------------------
+-- The admin page asks "is anything broken", and the server cannot see the
+-- phone's alarms or the outcome of a push unless someone writes them down.
+-- One row per (user, source), overwritten on each report: 'phone' is sent on
+-- every sync, 'push' after each web push attempt, 'cron' on each cron run.
+-- It is a latest-value cache, not a log.
+
+CREATE TABLE IF NOT EXISTS status_reports (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    source TEXT NOT NULL,
+    payload JSONB NOT NULL DEFAULT '{}',
+    reported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, source)
+);

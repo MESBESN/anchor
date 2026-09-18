@@ -50,6 +50,11 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         request("$baseUrl/api/sync/push", "POST", body)
     }
 
+    /** The phone's notification health, for the website's admin page. */
+    suspend fun status(body: JSONObject) {
+        request("$baseUrl/api/sync/status", "POST", body)
+    }
+
     /**
      * Cursors are server-assigned sequence numbers, one per table. Asking for
      * "everything after seq N" cannot be fooled by a clock, a timezone, or a

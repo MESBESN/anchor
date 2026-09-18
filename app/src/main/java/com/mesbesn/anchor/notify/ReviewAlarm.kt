@@ -19,6 +19,7 @@ object ReviewAlarm {
     private const val REQUEST = 100
 
     fun scheduleAt(context: Context, triggerAtMillis: Long) {
+        NotificationStatus.note(context, "nextReviewAt", triggerAtMillis)
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val pending = pendingIntent(context)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()

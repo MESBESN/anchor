@@ -35,6 +35,7 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
     CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
+        NotificationStatus.note(applicationContext, "lastHeartbeatAt", System.currentTimeMillis())
         val engine = ReviewEngine.get(applicationContext)
         engine.advance()
         // If a lesson is still waiting but its reminder has gone from the

@@ -2793,3 +2793,111 @@ export async function goalStarredAfterSeq(
   `;
   return rows as GoalStarredRow[];
 }
+
+// ---- admin -------------------------------------------------------------
+
+export type StatusReport = { source: string; payload: Record<string, unknown>; reported_at: string };
+
+/**
+ * Overwrites the latest report for one source. Never throws: a health report
+ * that fails must not take down the push or sync it describes.
+ */
+export async function recordStatus(
+  userId: number,
+  source: "phone" | "push" | "cron",
+  payload: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await sql`
+      INSERT INTO status_reports (user_id, source, payload, reported_at)
+      VALUES (${userId}, ${source}, ${JSON.stringify(payload)}::jsonb, now())
+      ON CONFLICT (user_id, source)
+      DO UPDATE SET payload = EXCLUDED.payload, reported_at = EXCLUDED.reported_at
+    `;
+  } catch {
+    // ponytail: silently dropped if the table is missing (init-db not run yet).
+  }
+}
+
+export async function statusReports(userId: number): Promise<StatusReport[]> {
+  try {
+    const rows = await sql`SELECT source, payload, reported_at FROM status_reports WHERE user_id = ${userId}`;
+    return rows as StatusReport[];
+  } catch {
+    return [];
+  }
+}
+
+export type AdminTotals = {
+  entries: number;
+  borrowed: number;
+  retired: number;
+  reviews: number;
+  ideas: number;
+  ideas_tested: number;
+  idea_tests: number;
+  books: number;
+  books_finished: number;
+  sections_done: number;
+  habit_checks: number;
+};
+
+export async function adminTotals(userId: number): Promise<AdminTotals> {
+  const rows = await sql`
+    SELECT
+      (SELECT count(*) FROM entries WHERE user_id = ${userId} AND committed_at IS NOT NULL)::int AS entries,
+      (SELECT count(*) FROM entries WHERE user_id = ${userId} AND committed_at IS NOT NULL AND source <> 'lived')::int AS borrowed,
+      (SELECT count(*) FROM entries WHERE user_id = ${userId} AND retired)::int AS retired,
+      (SELECT count(*) FROM reviews WHERE user_id = ${userId})::int AS reviews,
+      (SELECT count(*) FROM ideas WHERE user_id = ${userId} AND deleted_at IS NULL)::int AS ideas,
+      (SELECT count(DISTINCT idea_client_id) FROM idea_reviews WHERE user_id = ${userId})::int AS ideas_tested,
+      (SELECT count(*) FROM idea_reviews WHERE user_id = ${userId})::int AS idea_tests,
+      (SELECT count(*) FROM books WHERE user_id = ${userId} AND deleted_at IS NULL)::int AS books,
+      (SELECT count(*) FROM book_completions WHERE user_id = ${userId})::int AS books_finished,
+      (SELECT count(*) FROM book_sessions WHERE user_id = ${userId} AND completed_at IS NOT NULL)::int AS sections_done,
+      (SELECT count(*) FROM habit_completions WHERE user_id = ${userId} AND deleted_at IS NULL)::int AS habit_checks
+  `;
+  return rows[0] as AdminTotals;
+}
+
+/** One row per month that had anything: count, and an average where one makes sense. */
+export type MonthRow = { month: string; n: number; avg: number | null };
+
+export async function adminMonthly(userId: number) {
+  const [entries, retired, reviews, ideaTests, sections, habits] = await Promise.all([
+    sql`SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS month, count(*)::int AS n, NULL::float AS avg
+        FROM entries WHERE user_id = ${userId} AND committed_at IS NOT NULL GROUP BY 1`,
+    sql`SELECT to_char(date_trunc('month', retired_at), 'YYYY-MM') AS month, count(*)::int AS n, NULL::float AS avg
+        FROM entries WHERE user_id = ${userId} AND retired AND retired_at IS NOT NULL GROUP BY 1`,
+    sql`SELECT to_char(date_trunc('month', created_at), 'YYYY-MM') AS month, count(*)::int AS n, avg(rating)::float AS avg
+        FROM reviews WHERE user_id = ${userId} GROUP BY 1`,
+    sql`SELECT to_char(date_trunc('month', completed_at), 'YYYY-MM') AS month, count(*)::int AS n, avg(score)::float AS avg
+        FROM idea_reviews WHERE user_id = ${userId} GROUP BY 1`,
+    sql`SELECT to_char(date_trunc('month', completed_at), 'YYYY-MM') AS month, count(*)::int AS n, NULL::float AS avg
+        FROM book_sessions WHERE user_id = ${userId} AND completed_at IS NOT NULL GROUP BY 1`,
+    sql`SELECT to_char(date_trunc('month', local_date), 'YYYY-MM') AS month, count(*)::int AS n, NULL::float AS avg
+        FROM habit_completions WHERE user_id = ${userId} AND deleted_at IS NULL GROUP BY 1`,
+  ]);
+  return {
+    entries: entries as MonthRow[],
+    retired: retired as MonthRow[],
+    reviews: reviews as MonthRow[],
+    ideaTests: ideaTests as MonthRow[],
+    sections: sections as MonthRow[],
+    habits: habits as MonthRow[],
+  };
+}
+
+/** Current wording and time of every active habit that has a time. */
+export async function timedHabits(userId: number): Promise<{ title: string; at_time: string }[]> {
+  const rows = await sql`
+    SELECT DISTINCT ON (v.habit_client_id) v.title, v.at_time
+    FROM habit_versions v
+    JOIN habits h ON h.user_id = v.user_id AND h.client_id = v.habit_client_id
+    WHERE v.user_id = ${userId} AND h.archived_at IS NULL
+    ORDER BY v.habit_client_id, v.major DESC, v.minor DESC, v.patch DESC
+  `;
+  return (rows as { title: string; at_time: string | null }[])
+    .filter((r): r is { title: string; at_time: string } => Boolean(r.at_time))
+    .sort((a, b) => a.at_time.localeCompare(b.at_time));
+}

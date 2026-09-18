@@ -145,6 +145,9 @@ class SyncManager private constructor(private val context: Context) {
             // everything this phone has actually shown.
             pushPersonReminders(api)
             val pulled = pull(api, config)
+            // Best effort: the admin page reads this, but a failed report must
+            // never fail the sync it rides on.
+            runCatching { api.status(com.mesbesn.anchor.notify.NotificationStatus.report(context)) }
             SyncOutcome.Success(
                 pushedEntries = pushedEntries,
                 pushedReviews = pushedReviews,
