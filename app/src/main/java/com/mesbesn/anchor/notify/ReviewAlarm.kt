@@ -19,6 +19,7 @@ object ReviewAlarm {
     private const val REQUEST = 100
 
     fun scheduleAt(context: Context, triggerAtMillis: Long) {
+        NotificationStatus.note(context, "nextReviewAt", triggerAtMillis)
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val pending = pendingIntent(context)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
@@ -49,7 +50,7 @@ class ReviewAlarmReceiver : BroadcastReceiver() {
                 // The alarm firing means "check the queue", which is exactly
                 // when a reminder that has gone missing from the shade should
                 // be put back — a lesson still waiting should not wait unseen.
-                ReviewEngine.get(app).repostPendingIfMissing()
+                runCatching { ReviewEngine.get(app).repostPendingIfMissing() }
                 SyncManager.get(app).syncNowAsync()
             } finally {
                 pending.finish()
@@ -68,7 +69,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 ReviewEngine.get(app).advance()
                 // A reboot clears the shade; a lesson still waiting goes back up.
-                ReviewEngine.get(app).repostPendingIfMissing()
+                runCatching { ReviewEngine.get(app).repostPendingIfMissing() }
                 // Alarms do not survive a reboot, and a daily one that is
                 // never re-armed is a feature that quietly stops.
                 runCatching { PersonReminderAlarm.scheduleNext(app) }

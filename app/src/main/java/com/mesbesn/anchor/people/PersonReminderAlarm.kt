@@ -59,6 +59,7 @@ object PersonReminderAlarm {
     }
 
     fun scheduleAt(context: Context, triggerAtMillis: Long) {
+        com.mesbesn.anchor.notify.NotificationStatus.note(context, "nextPersonReminderAt", triggerAtMillis)
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         val pending = pendingIntent(context)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
