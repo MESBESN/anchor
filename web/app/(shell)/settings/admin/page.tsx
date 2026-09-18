@@ -114,6 +114,7 @@ export default async function AdminPage() {
           </Row>
           <Row label="People reminder">{p.nextPersonReminderAt ? `Next ${ago(p.nextPersonReminderAt)}.` : "Unknown."}</Row>
           <Row label="Habit times">
+            {p.nextHabitAt ? <span className="admin-habit">Next alarm {ago(p.nextHabitAt)}.</span> : null}
             {habits.length === 0
               ? "No habit has a time."
               : habits.map((h) => (
@@ -192,6 +193,7 @@ type PhonePayload = {
   lastHeartbeatAt?: number | null;
   nextReviewAt?: number | null;
   nextPersonReminderAt?: number | null;
+  nextHabitAt?: number | null;
 };
 
 /** "3 h ago" / "in 20 min" — relative, so the server never has to guess your timezone. */

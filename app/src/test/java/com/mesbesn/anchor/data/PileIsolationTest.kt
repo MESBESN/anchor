@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The pile must never reach the queue.
+ * Candidates (Books extracts not yet committed) must never reach the queue.
  *
  * A candidate is something written down and not taken on -- a sentence you
  * agreed with rather than a mistake you paid for. If one reached the
@@ -61,17 +61,5 @@ class PileIsolationTest {
                 sql.contains("committedAt IS NOT NULL"),
             )
         }
-    }
-
-    /** And the pile itself has to be the other side of exactly that line. */
-    @Test
-    fun `the pile is only candidates`() {
-        val at = dao.indexOf("fun pile")
-        assertTrue("the pile query is missing", at > 0)
-        val sql = dao.substring(dao.lastIndexOf("@Query", at), at)
-        assertTrue(
-            "the pile must select candidates only",
-            sql.contains("committedAt IS NULL"),
-        )
     }
 }

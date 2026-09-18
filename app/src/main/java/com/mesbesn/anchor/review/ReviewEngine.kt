@@ -382,11 +382,9 @@ class ReviewEngine private constructor(private val context: Context) {
      * notification id, so it replaces rather than stacks; there is still only
      * ever one.
      *
-     * Deliberately not called from [advance]. Advance runs whenever the app
-     * comes to the foreground, and tapping a notification dismisses it — so
-     * reposting there would recreate the reminder the instant you acted on it.
-     * This belongs on the hourly heartbeat, where "still waiting, still
-     * unseen" is the only thing it can mean.
+     * Called from the hourly heartbeat, after a reboot, and when the review
+     * notification is swiped away (its delete intent). Not from [advance]:
+     * that runs on every app open, where the lesson is about to be shown anyway.
      */
     suspend fun repostPendingIfMissing() = lock.withLock {
         val state = state()

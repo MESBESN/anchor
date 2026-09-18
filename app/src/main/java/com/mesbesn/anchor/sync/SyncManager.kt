@@ -145,6 +145,11 @@ class SyncManager private constructor(private val context: Context) {
             // everything this phone has actually shown.
             pushPersonReminders(api)
             val pulled = pull(api, config)
+            runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(context) }
+            // Best effort: the admin page reads this, but a failed report must
+            // never fail the sync it rides on. After the habit re-arm, so the
+            // report carries the new next-habit time.
+            runCatching { api.status(com.mesbesn.anchor.notify.NotificationStatus.report(context)) }
             SyncOutcome.Success(
                 pushedEntries = pushedEntries,
                 pushedReviews = pushedReviews,
