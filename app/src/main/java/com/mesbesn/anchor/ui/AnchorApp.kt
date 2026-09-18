@@ -62,7 +62,6 @@ import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
 import com.mesbesn.anchor.ui.screens.GoalsScreen
 import com.mesbesn.anchor.ui.screens.PeopleScreen
-import com.mesbesn.anchor.ui.screens.PileScreen
 import com.mesbesn.anchor.ui.screens.SettingsScreen
 import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
@@ -90,7 +89,6 @@ object Routes {
     const val PEOPLE = "people"
     const val GOALS = "goals"
     const val SETTINGS = "settings"
-    const val PILE = "pile"
     const val IDEAS = "ideas"
     const val ROADMAP = "roadmap"
     const val IDEA_DETAIL = "idea/{clientId}"
@@ -114,7 +112,6 @@ fun AnchorApp(
     val work by viewModel.work.collectAsStateWithLifecycle()
     val people by viewModel.people.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
-    val pile by viewModel.pile.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val roadmaps by viewModel.roadmaps.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
@@ -241,18 +238,12 @@ fun AnchorApp(
                     goals = goals,
                     onOpenGoals = { nav.navigate(Routes.GOALS) },
                     onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                    pile = pile,
-                    onOpenPile = { nav.navigate(Routes.PILE) },
                     ideas = ideas,
                     now = now,
                     onOpenIdeas = { nav.navigate(Routes.IDEAS) },
                     people = people,
                     onBack = { nav.popBackStack() },
                 )
-            }
-            composable(Routes.PILE) {
-                val pile by viewModel.pile.collectAsStateWithLifecycle()
-                PileScreen(pile = pile, onBack = { nav.popBackStack() })
             }
             composable(Routes.SETTINGS) {
                 val theme by viewModel.theme.collectAsStateWithLifecycle()

@@ -91,16 +91,6 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
             com.mesbesn.anchor.people.PeopleView(emptyList()),
         )
 
-    /**
-     * The pile: written down, not taken on.
-     *
-     * Read straight from the dao rather than through the engine, because the
-     * engine is the queue and the pile is deliberately not in it.
-     */
-    val pile: StateFlow<List<Entry>> =
-        com.mesbesn.anchor.data.AnchorDatabase.get(app).dao().pile()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     // ---- settings ----------------------------------------------------
 
     private val appSettings = com.mesbesn.anchor.settings.AppSettings(app)
