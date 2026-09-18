@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationSetting } from "@/components/NotificationSetting";
 import { LogoutButton } from "@/components/LogoutButton";
@@ -36,6 +37,20 @@ export default async function SettingsPage() {
         <div className="text-section-heading">Notifications</div>
         <div className="settings-section-body">
           <NotificationSetting vapidPublicKey={process.env.VAPID_PUBLIC_KEY} />
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="text-section-heading">Admin</div>
+        <div className="settings-section-body">
+          <Link href="/settings/admin" className="settings-row">
+            <div className="settings-row-text">
+              <div className="text-body" style={{ fontWeight: 600 }}>
+                Go to the admin side →
+              </div>
+              <p className="text-description">Notification health, and your growth in numbers and graphs.</p>
+            </div>
+          </Link>
         </div>
       </section>
 

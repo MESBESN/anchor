@@ -1,5 +1,5 @@
 import webpush from "web-push";
-import { pushSubscriptionsForUser, removePushSubscriptionById } from "@/lib/db";
+import { pushSubscriptionsForUser, recordStatus, removePushSubscriptionById } from "@/lib/db";
 
 function configure() {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
@@ -20,6 +20,8 @@ export async function notifyReviewReady(userId: number, writtenOn: string) {
   });
 
   const subs = await pushSubscriptionsForUser(userId);
+  let sent = 0;
+  let lastError: string | null = null;
   await Promise.all(
     subs.map(async (sub) => {
       try {
@@ -30,7 +32,9 @@ export async function notifyReviewReady(userId: number, writtenOn: string) {
           },
           payload,
         );
+        sent++;
       } catch (err: any) {
+        lastError = `${err?.statusCode ?? ""} ${err?.message ?? err}`.trim();
         // 404/410 means the browser subscription is gone — clean it up.
         if (err?.statusCode === 404 || err?.statusCode === 410) {
           await removePushSubscriptionById(sub.id);
@@ -38,4 +42,7 @@ export async function notifyReviewReady(userId: number, writtenOn: string) {
       }
     }),
   );
+  // Written down for the admin page, which otherwise cannot tell a push that
+  // went out from one that silently failed.
+  await recordStatus(userId, "push", { subscriptions: subs.length, sent, lastError });
 }
