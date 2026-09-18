@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPendingReview, listUserIds, setPendingReview } from "@/lib/db";
+import { getPendingReview, listUserIds, recordStatus, setPendingReview } from "@/lib/db";
 import { deriveQueue } from "@/lib/queue";
 import { notifyReviewReady } from "@/lib/push";
 
@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
   const promoted: { userId: number; entryClientId: string }[] = [];
 
   for (const userId of userIds) {
+    await recordStatus(userId, "cron", {});
     const pending = await getPendingReview(userId);
     if (pending?.entry_client_id) continue;
 
