@@ -36,6 +36,7 @@ object HabitAlarm {
         val manager = context.getSystemService(AlarmManager::class.java) ?: return
         if (times.isEmpty()) {
             manager.cancel(pendingIntent(context, null))
+            com.mesbesn.anchor.notify.NotificationStatus.note(context, "nextHabitAt", null)
             return
         }
         val now = ZonedDateTime.now(ZoneId.systemDefault())
@@ -48,6 +49,7 @@ object HabitAlarm {
             .minBy { it.second }
         val pending = pendingIntent(context, time)
         val millis = at.toInstant().toEpochMilli()
+        com.mesbesn.anchor.notify.NotificationStatus.note(context, "nextHabitAt", millis)
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
         if (exact) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)

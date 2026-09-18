@@ -51,8 +51,10 @@ object NotificationStatus {
     private const val PREFS = "anchor_status"
 
     /** Remembers a moment (epoch millis) for the next status report. */
-    fun note(context: Context, key: String, millis: Long) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(key, millis).apply()
+    fun note(context: Context, key: String, millis: Long?) {
+        val edit = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        if (millis == null) edit.remove(key) else edit.putLong(key, millis)
+        edit.apply()
     }
 
     /**
@@ -73,6 +75,7 @@ object NotificationStatus {
             put("lastHeartbeatAt", time("lastHeartbeatAt"))
             put("nextReviewAt", time("nextReviewAt"))
             put("nextPersonReminderAt", time("nextPersonReminderAt"))
+            put("nextHabitAt", time("nextHabitAt"))
         }
     }
 }
