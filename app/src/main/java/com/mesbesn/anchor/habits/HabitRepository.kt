@@ -123,6 +123,7 @@ class HabitRepository private constructor(private val context: Context) {
                 createdAt = now,
             ),
         )
+        HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
         return habitSyncId
     }
@@ -158,6 +159,7 @@ class HabitRepository private constructor(private val context: Context) {
                 createdAt = System.currentTimeMillis(),
             ),
         )
+        HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
     }
 
@@ -175,6 +177,7 @@ class HabitRepository private constructor(private val context: Context) {
     suspend fun setArchived(habitSyncId: String, archived: Boolean) {
         val habit = dao.habitBySyncId(habitSyncId) ?: return
         dao.update(habit.copy(archivedAt = if (archived) System.currentTimeMillis() else null))
+        HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
     }
 

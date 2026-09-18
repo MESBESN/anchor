@@ -145,6 +145,7 @@ class SyncManager private constructor(private val context: Context) {
             // everything this phone has actually shown.
             pushPersonReminders(api)
             val pulled = pull(api, config)
+            runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(context) }
             SyncOutcome.Success(
                 pushedEntries = pushedEntries,
                 pushedReviews = pushedReviews,
