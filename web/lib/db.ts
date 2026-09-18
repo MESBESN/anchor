@@ -143,11 +143,11 @@ export type ReviewRow = {
 /**
  * Committed entries only — everything the app means by "an entry".
  *
- * A candidate is a quote you wrote down, not a lesson you took on, and every
- * caller of this wants the second thing: the browse pages, the stats, the
- * habits that hang off a lesson, the review that has to find the announced
- * one. Filtering here rather than at each call site means a new page cannot
- * accidentally start showing the reading pile as though it were the journal.
+ * A candidate is a Books extract not yet committed, and every caller of this
+ * wants committed lessons: the browse page, the stats, the habits that hang
+ * off a lesson, the review that has to find the announced one. Filtering here
+ * rather than at each call site means a new page cannot show candidates by
+ * accident.
  *
  * Sync deliberately does not go through this: entriesAfterSeq returns
  * candidates too, because the phone has to hear about them.
@@ -328,16 +328,6 @@ export async function hasFired(userId: number, clientId: string): Promise<boolea
   return rows.length > 0;
 }
 
-/** Captured but not committed: the reading pile, deliberately outside the queue. */
-export async function listCandidates(userId: number): Promise<EntryRow[]> {
-  const rows = await sql`
-    SELECT * FROM entries
-    WHERE user_id = ${userId} AND committed_at IS NULL
-    ORDER BY created_at DESC
-  `;
-  return rows as EntryRow[];
-}
-
 /** Does this entry belong to this account? Replaces the dropped foreign key. */
 export async function entryExists(userId: number, clientId: string): Promise<boolean> {
   const rows = await sql`
@@ -354,14 +344,14 @@ export async function entryExists(userId: number, clientId: string): Promise<boo
 /**
  * Candidates are held back by default, and that default is about old phones.
  *
- * A build that predates the pile has no idea what committed_at means, so it
+ * A build that predates candidates has no idea what committed_at means, so it
  * would fold a candidate straight into its queue and start reviewing quotes
  * you had explicitly not taken on — with the two surfaces then disagreeing
  * about what is due. Holding them back costs nothing, because committing
  * re-issues the row's seq: an entry reaches the phone the moment it becomes a
  * lesson, fully formed.
  *
- * A client that does understand the pile asks for it.
+ * A client that does understand candidates asks for them (the `pile=1` flag).
  */
 export async function entriesAfterSeq(
   userId: number,

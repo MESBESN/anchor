@@ -13,8 +13,8 @@ export default async function LessonsPage() {
 
   return (
     <>
-      <PageHeader title="Lessons" description="What each moment taught you, in your own words." />
-      <EntryBrowser entries={entries} mode="lesson" />
+      <PageHeader title="Lessons" description="What each moment taught you, and the words that hold it." />
+      <EntryBrowser entries={entries} />
     </>
   );
 }
