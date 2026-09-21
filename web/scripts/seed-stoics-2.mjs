@@ -139,11 +139,13 @@ let inserted = 0;
 for (let i = 0; i < entries.length; i++) {
   const e = entries[i];
   // Staggered a minute apart so they enter the queue in a stable order rather
-  // than tying on an identical timestamp.
+  // than tying on an identical timestamp. Committed as written: an entry with
+  // no committed_at would sit outside the queue, and there is no pile to read
+  // it from any more.
   const createdAt = new Date(Date.now() - (entries.length - i) * 60_000).toISOString();
   const rows = await sql`
-    INSERT INTO entries (user_id, client_id, lesson, quote, author, origin, created_at)
-    VALUES (${userId}, ${crypto.randomUUID()}, ${e.lesson}, ${e.quote}, ${e.author}, 'web', ${createdAt})
+    INSERT INTO entries (user_id, client_id, lesson, quote, author, origin, committed_at, created_at)
+    VALUES (${userId}, ${crypto.randomUUID()}, ${e.lesson}, ${e.quote}, ${e.author}, 'web', ${createdAt}, ${createdAt})
     ON CONFLICT (user_id, client_id) DO NOTHING
     RETURNING client_id
   `;
