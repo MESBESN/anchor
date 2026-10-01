@@ -126,6 +126,8 @@ class PersonReminderReceiver : BroadcastReceiver() {
                 // a year is a second thing to lose after a reboot, and the
                 // check is one date comparison.
                 StarredReminder.fireIfDue(app)
+                // The money nudge rides it too, for the same reason.
+                runCatching { com.mesbesn.anchor.money.MoneyReminder.fireIfDue(app) }
                 // Tomorrow's alarm is armed here rather than by a repeating
                 // alarm, so a clock change or a timezone move is picked up on
                 // the next round instead of drifting an hour a season.

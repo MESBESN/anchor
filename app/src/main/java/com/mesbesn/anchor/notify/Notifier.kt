@@ -30,6 +30,7 @@ object Notifier {
     const val CHANNEL_STARRED = "starred"
     const val CHANNEL_ROADMAP = "roadmap"
     const val CHANNEL_HABITS = "habits"
+    const val CHANNEL_MONEY = "money"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -40,6 +41,7 @@ object Notifier {
     private const val ID_ROADMAP_PACE = 7
     private const val ID_TIMER = 8
     private const val ID_HABIT = 9
+    private const val ID_MONEY = 10
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -49,6 +51,11 @@ object Notifier {
     const val DESTINATION_GOALS = "goals"
     const val DESTINATION_ROADMAP = "roadmap"
     const val DESTINATION_HABITS = "habits"
+    const val DESTINATION_MONEY = "money"
+
+    // The widget's two buttons open the add screen already set to one side.
+    const val DESTINATION_MONEY_INCOME = "money-income"
+    const val DESTINATION_MONEY_SPEND = "money-spend"
 
     private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
@@ -102,6 +109,28 @@ object Notifier {
                 "Habits",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply { description = "A habit at the time you set for it." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_MONEY,
+                "Money",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "A daily nudge to note cash in and cash out, only on a day you have noted nothing." },
+        )
+    }
+
+    /** The daily nudge to note money. Skipped on a day that already has an entry; see MoneyReminder. */
+    fun money(context: Context) {
+        notify(
+            context,
+            ID_MONEY,
+            build(
+                context,
+                channel = CHANNEL_MONEY,
+                title = "Anything to note today?",
+                text = "Cash in, cash out. Takes ten seconds.",
+                destination = DESTINATION_MONEY,
+            ),
         )
     }
 

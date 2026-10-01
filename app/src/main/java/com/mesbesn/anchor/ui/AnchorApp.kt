@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Repeat
@@ -45,12 +46,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
+import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.mesbesn.anchor.ui.screens.AddMoneyScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
+import com.mesbesn.anchor.ui.screens.CardsScreen
+import com.mesbesn.anchor.ui.screens.MoneyScreen
+import com.mesbesn.anchor.ui.screens.SubscriptionsScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
 import com.mesbesn.anchor.ui.screens.RoadmapActions
 import com.mesbesn.anchor.ui.screens.RoadmapScreen
@@ -78,6 +85,16 @@ object Routes {
      */
     const val ENTRIES = "entries"
     const val HABITS = "habits"
+    const val MONEY = "money"
+    const val ADD_MONEY = "add-money/{income}"
+    const val SUBSCRIPTIONS = "subscriptions"
+    const val CARDS = "cards"
+
+    // Launch targets only, from the home-screen widget: they open the Money
+    // tab and then the add screen on top, so Back lands somewhere sensible.
+    const val MONEY_INCOME = "money-income"
+    const val MONEY_SPEND = "money-spend"
+    fun addMoney(income: Boolean) = "add-money/$income"
     const val ADD = "add"
     const val ADD_HABIT = "add-habit"
     const val PROFILE = "profile"
@@ -99,12 +116,13 @@ object Routes {
     fun ideaTest(clientId: String) = "idea/$clientId/test"
 }
 
-private val TABBED = setOf(Routes.ENTRIES, Routes.HABITS)
+private val TABBED = setOf(Routes.ENTRIES, Routes.HABITS, Routes.MONEY)
 
 @Composable
 fun AnchorApp(
     viewModel: AnchorViewModel,
     startDestination: String?,
+    onStartHandled: () -> Unit = {},
 ) {
     val nav = rememberNavController()
     val ui by viewModel.ui.collectAsStateWithLifecycle()
@@ -115,6 +133,10 @@ fun AnchorApp(
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val roadmaps by viewModel.roadmaps.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
+    val moneyEntries by viewModel.moneyEntries.collectAsStateWithLifecycle()
+    val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
+    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val moneyReminder by viewModel.moneyReminder.collectAsStateWithLifecycle()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
@@ -138,7 +160,17 @@ fun AnchorApp(
                 popUpTo(Routes.ENTRIES)
                 launchSingleTop = true
             }
+            Routes.MONEY, Routes.MONEY_INCOME, Routes.MONEY_SPEND -> {
+                nav.navigate(Routes.MONEY) {
+                    popUpTo(Routes.ENTRIES)
+                    launchSingleTop = true
+                }
+                if (startDestination != Routes.MONEY) {
+                    nav.navigate(Routes.addMoney(startDestination == Routes.MONEY_INCOME))
+                }
+            }
         }
+        if (startDestination != null) onStartHandled()
     }
 
     Scaffold(
@@ -166,7 +198,13 @@ fun AnchorApp(
                     },
                     // The + adds whatever the tab you are standing on holds.
                     onAdd = {
-                        nav.navigate(if (route == Routes.HABITS) Routes.ADD_HABIT else Routes.ADD)
+                        nav.navigate(
+                            when (route) {
+                                Routes.HABITS -> Routes.ADD_HABIT
+                                Routes.MONEY -> Routes.addMoney(income = false)
+                                else -> Routes.ADD
+                            },
+                        )
                     },
                 )
             }
@@ -193,6 +231,52 @@ fun AnchorApp(
                     onToggle = { syncId, done -> viewModel.toggleHabit(syncId, done) },
                     onOpen = { nav.navigate(Routes.habitDetail(it)) },
                     onReorder = { viewModel.reorderHabits(it) },
+                )
+            }
+            composable(Routes.MONEY) {
+                MoneyScreen(
+                    entries = moneyEntries,
+                    subscriptions = subscriptions,
+                    reminderOn = moneyReminder,
+                    contentPadding = padding,
+                    onToggleReminder = { viewModel.setMoneyReminder(it) },
+                    onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
+                    onOpenCards = { nav.navigate(Routes.CARDS) },
+                    onDelete = { viewModel.deleteMoney(it) },
+                )
+            }
+            composable(
+                Routes.ADD_MONEY,
+                arguments = listOf(navArgument("income") { type = NavType.BoolType }),
+            ) { backStackEntry ->
+                AddMoneyScreen(
+                    startIncome = backStackEntry.arguments?.getBoolean("income") ?: false,
+                    cards = cards,
+                    onSave = { amount, income, category, account, note, date ->
+                        viewModel.addMoney(amount, income, category, account, note, date)
+                        nav.popBackStack()
+                    },
+                    onCancel = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.SUBSCRIPTIONS) {
+                SubscriptionsScreen(
+                    subscriptions = subscriptions,
+                    cards = cards,
+                    onAdd = { name, amount, interval, start, account ->
+                        viewModel.addSubscription(name, amount, interval, start, account)
+                    },
+                    onEnd = { viewModel.endSubscription(it) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.CARDS) {
+                CardsScreen(
+                    cards = cards,
+                    entries = moneyEntries,
+                    onAdd = { name, percent -> viewModel.addCard(name, percent) },
+                    onRemove = { viewModel.removeCard(it) },
+                    onBack = { nav.popBackStack() },
                 )
             }
             composable(Routes.ADD_HABIT) {
@@ -468,6 +552,13 @@ private fun BottomBar(
             label = "Habits",
             selected = current == Routes.HABITS,
             onClick = { onSelect(Routes.HABITS) },
+            modifier = Modifier.weight(1f),
+        )
+        Tab(
+            icon = Icons.Outlined.AccountBalanceWallet,
+            label = "Money",
+            selected = current == Routes.MONEY,
+            onClick = { onSelect(Routes.MONEY) },
             modifier = Modifier.weight(1f),
         )
     }

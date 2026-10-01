@@ -437,6 +437,41 @@ interface AnchorDao {
     @Query("SELECT COUNT(*) FROM goal_stars")
     suspend fun goalStarCount(): Int
 
+    // ---- money ---------------------------------------------------------
+
+    @Insert
+    suspend fun insert(entry: MoneyEntry): Long
+
+    @Query("DELETE FROM money_entries WHERE id = :id")
+    suspend fun deleteMoneyEntry(id: Long)
+
+    @Query("SELECT * FROM money_entries ORDER BY localDate DESC, createdAt DESC")
+    fun allMoneyEntries(): Flow<List<MoneyEntry>>
+
+    @Query("SELECT * FROM money_entries WHERE localDate = :day")
+    suspend fun moneyEntriesOn(day: String): List<MoneyEntry>
+
+    @Query("SELECT COUNT(*) FROM money_entries WHERE localDate = :day")
+    suspend fun moneyEntryCountOn(day: String): Int
+
+    @Insert
+    suspend fun insert(subscription: Subscription): Long
+
+    @Query("UPDATE subscriptions SET endedAt = :at WHERE id = :id")
+    suspend fun endSubscription(id: Long, at: Long)
+
+    @Query("SELECT * FROM subscriptions ORDER BY name ASC")
+    fun allSubscriptions(): Flow<List<Subscription>>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insert(card: Card): Long
+
+    @Query("DELETE FROM money_cards WHERE id = :id")
+    suspend fun deleteCard(id: Long)
+
+    @Query("SELECT * FROM money_cards ORDER BY name ASC")
+    fun allCards(): Flow<List<Card>>
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

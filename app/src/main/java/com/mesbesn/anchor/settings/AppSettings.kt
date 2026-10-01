@@ -1,6 +1,7 @@
 package com.mesbesn.anchor.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -33,6 +34,16 @@ class AppSettings(private val context: Context) {
     private object Keys {
         val THEME = stringPreferencesKey("theme_choice")
         val REMINDER_HOUR = intPreferencesKey("person_reminder_hour")
+        val MONEY_REMINDER = booleanPreferencesKey("money_reminder")
+    }
+
+    /** Off until asked for: a nudge you never chose is what this app avoids. Fires at [reminderHour]. */
+    val moneyReminder: Flow<Boolean> = context.appDataStore.data.map { it[Keys.MONEY_REMINDER] ?: false }
+
+    suspend fun moneyReminderNow(): Boolean = moneyReminder.first()
+
+    suspend fun setMoneyReminder(on: Boolean) {
+        context.appDataStore.edit { it[Keys.MONEY_REMINDER] = on }
     }
 
     /** Evening rather than morning: a sentence about someone is worth more

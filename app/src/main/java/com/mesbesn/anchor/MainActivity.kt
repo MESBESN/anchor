@@ -77,7 +77,13 @@ class MainActivity : ComponentActivity() {
 
                 if (loggedIn) {
                     val viewModel: AnchorViewModel = viewModel()
-                    AnchorApp(viewModel = viewModel, startDestination = startDestination)
+                    AnchorApp(
+                        viewModel = viewModel,
+                        startDestination = startDestination,
+                        // Cleared once acted on, so tapping the same widget button
+                        // again sets the same value afresh instead of being ignored.
+                        onStartHandled = { startDestination = null },
+                    )
                 } else {
                     LoginScreen(authSettings = authSettings, initialServerUrl = serverUrl)
                 }
@@ -117,6 +123,9 @@ class MainActivity : ComponentActivity() {
             Notifier.DESTINATION_ROADMAP -> Routes.ROADMAP
             Notifier.DESTINATION_PEOPLE -> Routes.PEOPLE
             Notifier.DESTINATION_HABITS -> Routes.HABITS
+            Notifier.DESTINATION_MONEY -> Routes.MONEY
+            Notifier.DESTINATION_MONEY_INCOME -> Routes.MONEY_INCOME
+            Notifier.DESTINATION_MONEY_SPEND -> Routes.MONEY_SPEND
             else -> null
         }
 }
