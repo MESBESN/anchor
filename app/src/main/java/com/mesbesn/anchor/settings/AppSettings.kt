@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -35,12 +36,22 @@ class AppSettings(private val context: Context) {
         val THEME = stringPreferencesKey("theme_choice")
         val REMINDER_HOUR = intPreferencesKey("person_reminder_hour")
         val MONEY_REMINDER = booleanPreferencesKey("money_reminder")
+        val WEEKLY_BUDGET = longPreferencesKey("money_weekly_budget")
     }
 
     /** Off until asked for: a nudge you never chose is what this app avoids. Fires at [reminderHour]. */
     val moneyReminder: Flow<Boolean> = context.appDataStore.data.map { it[Keys.MONEY_REMINDER] ?: false }
 
     suspend fun moneyReminderNow(): Boolean = moneyReminder.first()
+
+    /** What a week may cost, in minor units. */
+    val weeklyBudget: Flow<Long> = context.appDataStore.data.map { it[Keys.WEEKLY_BUDGET] ?: com.mesbesn.anchor.money.DEFAULT_WEEKLY_BUDGET }
+
+    suspend fun weeklyBudgetNow(): Long = weeklyBudget.first()
+
+    suspend fun setWeeklyBudget(minor: Long) {
+        context.appDataStore.edit { it[Keys.WEEKLY_BUDGET] = minor }
+    }
 
     suspend fun setMoneyReminder(on: Boolean) {
         context.appDataStore.edit { it[Keys.MONEY_REMINDER] = on }

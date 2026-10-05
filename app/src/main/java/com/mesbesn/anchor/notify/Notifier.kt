@@ -120,7 +120,7 @@ object Notifier {
     }
 
     /** The daily nudge to note money. Skipped on a day that already has an entry; see MoneyReminder. */
-    fun money(context: Context) {
+    fun money(context: Context, text: String = "Cash in, cash out. Takes ten seconds.") {
         notify(
             context,
             ID_MONEY,
@@ -128,7 +128,7 @@ object Notifier {
                 context,
                 channel = CHANNEL_MONEY,
                 title = "Anything to note today?",
-                text = "Cash in, cash out. Takes ten seconds.",
+                text = text,
                 destination = DESTINATION_MONEY,
             ),
         )

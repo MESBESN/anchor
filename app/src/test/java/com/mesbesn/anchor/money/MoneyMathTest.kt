@@ -106,4 +106,74 @@ class MoneyMathTest {
         assertEquals(1_000L, c.expected)
         assertEquals(750L, c.received)
     }
+
+    @Test
+    fun `minorToInput round-trips through parseMinor`() {
+        listOf(5L, 100L, 1250L, 123_456L).forEach { assertEquals(it, parseMinor(minorToInput(it))) }
+    }
+
+    // 2026-10-05 is a Monday.
+    private val monday = LocalDate.of(2026, 10, 5)
+
+    @Test
+    fun `budget on Monday spreads the week over seven days`() {
+        val b = budgetFor(emptyList(), 300_000, monday)
+        assertEquals(7, b.daysLeft)
+        assertEquals(300_000L, b.weekLeft)
+        assertEquals(42_857L, b.todayLeft)
+    }
+
+    @Test
+    fun `spending today lowers today but not the later days' share`() {
+        val b = budgetFor(listOf(entry(10_000, false, "2026-10-05")), 300_000, monday)
+        assertEquals(290_000L, b.weekLeft)
+        assertEquals(42_857L - 10_000, b.todayLeft)
+    }
+
+    @Test
+    fun `yesterday's overspend shrinks today's allowance`() {
+        val tuesday = monday.plusDays(1)
+        val b = budgetFor(listOf(entry(120_000, false, "2026-10-05")), 300_000, tuesday)
+        assertEquals(6, b.daysLeft)
+        assertEquals(30_000L, b.todayLeft) // (300_000 - 120_000) / 6
+    }
+
+    @Test
+    fun `sunday has one day left, the previous week and income do not count`() {
+        val sunday = monday.plusDays(6)
+        val entries = listOf(
+            entry(50_000, false, "2026-10-04"), // last Sunday
+            entry(999_999, true, "2026-10-06"), // income
+            entry(100_000, false, "2026-10-08"),
+        )
+        val b = budgetFor(entries, 300_000, sunday)
+        assertEquals(1, b.daysLeft)
+        assertEquals(100_000L, b.spentWeek)
+        assertEquals(200_000L, b.todayLeft)
+    }
+
+    @Test
+    fun `over budget goes negative instead of stopping at zero`() {
+        val b = budgetFor(listOf(entry(350_000, false, "2026-10-05")), 300_000, monday)
+        assertEquals(-50_000L, b.weekLeft)
+        assertEquals(true, b.todayLeft < 0)
+    }
+
+    @Test
+    fun `breakdown groups a month's spending, biggest first, and ignores income`() {
+        val entries = listOf(
+            entry(1_000, false, "2026-10-01", category = "Food"),
+            entry(5_000, false, "2026-10-02", category = "Bills"),
+            entry(2_000, false, "2026-10-03", category = "Food"),
+            entry(9_000, true, "2026-10-03", category = "Salary"),
+            entry(7_000, false, "2026-09-30", category = "Food"),
+        )
+        assertEquals(listOf("Bills" to 5_000L, "Food" to 3_000L), breakdown(entries, YearMonth.of(2026, 10), income = false) { it.category })
+    }
+
+    @Test
+    fun `after subscriptions takes them off the net`() {
+        val s = summarize(listOf(entry(100_000, true, "2026-10-01")), listOf(sub("MONTHLY", "2026-01-05", amount = 25_000)), YearMonth.of(2026, 10))
+        assertEquals(75_000L, s.afterSubscriptions)
+    }
 }

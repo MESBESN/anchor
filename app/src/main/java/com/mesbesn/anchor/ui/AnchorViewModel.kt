@@ -190,6 +190,19 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     fun addMoney(amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String) =
         viewModelScope.launch { moneyRepository.add(amountMinor, income, category, account, note, localDate) }
 
+    val weeklyBudget: StateFlow<Long> =
+        appSettings.weeklyBudget.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.mesbesn.anchor.money.DEFAULT_WEEKLY_BUDGET)
+
+    fun setWeeklyBudget(minor: Long) = viewModelScope.launch { moneyRepository.setWeeklyBudget(minor) }
+
+    suspend fun exportMoney(): String = moneyRepository.exportJson()
+
+    fun updateMoney(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String) =
+        viewModelScope.launch { moneyRepository.update(id, amountMinor, income, category, account, note, localDate) }
+
+    fun updateCard(card: com.mesbesn.anchor.data.Card, name: String, percent: Double) =
+        viewModelScope.launch { moneyRepository.updateCard(card, name, percent) }
+
     fun deleteMoney(id: Long) = viewModelScope.launch { moneyRepository.delete(id) }
 
     fun addSubscription(

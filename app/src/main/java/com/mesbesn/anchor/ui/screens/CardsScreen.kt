@@ -51,11 +51,13 @@ fun CardsScreen(
     cards: List<Card>,
     entries: List<MoneyEntry>,
     onAdd: (name: String, percent: Double) -> Unit,
+    onEdit: (Card, name: String, percent: Double) -> Unit,
     onRemove: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
     var adding by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf<Card?>(null) }
+    var editing by remember { mutableStateOf<Card?>(null) }
     val month = YearMonth.now()
     val summaries = cardSummaries(cards, entries, month)
 
@@ -91,7 +93,7 @@ fun CardsScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.surface)
-                        .clickable { removing = s.card }
+                        .clickable { editing = s.card }
                         .padding(16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,7 +112,17 @@ fun CardsScreen(
         Spacer(Modifier.height(40.dp))
     }
 
-    if (adding) AddCardDialog(onDismiss = { adding = false }, onAdd = { n, p -> onAdd(n, p); adding = false })
+    if (adding) AddCardDialog(taken = cards.map { it.name }, onDismiss = { adding = false }, onSave = { n, p -> onAdd(n, p); adding = false })
+
+    editing?.let { card ->
+        AddCardDialog(
+            card = card,
+            taken = cards.map { it.name }.filter { it != card.name },
+            onDismiss = { editing = null },
+            onSave = { n, p -> onEdit(card, n, p); editing = null },
+            onRemove = { removing = card; editing = null },
+        )
+    }
 
     removing?.let { card ->
         AlertDialog(
@@ -137,15 +149,22 @@ private fun Stat(label: String, value: String, modifier: Modifier, color: androi
 }
 
 @Composable
-private fun AddCardDialog(onDismiss: () -> Unit, onAdd: (String, Double) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var percent by remember { mutableStateOf("") }
+private fun AddCardDialog(
+    card: Card? = null,
+    taken: List<String>,
+    onDismiss: () -> Unit,
+    onSave: (String, Double) -> Unit,
+    onRemove: (() -> Unit)? = null,
+) {
+    var name by remember { mutableStateOf(card?.name ?: "") }
+    var percent by remember { mutableStateOf(card?.cashbackPercent?.toString() ?: "") }
     val p = percent.trim().replace(',', '.').toDoubleOrNull()
-    val ok = name.isNotBlank() && p != null && p in 0.0..100.0
+    // Names are unique: a clash would otherwise replace the other card.
+    val ok = name.isNotBlank() && name.trim() !in taken && p != null && p in 0.0..100.0
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New card") },
+        title = { Text(if (card == null) "New card" else "Edit card") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLabel("Name")
@@ -154,7 +173,12 @@ private fun AddCardDialog(onDismiss: () -> Unit, onAdd: (String, Double) -> Unit
                 MoneyField(percent, { percent = it }, keyboard = KeyboardType.Decimal)
             }
         },
-        confirmButton = { TextButton(enabled = ok, onClick = { if (p != null) onAdd(name, p) }) { Text("Add") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(enabled = ok, onClick = { if (p != null) onSave(name, p) }) { Text(if (card == null) "Add" else "Save") } },
+        dismissButton = {
+            Row {
+                if (onRemove != null) TextButton(onClick = onRemove) { Text("Remove") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
     )
 }

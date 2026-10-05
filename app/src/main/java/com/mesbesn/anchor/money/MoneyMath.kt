@@ -67,8 +67,49 @@ fun nextPayment(sub: Subscription, from: LocalDate): LocalDate? {
     return null
 }
 
+/** 1250 -> "12.50": an amount back into the text a field would hold, so editing starts from what was typed. */
+fun minorToInput(minor: Long): String = "${minor / 100}.${(minor % 100).toString().padStart(2, '0')}"
+
 data class MonthSummary(val income: Long, val spent: Long, val subscriptions: Long) {
     val net: Long get() = income - spent
+
+    /** Net once the subscriptions due this month are paid. They are due, not noted, so they stay out of [spent]. */
+    val afterSubscriptions: Long get() = net - subscriptions
+}
+
+/** Where a month's money went (or came from), biggest first. */
+fun breakdown(entries: List<MoneyEntry>, month: YearMonth, income: Boolean, by: (MoneyEntry) -> String): List<Pair<String, Long>> =
+    entries.filter { it.inMonth(month) && it.income == income }
+        .groupBy(by)
+        .map { (key, rows) -> key to rows.sumOf { it.amountMinor } }
+        .sortedByDescending { it.second }
+
+/** The weekly limit until one is set: 3000 TL. */
+const val DEFAULT_WEEKLY_BUDGET = 300_000L
+
+/**
+ * A week's spending against its limit. Weeks run Monday to Sunday.
+ *
+ * [todayLeft] spreads what the week had left at the start of today over the
+ * days remaining (today included), then takes today's spending off. Overspend
+ * one day and every later day's allowance shrinks, instead of the week just
+ * reading "over". It goes negative rather than stopping at zero: overspending
+ * should stay visible. Income never raises the limit.
+ */
+data class Budget(val limit: Long, val spentWeek: Long, val spentToday: Long, val daysLeft: Int) {
+    val weekLeft: Long get() = limit - spentWeek
+    val todayLeft: Long get() = (limit - (spentWeek - spentToday)) / daysLeft - spentToday
+}
+
+fun budgetFor(entries: List<MoneyEntry>, limit: Long, today: LocalDate): Budget {
+    val start = today.minusDays((today.dayOfWeek.value - 1).toLong())
+    val week = entries.filter { !it.income && it.localDate >= start.toString() && it.localDate <= start.plusDays(6).toString() }
+    return Budget(
+        limit = limit,
+        spentWeek = week.sumOf { it.amountMinor },
+        spentToday = week.filter { it.localDate == today.toString() }.sumOf { it.amountMinor },
+        daysLeft = 8 - today.dayOfWeek.value,
+    )
 }
 
 private fun MoneyEntry.inMonth(month: YearMonth) = localDate.startsWith(month.toString())

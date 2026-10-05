@@ -448,6 +448,21 @@ interface AnchorDao {
     @Query("SELECT * FROM money_entries ORDER BY localDate DESC, createdAt DESC")
     fun allMoneyEntries(): Flow<List<MoneyEntry>>
 
+    @Query("UPDATE money_entries SET amountMinor = :amountMinor, income = :income, category = :category, account = :account, note = :note, localDate = :localDate WHERE id = :id")
+    suspend fun updateMoneyEntry(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String)
+
+    @Query("SELECT * FROM money_entries ORDER BY id")
+    suspend fun moneyEntriesAll(): List<MoneyEntry>
+
+    @Query("SELECT * FROM subscriptions ORDER BY id")
+    suspend fun subscriptionsAll(): List<Subscription>
+
+    @Query("SELECT * FROM money_cards ORDER BY id")
+    suspend fun cardsAll(): List<Card>
+
+    @Query("SELECT * FROM money_entries WHERE localDate BETWEEN :from AND :to")
+    suspend fun moneyEntriesBetween(from: String, to: String): List<MoneyEntry>
+
     @Query("SELECT * FROM money_entries WHERE localDate = :day")
     suspend fun moneyEntriesOn(day: String): List<MoneyEntry>
 
@@ -465,6 +480,16 @@ interface AnchorDao {
 
     @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
     suspend fun insert(card: Card): Long
+
+    @Query("UPDATE money_cards SET name = :name, cashbackPercent = :percent WHERE id = :id")
+    suspend fun updateCard(id: Long, name: String, percent: Double)
+
+    /** Entries and subscriptions name their card as text; a rename has to carry them along. */
+    @Query("UPDATE money_entries SET account = :to WHERE account = :from")
+    suspend fun renameEntryAccount(from: String, to: String)
+
+    @Query("UPDATE subscriptions SET account = :to WHERE account = :from")
+    suspend fun renameSubscriptionAccount(from: String, to: String)
 
     @Query("DELETE FROM money_cards WHERE id = :id")
     suspend fun deleteCard(id: Long)

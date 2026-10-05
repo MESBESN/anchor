@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import kotlinx.coroutines.launch
 import androidx.navigation.compose.NavHost
 import androidx.navigation.navArgument
 import androidx.navigation.compose.composable
@@ -87,6 +88,7 @@ object Routes {
     const val HABITS = "habits"
     const val MONEY = "money"
     const val ADD_MONEY = "add-money/{income}"
+    const val EDIT_MONEY = "edit-money/{id}"
     const val SUBSCRIPTIONS = "subscriptions"
     const val CARDS = "cards"
 
@@ -95,6 +97,7 @@ object Routes {
     const val MONEY_INCOME = "money-income"
     const val MONEY_SPEND = "money-spend"
     fun addMoney(income: Boolean) = "add-money/$income"
+    fun editMoney(id: Long) = "edit-money/$id"
     const val ADD = "add"
     const val ADD_HABIT = "add-habit"
     const val PROFILE = "profile"
@@ -137,6 +140,19 @@ fun AnchorApp(
     val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val moneyReminder by viewModel.moneyReminder.collectAsStateWithLifecycle()
+    val weeklyBudget by viewModel.weeklyBudget.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val exportMoney = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val json = viewModel.exportMoney()
+                context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) }
+            }
+        }
+    }
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
 
@@ -238,8 +254,12 @@ fun AnchorApp(
                     entries = moneyEntries,
                     subscriptions = subscriptions,
                     reminderOn = moneyReminder,
+                    weeklyBudget = weeklyBudget,
                     contentPadding = padding,
                     onToggleReminder = { viewModel.setMoneyReminder(it) },
+                    onSetBudget = { viewModel.setWeeklyBudget(it) },
+                    onEdit = { nav.navigate(Routes.editMoney(it)) },
+                    onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
                     onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
                     onOpenCards = { nav.navigate(Routes.CARDS) },
                     onDelete = { viewModel.deleteMoney(it) },
@@ -259,6 +279,27 @@ fun AnchorApp(
                     onCancel = { nav.popBackStack() },
                 )
             }
+            composable(
+                Routes.EDIT_MONEY,
+                arguments = listOf(navArgument("id") { type = NavType.LongType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getLong("id")
+                val entry = moneyEntries.firstOrNull { it.id == id }
+                if (entry == null) {
+                    nav.popBackStack()
+                } else {
+                    AddMoneyScreen(
+                        startIncome = entry.income,
+                        cards = cards,
+                        editing = entry,
+                        onSave = { amount, income, category, account, note, date ->
+                            viewModel.updateMoney(entry.id, amount, income, category, account, note, date)
+                            nav.popBackStack()
+                        },
+                        onCancel = { nav.popBackStack() },
+                    )
+                }
+            }
             composable(Routes.SUBSCRIPTIONS) {
                 SubscriptionsScreen(
                     subscriptions = subscriptions,
@@ -275,6 +316,7 @@ fun AnchorApp(
                     cards = cards,
                     entries = moneyEntries,
                     onAdd = { name, percent -> viewModel.addCard(name, percent) },
+                    onEdit = { card, name, percent -> viewModel.updateCard(card, name, percent) },
                     onRemove = { viewModel.removeCard(it) },
                     onBack = { nav.popBackStack() },
                 )
