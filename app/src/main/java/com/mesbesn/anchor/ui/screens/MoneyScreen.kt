@@ -128,7 +128,7 @@ fun MoneyScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Limit ${formatMoney(budget.limit)} a week, Monday to Sunday. Tap to change.",
+                    "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday. Tap to change.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

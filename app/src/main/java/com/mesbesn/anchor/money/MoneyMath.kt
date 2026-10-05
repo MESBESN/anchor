@@ -6,6 +6,7 @@ import com.mesbesn.anchor.data.Card
 import com.mesbesn.anchor.data.Interval
 import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -95,7 +96,7 @@ fun breakdown(entries: List<MoneyEntry>, month: YearMonth, income: Boolean, by: 
 const val DEFAULT_WEEKLY_BUDGET = 300_000L
 
 /**
- * A week's spending against its limit. Weeks run Monday to Sunday.
+ * A week's spending against its limit. Weeks run Saturday to Friday ([WEEK_STARTS_ON]).
  *
  * [todayLeft] spreads what the week had left at the start of today over the
  * days remaining (today included), then takes today's spending off. Overspend
@@ -108,14 +109,19 @@ data class Budget(val limit: Long, val spentWeek: Long, val spentToday: Long, va
     val todayLeft: Long get() = (limit - (spentWeek - spentToday)) / daysLeft - spentToday
 }
 
+/** The budget week begins on this day and includes it. Saturday, so it runs Saturday to Friday. */
+val WEEK_STARTS_ON: DayOfWeek = DayOfWeek.SATURDAY
+
 fun budgetFor(entries: List<MoneyEntry>, limit: Long, today: LocalDate): Budget {
-    val start = today.minusDays((today.dayOfWeek.value - 1).toLong())
+    // Days since the week began: 0 on the start day, 6 on the day before the next one.
+    val sinceStart = (today.dayOfWeek.value - WEEK_STARTS_ON.value + 7) % 7
+    val start = today.minusDays(sinceStart.toLong())
     val week = entries.filter { !it.income && it.localDate >= start.toString() && it.localDate <= start.plusDays(6).toString() }
     return Budget(
         limit = limit,
         spentWeek = week.sumOf { it.amountMinor },
         spentToday = week.filter { it.localDate == today.toString() }.sumOf { it.amountMinor },
-        daysLeft = 8 - today.dayOfWeek.value,
+        daysLeft = 7 - sinceStart,
     )
 }
 

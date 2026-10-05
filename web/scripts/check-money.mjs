@@ -120,38 +120,46 @@ assert.deepEqual(
   [["Bills", 5_000], ["Food", 3_000]],
 );
 
-// the weekly budget. 2026-10-05 is a Monday.
+// the weekly budget. The week runs Saturday to Friday; 2026-10-03 is a Saturday.
 {
-  const b = budgetFor([], 300_000, "2026-10-05");
+  const b = budgetFor([], 300_000, "2026-10-03");
   assert.equal(b.daysLeft, 7);
   assert.equal(b.weekLeft, 300_000);
   assert.equal(b.todayLeft, 42_857);
 }
 {
-  const b = budgetFor([entry(10_000, false, "2026-10-05")], 300_000, "2026-10-05");
+  const b = budgetFor([entry(10_000, false, "2026-10-03")], 300_000, "2026-10-03");
   assert.equal(b.weekLeft, 290_000);
   assert.equal(b.todayLeft, 42_857 - 10_000);
 }
 {
   // yesterday's overspend shrinks today's allowance
-  const b = budgetFor([entry(120_000, false, "2026-10-05")], 300_000, "2026-10-06");
+  const b = budgetFor([entry(120_000, false, "2026-10-03")], 300_000, "2026-10-04");
   assert.equal(b.daysLeft, 6);
   assert.equal(b.todayLeft, 30_000);
 }
 {
-  // sunday: one day left; last week and income do not count
+  // friday: one day left; last week and income do not count
   const b = budgetFor(
-    [entry(50_000, false, "2026-10-04"), entry(999_999, true, "2026-10-06"), entry(100_000, false, "2026-10-08")],
+    [entry(50_000, false, "2026-10-02"), entry(999_999, true, "2026-10-06"), entry(100_000, false, "2026-10-08")],
     300_000,
-    "2026-10-11",
+    "2026-10-09",
   );
   assert.equal(b.daysLeft, 1);
   assert.equal(b.spentWeek, 100_000);
   assert.equal(b.todayLeft, 200_000);
 }
 {
+  // the week turns over on Saturday, not Monday
+  const entries = [entry(70_000, false, "2026-10-05")]; // a Monday
+  assert.equal(budgetFor(entries, 300_000, "2026-10-09").spentWeek, 70_000); // Friday, same week
+  assert.equal(budgetFor(entries, 300_000, "2026-10-05").daysLeft, 5); // Monday: Mon..Fri
+  assert.equal(budgetFor(entries, 300_000, "2026-10-10").spentWeek, 0); // next Saturday, a new week
+  assert.equal(budgetFor(entries, 300_000, "2026-10-10").daysLeft, 7);
+}
+{
   // over budget goes negative instead of stopping at zero
-  const b = budgetFor([entry(350_000, false, "2026-10-05")], 300_000, "2026-10-05");
+  const b = budgetFor([entry(350_000, false, "2026-10-03")], 300_000, "2026-10-03");
   assert.equal(b.weekLeft, -50_000);
   assert.ok(b.todayLeft < 0);
 }

@@ -159,7 +159,7 @@ export function MoneySection() {
           </form>
         ) : (
           <p className="text-meta">
-            Limit {formatMoney(budget.limit)} a week, Monday to Sunday.{" "}
+            Limit {formatMoney(budget.limit)} a week, Saturday to Friday.{" "}
             <button
               type="button"
               className="money-link"

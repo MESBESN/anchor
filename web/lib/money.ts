@@ -178,6 +178,9 @@ export function cardSummaries(cards: MoneyCardRow[], entries: Entry[], month: st
 
 // ---- the weekly budget -----------------------------------------------------
 
+/** The budget week begins on this day (JS numbering, Sunday = 0) and includes it: Saturday. */
+export const WEEK_STARTS_ON = 6;
+
 export type Budget = {
   limit: number;
   spentWeek: number;
@@ -188,7 +191,7 @@ export type Budget = {
 };
 
 /**
- * A week's spending against its limit. Weeks run Monday to Sunday.
+ * A week's spending against its limit. Weeks run Saturday to Friday.
  *
  * todayLeft spreads what the week had left at the start of today over the days
  * remaining (today included), then takes today's spending off. Overspend one
@@ -197,7 +200,8 @@ export type Budget = {
  * should stay visible. Income never raises the limit.
  */
 export function budgetFor(entries: Entry[], limit: number, today: string): Budget {
-  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7; // Monday = 0
+  // Days since the week began: 0 on the start day, 6 on the day before the next one.
+  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() - WEEK_STARTS_ON + 7) % 7;
   const start = addDays(today, -dow);
   const end = addDays(start, 6);
   const week = entries.filter((e) => !e.income && e.local_date >= start && e.local_date <= end);
