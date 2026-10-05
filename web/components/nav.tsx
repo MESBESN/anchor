@@ -10,6 +10,7 @@ import {
   RepeatIcon,
   SettingsIcon,
   TargetIcon,
+  WalletIcon,
   WorkIcon,
 } from "./icons";
 
@@ -40,6 +41,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // Habits and Work look forward, and this one looks sideways -- at the
   // people the rest of it happens among.
   { href: "/people", label: "People", icon: (p) => <PeopleIcon {...p} /> },
+  // Money is the phone's third tab, shown here too: the same records, edited
+  // from either side.
+  { href: "/money", label: "Money", icon: (p) => <WalletIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

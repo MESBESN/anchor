@@ -20,6 +20,7 @@ export const config = {
     "/ladders/:path*",
     "/people",
     "/people/:path*",
+    "/money",
   ],
 };
 

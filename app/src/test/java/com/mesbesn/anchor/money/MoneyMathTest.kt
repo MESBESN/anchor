@@ -176,4 +176,14 @@ class MoneyMathTest {
         val s = summarize(listOf(entry(100_000, true, "2026-10-01")), listOf(sub("MONTHLY", "2026-01-05", amount = 25_000)), YearMonth.of(2026, 10))
         assertEquals(75_000L, s.afterSubscriptions)
     }
+
+    @Test
+    fun `the newer edit wins, in either direction, and a tie keeps what is here`() {
+        assertEquals(true, remoteWins(localUpdatedAt = 1_000, remoteUpdatedAt = 2_000))
+        assertEquals(false, remoteWins(localUpdatedAt = 2_000, remoteUpdatedAt = 1_000))
+        // The row this phone just pushed comes straight back with the same time: no-op.
+        assertEquals(false, remoteWins(localUpdatedAt = 2_000, remoteUpdatedAt = 2_000))
+        // A row that predates sync has time 0 on a fresh phone and always yields.
+        assertEquals(true, remoteWins(localUpdatedAt = 0, remoteUpdatedAt = 1))
+    }
 }

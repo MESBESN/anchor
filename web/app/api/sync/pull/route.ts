@@ -2,9 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
   entriesAfterSeq,
+  getMoneySettings,
   habitCompletionsAfterSeq,
   habitVersionsAfterSeq,
   habitsAfterSeq,
+  moneyCardsAfterSeq,
+  moneyEntriesAfterSeq,
+  moneySubscriptionsAfterSeq,
   peopleAfterSeq,
   personNotesAfterSeq,
   projectsAfterSeq,
@@ -44,6 +48,16 @@ export async function GET(request: NextRequest) {
     roadmapCategoriesAfterSeq(userId, cursor("roadmapCategoriesSeq")),
     roadmapNodesAfterSeq(userId, cursor("roadmapNodesSeq")),
     roadmapTimerSessionsAfterSeq(userId, cursor("roadmapTimerSessionsSeq")),
+  ]);
+
+  // Money is the exception to "the website writes, the phone shows": both edit
+  // it and the newer edit wins, so tombstones come down like any other row and
+  // the budget (a single small row) comes whole every time.
+  const [moneyEntries, moneySubscriptions, moneyCards, moneySettings] = await Promise.all([
+    moneyEntriesAfterSeq(userId, cursor("moneyEntriesSeq")),
+    moneySubscriptionsAfterSeq(userId, cursor("moneySubscriptionsSeq")),
+    moneyCardsAfterSeq(userId, cursor("moneyCardsSeq")),
+    getMoneySettings(userId),
   ]);
 
   const [
@@ -96,7 +110,14 @@ export async function GET(request: NextRequest) {
     roadmapTimerSessions,
     people,
     personNotes,
+    moneyEntries,
+    moneySubscriptions,
+    moneyCards,
+    moneySettings,
     cursors: {
+      moneyEntriesSeq: maxSeq(moneyEntries, cursor("moneyEntriesSeq")),
+      moneySubscriptionsSeq: maxSeq(moneySubscriptions, cursor("moneySubscriptionsSeq")),
+      moneyCardsSeq: maxSeq(moneyCards, cursor("moneyCardsSeq")),
       roadmapsSeq: maxSeq(roadmaps, cursor("roadmapsSeq")),
       roadmapCategoriesSeq: maxSeq(roadmapCategories, cursor("roadmapCategoriesSeq")),
       roadmapNodesSeq: maxSeq(roadmapNodes, cursor("roadmapNodesSeq")),

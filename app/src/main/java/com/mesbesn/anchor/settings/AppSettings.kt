@@ -37,6 +37,8 @@ class AppSettings(private val context: Context) {
         val REMINDER_HOUR = intPreferencesKey("person_reminder_hour")
         val MONEY_REMINDER = booleanPreferencesKey("money_reminder")
         val WEEKLY_BUDGET = longPreferencesKey("money_weekly_budget")
+        val WEEKLY_BUDGET_AT = longPreferencesKey("money_weekly_budget_at")
+        val WEEKLY_BUDGET_DIRTY = booleanPreferencesKey("money_weekly_budget_dirty")
     }
 
     /** Off until asked for: a nudge you never chose is what this app avoids. Fires at [reminderHour]. */
@@ -49,8 +51,49 @@ class AppSettings(private val context: Context) {
 
     suspend fun weeklyBudgetNow(): Long = weeklyBudget.first()
 
-    suspend fun setWeeklyBudget(minor: Long) {
-        context.appDataStore.edit { it[Keys.WEEKLY_BUDGET] = minor }
+    /** A budget set here that the website has not seen yet. */
+    data class PendingBudget(val minor: Long, val updatedAt: Long)
+
+    /**
+     * The budget follows the same rule as the money tables: stamped when it is
+     * set, flagged until pushed, and the newer copy wins on both ends.
+     */
+    suspend fun setWeeklyBudget(minor: Long, at: Long = System.currentTimeMillis()) {
+        context.appDataStore.edit {
+            it[Keys.WEEKLY_BUDGET] = minor
+            it[Keys.WEEKLY_BUDGET_AT] = at
+            it[Keys.WEEKLY_BUDGET_DIRTY] = true
+        }
+    }
+
+    suspend fun pendingBudget(): PendingBudget? {
+        val prefs = context.appDataStore.data.first()
+        if (prefs[Keys.WEEKLY_BUDGET_DIRTY] != true) return null
+        return PendingBudget(
+            prefs[Keys.WEEKLY_BUDGET] ?: com.mesbesn.anchor.money.DEFAULT_WEEKLY_BUDGET,
+            prefs[Keys.WEEKLY_BUDGET_AT] ?: 0L,
+        )
+    }
+
+    /** Only if it has not been changed again since it was sent. */
+    suspend fun budgetPushed(updatedAt: Long) {
+        context.appDataStore.edit {
+            if (it[Keys.WEEKLY_BUDGET_AT] == updatedAt) it[Keys.WEEKLY_BUDGET_DIRTY] = false
+        }
+    }
+
+    /** The website's copy, taken only if it is newer than this phone's. */
+    suspend fun applyRemoteBudget(minor: Long, updatedAt: Long): Boolean {
+        var applied = false
+        context.appDataStore.edit {
+            if (com.mesbesn.anchor.money.remoteWins(it[Keys.WEEKLY_BUDGET_AT] ?: 0L, updatedAt)) {
+                it[Keys.WEEKLY_BUDGET] = minor
+                it[Keys.WEEKLY_BUDGET_AT] = updatedAt
+                it[Keys.WEEKLY_BUDGET_DIRTY] = false
+                applied = true
+            }
+        }
+        return applied
     }
 
     suspend fun setMoneyReminder(on: Boolean) {

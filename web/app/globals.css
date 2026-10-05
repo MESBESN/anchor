@@ -3533,3 +3533,269 @@ button.ladder-title:not(:disabled) {
   font-size: 8px;
   fill: var(--color-text-muted);
 }
+
+/* ---------------------------------------------------------------------- */
+/* Money                                                                   */
+/* ---------------------------------------------------------------------- */
+
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 720px;
+}
+
+.money-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.money-hero {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+/* Overspending reads as an error colour and is never clamped to zero. */
+.money-over {
+  color: var(--color-error);
+}
+
+.money-in {
+  color: var(--color-success);
+}
+
+.money-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border-default);
+  overflow: hidden;
+}
+
+.money-bar-fill {
+  height: 100%;
+  background: var(--color-accent-ink);
+}
+
+.money-bar-over {
+  background: var(--color-error);
+}
+
+.money-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.money-figure dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.money-figure dd.money-in {
+  color: var(--color-success);
+}
+
+.money-figure dd.money-over {
+  color: var(--color-error);
+}
+
+.money-months {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.money-month {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.money-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.money-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.money-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.money-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.money-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.money-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.money-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.money-row-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.money-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.money-row-title {
+  color: var(--color-text-primary);
+  font-size: 15px;
+}
+
+.money-amount {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.money-row-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.money-link {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-accent-ink);
+  cursor: pointer;
+}
+
+.money-link:disabled {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+
+.money-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.money-danger {
+  color: var(--color-error);
+}
+
+.money-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.money-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.money-input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+}
+
+.money-input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.money-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.money-chip {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* accent-muted rather than cream: cream is a light fill in both themes, and the
+   chip's text colour follows the theme, so cream hid the label in dark mode. */
+.money-chip[aria-pressed="true"] {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent-ink);
+}
+
+.money-actions,
+.money-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .money-split {
+    grid-template-columns: 1fr;
+  }
+  .money-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .money-row-actions {
+    grid-column: 1 / -1;
+  }
+}

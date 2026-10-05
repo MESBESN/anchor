@@ -1152,3 +1152,72 @@ CREATE TABLE IF NOT EXISTS status_reports (
     reported_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, source)
 );
+
+-- ---- money -----------------------------------------------------------------
+-- Income and spend, subscriptions, cards and the weekly budget. Unlike most
+-- tables above these are edited after they are written, from two places, so
+-- they settle by last write wins: updated_at is the time of the edit as the
+-- device that made it saw it, and an older edit never overwrites a newer one.
+-- A removal is a tombstone (deleted_at), so the other device hears about it.
+-- seq moves to the end of the sequence on every accepted write, which is what
+-- lets "everything after N" see an edit and not only an insert.
+--
+-- Amounts are whole minor units (kurus). Dates are plain text, yyyy-mm-dd as
+-- the device wrote them, so no timezone can move a day.
+
+CREATE TABLE IF NOT EXISTS money_entries (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    amount_minor BIGINT NOT NULL,
+    income BOOLEAN NOT NULL,
+    category TEXT NOT NULL,
+    account TEXT NOT NULL,
+    note TEXT,
+    local_date TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS money_subscriptions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    amount_minor BIGINT NOT NULL,
+    cadence TEXT NOT NULL,
+    start_date TEXT NOT NULL,
+    account TEXT NOT NULL,
+    ended_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS money_cards (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    cashback_percent DOUBLE PRECISION NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+
+-- One row per account. No seq: it is one small row, returned whole on every
+-- pull, and each side keeps whichever copy is newer.
+CREATE TABLE IF NOT EXISTS money_settings (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    weekly_budget_minor BIGINT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS money_entries_user_client_idx ON money_entries (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS money_subscriptions_user_client_idx ON money_subscriptions (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS money_cards_user_client_idx ON money_cards (user_id, client_id);
+CREATE INDEX IF NOT EXISTS money_entries_seq_idx ON money_entries (user_id, seq);
+CREATE INDEX IF NOT EXISTS money_subscriptions_seq_idx ON money_subscriptions (user_id, seq);
+CREATE INDEX IF NOT EXISTS money_cards_seq_idx ON money_cards (user_id, seq);

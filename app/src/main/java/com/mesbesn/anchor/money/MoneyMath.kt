@@ -67,6 +67,13 @@ fun nextPayment(sub: Subscription, from: LocalDate): LocalDate? {
     return null
 }
 
+/**
+ * Money is edited on the phone and on the website, and the newer edit wins on
+ * both ends. Equal times keep what is already here, which is also what makes a
+ * row that just came back from the server a no-op.
+ */
+fun remoteWins(localUpdatedAt: Long, remoteUpdatedAt: Long): Boolean = remoteUpdatedAt > localUpdatedAt
+
 /** 1250 -> "12.50": an amount back into the text a field would hold, so editing starts from what was typed. */
 fun minorToInput(minor: Long): String = "${minor / 100}.${(minor % 100).toString().padStart(2, '0')}"
 

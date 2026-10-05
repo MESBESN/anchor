@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
+import com.mesbesn.anchor.data.Card
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.GoalActiveStep
 import com.mesbesn.anchor.data.GoalStar
@@ -11,6 +12,7 @@ import com.mesbesn.anchor.data.GoalSummary
 import com.mesbesn.anchor.data.Habit
 import com.mesbesn.anchor.data.HabitCompletion
 import com.mesbesn.anchor.data.HabitVersion
+import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Person
 import com.mesbesn.anchor.data.PersonNote
 import com.mesbesn.anchor.data.Project
@@ -20,6 +22,10 @@ import com.mesbesn.anchor.data.RoadmapCategory
 import com.mesbesn.anchor.data.RoadmapNode
 import com.mesbesn.anchor.data.RoadmapNodeAction
 import com.mesbesn.anchor.data.RoadmapTimerSession
+import com.mesbesn.anchor.data.Subscription
+import com.mesbesn.anchor.money.MoneyWidget
+import com.mesbesn.anchor.money.remoteWins
+import com.mesbesn.anchor.settings.AppSettings
 import com.mesbesn.anchor.data.WorkGoal
 import com.mesbesn.anchor.data.WorkNote
 import com.mesbesn.anchor.review.ReviewEngine
@@ -216,6 +222,7 @@ class SyncManager private constructor(private val context: Context) {
         applyWork(response)
         applyPeople(response)
         applyRoadmaps(response)
+        applyMoney(response)
         settings.recordCursors(response.cursors())
         settings.markRestored()
 
@@ -236,10 +243,16 @@ class SyncManager private constructor(private val context: Context) {
         val completions = dao.dirtyCompletions()
         val timerSessions = dao.dirtyRoadmapTimerSessions()
         val nodeActions = dao.pendingRoadmapNodeActions()
+        val moneyEntries = dao.dirtyMoneyEntries()
+        val moneySubscriptions = dao.dirtySubscriptions()
+        val moneyCards = dao.dirtyCards()
+        val moneyBudget = AppSettings(context).pendingBudget()
 
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
             versions.isEmpty() && completions.isEmpty() &&
-            timerSessions.isEmpty() && nodeActions.isEmpty()
+            timerSessions.isEmpty() && nodeActions.isEmpty() &&
+            moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyCards.isEmpty() &&
+            moneyBudget == null
         ) {
             return 0 to 0
         }
@@ -252,7 +265,21 @@ class SyncManager private constructor(private val context: Context) {
             habitCompletions = completions.map { it.toJson() },
             roadmapTimerSessions = timerSessions.map { it.toJson() },
             roadmapNodeActions = nodeActions.map { it.toJson() },
+            moneyEntries = moneyEntries.map { it.toJson() },
+            moneySubscriptions = moneySubscriptions.map { it.toJson() },
+            moneyCards = moneyCards.map { it.toJson() },
+            moneySettings = moneyBudget?.let {
+                JSONObject().put("weeklyBudgetMinor", it.minor).put("updatedAt", Instant.ofEpochMilli(it.updatedAt).toString())
+            },
         )
+
+        // The server has them. Each flag clears only if the row is still the
+        // one that was sent, so a correction made while the request was out
+        // stays dirty and goes up next time.
+        moneyEntries.forEach { dao.markMoneyEntrySynced(it.id, it.updatedAt) }
+        moneySubscriptions.forEach { dao.markSubscriptionSynced(it.id, it.updatedAt) }
+        moneyCards.forEach { dao.markCardSynced(it.id, it.updatedAt) }
+        if (moneyBudget != null) AppSettings(context).budgetPushed(moneyBudget.updatedAt)
 
         // Sent, so the queue empties and the sessions are clean -- unless a
         // session changed again while the request was out, in which case its
@@ -348,8 +375,110 @@ class SyncManager private constructor(private val context: Context) {
         applyWork(response)
         applyPeople(response)
         applyRoadmaps(response)
+        applyMoney(response)
         settings.recordCursors(response.cursors())
         return addedEntries to addedReviews
+    }
+
+    /**
+     * Money, both ways. Unlike every table above it is edited after it is
+     * written, on either side, so a pulled row is not simply added: it is taken
+     * only if it is newer than the copy here ([remoteWins]), and a removal
+     * arrives as a tombstone and hides the row. A row this phone changed and has
+     * not pushed is not special: if the website's copy is newer it wins, and
+     * if this one is newer the push that follows this pull's cursor already
+     * carried it.
+     */
+    private suspend fun applyMoney(response: JSONObject) {
+        var changed = false
+
+        val entries = response.array("moneyEntries")
+        for (i in 0 until entries.length()) {
+            val obj = entries.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val updatedAt = parseInstant(obj.optString("updated_at"))
+            val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
+            val existing = dao.moneyEntryBySyncId(syncId)
+            if (existing != null && !remoteWins(existing.updatedAt, updatedAt)) continue
+            // A removal of something this phone never had has nothing to hide.
+            if (existing == null && deletedAt != null) continue
+            val row = MoneyEntry(
+                id = existing?.id ?: 0,
+                amountMinor = obj.optLong("amount_minor"),
+                income = obj.optBoolean("income"),
+                category = obj.optString("category"),
+                account = obj.optString("account"),
+                note = obj.stringOrNull("note"),
+                localDate = obj.optString("local_date").take(10),
+                createdAt = parseInstant(obj.optString("created_at")),
+                syncId = syncId,
+                updatedAt = updatedAt,
+                deletedAt = deletedAt,
+                dirty = false,
+            )
+            if (existing == null) dao.insert(row) else dao.update(row)
+            changed = true
+        }
+
+        val subscriptions = response.array("moneySubscriptions")
+        for (i in 0 until subscriptions.length()) {
+            val obj = subscriptions.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val updatedAt = parseInstant(obj.optString("updated_at"))
+            val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
+            val existing = dao.subscriptionBySyncId(syncId)
+            if (existing != null && !remoteWins(existing.updatedAt, updatedAt)) continue
+            if (existing == null && deletedAt != null) continue
+            val row = Subscription(
+                id = existing?.id ?: 0,
+                name = obj.optString("name"),
+                amountMinor = obj.optLong("amount_minor"),
+                interval = obj.optString("cadence"),
+                startDate = obj.optString("start_date").take(10),
+                account = obj.optString("account"),
+                endedAt = obj.stringOrNull("ended_at")?.let { parseInstant(it) },
+                syncId = syncId,
+                updatedAt = updatedAt,
+                deletedAt = deletedAt,
+                dirty = false,
+            )
+            if (existing == null) dao.insert(row) else dao.update(row)
+            changed = true
+        }
+
+        val cards = response.array("moneyCards")
+        for (i in 0 until cards.length()) {
+            val obj = cards.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val updatedAt = parseInstant(obj.optString("updated_at"))
+            val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
+            val existing = dao.cardBySyncId(syncId)
+            if (existing != null && !remoteWins(existing.updatedAt, updatedAt)) continue
+            if (existing == null && deletedAt != null) continue
+            val row = Card(
+                id = existing?.id ?: 0,
+                name = obj.optString("name"),
+                cashbackPercent = obj.optDouble("cashback_percent"),
+                syncId = syncId,
+                updatedAt = updatedAt,
+                deletedAt = deletedAt,
+                dirty = false,
+            )
+            if (existing == null) dao.insert(row) else dao.update(row)
+            changed = true
+        }
+
+        val budget = response.optJSONObject("moneySettings")
+        if (budget != null) {
+            val applied = AppSettings(context).applyRemoteBudget(
+                minor = budget.optLong("weekly_budget_minor"),
+                updatedAt = parseInstant(budget.optString("updated_at")),
+            )
+            if (applied) changed = true
+        }
+
+        // The widget reads today's entries, which may have just changed.
+        if (changed) runCatching { MoneyWidget.refresh(context) }
     }
 
     private suspend fun applyHabits(response: JSONObject) {
@@ -888,6 +1017,39 @@ class SyncManager private constructor(private val context: Context) {
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
     }
 
+    private fun MoneyEntry.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("amountMinor", amountMinor)
+        put("income", income)
+        put("category", category)
+        put("account", account)
+        put("note", note)
+        put("localDate", localDate)
+        put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+        put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
+        put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
+    }
+
+    private fun Subscription.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("name", name)
+        put("amountMinor", amountMinor)
+        put("interval", interval)
+        put("startDate", startDate)
+        put("account", account)
+        put("endedAt", endedAt?.let { Instant.ofEpochMilli(it).toString() })
+        put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
+        put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
+    }
+
+    private fun Card.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("name", name)
+        put("cashbackPercent", cashbackPercent)
+        put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
+        put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
+    }
+
     private fun HabitCompletion.toJson() = JSONObject().apply {
         put("clientId", syncId)
         put("habitClientId", habitSyncId)
@@ -930,6 +1092,9 @@ class SyncManager private constructor(private val context: Context) {
             roadmapTimerSessions = c.optLong("roadmapTimerSessionsSeq"),
             people = c.optLong("peopleSeq"),
             personNotes = c.optLong("personNotesSeq"),
+            moneyEntries = c.optLong("moneyEntriesSeq"),
+            moneySubscriptions = c.optLong("moneySubscriptionsSeq"),
+            moneyCards = c.optLong("moneyCardsSeq"),
         )
     }
 
