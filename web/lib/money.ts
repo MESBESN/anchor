@@ -199,9 +199,30 @@ export type Budget = {
  * reading "over". It goes negative rather than stopping at zero: overspending
  * should stay visible. Income never raises the limit.
  */
+/** Days since the week began: 0 on the start day, 6 on the day before the next one. */
+const sinceWeekStart = (day: string): number =>
+  (new Date(`${day}T00:00:00Z`).getUTCDay() - WEEK_STARTS_ON + 7) % 7;
+
+/** The first day of the budget week that `day` falls in. */
+export const weekStartOf = (day: string): string => addDays(day, -sinceWeekStart(day));
+
+export type DayReport<E> = { date: string; entries: E[]; total: number };
+
+/**
+ * The seven days of the week beginning `start`, each with its spending. Income
+ * is left out: this answers "where did the week's money go". Days with nothing
+ * are kept, empty, so the week always reads as seven.
+ */
+export function weekReport<E extends Entry>(entries: E[], start: string): DayReport<E>[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(start, i);
+    const mine = entries.filter((e) => !e.income && e.local_date === date);
+    return { date, entries: mine, total: mine.reduce((t, e) => t + e.amount_minor, 0) };
+  });
+}
+
 export function budgetFor(entries: Entry[], limit: number, today: string): Budget {
-  // Days since the week began: 0 on the start day, 6 on the day before the next one.
-  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() - WEEK_STARTS_ON + 7) % 7;
+  const dow = sinceWeekStart(today);
   const start = addDays(today, -dow);
   const end = addDays(start, 6);
   const week = entries.filter((e) => !e.income && e.local_date >= start && e.local_date <= end);

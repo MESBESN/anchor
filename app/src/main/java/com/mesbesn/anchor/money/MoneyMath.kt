@@ -112,18 +112,37 @@ data class Budget(val limit: Long, val spentWeek: Long, val spentToday: Long, va
 /** The budget week begins on this day and includes it. Saturday, so it runs Saturday to Friday. */
 val WEEK_STARTS_ON: DayOfWeek = DayOfWeek.SATURDAY
 
+/** The first day of the budget week that [date] falls in. */
+fun weekStart(date: LocalDate): LocalDate =
+    date.minusDays(((date.dayOfWeek.value - WEEK_STARTS_ON.value + 7) % 7).toLong())
+
 fun budgetFor(entries: List<MoneyEntry>, limit: Long, today: LocalDate): Budget {
-    // Days since the week began: 0 on the start day, 6 on the day before the next one.
-    val sinceStart = (today.dayOfWeek.value - WEEK_STARTS_ON.value + 7) % 7
-    val start = today.minusDays(sinceStart.toLong())
+    val start = weekStart(today)
     val week = entries.filter { !it.income && it.localDate >= start.toString() && it.localDate <= start.plusDays(6).toString() }
     return Budget(
         limit = limit,
         spentWeek = week.sumOf { it.amountMinor },
         spentToday = week.filter { it.localDate == today.toString() }.sumOf { it.amountMinor },
-        daysLeft = 7 - sinceStart,
+        // Days since the week began: 0 on the start day, 6 on the day before the next one.
+        daysLeft = 7 - java.time.temporal.ChronoUnit.DAYS.between(start, today).toInt(),
     )
 }
+
+/** One day of a week's spending: what was spent, in the order the entries come. */
+data class DayReport(val date: LocalDate, val entries: List<MoneyEntry>) {
+    val total: Long get() = entries.sumOf { it.amountMinor }
+}
+
+/**
+ * The seven days of the week beginning [start], each with its spending. Income
+ * is left out: this answers "where did the week's money go". Days with nothing
+ * are kept, empty, so the week always reads as seven.
+ */
+fun weekReport(entries: List<MoneyEntry>, start: LocalDate): List<DayReport> =
+    (0L..6L).map { offset ->
+        val day = start.plusDays(offset)
+        DayReport(day, entries.filter { !it.income && it.localDate == day.toString() })
+    }
 
 private fun MoneyEntry.inMonth(month: YearMonth) = localDate.startsWith(month.toString())
 

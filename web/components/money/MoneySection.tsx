@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { CardForm, EntryForm, SubscriptionForm } from "./MoneyForms";
+import { WeekReport } from "./WeekReport";
 import type { MoneyCardRow, MoneyEntryRow, MoneySubscriptionRow } from "@/lib/db";
 import {
   breakdown,
@@ -53,6 +54,7 @@ export function MoneySection() {
   const [cardForm, setCardForm] = useState<MoneyCardRow | "new" | null>(null);
   const [subscriptionForm, setSubscriptionForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
+  const [weekOpen, setWeekOpen] = useState(false);
   const [budgetText, setBudgetText] = useState("");
   // The id of the row whose removal is waiting for a second click.
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -172,7 +174,12 @@ export function MoneySection() {
             </button>
           </p>
         )}
+        <button type="button" className="money-link money-block" aria-expanded={weekOpen} onClick={() => setWeekOpen(!weekOpen)}>
+          {weekOpen ? "Hide the week ‹" : "Day by day ›"}
+        </button>
       </section>
+
+      {weekOpen && <WeekReport entries={entries} limit={weeklyBudget} today={today} />}
 
       <div className="money-months">
         <button type="button" className="money-link" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>

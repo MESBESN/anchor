@@ -16,6 +16,8 @@ import {
   readEntry,
   readSubscription,
   summarize,
+  weekReport,
+  weekStartOf,
 } from "../lib/money.ts";
 
 const sub = (cadence, start_date, { ended_at = null, amount_minor = 10_000 } = {}) => ({
@@ -156,6 +158,26 @@ assert.deepEqual(
   assert.equal(budgetFor(entries, 300_000, "2026-10-05").daysLeft, 5); // Monday: Mon..Fri
   assert.equal(budgetFor(entries, 300_000, "2026-10-10").spentWeek, 0); // next Saturday, a new week
   assert.equal(budgetFor(entries, 300_000, "2026-10-10").daysLeft, 7);
+}
+{
+  // the week report: seven days, spending only, grouped by day
+  const entries = [
+    entry(28_550, false, "2026-10-03", { category: "Food" }),
+    entry(5_000, false, "2026-10-03", { category: "Transport" }),
+    entry(94_000, false, "2026-10-05", { category: "Shopping" }),
+    entry(999_999, true, "2026-10-04", { category: "Salary" }), // income: left out
+    entry(7_000, false, "2026-10-10", { category: "Food" }), // next week: left out
+    entry(1_000, false, "2026-10-02", { category: "Food" }), // last week: left out
+  ];
+  const start = weekStartOf("2026-10-06");
+  assert.equal(start, "2026-10-03");
+  const days = weekReport(entries, start);
+  assert.equal(days.length, 7);
+  assert.equal(days[0].date, "2026-10-03");
+  assert.equal(days[6].date, "2026-10-09");
+  assert.deepEqual(days.map((d) => d.total), [33_550, 0, 94_000, 0, 0, 0, 0]);
+  assert.deepEqual(days[0].entries.map((e) => e.category), ["Food", "Transport"]);
+  assert.equal(days.reduce((t, d) => t + d.total, 0), budgetFor(entries, 300_000, "2026-10-06").spentWeek);
 }
 {
   // over budget goes negative instead of stopping at zero

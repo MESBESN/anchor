@@ -163,6 +163,25 @@ class MoneyMathTest {
     }
 
     @Test
+    fun `the week report has seven days, spending only, grouped by day`() {
+        val entries = listOf(
+            entry(28_550, false, "2026-10-03", category = "Food"),
+            entry(5_000, false, "2026-10-03", category = "Transport"),
+            entry(94_000, false, "2026-10-05", category = "Shopping"),
+            entry(999_999, true, "2026-10-04", category = "Salary"), // income: left out
+            entry(7_000, false, "2026-10-10", category = "Food"), // next week: left out
+            entry(1_000, false, "2026-10-02", category = "Food"), // last week: left out
+        )
+        val days = weekReport(entries, weekStart(LocalDate.of(2026, 10, 6)))
+        assertEquals(7, days.size)
+        assertEquals(LocalDate.of(2026, 10, 3), days.first().date)
+        assertEquals(LocalDate.of(2026, 10, 9), days.last().date)
+        assertEquals(listOf(33_550L, 0L, 94_000L, 0L, 0L, 0L, 0L), days.map { it.total })
+        assertEquals(listOf("Food", "Transport"), days[0].entries.map { it.category })
+        assertEquals(budgetFor(entries, 300_000, LocalDate.of(2026, 10, 6)).spentWeek, days.sumOf { it.total })
+    }
+
+    @Test
     fun `over budget goes negative instead of stopping at zero`() {
         val b = budgetFor(listOf(entry(350_000, false, "2026-10-03")), 300_000, saturday)
         assertEquals(-50_000L, b.weekLeft)

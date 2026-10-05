@@ -70,6 +70,7 @@ fun MoneyScreen(
     onToggleReminder: (Boolean) -> Unit,
     onSetBudget: (Long) -> Unit,
     onEdit: (Long) -> Unit,
+    onOpenWeek: () -> Unit,
     onExport: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenCards: () -> Unit,
@@ -99,7 +100,7 @@ fun MoneyScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .clickable { editingBudget = true }
+                    .clickable(onClick = onOpenWeek)
                     .padding(18.dp),
             ) {
                 SectionLabel("Left today")
@@ -126,11 +127,27 @@ fun MoneyScreen(
                     Figure("Week left", formatMoney(budget.weekLeft), if (budget.weekLeft < 0) OverBudget else IncomeGreen, Modifier.weight(1f))
                     Figure("Days left", "${budget.daysLeft}", MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Its own target, so the whole card can open the report.
+                    Text(
+                        "Change",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = Gold,
+                        modifier = Modifier.clickable { editingBudget = true }.padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday. Tap to change.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "Day by day  ›",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Gold,
                 )
             }
         }
