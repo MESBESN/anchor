@@ -9,17 +9,19 @@ import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
 import com.mesbesn.anchor.notify.Notifier
 import com.mesbesn.anchor.settings.AppSettings
+import com.mesbesn.anchor.sync.SyncManager
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Money as the phone holds it: all of it, and only here.
+ * Money as the phone holds it, kept in step with the website.
  *
- * Every write ends by redrawing the widget, since the widget's line is a
- * reading of today's entries and would otherwise say "nothing noted" until
- * the next scheduled refresh.
+ * Every write is stamped and flagged unpushed (see Money.kt), and ends by
+ * redrawing the widget, since the widget's line is a reading of today's
+ * entries and would otherwise say "nothing noted" until the next scheduled
+ * refresh, and by asking for a sync.
  */
 class MoneyRepository private constructor(private val context: Context) {
 
@@ -69,12 +71,14 @@ class MoneyRepository private constructor(private val context: Context) {
             account = account,
             note = note?.trim()?.ifBlank { null },
             localDate = localDate,
+            at = System.currentTimeMillis(),
         )
         changed()
     }
 
+    /** A tombstone, not a delete: the website has to learn the entry is gone. */
     suspend fun delete(id: Long) {
-        dao.deleteMoneyEntry(id)
+        dao.deleteMoneyEntry(id, System.currentTimeMillis())
         changed()
     }
 
@@ -89,29 +93,47 @@ class MoneyRepository private constructor(private val context: Context) {
                 endedAt = null,
             ),
         )
-    }
-
-    /** Ending keeps the past payments on the calendar; deleting would erase them. */
-    suspend fun endSubscription(id: Long) = dao.endSubscription(id, System.currentTimeMillis())
-
-    suspend fun addCard(name: String, cashbackPercent: Double) {
-        dao.insert(Card(name = name.trim(), cashbackPercent = cashbackPercent))
-    }
-
-    /** A rename carries the card's past entries and subscriptions with it, in one go, so no history is orphaned. */
-    suspend fun updateCard(card: Card, name: String, cashbackPercent: Double) {
-        val to = name.trim()
-        AnchorDatabase.get(context).withTransaction {
-            dao.updateCard(card.id, to, cashbackPercent)
-            if (to != card.name) {
-                dao.renameEntryAccount(card.name, to)
-                dao.renameSubscriptionAccount(card.name, to)
-            }
-        }
         changed()
     }
 
-    suspend fun removeCard(id: Long) = dao.deleteCard(id)
+    /** Ending keeps the past payments on the calendar; deleting would erase them. */
+    suspend fun endSubscription(id: Long) {
+        dao.endSubscription(id, System.currentTimeMillis())
+        changed()
+    }
+
+    /** False, and nothing saved, if a live card already has the name: entries point at a card by name. */
+    suspend fun addCard(name: String, cashbackPercent: Double): Boolean {
+        if (dao.liveCardsNamed(name.trim(), exceptId = 0) > 0) return false
+        dao.insert(Card(name = name.trim(), cashbackPercent = cashbackPercent))
+        changed()
+        return true
+    }
+
+    /**
+     * A rename carries the card's past entries and subscriptions with it, in one
+     * go, so no history is orphaned. Each carried row is a real edit (stamped and
+     * flagged), or the website would keep showing the old name on every one.
+     */
+    suspend fun updateCard(card: Card, name: String, cashbackPercent: Double): Boolean {
+        val to = name.trim()
+        if (dao.liveCardsNamed(to, exceptId = card.id) > 0) return false
+        val at = System.currentTimeMillis()
+        AnchorDatabase.get(context).withTransaction {
+            dao.updateCard(card.id, to, cashbackPercent, at)
+            if (to != card.name) {
+                dao.renameEntryAccount(card.name, to, at)
+                dao.renameSubscriptionAccount(card.name, to, at)
+            }
+        }
+        changed()
+        return true
+    }
+
+    suspend fun removeCard(id: Long) {
+        dao.deleteCard(id, System.currentTimeMillis())
+        changed()
+    }
 
     suspend fun setWeeklyBudget(minor: Long) {
         AppSettings(context).setWeeklyBudget(minor)
@@ -149,6 +171,10 @@ class MoneyRepository private constructor(private val context: Context) {
 
     private suspend fun changed() {
         runCatching { MoneyWidget.refresh(context) }
+        // Everything written here is flagged unpushed; this is what sends it.
+        // Fire-and-forget like the habit writes: offline, the flag keeps it
+        // until the next sync that can reach the server.
+        SyncManager.get(context).syncNowAsync()
     }
 
     companion object {

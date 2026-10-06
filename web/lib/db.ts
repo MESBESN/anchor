@@ -2901,3 +2901,262 @@ export async function timedHabits(userId: number): Promise<{ title: string; at_t
     .filter((r): r is { title: string; at_time: string } => Boolean(r.at_time))
     .sort((a, b) => a.at_time.localeCompare(b.at_time));
 }
+
+// ---- money -----------------------------------------------------------------
+// Edited from the phone and from the website, so every write is last write
+// wins on updated_at (the time of the edit as its device saw it), and a
+// removal is a tombstone. An accepted write moves the row to the end of the
+// sequence so the phone's cursor sees it. See the money block in schema.sql.
+//
+// bigint comes back from the driver as a string; the row types below are the
+// numbers the rest of the code wants, converted once, here.
+
+export type MoneyEntryRow = {
+  id: number;
+  seq: number;
+  client_id: string;
+  amount_minor: number;
+  income: boolean;
+  category: string;
+  account: string;
+  note: string | null;
+  local_date: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type MoneySubscriptionRow = {
+  id: number;
+  seq: number;
+  client_id: string;
+  name: string;
+  amount_minor: number;
+  cadence: string;
+  start_date: string;
+  account: string;
+  ended_at: string | null;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type MoneyCardRow = {
+  id: number;
+  seq: number;
+  client_id: string;
+  name: string;
+  cashback_percent: number;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+export type MoneySettingsRow = { weekly_budget_minor: number; updated_at: string };
+
+const asMoney = <T extends { seq: unknown; amount_minor?: unknown }>(row: T) => ({
+  ...row,
+  seq: Number(row.seq),
+  ...(row.amount_minor === undefined ? {} : { amount_minor: Number(row.amount_minor) }),
+});
+
+export async function upsertMoneyEntry(e: {
+  userId: number;
+  clientId: string;
+  amountMinor: number;
+  income: boolean;
+  category: string;
+  account: string;
+  note: string | null;
+  localDate: string;
+  createdAt?: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}): Promise<void> {
+  await sql`
+    INSERT INTO money_entries
+      (user_id, client_id, amount_minor, income, category, account, note, local_date,
+       created_at, updated_at, deleted_at)
+    VALUES (
+      ${e.userId}, ${e.clientId}, ${e.amountMinor}, ${e.income}, ${e.category}, ${e.account},
+      ${e.note}, ${e.localDate}, ${e.createdAt ?? e.updatedAt}, ${e.updatedAt}, ${e.deletedAt}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      amount_minor = EXCLUDED.amount_minor,
+      income = EXCLUDED.income,
+      category = EXCLUDED.category,
+      account = EXCLUDED.account,
+      note = EXCLUDED.note,
+      local_date = EXCLUDED.local_date,
+      updated_at = EXCLUDED.updated_at,
+      deleted_at = EXCLUDED.deleted_at,
+      seq = nextval(pg_get_serial_sequence('money_entries', 'seq'))
+    WHERE EXCLUDED.updated_at > money_entries.updated_at
+  `;
+}
+
+export async function upsertMoneySubscription(s: {
+  userId: number;
+  clientId: string;
+  name: string;
+  amountMinor: number;
+  cadence: string;
+  startDate: string;
+  account: string;
+  endedAt: string | null;
+  updatedAt: string;
+  deletedAt: string | null;
+}): Promise<void> {
+  await sql`
+    INSERT INTO money_subscriptions
+      (user_id, client_id, name, amount_minor, cadence, start_date, account, ended_at,
+       updated_at, deleted_at)
+    VALUES (
+      ${s.userId}, ${s.clientId}, ${s.name}, ${s.amountMinor}, ${s.cadence}, ${s.startDate},
+      ${s.account}, ${s.endedAt}, ${s.updatedAt}, ${s.deletedAt}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      name = EXCLUDED.name,
+      amount_minor = EXCLUDED.amount_minor,
+      cadence = EXCLUDED.cadence,
+      start_date = EXCLUDED.start_date,
+      account = EXCLUDED.account,
+      ended_at = EXCLUDED.ended_at,
+      updated_at = EXCLUDED.updated_at,
+      deleted_at = EXCLUDED.deleted_at,
+      seq = nextval(pg_get_serial_sequence('money_subscriptions', 'seq'))
+    WHERE EXCLUDED.updated_at > money_subscriptions.updated_at
+  `;
+}
+
+export async function upsertMoneyCard(c: {
+  userId: number;
+  clientId: string;
+  name: string;
+  cashbackPercent: number;
+  updatedAt: string;
+  deletedAt: string | null;
+}): Promise<void> {
+  await sql`
+    INSERT INTO money_cards (user_id, client_id, name, cashback_percent, updated_at, deleted_at)
+    VALUES (${c.userId}, ${c.clientId}, ${c.name}, ${c.cashbackPercent}, ${c.updatedAt}, ${c.deletedAt})
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      name = EXCLUDED.name,
+      cashback_percent = EXCLUDED.cashback_percent,
+      updated_at = EXCLUDED.updated_at,
+      deleted_at = EXCLUDED.deleted_at,
+      seq = nextval(pg_get_serial_sequence('money_cards', 'seq'))
+    WHERE EXCLUDED.updated_at > money_cards.updated_at
+  `;
+}
+
+export async function upsertMoneySettings(s: {
+  userId: number;
+  weeklyBudgetMinor: number;
+  updatedAt: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO money_settings (user_id, weekly_budget_minor, updated_at)
+    VALUES (${s.userId}, ${s.weeklyBudgetMinor}, ${s.updatedAt})
+    ON CONFLICT (user_id) DO UPDATE SET
+      weekly_budget_minor = EXCLUDED.weekly_budget_minor,
+      updated_at = EXCLUDED.updated_at
+    WHERE EXCLUDED.updated_at > money_settings.updated_at
+  `;
+}
+
+export async function getMoneySettings(userId: number): Promise<MoneySettingsRow | null> {
+  const rows = await sql`SELECT weekly_budget_minor, updated_at FROM money_settings WHERE user_id = ${userId}`;
+  return rows[0] ? { ...(rows[0] as MoneySettingsRow), weekly_budget_minor: Number(rows[0].weekly_budget_minor) } : null;
+}
+
+// The website lists what is alive; the phone's pull asks for everything after a
+// cursor, tombstones included, because a device that never hears about a
+// removal keeps pushing the row it believes is still there.
+
+export async function listMoneyEntries(userId: number): Promise<MoneyEntryRow[]> {
+  const rows = await sql`
+    SELECT * FROM money_entries WHERE user_id = ${userId} AND deleted_at IS NULL
+    ORDER BY local_date DESC, created_at DESC, id DESC
+  `;
+  return rows.map((r) => asMoney(r as MoneyEntryRow));
+}
+
+export async function listMoneySubscriptions(userId: number): Promise<MoneySubscriptionRow[]> {
+  const rows = await sql`
+    SELECT * FROM money_subscriptions WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY name ASC
+  `;
+  return rows.map((r) => asMoney(r as MoneySubscriptionRow));
+}
+
+export async function listMoneyCards(userId: number): Promise<MoneyCardRow[]> {
+  const rows = await sql`
+    SELECT * FROM money_cards WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY name ASC
+  `;
+  return rows.map((r) => asMoney(r as MoneyCardRow));
+}
+
+export async function moneyEntriesAfterSeq(userId: number, seq: number): Promise<MoneyEntryRow[]> {
+  const rows = await sql`SELECT * FROM money_entries WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows.map((r) => asMoney(r as MoneyEntryRow));
+}
+
+export async function moneySubscriptionsAfterSeq(userId: number, seq: number): Promise<MoneySubscriptionRow[]> {
+  const rows = await sql`SELECT * FROM money_subscriptions WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows.map((r) => asMoney(r as MoneySubscriptionRow));
+}
+
+export async function moneyCardsAfterSeq(userId: number, seq: number): Promise<MoneyCardRow[]> {
+  const rows = await sql`SELECT * FROM money_cards WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows.map((r) => asMoney(r as MoneyCardRow));
+}
+
+/**
+ * A card renamed on the website. Entries and subscriptions name their card as
+ * text, so the rename has to carry them, and each carried row is a real edit:
+ * it moves to the end of the sequence and takes the new time, or the phone
+ * would keep showing the old name on every one of them.
+ */
+export async function renameMoneyAccount(userId: number, from: string, to: string, updatedAt: string): Promise<void> {
+  await sql`
+    UPDATE money_entries
+    SET account = ${to}, updated_at = ${updatedAt},
+        seq = nextval(pg_get_serial_sequence('money_entries', 'seq'))
+    WHERE user_id = ${userId} AND account = ${from} AND deleted_at IS NULL
+  `;
+  await sql`
+    UPDATE money_subscriptions
+    SET account = ${to}, updated_at = ${updatedAt},
+        seq = nextval(pg_get_serial_sequence('money_subscriptions', 'seq'))
+    WHERE user_id = ${userId} AND account = ${from} AND deleted_at IS NULL
+  `;
+}
+
+// Removals made on the website. Each is an edit like any other: stamped, and
+// moved to the end of the sequence so the phone hears about it.
+
+export async function tombstoneMoneyEntry(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_entries
+    SET deleted_at = ${at}, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_entries', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+export async function tombstoneMoneyCard(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_cards
+    SET deleted_at = ${at}, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_cards', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
+  `;
+}
+
+/** Ending keeps the past payments on the calendar; the row stays. */
+export async function endMoneySubscription(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_subscriptions
+    SET ended_at = ${at}, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_subscriptions', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL AND ended_at IS NULL
+  `;
+}

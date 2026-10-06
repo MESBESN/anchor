@@ -59,6 +59,7 @@ import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.CardsScreen
 import com.mesbesn.anchor.ui.screens.MoneyScreen
 import com.mesbesn.anchor.ui.screens.SubscriptionsScreen
+import com.mesbesn.anchor.ui.screens.WeekReportScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
 import com.mesbesn.anchor.ui.screens.RoadmapActions
 import com.mesbesn.anchor.ui.screens.RoadmapScreen
@@ -91,6 +92,7 @@ object Routes {
     const val EDIT_MONEY = "edit-money/{id}"
     const val SUBSCRIPTIONS = "subscriptions"
     const val CARDS = "cards"
+    const val WEEK_REPORT = "week-report"
 
     // Launch targets only, from the home-screen widget: they open the Money
     // tab and then the add screen on top, so Back lands somewhere sensible.
@@ -259,6 +261,7 @@ fun AnchorApp(
                     onToggleReminder = { viewModel.setMoneyReminder(it) },
                     onSetBudget = { viewModel.setWeeklyBudget(it) },
                     onEdit = { nav.navigate(Routes.editMoney(it)) },
+                    onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
                     onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
                     onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
                     onOpenCards = { nav.navigate(Routes.CARDS) },
@@ -308,6 +311,14 @@ fun AnchorApp(
                         viewModel.addSubscription(name, amount, interval, start, account)
                     },
                     onEnd = { viewModel.endSubscription(it) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.WEEK_REPORT) {
+                WeekReportScreen(
+                    entries = moneyEntries,
+                    weeklyBudget = weeklyBudget,
+                    onEdit = { nav.navigate(Routes.editMoney(it)) },
                     onBack = { nav.popBackStack() },
                 )
             }

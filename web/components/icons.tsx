@@ -278,3 +278,14 @@ export function PeopleIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/** A wallet: the same glyph the phone's Money tab uses. */
+export function WalletIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" />
+      <path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5Z" />
+      <circle cx="16" cy="13.5" r="1.1" />
+    </svg>
+  );
+}

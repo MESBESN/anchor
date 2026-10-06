@@ -34,7 +34,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Subscription::class,
         Card::class,
     ],
-    version = 14,
+    version = 15,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -603,6 +603,44 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Money starts syncing. Each of the three tables gains the four columns
+         * the website needs (see Money.kt) and every row already there is given
+         * an identity and marked unpushed, so the first sync uploads it.
+         *
+         * Additive on purpose: columns are added in place and no table is
+         * rebuilt or emptied, so nothing already noted can be lost here. The one
+         * thing dropped is the unique index on a card's name, which is an index,
+         * not data; it has to go because a removed card now stays behind as a
+         * tombstone and would otherwise block its own name being used again.
+         */
+        private val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // A v4-style uuid made from SQLite's own random bytes, evaluated per row.
+                val uuid = "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || " +
+                    "substr(hex(randomblob(2)), 2) || '-' || substr('89ab', abs(random()) % 4 + 1, 1) || " +
+                    "substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"
+                val nowMillis = "CAST(strftime('%s', 'now') AS INTEGER) * 1000"
+
+                for ((table, updatedAt) in listOf(
+                    "money_entries" to "createdAt",
+                    "subscriptions" to nowMillis,
+                    "money_cards" to nowMillis,
+                )) {
+                    addColumnIfMissing(db, table, "syncId", "TEXT NOT NULL DEFAULT ''")
+                    addColumnIfMissing(db, table, "updatedAt", "INTEGER NOT NULL DEFAULT 0")
+                    addColumnIfMissing(db, table, "deletedAt", "INTEGER DEFAULT NULL")
+                    addColumnIfMissing(db, table, "dirty", "INTEGER NOT NULL DEFAULT 1")
+                    // Only rows that have no identity yet, so running this twice changes nothing.
+                    db.execSQL("UPDATE `$table` SET syncId = $uuid, updatedAt = $updatedAt, dirty = 1 WHERE syncId = ''")
+                    db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_${table}_syncId` ON `$table` (`syncId`)")
+                }
+
+                db.execSQL("DROP INDEX IF EXISTS `index_money_cards_name`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_money_cards_name` ON `money_cards` (`name`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -618,7 +656,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15).build().also { instance = it }
             }
     }
 }

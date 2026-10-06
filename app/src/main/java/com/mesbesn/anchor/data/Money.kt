@@ -1,16 +1,34 @@
 package com.mesbesn.anchor.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import java.util.UUID
+
+/*
+ * Money syncs with the website, and unlike lessons and habits it is edited
+ * after it is written, from either side. So each of the three tables carries
+ * the same four columns:
+ *
+ *  - syncId: identity shared with the website, never reassigned.
+ *  - updatedAt: when this side last changed the row. The newer edit wins, on
+ *    both ends; see MoneySync.
+ *  - deletedAt: a removal is a tombstone, so the other side hears about it.
+ *    Every query that lists money leaves tombstones out.
+ *  - dirty: changed here and not yet pushed. Cleared only once the server has
+ *    taken the row, and only if the row has not changed again meanwhile.
+ *
+ * The defaults are what the migration gave rows that already existed; a row
+ * made in code always supplies real values.
+ */
 
 /**
  * One income or one spend, as noted.
  *
- * Money lives only on this phone: no syncId, no dirty flag, nothing sent to
- * the website. Amounts are whole minor units (kuruş) so sums are exact.
+ * Amounts are whole minor units (kuruş) so sums are exact.
  */
-@Entity(tableName = "money_entries", indices = [Index("localDate")])
+@Entity(tableName = "money_entries", indices = [Index("localDate"), Index("syncId", unique = true)])
 data class MoneyEntry(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val amountMinor: Long,
@@ -22,10 +40,14 @@ data class MoneyEntry(
     val note: String?,
     val localDate: String,
     val createdAt: Long,
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
+    @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
 )
 
 /** A recurring payment. [interval] is one of [Interval]'s names. */
-@Entity(tableName = "subscriptions")
+@Entity(tableName = "subscriptions", indices = [Index("syncId", unique = true)])
 data class Subscription(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -36,14 +58,28 @@ data class Subscription(
     val startDate: String,
     val account: String,
     val endedAt: Long?,
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
+    @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
 )
 
-/** A credit card and the flat cashback it earns on what is spent with it. */
-@Entity(tableName = "money_cards", indices = [Index("name", unique = true)])
+/**
+ * A credit card and the flat cashback it earns on what is spent with it.
+ *
+ * [name] used to be unique. A removed card is now a tombstone that keeps its
+ * name, so the same name can be used again; uniqueness among live cards is
+ * checked where cards are added and renamed.
+ */
+@Entity(tableName = "money_cards", indices = [Index("name"), Index("syncId", unique = true)])
 data class Card(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val cashbackPercent: Double,
+    @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
+    @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
+    @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
+    @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
 )
 
 enum class Interval { WEEKLY, MONTHLY, YEARLY }

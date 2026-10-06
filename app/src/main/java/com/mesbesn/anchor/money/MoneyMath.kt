@@ -6,6 +6,7 @@ import com.mesbesn.anchor.data.Card
 import com.mesbesn.anchor.data.Interval
 import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -67,6 +68,13 @@ fun nextPayment(sub: Subscription, from: LocalDate): LocalDate? {
     return null
 }
 
+/**
+ * Money is edited on the phone and on the website, and the newer edit wins on
+ * both ends. Equal times keep what is already here, which is also what makes a
+ * row that just came back from the server a no-op.
+ */
+fun remoteWins(localUpdatedAt: Long, remoteUpdatedAt: Long): Boolean = remoteUpdatedAt > localUpdatedAt
+
 /** 1250 -> "12.50": an amount back into the text a field would hold, so editing starts from what was typed. */
 fun minorToInput(minor: Long): String = "${minor / 100}.${(minor % 100).toString().padStart(2, '0')}"
 
@@ -88,7 +96,7 @@ fun breakdown(entries: List<MoneyEntry>, month: YearMonth, income: Boolean, by: 
 const val DEFAULT_WEEKLY_BUDGET = 300_000L
 
 /**
- * A week's spending against its limit. Weeks run Monday to Sunday.
+ * A week's spending against its limit. Weeks run Saturday to Friday ([WEEK_STARTS_ON]).
  *
  * [todayLeft] spreads what the week had left at the start of today over the
  * days remaining (today included), then takes today's spending off. Overspend
@@ -101,16 +109,40 @@ data class Budget(val limit: Long, val spentWeek: Long, val spentToday: Long, va
     val todayLeft: Long get() = (limit - (spentWeek - spentToday)) / daysLeft - spentToday
 }
 
+/** The budget week begins on this day and includes it. Saturday, so it runs Saturday to Friday. */
+val WEEK_STARTS_ON: DayOfWeek = DayOfWeek.SATURDAY
+
+/** The first day of the budget week that [date] falls in. */
+fun weekStart(date: LocalDate): LocalDate =
+    date.minusDays(((date.dayOfWeek.value - WEEK_STARTS_ON.value + 7) % 7).toLong())
+
 fun budgetFor(entries: List<MoneyEntry>, limit: Long, today: LocalDate): Budget {
-    val start = today.minusDays((today.dayOfWeek.value - 1).toLong())
+    val start = weekStart(today)
     val week = entries.filter { !it.income && it.localDate >= start.toString() && it.localDate <= start.plusDays(6).toString() }
     return Budget(
         limit = limit,
         spentWeek = week.sumOf { it.amountMinor },
         spentToday = week.filter { it.localDate == today.toString() }.sumOf { it.amountMinor },
-        daysLeft = 8 - today.dayOfWeek.value,
+        // Days since the week began: 0 on the start day, 6 on the day before the next one.
+        daysLeft = 7 - java.time.temporal.ChronoUnit.DAYS.between(start, today).toInt(),
     )
 }
+
+/** One day of a week's spending: what was spent, in the order the entries come. */
+data class DayReport(val date: LocalDate, val entries: List<MoneyEntry>) {
+    val total: Long get() = entries.sumOf { it.amountMinor }
+}
+
+/**
+ * The seven days of the week beginning [start], each with its spending. Income
+ * is left out: this answers "where did the week's money go". Days with nothing
+ * are kept, empty, so the week always reads as seven.
+ */
+fun weekReport(entries: List<MoneyEntry>, start: LocalDate): List<DayReport> =
+    (0L..6L).map { offset ->
+        val day = start.plusDays(offset)
+        DayReport(day, entries.filter { !it.income && it.localDate == day.toString() })
+    }
 
 private fun MoneyEntry.inMonth(month: YearMonth) = localDate.startsWith(month.toString())
 

@@ -12,8 +12,13 @@ import {
   setHabitArchived,
   setHabitPositionIfNewer,
   upsertHabitCompletion,
+  upsertMoneyCard,
+  upsertMoneyEntry,
+  upsertMoneySettings,
+  upsertMoneySubscription,
   upsertRoadmapTimerSession,
 } from "@/lib/db";
+import { readBudget, readCard, readEntry, readSubscription } from "@/lib/money";
 import { applyNodeAction, NODE_ACTIONS, type NodeAction } from "@/lib/roadmapActions";
 
 // Called by the phone with whatever it has that the server does not.
@@ -196,8 +201,30 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  // Money is the one thing here the phone edits after writing, so it is not
+  // append-only: each upsert keeps whichever side's edit is newer, and a record
+  // that does not parse is skipped rather than guessed at.
+  const moneyEntries = Array.isArray(body?.moneyEntries) ? body.moneyEntries : [];
+  const moneySubscriptions = Array.isArray(body?.moneySubscriptions) ? body.moneySubscriptions : [];
+  const moneyCards = Array.isArray(body?.moneyCards) ? body.moneyCards : [];
+  for (const raw of moneyEntries) {
+    const entry = readEntry(raw ?? {});
+    if (entry) await upsertMoneyEntry({ userId, ...entry });
+  }
+  for (const raw of moneySubscriptions) {
+    const sub = readSubscription(raw ?? {});
+    if (sub) await upsertMoneySubscription({ userId, ...sub });
+  }
+  for (const raw of moneyCards) {
+    const card = readCard(raw ?? {});
+    if (card) await upsertMoneyCard({ userId, ...card });
+  }
+  const budget = body?.moneySettings ? readBudget(body.moneySettings) : null;
+  if (budget) await upsertMoneySettings({ userId, ...budget });
+
   return NextResponse.json({
     ok: true,
+    moneyEntries: moneyEntries.length,
     entries: entries.length,
     reviews: reviews.length,
     habits: habits.length,

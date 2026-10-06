@@ -42,6 +42,9 @@ class SyncSettings(private val context: Context) {
         val ROADMAP_TIMER_SESSIONS_SEQ = longPreferencesKey("roadmap_timer_sessions_seq")
         val PEOPLE_SEQ = longPreferencesKey("people_seq")
         val PERSON_NOTES_SEQ = longPreferencesKey("person_notes_seq")
+        val MONEY_ENTRIES_SEQ = longPreferencesKey("money_entries_seq")
+        val MONEY_SUBSCRIPTIONS_SEQ = longPreferencesKey("money_subscriptions_seq")
+        val MONEY_CARDS_SEQ = longPreferencesKey("money_cards_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -68,6 +71,9 @@ class SyncSettings(private val context: Context) {
                 roadmapTimerSessions = prefs[Keys.ROADMAP_TIMER_SESSIONS_SEQ] ?: 0L,
                 people = prefs[Keys.PEOPLE_SEQ] ?: 0L,
                 personNotes = prefs[Keys.PERSON_NOTES_SEQ] ?: 0L,
+                moneyEntries = prefs[Keys.MONEY_ENTRIES_SEQ] ?: 0L,
+                moneySubscriptions = prefs[Keys.MONEY_SUBSCRIPTIONS_SEQ] ?: 0L,
+                moneyCards = prefs[Keys.MONEY_CARDS_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -105,6 +111,9 @@ class SyncSettings(private val context: Context) {
             it[Keys.ROADMAP_TIMER_SESSIONS_SEQ] = cursors.roadmapTimerSessions
             it[Keys.PEOPLE_SEQ] = cursors.people
             it[Keys.PERSON_NOTES_SEQ] = cursors.personNotes
+            it[Keys.MONEY_ENTRIES_SEQ] = cursors.moneyEntries
+            it[Keys.MONEY_SUBSCRIPTIONS_SEQ] = cursors.moneySubscriptions
+            it[Keys.MONEY_CARDS_SEQ] = cursors.moneyCards
         }
     }
 
@@ -139,6 +148,12 @@ class SyncSettings(private val context: Context) {
         // knows which of its own rows it has not sent.
         val people: Long = 0,
         val personNotes: Long = 0,
+
+        // Money goes both ways. Rows are pushed by dirty flag, and these page
+        // the website's copy down, tombstones included.
+        val moneyEntries: Long = 0,
+        val moneySubscriptions: Long = 0,
+        val moneyCards: Long = 0,
     )
 
     data class Config(
