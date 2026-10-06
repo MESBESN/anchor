@@ -30,8 +30,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         RoadmapNode::class,
         RoadmapTimerSession::class,
         RoadmapNodeAction::class,
+        MoneyEntry::class,
+        Subscription::class,
+        Card::class,
     ],
-    version = 13,
+    version = 14,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -553,6 +556,53 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Money: entries, subscriptions and cards. Local only, so no sync
+         * columns -- nothing here is ever pushed or pulled.
+         */
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `money_entries` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `amountMinor` INTEGER NOT NULL,
+                        `income` INTEGER NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `account` TEXT NOT NULL,
+                        `note` TEXT,
+                        `localDate` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_money_entries_localDate` ON `money_entries` (`localDate`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `subscriptions` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `amountMinor` INTEGER NOT NULL,
+                        `interval` TEXT NOT NULL,
+                        `startDate` TEXT NOT NULL,
+                        `account` TEXT NOT NULL,
+                        `endedAt` INTEGER
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `money_cards` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `cashbackPercent` REAL NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_money_cards_name` ON `money_cards` (`name`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -568,7 +618,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14).build().also { instance = it }
             }
     }
 }

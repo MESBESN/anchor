@@ -437,6 +437,66 @@ interface AnchorDao {
     @Query("SELECT COUNT(*) FROM goal_stars")
     suspend fun goalStarCount(): Int
 
+    // ---- money ---------------------------------------------------------
+
+    @Insert
+    suspend fun insert(entry: MoneyEntry): Long
+
+    @Query("DELETE FROM money_entries WHERE id = :id")
+    suspend fun deleteMoneyEntry(id: Long)
+
+    @Query("SELECT * FROM money_entries ORDER BY localDate DESC, createdAt DESC")
+    fun allMoneyEntries(): Flow<List<MoneyEntry>>
+
+    @Query("UPDATE money_entries SET amountMinor = :amountMinor, income = :income, category = :category, account = :account, note = :note, localDate = :localDate WHERE id = :id")
+    suspend fun updateMoneyEntry(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String)
+
+    @Query("SELECT * FROM money_entries ORDER BY id")
+    suspend fun moneyEntriesAll(): List<MoneyEntry>
+
+    @Query("SELECT * FROM subscriptions ORDER BY id")
+    suspend fun subscriptionsAll(): List<Subscription>
+
+    @Query("SELECT * FROM money_cards ORDER BY id")
+    suspend fun cardsAll(): List<Card>
+
+    @Query("SELECT * FROM money_entries WHERE localDate BETWEEN :from AND :to")
+    suspend fun moneyEntriesBetween(from: String, to: String): List<MoneyEntry>
+
+    @Query("SELECT * FROM money_entries WHERE localDate = :day")
+    suspend fun moneyEntriesOn(day: String): List<MoneyEntry>
+
+    @Query("SELECT COUNT(*) FROM money_entries WHERE localDate = :day")
+    suspend fun moneyEntryCountOn(day: String): Int
+
+    @Insert
+    suspend fun insert(subscription: Subscription): Long
+
+    @Query("UPDATE subscriptions SET endedAt = :at WHERE id = :id")
+    suspend fun endSubscription(id: Long, at: Long)
+
+    @Query("SELECT * FROM subscriptions ORDER BY name ASC")
+    fun allSubscriptions(): Flow<List<Subscription>>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insert(card: Card): Long
+
+    @Query("UPDATE money_cards SET name = :name, cashbackPercent = :percent WHERE id = :id")
+    suspend fun updateCard(id: Long, name: String, percent: Double)
+
+    /** Entries and subscriptions name their card as text; a rename has to carry them along. */
+    @Query("UPDATE money_entries SET account = :to WHERE account = :from")
+    suspend fun renameEntryAccount(from: String, to: String)
+
+    @Query("UPDATE subscriptions SET account = :to WHERE account = :from")
+    suspend fun renameSubscriptionAccount(from: String, to: String)
+
+    @Query("DELETE FROM money_cards WHERE id = :id")
+    suspend fun deleteCard(id: Long)
+
+    @Query("SELECT * FROM money_cards ORDER BY name ASC")
+    fun allCards(): Flow<List<Card>>
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

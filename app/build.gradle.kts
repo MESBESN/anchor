@@ -106,6 +106,9 @@ dependencies {
     // network. Keeps the scan feature consistent with the app's offline design.
     implementation("com.google.mlkit:text-recognition:16.0.1")
 
+    // The home-screen money widget. Compose-style API over RemoteViews.
+    implementation("androidx.glance:glance-appwidget:1.1.0")
+
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.ui:ui-tooling-preview")
 

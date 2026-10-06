@@ -171,6 +171,56 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     /** Takes the server's view of the ideas. Quiet when offline: the copy stands. */
     fun refreshIdeas() = viewModelScope.launch { ideaRepository.refresh() }
 
+    // ---- money -------------------------------------------------------
+
+    private val moneyRepository = com.mesbesn.anchor.money.MoneyRepository.get(app)
+
+    val moneyEntries: StateFlow<List<com.mesbesn.anchor.data.MoneyEntry>> =
+        moneyRepository.entries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val subscriptions: StateFlow<List<com.mesbesn.anchor.data.Subscription>> =
+        moneyRepository.subscriptions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val cards: StateFlow<List<com.mesbesn.anchor.data.Card>> =
+        moneyRepository.cards.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val moneyReminder: StateFlow<Boolean> =
+        appSettings.moneyReminder.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun addMoney(amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String) =
+        viewModelScope.launch { moneyRepository.add(amountMinor, income, category, account, note, localDate) }
+
+    val weeklyBudget: StateFlow<Long> =
+        appSettings.weeklyBudget.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.mesbesn.anchor.money.DEFAULT_WEEKLY_BUDGET)
+
+    fun setWeeklyBudget(minor: Long) = viewModelScope.launch { moneyRepository.setWeeklyBudget(minor) }
+
+    suspend fun exportMoney(): String = moneyRepository.exportJson()
+
+    fun updateMoney(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String) =
+        viewModelScope.launch { moneyRepository.update(id, amountMinor, income, category, account, note, localDate) }
+
+    fun updateCard(card: com.mesbesn.anchor.data.Card, name: String, percent: Double) =
+        viewModelScope.launch { moneyRepository.updateCard(card, name, percent) }
+
+    fun deleteMoney(id: Long) = viewModelScope.launch { moneyRepository.delete(id) }
+
+    fun addSubscription(
+        name: String,
+        amountMinor: Long,
+        interval: com.mesbesn.anchor.data.Interval,
+        start: java.time.LocalDate,
+        account: String,
+    ) = viewModelScope.launch { moneyRepository.addSubscription(name, amountMinor, interval, start, account) }
+
+    fun endSubscription(id: Long) = viewModelScope.launch { moneyRepository.endSubscription(id) }
+
+    fun addCard(name: String, percent: Double) = viewModelScope.launch { moneyRepository.addCard(name, percent) }
+
+    fun removeCard(id: Long) = viewModelScope.launch { moneyRepository.removeCard(id) }
+
+    fun setMoneyReminder(on: Boolean) = viewModelScope.launch { appSettings.setMoneyReminder(on) }
+
     val habits: StateFlow<List<HabitView>> =
         habitRepository.habits()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
