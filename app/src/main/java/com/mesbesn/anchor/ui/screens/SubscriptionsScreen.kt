@@ -38,8 +38,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mesbesn.anchor.data.CASH
-import com.mesbesn.anchor.data.Card
+import com.mesbesn.anchor.data.Account
 import com.mesbesn.anchor.data.Interval
 import com.mesbesn.anchor.data.Subscription
 import com.mesbesn.anchor.money.CURRENCY
@@ -66,7 +65,7 @@ import java.util.Locale
 @Composable
 fun SubscriptionsScreen(
     subscriptions: List<Subscription>,
-    cards: List<Card>,
+    accounts: List<Account>,
     onAdd: (name: String, amountMinor: Long, interval: Interval, start: LocalDate, account: String) -> Unit,
     onEnd: (Long) -> Unit,
     onBack: () -> Unit,
@@ -202,7 +201,7 @@ fun SubscriptionsScreen(
     }
 
     if (adding) {
-        AddSubscriptionDialog(cards, onDismiss = { adding = false }, onAdd = { n, a, i, s, acc -> onAdd(n, a, i, s, acc); adding = false })
+        AddSubscriptionDialog(accounts, onDismiss = { adding = false }, onAdd = { n, a, i, s, acc -> onAdd(n, a, i, s, acc); adding = false })
     }
 
     ending?.let { sub ->
@@ -239,7 +238,7 @@ private fun DayCell(day: Int, hasPayment: Boolean, isToday: Boolean, modifier: M
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddSubscriptionDialog(
-    cards: List<Card>,
+    accounts: List<Account>,
     onDismiss: () -> Unit,
     onAdd: (String, Long, Interval, LocalDate, String) -> Unit,
 ) {
@@ -247,7 +246,8 @@ private fun AddSubscriptionDialog(
     var amount by remember { mutableStateOf("") }
     var interval by remember { mutableStateOf(Interval.MONTHLY) }
     var start by remember { mutableStateOf(LocalDate.now().toString()) }
-    var account by remember { mutableStateOf(cards.firstOrNull()?.name ?: CASH) }
+    val names = accountNames(accounts)
+    var account by remember { mutableStateOf(names.first()) }
 
     val minor = parseMinor(amount)
     val day = parseDate(start)
@@ -270,7 +270,7 @@ private fun AddSubscriptionDialog(
                 MoneyField(start, { start = it })
                 SectionLabel("Paid with")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (listOf(CASH) + cards.map { it.name }).forEach { MoneyChip(it, account == it) { account = it } }
+                    names.forEach { MoneyChip(it, account == it) { account = it } }
                 }
             }
         },

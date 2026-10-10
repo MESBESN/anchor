@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.mesbesn.anchor.data.Account
+import com.mesbesn.anchor.data.CASH
 import com.mesbesn.anchor.ui.theme.Gold
 import java.time.LocalDate
 
@@ -90,3 +92,11 @@ fun MoneyHeader(back: String, onBack: () -> Unit, action: String? = null, action
 
 /** A yyyy-mm-dd the user typed, or null if it is not a real date. */
 fun parseDate(text: String): LocalDate? = runCatching { LocalDate.parse(text.trim()) }.getOrNull()
+
+/**
+ * The names an entry can be noted against: the live accounts, or Cash until
+ * there are any, plus whatever [keep] already names, so an account removed
+ * since an entry was noted is still choosable and opening the entry moves nothing.
+ */
+fun accountNames(accounts: List<Account>, vararg keep: String?): List<String> =
+    ((if (accounts.isEmpty()) listOf(CASH) else accounts.map { it.name }) + keep.filterNotNull()).distinct()

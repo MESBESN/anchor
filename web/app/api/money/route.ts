@@ -3,18 +3,18 @@ import { resolveUserId } from "@/lib/currentUser";
 import {
   endMoneySubscription,
   getMoneySettings,
-  listMoneyCards,
+  listMoneyAccounts,
   listMoneyEntries,
   listMoneySubscriptions,
   renameMoneyAccount,
-  tombstoneMoneyCard,
+  tombstoneMoneyAccount,
   tombstoneMoneyEntry,
-  upsertMoneyCard,
+  upsertMoneyAccount,
   upsertMoneyEntry,
   upsertMoneySettings,
   upsertMoneySubscription,
 } from "@/lib/db";
-import { DEFAULT_WEEKLY_BUDGET, readBudget, readCard, readEntry, readSubscription } from "@/lib/money";
+import { DEFAULT_WEEKLY_BUDGET, readAccount, readBudget, readEntry, readSubscription } from "@/lib/money";
 
 // Everything the Money page needs, in one request: it is small, and the page
 // recomputes its week and month figures from it in the browser, where "today"
@@ -23,17 +23,18 @@ export async function GET(request: NextRequest) {
   const userId = await resolveUserId(request);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [entries, subscriptions, cards, settings] = await Promise.all([
+  const [entries, subscriptions, accounts, settings] = await Promise.all([
     listMoneyEntries(userId),
     listMoneySubscriptions(userId),
-    listMoneyCards(userId),
+    listMoneyAccounts(userId),
     getMoneySettings(userId),
   ]);
   return NextResponse.json({
     entries,
     subscriptions,
-    cards,
+    accounts,
     weeklyBudget: settings?.weekly_budget_minor ?? DEFAULT_WEEKLY_BUDGET,
+    monthlyBudget: settings?.monthly_budget_minor ?? 0,
   });
 }
 
@@ -76,24 +77,24 @@ export async function POST(request: NextRequest) {
       await endMoneySubscription(userId, body.clientId, now);
       break;
     }
-    case "saveCard": {
-      const card = readCard({ ...body, deletedAt: null }, now);
-      if (!card) return bad();
-      const live = await listMoneyCards(userId);
-      // Names are how entries point at a card, so two live cards cannot share one.
-      if (live.some((c) => c.client_id !== card.clientId && c.name === card.name)) {
-        return NextResponse.json({ error: "A card with that name already exists." }, { status: 409 });
+    case "saveAccount": {
+      const account = readAccount({ ...body, deletedAt: null }, now);
+      if (!account) return bad();
+      const live = await listMoneyAccounts(userId);
+      // Names are how entries point at an account, so two live accounts cannot share one.
+      if (live.some((a) => a.client_id !== account.clientId && a.name === account.name)) {
+        return NextResponse.json({ error: "An account with that name already exists." }, { status: 409 });
       }
-      const before = live.find((c) => c.client_id === card.clientId);
-      await upsertMoneyCard({ userId, ...card });
-      // A rename carries the card's past entries and subscriptions with it, so no
-      // history is left pointing at a name that no longer exists.
-      if (before && before.name !== card.name) await renameMoneyAccount(userId, before.name, card.name, now);
+      const before = live.find((a) => a.client_id === account.clientId);
+      await upsertMoneyAccount({ userId, ...account });
+      // A rename carries the account's past entries and subscriptions with it, so
+      // no history is left pointing at a name that no longer exists.
+      if (before && before.name !== account.name) await renameMoneyAccount(userId, before.name, account.name, now);
       break;
     }
-    case "deleteCard": {
+    case "deleteAccount": {
       if (typeof body.clientId !== "string") return bad();
-      await tombstoneMoneyCard(userId, body.clientId, now);
+      await tombstoneMoneyAccount(userId, body.clientId, now);
       break;
     }
     case "setBudget": {

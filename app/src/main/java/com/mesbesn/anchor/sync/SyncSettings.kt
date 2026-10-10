@@ -44,7 +44,7 @@ class SyncSettings(private val context: Context) {
         val PERSON_NOTES_SEQ = longPreferencesKey("person_notes_seq")
         val MONEY_ENTRIES_SEQ = longPreferencesKey("money_entries_seq")
         val MONEY_SUBSCRIPTIONS_SEQ = longPreferencesKey("money_subscriptions_seq")
-        val MONEY_CARDS_SEQ = longPreferencesKey("money_cards_seq")
+        val MONEY_ACCOUNTS_SEQ = longPreferencesKey("money_accounts_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -73,7 +73,7 @@ class SyncSettings(private val context: Context) {
                 personNotes = prefs[Keys.PERSON_NOTES_SEQ] ?: 0L,
                 moneyEntries = prefs[Keys.MONEY_ENTRIES_SEQ] ?: 0L,
                 moneySubscriptions = prefs[Keys.MONEY_SUBSCRIPTIONS_SEQ] ?: 0L,
-                moneyCards = prefs[Keys.MONEY_CARDS_SEQ] ?: 0L,
+                moneyAccounts = prefs[Keys.MONEY_ACCOUNTS_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -113,7 +113,7 @@ class SyncSettings(private val context: Context) {
             it[Keys.PERSON_NOTES_SEQ] = cursors.personNotes
             it[Keys.MONEY_ENTRIES_SEQ] = cursors.moneyEntries
             it[Keys.MONEY_SUBSCRIPTIONS_SEQ] = cursors.moneySubscriptions
-            it[Keys.MONEY_CARDS_SEQ] = cursors.moneyCards
+            it[Keys.MONEY_ACCOUNTS_SEQ] = cursors.moneyAccounts
         }
     }
 
@@ -153,7 +153,7 @@ class SyncSettings(private val context: Context) {
         // the website's copy down, tombstones included.
         val moneyEntries: Long = 0,
         val moneySubscriptions: Long = 0,
-        val moneyCards: Long = 0,
+        val moneyAccounts: Long = 0,
     )
 
     data class Config(

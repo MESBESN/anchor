@@ -2,8 +2,9 @@ package com.mesbesn.anchor.money
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.mesbesn.anchor.data.Account
+import com.mesbesn.anchor.data.AccountKind
 import com.mesbesn.anchor.data.AnchorDatabase
-import com.mesbesn.anchor.data.Card
 import com.mesbesn.anchor.data.Interval
 import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
@@ -29,22 +30,25 @@ class MoneyRepository private constructor(private val context: Context) {
 
     val entries: Flow<List<MoneyEntry>> = dao.allMoneyEntries()
     val subscriptions: Flow<List<Subscription>> = dao.allSubscriptions()
-    val cards: Flow<List<Card>> = dao.allCards()
+    val accounts: Flow<List<Account>> = dao.allAccounts()
 
+    /** One income, one spend, or (with [toAccount]) one transfer, which is never income. */
     suspend fun add(
         amountMinor: Long,
         income: Boolean,
         category: String,
         account: String,
+        toAccount: String?,
         note: String?,
         localDate: String,
     ) {
         dao.insert(
             MoneyEntry(
                 amountMinor = amountMinor,
-                income = income,
+                income = income && toAccount == null,
                 category = category.trim().ifBlank { if (income) "Income" else "Spending" },
                 account = account,
+                toAccount = toAccount,
                 note = note?.trim()?.ifBlank { null },
                 localDate = localDate,
                 createdAt = System.currentTimeMillis(),
@@ -60,15 +64,17 @@ class MoneyRepository private constructor(private val context: Context) {
         income: Boolean,
         category: String,
         account: String,
+        toAccount: String?,
         note: String?,
         localDate: String,
     ) {
         dao.updateMoneyEntry(
             id = id,
             amountMinor = amountMinor,
-            income = income,
+            income = income && toAccount == null,
             category = category.trim().ifBlank { if (income) "Income" else "Spending" },
             account = account,
+            toAccount = toAccount,
             note = note?.trim()?.ifBlank { null },
             localDate = localDate,
             at = System.currentTimeMillis(),
@@ -102,41 +108,50 @@ class MoneyRepository private constructor(private val context: Context) {
         changed()
     }
 
-    /** False, and nothing saved, if a live card already has the name: entries point at a card by name. */
-    suspend fun addCard(name: String, cashbackPercent: Double): Boolean {
-        if (dao.liveCardsNamed(name.trim(), exceptId = 0) > 0) return false
-        dao.insert(Card(name = name.trim(), cashbackPercent = cashbackPercent))
+    /** False, and nothing saved, if a live account already has the name: entries point at an account by name. */
+    suspend fun addAccount(name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double): Boolean {
+        if (dao.liveAccountsNamed(name.trim(), exceptId = 0) > 0) return false
+        dao.insert(
+            Account(
+                name = name.trim(),
+                kind = kind.name,
+                openingMinor = openingMinor,
+                cashbackPercent = if (kind == AccountKind.CARD) cashbackPercent else 0.0,
+            ),
+        )
         changed()
         return true
     }
 
     /**
-     * A rename carries the card's past entries and subscriptions with it, in one
-     * go, so no history is orphaned. Each carried row is a real edit (stamped and
-     * flagged), or the website would keep showing the old name on every one.
+     * A rename carries the account's past entries (both ends of a transfer) and
+     * subscriptions with it, in one go, so no history is orphaned. Each carried
+     * row is a real edit (stamped and flagged), or the website would keep
+     * showing the old name on every one.
      */
-    suspend fun updateCard(card: Card, name: String, cashbackPercent: Double): Boolean {
+    suspend fun updateAccount(account: Account, name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double): Boolean {
         val to = name.trim()
-        if (dao.liveCardsNamed(to, exceptId = card.id) > 0) return false
+        if (dao.liveAccountsNamed(to, exceptId = account.id) > 0) return false
         val at = System.currentTimeMillis()
         AnchorDatabase.get(context).withTransaction {
-            dao.updateCard(card.id, to, cashbackPercent, at)
-            if (to != card.name) {
-                dao.renameEntryAccount(card.name, to, at)
-                dao.renameSubscriptionAccount(card.name, to, at)
+            dao.updateAccount(account.id, to, kind.name, openingMinor, if (kind == AccountKind.CARD) cashbackPercent else 0.0, at)
+            if (to != account.name) {
+                dao.renameEntryAccount(account.name, to, at)
+                dao.renameSubscriptionAccount(account.name, to, at)
             }
         }
         changed()
         return true
     }
 
-    suspend fun removeCard(id: Long) {
-        dao.deleteCard(id, System.currentTimeMillis())
+    /** Entries noted against it stay, and so does their money in the total, under its name. */
+    suspend fun removeAccount(id: Long) {
+        dao.deleteAccount(id, System.currentTimeMillis())
         changed()
     }
 
-    suspend fun setWeeklyBudget(minor: Long) {
-        AppSettings(context).setWeeklyBudget(minor)
+    suspend fun setBudgets(weekly: Long, monthly: Long) {
+        AppSettings(context).setBudgets(weekly, monthly)
         changed()
     }
 
@@ -148,7 +163,8 @@ class MoneyRepository private constructor(private val context: Context) {
             JSONArray(
                 dao.moneyEntriesAll().map {
                     JSONObject().put("id", it.id).put("amountMinor", it.amountMinor).put("income", it.income)
-                        .put("category", it.category).put("account", it.account).put("note", it.note ?: JSONObject.NULL)
+                        .put("category", it.category).put("account", it.account).put("toAccount", it.toAccount ?: JSONObject.NULL)
+                        .put("note", it.note ?: JSONObject.NULL)
                         .put("localDate", it.localDate).put("createdAt", it.createdAt)
                 },
             ),
@@ -164,8 +180,13 @@ class MoneyRepository private constructor(private val context: Context) {
             ),
         )
         .put(
-            "cards",
-            JSONArray(dao.cardsAll().map { JSONObject().put("id", it.id).put("name", it.name).put("cashbackPercent", it.cashbackPercent) }),
+            "accounts",
+            JSONArray(
+                dao.accountsAll().map {
+                    JSONObject().put("id", it.id).put("name", it.name).put("kind", it.kind)
+                        .put("openingMinor", it.openingMinor).put("cashbackPercent", it.cashbackPercent)
+                },
+            ),
         )
         .toString(2)
 
@@ -202,8 +223,21 @@ object MoneyReminder {
         val today = LocalDate.now()
         val dao = AnchorDatabase.get(context).dao()
         if (dao.moneyEntryCountOn(today.toString()) > 0) return
-        val week = dao.moneyEntriesBetween(today.minusDays(6).toString(), today.toString())
-        val limit = AppSettings(context).weeklyBudgetNow()
-        Notifier.money(context, "${formatMoney(budgetFor(week, limit, today).todayLeft)} left today. Cash in, cash out.")
+        val budget = todayBudget(context, today)
+        Notifier.money(context, "${formatMoney(budget.todayLeft)} left today. Cash in, cash out.")
     }
+}
+
+/**
+ * Today's budget as the widget and the reminder read it, outside the app. The
+ * week's limit can depend on the whole month (or two, for a week that
+ * straddles them), so the entries read start at the first of the month the
+ * week began in.
+ */
+suspend fun todayBudget(context: Context, today: LocalDate = LocalDate.now()): Budget {
+    val settings = AppSettings(context)
+    val entries = AnchorDatabase.get(context).dao()
+        .moneyEntriesBetween(weekStart(today).withDayOfMonth(1).toString(), today.toString())
+    val limit = weekLimit(entries, settings.weeklyBudgetNow(), settings.monthlyBudgetNow(), today)
+    return budgetFor(entries, limit, today)
 }

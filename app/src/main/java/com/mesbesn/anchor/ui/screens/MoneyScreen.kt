@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,19 +31,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mesbesn.anchor.data.Account
 import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
+import com.mesbesn.anchor.money.balances
 import com.mesbesn.anchor.money.breakdown
 import com.mesbesn.anchor.money.budgetFor
 import com.mesbesn.anchor.money.formatMoney
 import com.mesbesn.anchor.money.minorToInput
+import com.mesbesn.anchor.money.monthTotals
 import com.mesbesn.anchor.money.parseMinor
+import com.mesbesn.anchor.money.spendByDay
 import com.mesbesn.anchor.money.summarize
+import com.mesbesn.anchor.money.weekLimit
+import com.mesbesn.anchor.money.weekReport
+import com.mesbesn.anchor.money.weekStart
+import com.mesbesn.anchor.money.worthByDay
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Gold
 import java.time.LocalDate
@@ -51,9 +60,10 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * The Money tab: the week against its budget, a month at a glance (any
- * month, via the arrows), where it went, the way into the subscription
- * calendar and the cards, and that month's entries newest first.
+ * The Money tab, top to bottom: the week against its budget (which a monthly
+ * budget sets, when there is one), where the money is, a month at a glance
+ * with its charts (any month, via the arrows), the ways into subscriptions and
+ * accounts, and that month's entries newest first.
  *
  * Tap an entry to correct it, long-press to remove it, unlike lessons: a mistyped amount is a
  * typo, not a piece of the past, and money that cannot be corrected cannot be
@@ -64,23 +74,30 @@ import java.util.Locale
 fun MoneyScreen(
     entries: List<MoneyEntry>,
     subscriptions: List<Subscription>,
+    accounts: List<Account>,
     reminderOn: Boolean,
     weeklyBudget: Long,
+    monthlyBudget: Long,
     contentPadding: PaddingValues,
     onToggleReminder: (Boolean) -> Unit,
-    onSetBudget: (Long) -> Unit,
+    onSetBudgets: (weekly: Long, monthly: Long) -> Unit,
     onEdit: (Long) -> Unit,
     onOpenWeek: () -> Unit,
     onExport: () -> Unit,
     onOpenCalendar: () -> Unit,
-    onOpenCards: () -> Unit,
+    onOpenAccounts: () -> Unit,
+    onTransfer: () -> Unit,
     onDelete: (Long) -> Unit,
 ) {
     val today = LocalDate.now()
     var month by remember { mutableStateOf(YearMonth.from(today)) }
+    val limit = weekLimit(entries, weeklyBudget, monthlyBudget, today)
+    val budget = budgetFor(entries, limit, today)
     val summary = summarize(entries, subscriptions, month)
-    val budget = budgetFor(entries, weeklyBudget, today)
     val shown = entries.filter { it.localDate.startsWith(month.toString()) }
+    val held = balances(accounts, entries)
+    val isCurrentMonth = month >= YearMonth.from(today)
+    val lastDay = if (isCurrentMonth) today.dayOfMonth else month.lengthOfMonth()
     var toDelete by remember { mutableStateOf<MoneyEntry?>(null) }
     var editingBudget by remember { mutableStateOf(false) }
 
@@ -95,60 +112,56 @@ fun MoneyScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable(onClick = onOpenWeek)
-                    .padding(18.dp),
-            ) {
+            MoneyCard {
                 SectionLabel("Left today")
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    formatMoney(budget.todayLeft),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 32.sp,
-                    color = if (budget.todayLeft < 0) OverBudget else MaterialTheme.colorScheme.onSurface,
-                )
+                Hero(formatMoney(budget.todayLeft), over = budget.todayLeft < 0)
                 Spacer(Modifier.height(12.dp))
-                val used = (budget.spentWeek.toFloat() / budget.limit.coerceAtLeast(1)).coerceIn(0f, 1f)
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.outline)) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(used)
-                            .height(6.dp)
-                            .background(if (budget.weekLeft < 0) OverBudget else Gold),
-                    )
-                }
+                Meter(budget.spentWeek, budget.limit)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth()) {
                     Figure("Spent this week", formatMoney(budget.spentWeek), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                     Figure("Week left", formatMoney(budget.weekLeft), if (budget.weekLeft < 0) OverBudget else IncomeGreen, Modifier.weight(1f))
                     Figure("Days left", "${budget.daysLeft}", MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                 }
+                Spacer(Modifier.height(16.dp))
+                WeekBarsChart(weekReport(entries, weekStart(today)), budget.limit, today)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.",
+                        if (monthlyBudget > 0) "${formatMoney(budget.limit)} this week, from the ${formatMoney(monthlyBudget)} month."
+                        else "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
                     )
-                    // Its own target, so the whole card can open the report.
-                    Text(
-                        "Change",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Gold,
-                        modifier = Modifier.clickable { editingBudget = true }.padding(start = 12.dp, top = 4.dp, bottom = 4.dp),
-                    )
+                    GoldLink("Budgets") { editingBudget = true }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text(
-                    "Day by day  ›",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Gold,
-                )
+                GoldLink("Day by day  ›", onOpenWeek)
+            }
+        }
+
+        item {
+            MoneyCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SectionLabel("Where it is", Modifier.weight(1f))
+                    GoldLink("Transfer", onTransfer)
+                }
+                Spacer(Modifier.height(6.dp))
+                Hero(formatMoney(held.sumOf { it.balance }), over = held.sumOf { it.balance } < 0)
+                Spacer(Modifier.height(14.dp))
+                if (held.isEmpty()) {
+                    Text(
+                        "Add your accounts (cash, each bank, each card) and their balances, and this shows where every lira is.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    AccountBars(held)
+                }
+                Spacer(Modifier.height(12.dp))
+                GoldLink(if (accounts.isEmpty()) "Add accounts  ›" else "Accounts & cards  ›", onOpenAccounts)
             }
         }
 
@@ -169,30 +182,19 @@ fun MoneyScreen(
                 Text(
                     "›",
                     style = MaterialTheme.typography.titleLarge,
-                    color = if (month < YearMonth.from(today)) Gold else MaterialTheme.colorScheme.outline,
+                    color = if (!isCurrentMonth) Gold else MaterialTheme.colorScheme.outline,
                     modifier = Modifier
-                        .clickable(enabled = month < YearMonth.from(today)) { month = month.plusMonths(1) }
+                        .clickable(enabled = !isCurrentMonth) { month = month.plusMonths(1) }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
         }
 
         item {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(18.dp),
-            ) {
+            MoneyCard {
                 SectionLabel("Net")
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    formatMoney(summary.net),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 32.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Hero(formatMoney(summary.net), over = false)
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth()) {
                     Figure("In", formatMoney(summary.income), IncomeGreen, Modifier.weight(1f))
@@ -207,33 +209,55 @@ fun MoneyScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (monthlyBudget > 0) {
+                    val left = monthlyBudget - summary.spent
+                    Spacer(Modifier.height(14.dp))
+                    Meter(summary.spent, monthlyBudget)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Budget ${formatMoney(monthlyBudget)}  ·  " + if (left < 0) "${formatMoney(-left)} over" else "${formatMoney(left)} left",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (left < 0) OverBudget else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                BurnChart(month, spendByDay(entries, month), monthlyBudget, lastDay)
             }
         }
 
         val byCategory = breakdown(entries, month, income = false) { it.category }
         if (byCategory.isNotEmpty()) {
             item {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
+                MoneyCard {
                     SectionLabel("Spent on")
-                    byCategory.forEach { (name, minor) -> BreakdownRow(name, minor) }
-                    Spacer(Modifier.height(6.dp))
-                    SectionLabel("Spent with")
-                    breakdown(entries, month, income = false) { it.account }.forEach { (name, minor) -> BreakdownRow(name, minor) }
+                    Spacer(Modifier.height(12.dp))
+                    CategoryDonut(byCategory)
                 }
+            }
+        }
+
+        if (accounts.isNotEmpty()) {
+            item {
+                MoneyCard {
+                    SectionLabel("What you hold, day by day")
+                    Spacer(Modifier.height(10.dp))
+                    WorthLine(month, worthByDay(accounts, entries, month, lastDay))
+                }
+            }
+        }
+
+        item {
+            MoneyCard {
+                SectionLabel("Six months")
+                Spacer(Modifier.height(10.dp))
+                MonthPairs(monthTotals(entries, (5L downTo 0L).map { month.minusMonths(it) }))
             }
         }
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LinkTile("Subscription calendar", onOpenCalendar, Modifier.weight(1f))
-                LinkTile("Cards & cashback", onOpenCards, Modifier.weight(1f))
+                LinkTile("Accounts & cards", onOpenAccounts, Modifier.weight(1f))
             }
         }
 
@@ -294,6 +318,7 @@ fun MoneyScreen(
         }
 
         items(shown, key = { it.id }) { entry ->
+            val transfer = entry.toAccount
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -305,7 +330,7 @@ fun MoneyScreen(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        entry.category,
+                        if (transfer != null) "${entry.account} → $transfer" else entry.category,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
@@ -313,7 +338,7 @@ fun MoneyScreen(
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
-                        listOfNotNull(entry.localDate, entry.account, entry.note).joinToString("  ·  "),
+                        listOfNotNull(entry.localDate, if (transfer != null) "Transfer" else entry.account, entry.note).joinToString("  ·  "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -321,7 +346,7 @@ fun MoneyScreen(
                     )
                 }
                 Text(
-                    (if (entry.income) "+" else "−") + formatMoney(entry.amountMinor),
+                    (if (transfer != null) "" else if (entry.income) "+" else "−") + formatMoney(entry.amountMinor),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (entry.income) IncomeGreen else MaterialTheme.colorScheme.onSurface,
                 )
@@ -330,14 +355,38 @@ fun MoneyScreen(
     }
 
     if (editingBudget) {
-        var text by remember { mutableStateOf(minorToInput(weeklyBudget)) }
-        val minor = parseMinor(text)
+        var monthText by remember { mutableStateOf(if (monthlyBudget > 0) minorToInput(monthlyBudget) else "") }
+        var weekText by remember { mutableStateOf(minorToInput(weeklyBudget)) }
+        val monthly = if (monthText.isBlank()) 0L else parseMinor(monthText)
+        val weekly = parseMinor(weekText)
         AlertDialog(
             onDismissRequest = { editingBudget = false },
-            title = { Text("Weekly budget") },
-            text = { MoneyField(text, { text = it }, keyboard = KeyboardType.Decimal) },
+            title = { Text("Budgets") },
+            text = {
+                Column {
+                    SectionLabel("Monthly (empty for none)")
+                    Spacer(Modifier.height(6.dp))
+                    MoneyField(monthText, { monthText = it }, keyboard = KeyboardType.Decimal)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Set, it decides each week: what the month has left is shared over its remaining days. Overspend this week and the next starts lower.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    SectionLabel("Weekly (used when there is no monthly)")
+                    Spacer(Modifier.height(6.dp))
+                    MoneyField(weekText, { weekText = it }, keyboard = KeyboardType.Decimal)
+                }
+            },
             confirmButton = {
-                TextButton(enabled = minor != null, onClick = { if (minor != null) onSetBudget(minor); editingBudget = false }) { Text("Save") }
+                TextButton(
+                    enabled = weekly != null && monthly != null,
+                    onClick = {
+                        if (weekly != null && monthly != null) onSetBudgets(weekly, monthly)
+                        editingBudget = false
+                    },
+                ) { Text("Save") }
             },
             dismissButton = { TextButton(onClick = { editingBudget = false }) { Text("Cancel") } },
         )
@@ -347,7 +396,7 @@ fun MoneyScreen(
         AlertDialog(
             onDismissRequest = { toDelete = null },
             title = { Text("Remove this entry?") },
-            text = { Text("${entry.category}, ${formatMoney(entry.amountMinor)}, ${entry.localDate}. This cannot be undone.") },
+            text = { Text("${entry.toAccount?.let { "${entry.account} → $it" } ?: entry.category}, ${formatMoney(entry.amountMinor)}, ${entry.localDate}. This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = { onDelete(entry.id); toDelete = null }) { Text("Remove") }
             },
@@ -360,15 +409,48 @@ fun MoneyScreen(
 private val OverBudget = Color(0xFFE5736A)
 
 @Composable
-private fun BreakdownRow(name: String, minor: Long) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        Text(formatMoney(minor), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(18.dp),
+        content = content,
+    )
+}
+
+@Composable
+private fun Hero(text: String, over: Boolean) {
+    Text(
+        text,
+        fontFamily = FontFamily.Serif,
+        fontSize = 32.sp,
+        color = if (over) OverBudget else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/** How much of [limit] is gone; red once it is all gone. */
+@Composable
+private fun Meter(used: Long, limit: Long) {
+    val share = (used.toFloat() / limit.coerceAtLeast(1)).coerceIn(0f, 1f)
+    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.outline)) {
+        Box(Modifier.fillMaxWidth(share).height(6.dp).background(if (used > limit) OverBudget else Gold))
     }
 }
 
 @Composable
-private fun Figure(label: String, value: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+private fun GoldLink(text: String, onClick: () -> Unit) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = Gold,
+        modifier = Modifier.clickable(onClick = onClick).padding(vertical = 4.dp),
+    )
+}
+
+@Composable
+private fun Figure(label: String, value: String, color: Color, modifier: Modifier) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(2.dp))

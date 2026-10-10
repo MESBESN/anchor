@@ -3820,9 +3820,257 @@ button.ladder-title:not(:disabled) {
   gap: var(--space-3);
 }
 
+/* Money charts. Series colours are the dataviz reference palette, checked
+   against this theme's own surfaces (#fefaea light, #1e1713 dark) with
+   validate_palette.js: light needs visible labels for three slots, which the
+   legend's values give it. */
+.money {
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-5: #e87ba4;
+  --viz-6: #4a3aa7;
+  --viz-other: #b3a796;
+  --viz-in: #1baf7a;
+  --viz-out: #2a78d6;
+  --viz-mark: var(--color-accent-ink);
+}
+
+:root[data-theme="dark"] .money {
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-5: #d55181;
+  --viz-6: #9085e9;
+  --viz-other: #6d6157;
+  --viz-in: #199e70;
+  --viz-out: #3987e5;
+}
+
+.money-chart {
+  margin: 0;
+}
+
+.money-chart {
+  min-width: 0;
+}
+
+/* Sized in pixels to the chart's measured width (useWidth), never stretched,
+   so text inside stays its stated size. */
+.money-chart svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.money-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.viz-axis {
+  stroke: var(--color-border-default);
+  stroke-width: 1;
+}
+
+.viz-ref {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.viz-label {
+  font-size: 10px;
+  fill: var(--color-text-muted);
+}
+
+.viz-today {
+  fill: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.viz-value {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--color-text-primary);
+}
+
+.viz-fill {
+  fill: var(--viz-mark);
+  opacity: 0.45;
+}
+
+.viz-fill-strong {
+  fill: var(--viz-mark);
+}
+
+.viz-line {
+  fill: none;
+  stroke: var(--viz-mark);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.viz-wash {
+  fill: var(--viz-mark);
+  opacity: 0.1;
+}
+
+.viz-dot {
+  fill: var(--viz-mark);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.viz-hit {
+  fill: transparent;
+}
+
+.viz-hit:hover {
+  fill: var(--color-text-primary);
+  opacity: 0.04;
+}
+
+.viz-in {
+  fill: var(--viz-in);
+  background: var(--viz-in);
+}
+
+.viz-out {
+  fill: var(--viz-out);
+  background: var(--viz-out);
+}
+
+.viz-slice {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.viz-s1 { fill: var(--viz-1); background: var(--viz-1); }
+.viz-s2 { fill: var(--viz-2); background: var(--viz-2); }
+.viz-s3 { fill: var(--viz-3); background: var(--viz-3); }
+.viz-s4 { fill: var(--viz-4); background: var(--viz-4); }
+.viz-s5 { fill: var(--viz-5); background: var(--viz-5); }
+.viz-s6 { fill: var(--viz-6); background: var(--viz-6); }
+.viz-so { fill: var(--viz-other); background: var(--viz-other); }
+
+.money-donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.money-donut .viz-legend {
+  flex: 1 1 160px;
+}
+
+.viz-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.viz-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.viz-legend-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-legend-row {
+  flex-direction: row;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.viz-key {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.viz-accounts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.viz-accounts li {
+  display: grid;
+  grid-template-columns: minmax(80px, 140px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+  color: var(--color-text-primary);
+}
+
+.viz-account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-track {
+  position: relative;
+  height: 14px;
+}
+
+.viz-zero {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--color-border-strong);
+}
+
+.viz-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  background: var(--viz-mark);
+  border-radius: 0 4px 4px 0;
+}
+
+.viz-bar-neg {
+  background: var(--color-error);
+  border-radius: 4px 0 0 4px;
+}
+
+.money-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 @media (max-width: 560px) {
   .money-split {
     grid-template-columns: 1fr;
+  }
+  .viz-accounts li {
+    grid-template-columns: minmax(64px, 96px) minmax(0, 1fr) auto;
   }
   .money-row {
     grid-template-columns: minmax(0, 1fr) auto;

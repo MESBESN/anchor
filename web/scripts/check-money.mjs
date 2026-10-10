@@ -3,21 +3,27 @@
 // does not, "left today" would read differently on the phone and the website.
 import assert from "node:assert/strict";
 import {
+  balances,
   breakdown,
   budgetFor,
   cardSummaries,
   formatMoney,
   minorToInput,
+  monthTotals,
   nextPayment,
   parseMinor,
+  parseSignedMinor,
   paymentsIn,
+  readAccount,
   readBudget,
-  readCard,
   readEntry,
   readSubscription,
+  spendByDay,
   summarize,
+  weekLimit,
   weekReport,
   weekStartOf,
+  worthByDay,
 } from "../lib/money.ts";
 
 const sub = (cadence, start_date, { ended_at = null, amount_minor = 10_000 } = {}) => ({
@@ -26,13 +32,16 @@ const sub = (cadence, start_date, { ended_at = null, amount_minor = 10_000 } = {
   ended_at,
   amount_minor,
 });
-const entry = (amount_minor, income, local_date, { category = "Misc", account = "Cash" } = {}) => ({
+const entry = (amount_minor, income, local_date, { category = "Misc", account = "Cash", to_account = null } = {}) => ({
   amount_minor,
   income,
   category,
   account,
+  to_account,
   local_date,
 });
+const transfer = (amount_minor, local_date, from, to) =>
+  entry(amount_minor, false, local_date, { category: "Transfer", account: from, to_account: to });
 
 // parse and format
 assert.equal(parseMinor("12,50"), 1250);
@@ -81,6 +90,7 @@ assert.deepEqual(
     entry(12_000, false, "2026-10-03"),
     entry(3_000, false, "2026-10-09"),
     entry(99_999, false, "2026-09-30"), // another month
+    transfer(70_000, "2026-10-04", "Bank", "Cash"), // moves money, spends none
   ];
   const s = summarize(entries, [sub("MONTHLY", "2026-01-05", { amount_minor: 25_000 })], "2026-10");
   assert.equal(s.income, 500_000);
@@ -92,14 +102,17 @@ assert.deepEqual(
 
 // card summary
 {
-  const card = { name: "Visa", cashback_percent: 2.5 };
+  const card = { name: "Visa", kind: "CARD", cashback_percent: 2.5 };
   const entries = [
     entry(40_000, false, "2026-10-02", { account: "Visa" }),
     entry(10_000, false, "2026-10-05", { account: "Cash" }),
     entry(750, true, "2026-10-06", { category: "Cashback", account: "Visa" }),
     entry(5_000, true, "2026-10-07", { category: "Salary", account: "Visa" }),
+    transfer(40_000, "2026-10-08", "Bank", "Visa"), // paying it off is not spending on it
   ];
-  const c = cardSummaries([card], entries, "2026-10")[0];
+  // Only card accounts get a cashback summary.
+  const c = cardSummaries([card, { name: "Bank", kind: "BANK", cashback_percent: 0 }], entries, "2026-10")[0];
+  assert.equal(cardSummaries([card, { name: "Bank", kind: "BANK", cashback_percent: 0 }], entries, "2026-10").length, 1);
   assert.equal(c.spent, 40_000);
   assert.equal(c.expected, 1_000);
   assert.equal(c.received, 750);
@@ -114,6 +127,7 @@ assert.deepEqual(
       entry(2_000, false, "2026-10-03", { category: "Food" }),
       entry(9_000, true, "2026-10-03", { category: "Salary" }),
       entry(7_000, false, "2026-09-30", { category: "Food" }),
+      transfer(8_000, "2026-10-03", "Bank", "Cash"),
     ],
     "2026-10",
     false,
@@ -168,6 +182,7 @@ assert.deepEqual(
     entry(999_999, true, "2026-10-04", { category: "Salary" }), // income: left out
     entry(7_000, false, "2026-10-10", { category: "Food" }), // next week: left out
     entry(1_000, false, "2026-10-02", { category: "Food" }), // last week: left out
+    transfer(60_000, "2026-10-04", "Bank", "Cash"), // a transfer: left out
   ];
   const start = weekStartOf("2026-10-06");
   assert.equal(start, "2026-10-03");
@@ -185,6 +200,87 @@ assert.deepEqual(
   assert.equal(b.weekLeft, -50_000);
   assert.ok(b.todayLeft < 0);
 }
+
+// the week's limit from a monthly budget. October 2026 has 31 days.
+{
+  // No monthly budget: the weekly one, as set.
+  assert.equal(weekLimit([entry(999_999, false, "2026-10-01")], 300_000, 0, "2026-10-05"), 300_000);
+
+  // A week inside October: the month's remainder at the week's start, shared
+  // over the 29 days from Saturday 3rd, times the week's seven.
+  const entries = [
+    entry(100_000, false, "2026-10-01"),
+    transfer(50_000, "2026-10-02", "Bank", "Cash"), // not spending
+    entry(500_000, true, "2026-10-02"), // income never raises a budget
+    entry(80_000, false, "2026-10-04"), // inside the week: moves "left today", not the limit
+  ];
+  assert.equal(weekLimit(entries, 300_000, 3_100_000, "2026-10-05"), 724_137); // 3_000_000 * 7 / 29
+
+  // A week straddling September and October: five September days from what
+  // September had left, two October days from October's budget.
+  const straddle = [entry(2_000_000, false, "2026-09-10")];
+  assert.equal(weekStartOf("2026-10-01"), "2026-09-26");
+  assert.equal(weekLimit(straddle, 300_000, 3_000_000, "2026-10-01"), 1_000_000 + 193_548);
+
+  // A month already blown gives the rest of it nothing, never a negative limit.
+  assert.equal(weekLimit([entry(4_000_000, false, "2026-10-02")], 300_000, 3_000_000, "2026-10-05"), 0);
+}
+
+// where the money is
+{
+  const accounts = [
+    { name: "Cash", kind: "CASH", opening_minor: 50_000 },
+    { name: "Bank A", kind: "BANK", opening_minor: 1_000_000 },
+    { name: "Card", kind: "CARD", opening_minor: -150_000 },
+  ];
+  const entries = [
+    entry(500_000, true, "2026-10-01", { account: "Bank A" }),
+    entry(20_000, false, "2026-10-02", { account: "Cash" }),
+    transfer(100_000, "2026-10-02", "Bank A", "Cash"),
+    entry(30_000, false, "2026-10-03", { account: "Card" }),
+    transfer(150_000, "2026-10-04", "Bank A", "Card"),
+    entry(5_000, false, "2026-10-04", { account: "Old" }), // no such account any more
+  ];
+  assert.deepEqual(balances(accounts, entries), [
+    { name: "Cash", kind: "CASH", balance: 130_000 },
+    { name: "Bank A", kind: "BANK", balance: 1_250_000 },
+    { name: "Card", kind: "CARD", balance: -30_000 },
+    { name: "Old", kind: null, balance: -5_000 },
+  ]);
+
+  // what you hold, end of each day: transfers cancel, earlier months carry in
+  const worth = worthByDay(
+    accounts,
+    [
+      entry(100_000, true, "2026-09-30"),
+      entry(10_000, false, "2026-10-02"),
+      transfer(40_000, "2026-10-02", "Bank A", "Cash"),
+      entry(5_000, true, "2026-10-03"),
+    ],
+    "2026-10",
+    3,
+  );
+  assert.deepEqual(worth, [1_000_000, 990_000, 995_000]);
+
+  const daily = spendByDay([entry(10_000, false, "2026-10-02"), transfer(9_000, "2026-10-02", "Bank A", "Cash")], "2026-10");
+  assert.equal(daily.length, 31);
+  assert.equal(daily[1], 10_000);
+  assert.deepEqual(
+    monthTotals([entry(7_000, true, "2026-09-03"), entry(2_000, false, "2026-10-01"), transfer(1, "2026-10-01", "A", "B")], ["2026-09", "2026-10"]),
+    [
+      { month: "2026-09", income: 7_000, spent: 0 },
+      { month: "2026-10", income: 0, spent: 2_000 },
+    ],
+  );
+}
+
+// signed amounts, for an opening balance
+assert.equal(parseSignedMinor("-1500"), -150_000);
+assert.equal(parseSignedMinor("0"), 0);
+assert.equal(parseSignedMinor("0,00"), 0);
+assert.equal(parseSignedMinor("12,5"), 1250);
+for (const bad of ["", "abc", "--5", "1.234,50"]) assert.equal(parseSignedMinor(bad), null, `reject ${bad}`);
+for (const n of [-150_000, -5, 0, 1250]) assert.equal(parseSignedMinor(minorToInput(n)), n);
 
 // input: what arrives from the phone or a form is read strictly. A record that
 // does not parse is dropped, never repaired, and never throws.
@@ -211,9 +307,23 @@ assert.deepEqual(
   assert.equal(readEntry({ ...ok, updatedAt: "1999-01-01T00:00:00Z" }, at)?.updatedAt, at);
   assert.ok(readSubscription({ clientId: "s", name: "n", amountMinor: 1, interval: "WEEKLY", startDate: "2026-10-05", account: "Cash", updatedAt: at }));
   assert.equal(readSubscription({ clientId: "s", name: "n", amountMinor: 1, interval: "DAILY", startDate: "2026-10-05", account: "Cash", updatedAt: at }), null);
-  assert.equal(readCard({ clientId: "c", name: "n", cashbackPercent: 101, updatedAt: at }), null);
-  assert.ok(readCard({ clientId: "c", name: "n", cashbackPercent: 0, updatedAt: at }));
+  // transfers: from one account to a different one, never income
+  assert.equal(readEntry({ ...ok, toAccount: "Bank" })?.toAccount, "Bank");
+  assert.equal(readEntry(ok)?.toAccount, null);
+  assert.equal(readEntry({ ...ok, toAccount: "Cash" }), null);
+  assert.equal(readEntry({ ...ok, toAccount: "Bank", income: true }), null);
+  // accounts
+  const account = { clientId: "a", name: "Card", kind: "CARD", openingMinor: -150_000, cashbackPercent: 2, updatedAt: at };
+  assert.equal(readAccount(account)?.openingMinor, -150_000);
+  assert.equal(readAccount({ clientId: "a", name: "Cash", kind: "CASH", updatedAt: at })?.openingMinor, 0);
+  for (const bad of [{ kind: "SAVINGS" }, { cashbackPercent: 101 }, { openingMinor: 1.5 }, { name: "" }]) {
+    assert.equal(readAccount({ ...account, ...bad }), null, JSON.stringify(bad));
+  }
+  // budgets: weekly always, monthly optional (0 is none)
   assert.equal(readBudget({ weeklyBudgetMinor: 0, updatedAt: at }), null);
+  assert.equal(readBudget({ weeklyBudgetMinor: 1, updatedAt: at })?.monthlyBudgetMinor, 0);
+  assert.equal(readBudget({ weeklyBudgetMinor: 1, monthlyBudgetMinor: 900_000, updatedAt: at })?.monthlyBudgetMinor, 900_000);
+  assert.equal(readBudget({ weeklyBudgetMinor: 1, monthlyBudgetMinor: -5, updatedAt: at }), null);
 }
 
 console.log("money: ok");

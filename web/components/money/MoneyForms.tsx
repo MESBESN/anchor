@@ -3,52 +3,72 @@
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { SegmentedControl } from "@/components/SegmentedControl";
-import type { MoneyCardRow, MoneyEntryRow } from "@/lib/db";
+import type { MoneyAccountRow, MoneyEntryRow } from "@/lib/db";
 import {
+  ACCOUNT_KINDS,
   CASH,
   INCOME_CATEGORIES,
   SPEND_CATEGORIES,
+  TRANSFER,
   minorToInput,
   parseMinor,
+  parseSignedMinor,
+  type AccountKind,
   type Cadence,
 } from "@/lib/money";
 import { localDateString } from "@/lib/work";
 
 type Saver = (body: Record<string, unknown>) => Promise<string | null>;
 
+type Kind = "out" | "in" | "move";
+
 /**
- * Noting one income or one spend, or correcting one. Amount first, a click for
- * the category and the account, nothing else required; the date starts as today.
+ * The names an entry can be noted against: the live accounts, or Cash until
+ * there are any, plus whatever `keep` already names, so an account removed
+ * since an entry was noted is still choosable and opening it moves nothing.
+ */
+export function accountNames(accounts: MoneyAccountRow[], ...keep: (string | null | undefined)[]): string[] {
+  const names = accounts.length ? accounts.map((a) => a.name) : [CASH];
+  return [...names, ...keep.filter((k): k is string => Boolean(k))].filter((a, i, all) => all.indexOf(a) === i);
+}
+
+/**
+ * Noting one income, one spend or one transfer, or correcting one. Amount
+ * first, a click for the category and the account, nothing else required; the
+ * date starts as today. A transfer moves money from one account to another and
+ * is neither income nor spending.
  */
 export function EntryForm({
   entry,
-  cards,
+  accounts,
   save,
   onDone,
+  startKind = "out",
 }: {
   entry: MoneyEntryRow | null;
-  cards: MoneyCardRow[];
+  accounts: MoneyAccountRow[];
   save: Saver;
   onDone: () => void;
+  startKind?: Kind;
 }) {
-  const [income, setIncome] = useState(entry?.income ?? false);
+  const [kind, setKind] = useState<Kind>(entry ? (entry.to_account ? "move" : entry.income ? "in" : "out") : startKind);
   const [amount, setAmount] = useState(entry ? minorToInput(entry.amount_minor) : "");
-  const [category, setCategory] = useState(entry?.category ?? "");
-  const [account, setAccount] = useState(entry?.account ?? CASH);
+  const [category, setCategory] = useState(entry && !entry.to_account ? entry.category : "");
+  const names = accountNames(accounts, entry?.account, entry?.to_account);
+  const [account, setAccount] = useState(entry?.account ?? names[0]);
+  const [toAccount, setToAccount] = useState(entry?.to_account ?? names.find((n) => n !== (entry?.account ?? names[0])) ?? "");
   const [note, setNote] = useState(entry?.note ?? "");
   const [date, setDate] = useState(entry?.local_date ?? localDateString());
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const income = kind === "in";
+  const move = kind === "move";
   const minor = parseMinor(amount);
-  // A card removed since this entry was noted still has to be choosable, or
-  // opening the entry would quietly move it to Cash.
-  const accounts = [CASH, ...cards.map((c) => c.name), ...(entry ? [entry.account] : [])].filter(
-    (a, i, all) => all.indexOf(a) === i,
-  );
+  const ok = minor !== null && Boolean(date) && (!move || (toAccount !== "" && toAccount !== account));
 
   async function submit() {
-    if (minor === null || !date) return;
+    if (!ok || minor === null) return;
     setBusy(true);
     const failure = await save({
       op: "saveEntry",
@@ -56,8 +76,9 @@ export function EntryForm({
       createdAt: entry?.created_at,
       amountMinor: minor,
       income,
-      category: category.trim() || (income ? "Income" : "Spending"),
+      category: move ? TRANSFER : category.trim() || (income ? "Income" : "Spending"),
       account,
+      toAccount: move ? toAccount : null,
       note: note.trim() || null,
       localDate: date,
     });
@@ -76,11 +97,12 @@ export function EntryForm({
     >
       <SegmentedControl
         label="Kind"
-        value={income ? "in" : "out"}
-        onChange={(v) => setIncome(v === "in")}
+        value={kind}
+        onChange={setKind}
         options={[
           { value: "out", label: "Spend" },
           { value: "in", label: "Income" },
+          { value: "move", label: "Transfer" },
         ]}
       />
 
@@ -96,37 +118,32 @@ export function EntryForm({
         />
       </label>
 
-      <div className="money-field">
-        <span className="field-label">Category</span>
-        <div className="money-chips">
-          {(income ? INCOME_CATEGORIES : SPEND_CATEGORIES).map((c) => (
-            <button
-              key={c}
-              type="button"
-              className="money-chip"
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-            >
-              {c}
-            </button>
-          ))}
+      {!move && (
+        <div className="money-field">
+          <span className="field-label">Category</span>
+          <div className="money-chips">
+            {(income ? INCOME_CATEGORIES : SPEND_CATEGORIES).map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="money-chip"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          <input className="money-input" value={category} onChange={(e) => setCategory(e.target.value)} />
         </div>
-        <input className="money-input" value={category} onChange={(e) => setCategory(e.target.value)} />
-      </div>
+      )}
 
-      <div className="money-field">
-        <span className="field-label">Account</span>
-        <div className="money-chips">
-          {accounts.map((a) => (
-            <button key={a} type="button" className="money-chip" aria-pressed={account === a} onClick={() => setAccount(a)}>
-              {a}
-            </button>
-          ))}
-        </div>
-        {income && account !== CASH && (
-          <p className="field-hint">Category Cashback or Bonus counts toward this card&apos;s cashback.</p>
-        )}
-      </div>
+      <AccountChips label={move ? "From" : "Account"} names={names} value={account} onChange={setAccount} />
+      {move && <AccountChips label="To" names={names.filter((n) => n !== account)} value={toAccount} onChange={setToAccount} />}
+      {move && names.length < 2 && <p className="field-hint">Add a second account first: a transfer needs somewhere to go.</p>}
+      {income && accounts.find((a) => a.name === account)?.kind === "CARD" && (
+        <p className="field-hint">Category Cashback or Bonus counts toward this card&apos;s cashback.</p>
+      )}
 
       <label className="money-field">
         <span className="field-label">Note (optional)</span>
@@ -140,7 +157,7 @@ export function EntryForm({
 
       {error && <p className="field-error">{error}</p>}
       <div className="money-actions">
-        <Button type="submit" variant="primary" disabled={minor === null || !date || busy}>
+        <Button type="submit" variant="primary" disabled={!ok || busy}>
           {entry ? "Save changes" : "Save"}
         </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
@@ -151,20 +168,46 @@ export function EntryForm({
   );
 }
 
+function AccountChips({
+  label,
+  names,
+  value,
+  onChange,
+}: {
+  label: string;
+  names: string[];
+  value: string;
+  onChange: (name: string) => void;
+}) {
+  return (
+    <div className="money-field">
+      <span className="field-label">{label}</span>
+      <div className="money-chips">
+        {names.map((a) => (
+          <button key={a} type="button" className="money-chip" aria-pressed={value === a} onClick={() => onChange(a)}>
+            {a}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SubscriptionForm({
-  cards,
+  accounts,
   save,
   onDone,
 }: {
-  cards: MoneyCardRow[];
+  accounts: MoneyAccountRow[];
   save: Saver;
   onDone: () => void;
 }) {
+  const names = accountNames(accounts);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [cadence, setCadence] = useState<Cadence>("MONTHLY");
   const [start, setStart] = useState(localDateString());
-  const [account, setAccount] = useState(CASH);
+  const [account, setAccount] = useState(names[0]);
   const [error, setError] = useState<string | null>(null);
   const minor = parseMinor(amount);
 
@@ -216,16 +259,7 @@ export function SubscriptionForm({
         <span className="field-label">First payment</span>
         <input className="money-input" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
       </label>
-      <div className="money-field">
-        <span className="field-label">Paid with</span>
-        <div className="money-chips">
-          {[CASH, ...cards.map((c) => c.name)].map((a) => (
-            <button key={a} type="button" className="money-chip" aria-pressed={account === a} onClick={() => setAccount(a)}>
-              {a}
-            </button>
-          ))}
-        </div>
-      </div>
+      <AccountChips label="Paid with" names={names} value={account} onChange={setAccount} />
       {error && <p className="field-error">{error}</p>}
       <div className="money-actions">
         <Button type="submit" variant="primary" disabled={minor === null || !name.trim() || !start}>
@@ -239,28 +273,40 @@ export function SubscriptionForm({
   );
 }
 
-export function CardForm({
-  card,
+const KIND_NAMES: Record<AccountKind, string> = { CASH: "Cash", BANK: "Bank account", CARD: "Credit card" };
+
+/**
+ * One place money sits. The opening balance is what it held when you started
+ * noting here; every entry after it moves the balance. A card opens at what you
+ * owe on it, as a minus.
+ */
+export function AccountForm({
+  account,
   save,
   onDone,
 }: {
-  card: MoneyCardRow | null;
+  account: MoneyAccountRow | null;
   save: Saver;
   onDone: () => void;
 }) {
-  const [name, setName] = useState(card?.name ?? "");
-  const [percent, setPercent] = useState(card ? String(card.cashback_percent) : "");
+  const [name, setName] = useState(account?.name ?? "");
+  const [kind, setKind] = useState<AccountKind>((account?.kind as AccountKind) ?? "BANK");
+  const [opening, setOpening] = useState(account ? minorToInput(account.opening_minor) : "");
+  const [percent, setPercent] = useState(account ? String(account.cashback_percent) : "");
   const [error, setError] = useState<string | null>(null);
-  const p = Number(percent.trim().replace(",", "."));
-  const ok = name.trim() !== "" && percent.trim() !== "" && Number.isFinite(p) && p >= 0 && p <= 100;
+  const openingMinor = opening.trim() === "" ? 0 : parseSignedMinor(opening);
+  const p = percent.trim() === "" ? 0 : Number(percent.trim().replace(",", "."));
+  const ok = name.trim() !== "" && openingMinor !== null && Number.isFinite(p) && p >= 0 && p <= 100;
 
   async function submit() {
     if (!ok) return;
     const failure = await save({
-      op: "saveCard",
-      clientId: card?.client_id ?? crypto.randomUUID(),
+      op: "saveAccount",
+      clientId: account?.client_id ?? crypto.randomUUID(),
       name,
-      cashbackPercent: p,
+      kind,
+      openingMinor,
+      cashbackPercent: kind === "CARD" ? p : 0,
     });
     if (failure) setError(failure);
     else onDone();
@@ -276,16 +322,89 @@ export function CardForm({
     >
       <label className="money-field">
         <span className="field-label">Name</span>
-        <input className="money-input" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+        <input className="money-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bank A" autoFocus />
+      </label>
+      <div className="money-field">
+        <span className="field-label">Kind</span>
+        <SegmentedControl label="Kind" value={kind} onChange={setKind} options={ACCOUNT_KINDS.map((k) => ({ value: k, label: KIND_NAMES[k] }))} />
+      </div>
+      <label className="money-field">
+        <span className="field-label">{kind === "CARD" ? "Owed when you start (as a minus, e.g. -1500)" : "Balance when you start (₺)"}</span>
+        <input className="money-input" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="0" />
+      </label>
+      {kind === "CARD" && (
+        <label className="money-field">
+          <span className="field-label">Cashback % (0 if none)</span>
+          <input className="money-input" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
+        </label>
+      )}
+      {error && <p className="field-error">{error}</p>}
+      <div className="money-actions">
+        <Button type="submit" variant="primary" disabled={!ok}>
+          {account ? "Save account" : "Add account"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Both budgets. The weekly one always exists; the monthly one is optional, and
+ * once set it decides each week's limit instead (see weekLimit).
+ */
+export function BudgetForm({
+  weekly,
+  monthly,
+  save,
+  onDone,
+}: {
+  weekly: number;
+  monthly: number;
+  save: Saver;
+  onDone: () => void;
+}) {
+  const [weekText, setWeekText] = useState(minorToInput(weekly));
+  const [monthText, setMonthText] = useState(monthly > 0 ? minorToInput(monthly) : "");
+  const [error, setError] = useState<string | null>(null);
+  const week = parseMinor(weekText);
+  const month = monthText.trim() === "" ? 0 : parseMinor(monthText);
+  const ok = week !== null && month !== null;
+
+  async function submit() {
+    if (!ok) return;
+    const failure = await save({ op: "setBudget", weeklyBudgetMinor: week, monthlyBudgetMinor: month });
+    if (failure) setError(failure);
+    else onDone();
+  }
+
+  return (
+    <form
+      className="money-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <label className="money-field">
+        <span className="field-label">Monthly budget (₺, empty for none)</span>
+        <input className="money-input" inputMode="decimal" value={monthText} onChange={(e) => setMonthText(e.target.value)} autoFocus />
+        <span className="field-hint">
+          Set, it decides each week: what the month has left is shared over its remaining days. Overspend this week and the
+          next starts lower.
+        </span>
       </label>
       <label className="money-field">
-        <span className="field-label">Cashback % (0 if none)</span>
-        <input className="money-input" inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
+        <span className="field-label">Weekly budget (₺)</span>
+        <input className="money-input" inputMode="decimal" value={weekText} onChange={(e) => setWeekText(e.target.value)} />
+        <span className="field-hint">Used when there is no monthly budget.</span>
       </label>
       {error && <p className="field-error">{error}</p>}
       <div className="money-actions">
         <Button type="submit" variant="primary" disabled={!ok}>
-          {card ? "Save card" : "Add card"}
+          Save
         </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancel

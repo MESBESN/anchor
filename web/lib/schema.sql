@@ -1154,7 +1154,7 @@ CREATE TABLE IF NOT EXISTS status_reports (
 );
 
 -- ---- money -----------------------------------------------------------------
--- Income and spend, subscriptions, cards and the weekly budget. Unlike most
+-- Income, spend and transfers, subscriptions, accounts and the budgets. Unlike most
 -- tables above these are edited after they are written, from two places, so
 -- they settle by last write wins: updated_at is the time of the edit as the
 -- device that made it saw it, and an older edit never overwrites a newer one.
@@ -1196,16 +1196,30 @@ CREATE TABLE IF NOT EXISTS money_subscriptions (
     deleted_at TIMESTAMPTZ
 );
 
-CREATE TABLE IF NOT EXISTS money_cards (
+-- Where money sits: cash, a bank account, a credit card. Entries name their
+-- account as text (account, and to_account for a transfer), so a balance is
+-- the opening amount plus everything noted against the name. A card's balance
+-- is usually negative: it is what you owe. Replaced money_cards, which held
+-- only cards and never balances.
+DROP TABLE IF EXISTS money_cards;
+
+CREATE TABLE IF NOT EXISTS money_accounts (
     id SERIAL PRIMARY KEY,
     seq BIGSERIAL,
     user_id INTEGER NOT NULL REFERENCES users(id),
     client_id TEXT NOT NULL,
     name TEXT NOT NULL,
-    cashback_percent DOUBLE PRECISION NOT NULL,
+    kind TEXT NOT NULL,
+    opening_minor BIGINT NOT NULL DEFAULT 0,
+    cashback_percent DOUBLE PRECISION NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     deleted_at TIMESTAMPTZ
 );
+
+-- A transfer moves money between two of your accounts (cash out of the bank,
+-- paying the card off). It is an entry with to_account set: never income,
+-- never spending, so it changes balances and nothing else.
+ALTER TABLE money_entries ADD COLUMN IF NOT EXISTS to_account TEXT;
 
 -- One row per account. No seq: it is one small row, returned whole on every
 -- pull, and each side keeps whichever copy is newer.
@@ -1215,9 +1229,13 @@ CREATE TABLE IF NOT EXISTS money_settings (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- 0 means no monthly budget: the week runs on weekly_budget_minor alone. Set,
+-- it decides the week instead (see weekLimit in lib/money.ts).
+ALTER TABLE money_settings ADD COLUMN IF NOT EXISTS monthly_budget_minor BIGINT NOT NULL DEFAULT 0;
+
 CREATE UNIQUE INDEX IF NOT EXISTS money_entries_user_client_idx ON money_entries (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS money_subscriptions_user_client_idx ON money_subscriptions (user_id, client_id);
-CREATE UNIQUE INDEX IF NOT EXISTS money_cards_user_client_idx ON money_cards (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS money_accounts_user_client_idx ON money_accounts (user_id, client_id);
 CREATE INDEX IF NOT EXISTS money_entries_seq_idx ON money_entries (user_id, seq);
 CREATE INDEX IF NOT EXISTS money_subscriptions_seq_idx ON money_subscriptions (user_id, seq);
-CREATE INDEX IF NOT EXISTS money_cards_seq_idx ON money_cards (user_id, seq);
+CREATE INDEX IF NOT EXISTS money_accounts_seq_idx ON money_accounts (user_id, seq);

@@ -56,7 +56,7 @@ import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddMoneyScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
-import com.mesbesn.anchor.ui.screens.CardsScreen
+import com.mesbesn.anchor.ui.screens.AccountsScreen
 import com.mesbesn.anchor.ui.screens.MoneyScreen
 import com.mesbesn.anchor.ui.screens.SubscriptionsScreen
 import com.mesbesn.anchor.ui.screens.WeekReportScreen
@@ -91,7 +91,8 @@ object Routes {
     const val ADD_MONEY = "add-money/{income}"
     const val EDIT_MONEY = "edit-money/{id}"
     const val SUBSCRIPTIONS = "subscriptions"
-    const val CARDS = "cards"
+    const val ACCOUNTS = "accounts"
+    const val ADD_TRANSFER = "add-transfer"
     const val WEEK_REPORT = "week-report"
 
     // Launch targets only, from the home-screen widget: they open the Money
@@ -140,9 +141,10 @@ fun AnchorApp(
     val now by viewModel.now.collectAsStateWithLifecycle()
     val moneyEntries by viewModel.moneyEntries.collectAsStateWithLifecycle()
     val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
-    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val moneyReminder by viewModel.moneyReminder.collectAsStateWithLifecycle()
     val weeklyBudget by viewModel.weeklyBudget.collectAsStateWithLifecycle()
+    val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val exportMoney = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -255,16 +257,19 @@ fun AnchorApp(
                 MoneyScreen(
                     entries = moneyEntries,
                     subscriptions = subscriptions,
+                    accounts = accounts,
                     reminderOn = moneyReminder,
                     weeklyBudget = weeklyBudget,
+                    monthlyBudget = monthlyBudget,
                     contentPadding = padding,
                     onToggleReminder = { viewModel.setMoneyReminder(it) },
-                    onSetBudget = { viewModel.setWeeklyBudget(it) },
+                    onSetBudgets = { weekly, monthly -> viewModel.setBudgets(weekly, monthly) },
                     onEdit = { nav.navigate(Routes.editMoney(it)) },
                     onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
                     onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
                     onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
-                    onOpenCards = { nav.navigate(Routes.CARDS) },
+                    onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
+                    onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
                     onDelete = { viewModel.deleteMoney(it) },
                 )
             }
@@ -274,9 +279,21 @@ fun AnchorApp(
             ) { backStackEntry ->
                 AddMoneyScreen(
                     startIncome = backStackEntry.arguments?.getBoolean("income") ?: false,
-                    cards = cards,
-                    onSave = { amount, income, category, account, note, date ->
-                        viewModel.addMoney(amount, income, category, account, note, date)
+                    accounts = accounts,
+                    onSave = { amount, income, category, account, toAccount, note, date ->
+                        viewModel.addMoney(amount, income, category, account, toAccount, note, date)
+                        nav.popBackStack()
+                    },
+                    onCancel = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.ADD_TRANSFER) {
+                AddMoneyScreen(
+                    startIncome = false,
+                    startTransfer = true,
+                    accounts = accounts,
+                    onSave = { amount, income, category, account, toAccount, note, date ->
+                        viewModel.addMoney(amount, income, category, account, toAccount, note, date)
                         nav.popBackStack()
                     },
                     onCancel = { nav.popBackStack() },
@@ -293,10 +310,10 @@ fun AnchorApp(
                 } else {
                     AddMoneyScreen(
                         startIncome = entry.income,
-                        cards = cards,
+                        accounts = accounts,
                         editing = entry,
-                        onSave = { amount, income, category, account, note, date ->
-                            viewModel.updateMoney(entry.id, amount, income, category, account, note, date)
+                        onSave = { amount, income, category, account, toAccount, note, date ->
+                            viewModel.updateMoney(entry.id, amount, income, category, account, toAccount, note, date)
                             nav.popBackStack()
                         },
                         onCancel = { nav.popBackStack() },
@@ -306,7 +323,7 @@ fun AnchorApp(
             composable(Routes.SUBSCRIPTIONS) {
                 SubscriptionsScreen(
                     subscriptions = subscriptions,
-                    cards = cards,
+                    accounts = accounts,
                     onAdd = { name, amount, interval, start, account ->
                         viewModel.addSubscription(name, amount, interval, start, account)
                     },
@@ -317,18 +334,17 @@ fun AnchorApp(
             composable(Routes.WEEK_REPORT) {
                 WeekReportScreen(
                     entries = moneyEntries,
-                    weeklyBudget = weeklyBudget,
+                    limitFor = { com.mesbesn.anchor.money.weekLimit(moneyEntries, weeklyBudget, monthlyBudget, it) },
                     onEdit = { nav.navigate(Routes.editMoney(it)) },
                     onBack = { nav.popBackStack() },
                 )
             }
-            composable(Routes.CARDS) {
-                CardsScreen(
-                    cards = cards,
+            composable(Routes.ACCOUNTS) {
+                AccountsScreen(
+                    accounts = accounts,
                     entries = moneyEntries,
-                    onAdd = { name, percent -> viewModel.addCard(name, percent) },
-                    onEdit = { card, name, percent -> viewModel.updateCard(card, name, percent) },
-                    onRemove = { viewModel.removeCard(it) },
+                    onSave = { existing, name, kind, opening, percent, done -> viewModel.saveAccount(existing, name, kind, opening, percent, done) },
+                    onRemove = { viewModel.removeAccount(it) },
                     onBack = { nav.popBackStack() },
                 )
             }

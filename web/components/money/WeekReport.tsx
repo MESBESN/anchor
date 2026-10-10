@@ -11,22 +11,23 @@ const dayHeading = (date: string) =>
 /**
  * The week, day by day: which day money went out, on what, and how much.
  *
- * The arrows walk back through earlier weeks, which read against today's
- * limit; there is no walking forward past the current week, because nothing has
- * been spent there yet.
+ * The arrows walk back through earlier weeks, each read against the limit it
+ * had (with a monthly budget, every week's limit is its own); there is no
+ * walking forward past the current week, because nothing has been spent there yet.
  */
 export function WeekReport({
   entries,
-  limit,
+  limitFor,
   today,
 }: {
   entries: MoneyEntryRow[];
-  limit: number;
+  limitFor: (day: string) => number;
   today: string;
 }) {
   const thisWeek = weekStartOf(today);
   const [start, setStart] = useState(thisWeek);
   const days = weekReport(entries, start);
+  const limit = limitFor(start);
   const spent = days.reduce((t, d) => t + d.total, 0);
   const left = limit - spent;
 

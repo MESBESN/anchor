@@ -2,34 +2,36 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
-import { CardForm, EntryForm, SubscriptionForm } from "./MoneyForms";
+import { AccountForm, BudgetForm, EntryForm, SubscriptionForm } from "./MoneyForms";
+import { AccountBars, BurnChart, CategoryDonut, MonthPairs, WeekBars, WorthLine } from "./MoneyCharts";
 import { WeekReport } from "./WeekReport";
-import type { MoneyCardRow, MoneyEntryRow, MoneySubscriptionRow } from "@/lib/db";
+import type { MoneyAccountRow, MoneyEntryRow, MoneySubscriptionRow } from "@/lib/db";
 import {
+  balances,
   breakdown,
   budgetFor,
   cardSummaries,
+  daysIn,
   formatMoney,
-  minorToInput,
+  monthTotals,
   nextPayment,
-  parseMinor,
+  shiftMonth,
+  spendByDay,
   summarize,
+  weekLimit,
+  weekReport,
+  weekStartOf,
+  worthByDay,
 } from "@/lib/money";
 import { localDateString } from "@/lib/work";
 
 type MoneyData = {
   entries: MoneyEntryRow[];
   subscriptions: MoneySubscriptionRow[];
-  cards: MoneyCardRow[];
+  accounts: MoneyAccountRow[];
   weeklyBudget: number;
+  monthlyBudget: number;
 };
-
-/** "2026-10" moved by `by` months. */
-function shiftMonth(month: string, by: number): string {
-  const [y, m] = month.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + by, 1));
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-}
 
 function monthLabel(month: string): string {
   return new Date(`${month}-01T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
@@ -50,12 +52,11 @@ export function MoneySection() {
   const [error, setError] = useState<string | null>(null);
   const [today] = useState(() => localDateString());
   const [month, setMonth] = useState(() => today.slice(0, 7));
-  const [entryForm, setEntryForm] = useState<MoneyEntryRow | "new" | null>(null);
-  const [cardForm, setCardForm] = useState<MoneyCardRow | "new" | null>(null);
+  const [entryForm, setEntryForm] = useState<MoneyEntryRow | "new" | "move" | null>(null);
+  const [accountForm, setAccountForm] = useState<MoneyAccountRow | "new" | null>(null);
   const [subscriptionForm, setSubscriptionForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
-  const [budgetText, setBudgetText] = useState("");
   // The id of the row whose removal is waiting for a second click.
   const [confirming, setConfirming] = useState<string | null>(null);
 
@@ -108,21 +109,28 @@ export function MoneySection() {
   if (error && !data) return <p className="field-error">{error}</p>;
   if (!data) return <p className="text-meta">Loading…</p>;
 
-  const { entries, subscriptions, cards, weeklyBudget } = data;
-  const budget = budgetFor(entries, weeklyBudget, today);
+  const { entries, subscriptions, accounts, weeklyBudget, monthlyBudget } = data;
+  const limit = weekLimit(entries, weeklyBudget, monthlyBudget, today);
+  const budget = budgetFor(entries, limit, today);
   const summary = summarize(entries, subscriptions, month);
   const shown = entries.filter((e) => e.local_date.startsWith(month));
   const byCategory = breakdown(entries, month, false, (e) => e.category);
-  const byAccount = breakdown(entries, month, false, (e) => e.account);
   const used = Math.min(1, Math.max(0, budget.spentWeek / Math.max(1, budget.limit)));
   const isCurrentMonth = month >= today.slice(0, 7);
-  const budgetMinor = parseMinor(budgetText);
+  const lastDay = isCurrentMonth ? Number(today.slice(8, 10)) : daysIn(month);
+  const held = balances(accounts, entries);
+  const total = held.reduce((t, b) => t + b.balance, 0);
+  const monthLeft = monthlyBudget - summary.spent;
+  const monthUsed = monthlyBudget > 0 ? Math.min(1, Math.max(0, summary.spent / monthlyBudget)) : 0;
+  const sixMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
+  const cards = cardSummaries(accounts, entries, month);
+  const formOpen = entryForm !== null;
 
   return (
     <div className="money">
       {error && <p className="field-error">{error}</p>}
 
-      <section className="money-card money-budget" aria-label="Weekly budget">
+      <section className="money-card money-budget" aria-label="This week">
         <span className="field-label">Left today</span>
         <p className={`money-hero${budget.todayLeft < 0 ? " money-over" : ""}`}>{formatMoney(budget.todayLeft)}</p>
         <div className="money-bar" role="img" aria-label={`${Math.round(used * 100)}% of the week's budget spent`}>
@@ -133,44 +141,16 @@ export function MoneySection() {
           <Figure label="Week left" value={formatMoney(budget.weekLeft)} tone={budget.weekLeft < 0 ? "over" : "good"} />
           <Figure label="Days left" value={String(budget.daysLeft)} />
         </dl>
+        <WeekBars days={weekReport(entries, weekStartOf(today))} limit={budget.limit} today={today} />
         {editingBudget ? (
-          <form
-            className="money-inline"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (budgetMinor === null) return;
-              const failure = await save({ op: "setBudget", weeklyBudgetMinor: budgetMinor });
-              if (failure) setError(failure);
-              else setEditingBudget(false);
-            }}
-          >
-            <input
-              className="money-input"
-              inputMode="decimal"
-              value={budgetText}
-              onChange={(e) => setBudgetText(e.target.value)}
-              aria-label="Weekly budget in lira"
-              autoFocus
-            />
-            <Button type="submit" variant="primary" disabled={budgetMinor === null}>
-              Save
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setEditingBudget(false)}>
-              Cancel
-            </Button>
-          </form>
+          <BudgetForm weekly={weeklyBudget} monthly={monthlyBudget} save={save} onDone={() => setEditingBudget(false)} />
         ) : (
           <p className="text-meta">
-            Limit {formatMoney(budget.limit)} a week, Saturday to Friday.{" "}
-            <button
-              type="button"
-              className="money-link"
-              onClick={() => {
-                setBudgetText(minorToInput(weeklyBudget));
-                setEditingBudget(true);
-              }}
-            >
-              Change
+            {monthlyBudget > 0
+              ? `${formatMoney(budget.limit)} this week, from the ${formatMoney(monthlyBudget)} monthly budget. Saturday to Friday.`
+              : `Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.`}{" "}
+            <button type="button" className="money-link" onClick={() => setEditingBudget(true)}>
+              Budgets
             </button>
           </p>
         )}
@@ -179,7 +159,69 @@ export function MoneySection() {
         </button>
       </section>
 
-      {weekOpen && <WeekReport entries={entries} limit={weeklyBudget} today={today} />}
+      {weekOpen && (
+        <WeekReport entries={entries} limitFor={(day) => weekLimit(entries, weeklyBudget, monthlyBudget, day)} today={today} />
+      )}
+
+      <section className="money-card" aria-label="Where your money is">
+        <div className="money-total">
+          <span className="field-label">Where it is</span>
+          <div className="money-row-actions">
+            <button type="button" className="money-link" onClick={() => setEntryForm("move")} disabled={formOpen}>
+              Transfer
+            </button>
+            <button type="button" className="money-link" onClick={() => setAccountForm("new")} disabled={accountForm !== null}>
+              Add account
+            </button>
+          </div>
+        </div>
+        <p className={`money-hero${total < 0 ? " money-over" : ""}`}>{formatMoney(total)}</p>
+        {held.length === 0 ? (
+          <p className="text-meta">Add your accounts (cash, each bank, each card) and their balances, and this shows where every lira is.</p>
+        ) : (
+          <AccountBars balances={held} />
+        )}
+        {entryForm === "move" && (
+          <EntryForm key="move" entry={null} startKind="move" accounts={accounts} save={save} onDone={() => setEntryForm(null)} />
+        )}
+        {accountForm !== null && (
+          <AccountForm
+            key={accountForm === "new" ? "new" : accountForm.client_id}
+            account={accountForm === "new" ? null : accountForm}
+            save={save}
+            onDone={() => setAccountForm(null)}
+          />
+        )}
+        {accounts.length > 0 && accountForm === null && (
+          <ul className="money-list">
+            {accounts.map((a) => (
+              <li key={a.client_id} className="money-row money-row-card">
+                <span className="money-row-title">
+                  {a.name}{" "}
+                  <span className="text-meta">
+                    opened at {formatMoney(a.opening_minor)}
+                    {a.kind === "CARD" && a.cashback_percent > 0 ? ` · ${a.cashback_percent}% cashback` : ""}
+                  </span>
+                </span>
+                <div className="money-row-actions">
+                  <button type="button" className="money-link" onClick={() => setAccountForm(a)}>
+                    Edit
+                  </button>
+                  {confirming === `a:${a.client_id}` ? (
+                    <button type="button" className="money-link money-danger" onClick={() => remove("deleteAccount", a.client_id)}>
+                      Sure?
+                    </button>
+                  ) : (
+                    <button type="button" className="money-link" onClick={() => setConfirming(`a:${a.client_id}`)}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="money-months">
         <button type="button" className="money-link" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
@@ -208,36 +250,56 @@ export function MoneySection() {
         {summary.subscriptions > 0 && (
           <p className="text-meta">After subscriptions {formatMoney(summary.afterSubscriptions)}</p>
         )}
+        {monthlyBudget > 0 && (
+          <>
+            <div className="money-bar" role="img" aria-label={`${Math.round(monthUsed * 100)}% of the monthly budget spent`}>
+              <div className={`money-bar-fill${monthLeft < 0 ? " money-bar-over" : ""}`} style={{ width: `${monthUsed * 100}%` }} />
+            </div>
+            <p className="text-meta">
+              Budget {formatMoney(monthlyBudget)} ·{" "}
+              <span className={monthLeft < 0 ? "money-over" : "money-in"}>
+                {monthLeft < 0 ? `${formatMoney(-monthLeft)} over` : `${formatMoney(monthLeft)} left`}
+              </span>
+            </p>
+          </>
+        )}
+        <BurnChart month={month} daily={spendByDay(entries, month)} budget={monthlyBudget} lastDay={lastDay} />
       </section>
 
-      {byCategory.length > 0 && (
-        <section className="money-card money-split" aria-label="Where it went">
-          <div>
+      <div className="money-charts">
+        {byCategory.length > 0 && (
+          <section className="money-card" aria-label="Spent on">
             <span className="field-label">Spent on</span>
-            <Rows rows={byCategory} />
-          </div>
-          <div>
-            <span className="field-label">Spent with</span>
-            <Rows rows={byAccount} />
-          </div>
+            <CategoryDonut rows={byCategory} />
+          </section>
+        )}
+        {accounts.length > 0 && (
+          <section className="money-card" aria-label="What you hold">
+            <span className="field-label">What you hold, day by day</span>
+            <WorthLine month={month} values={worthByDay(accounts, entries, month, lastDay)} />
+          </section>
+        )}
+        <section className="money-card" aria-label="Six months">
+          <span className="field-label">Six months</span>
+          <MonthPairs rows={monthTotals(entries, sixMonths)} />
         </section>
-      )}
+      </div>
 
       <section className="money-section" aria-label="Entries">
         <div className="money-section-head">
           <h2 className="text-section-heading">Noted</h2>
-          {entryForm === null && (
+          {!formOpen && (
             <Button variant="primary" onClick={() => setEntryForm("new")}>
               Add
             </Button>
           )}
         </div>
-        {entryForm !== null && (
+        {formOpen && entryForm !== "move" && (
           <div className="money-card">
             <EntryForm
               key={entryForm === "new" ? "new" : entryForm.client_id}
               entry={entryForm === "new" ? null : entryForm}
-              cards={cards}
+              accounts={accounts}
               save={save}
               onDone={() => setEntryForm(null)}
             />
@@ -250,11 +312,13 @@ export function MoneySection() {
           {shown.map((e) => (
             <li key={e.client_id} className="money-row">
               <div className="money-row-main">
-                <span className="money-row-title">{e.category}</span>
-                <span className="text-meta">{[e.local_date, e.account, e.note].filter(Boolean).join("  ·  ")}</span>
+                <span className="money-row-title">{e.to_account ? `${e.account} → ${e.to_account}` : e.category}</span>
+                <span className="text-meta">
+                  {[e.local_date, e.to_account ? "Transfer" : e.account, e.note].filter(Boolean).join("  ·  ")}
+                </span>
               </div>
               <span className={`money-amount${e.income ? " money-in" : ""}`}>
-                {e.income ? "+" : "−"}
+                {e.to_account ? "" : e.income ? "+" : "−"}
                 {formatMoney(e.amount_minor)}
               </span>
               <div className="money-row-actions">
@@ -287,7 +351,7 @@ export function MoneySection() {
         </div>
         {subscriptionForm && (
           <div className="money-card">
-            <SubscriptionForm cards={cards} save={save} onDone={() => setSubscriptionForm(false)} />
+            <SubscriptionForm accounts={accounts} save={save} onDone={() => setSubscriptionForm(false)} />
           </div>
         )}
         {subscriptions.length === 0 && !subscriptionForm && <p className="text-meta">No subscriptions.</p>}
@@ -323,60 +387,30 @@ export function MoneySection() {
         </ul>
       </section>
 
-      <section className="money-section" aria-label="Cards">
-        <div className="money-section-head">
+      {cards.length > 0 && (
+        <section className="money-section" aria-label="Cards">
           <h2 className="text-section-heading">Cards &amp; cashback</h2>
-          {cardForm === null && (
-            <Button variant="secondary" onClick={() => setCardForm("new")}>
-              Add
-            </Button>
-          )}
-        </div>
-        <p className="text-meta">
-          Spend with a card to count toward it. Note cashback and sign-up bonuses as income, category Cashback or Bonus, on that card.
-        </p>
-        {cardForm !== null && (
-          <div className="money-card">
-            <CardForm
-              key={cardForm === "new" ? "new" : cardForm.client_id}
-              card={cardForm === "new" ? null : cardForm}
-              save={save}
-              onDone={() => setCardForm(null)}
-            />
-          </div>
-        )}
-        {cards.length === 0 && cardForm === null && <p className="text-meta">No cards yet.</p>}
-        <ul className="money-list">
-          {cardSummaries(cards, entries, month).map((c) => (
-            <li key={c.card.client_id} className="money-row money-row-card">
-              <div className="money-row-main">
-                <span className="money-row-title">
-                  {c.card.name} <span className="text-meta">{c.card.cashback_percent}%</span>
-                </span>
-                <dl className="money-figures">
-                  <Figure label="Spent" value={formatMoney(c.spent)} />
-                  <Figure label="Should earn" value={formatMoney(c.expected)} />
-                  <Figure label="Received" value={formatMoney(c.received)} tone="good" />
-                </dl>
-              </div>
-              <div className="money-row-actions">
-                <button type="button" className="money-link" onClick={() => setCardForm(c.card)}>
-                  Edit
-                </button>
-                {confirming === `c:${c.card.client_id}` ? (
-                  <button type="button" className="money-link money-danger" onClick={() => remove("deleteCard", c.card.client_id)}>
-                    Sure?
-                  </button>
-                ) : (
-                  <button type="button" className="money-link" onClick={() => setConfirming(`c:${c.card.client_id}`)}>
-                    Remove
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <p className="text-meta">
+            Spend with a card to count toward it. Note cashback and sign-up bonuses as income, category Cashback or Bonus, on that card.
+          </p>
+          <ul className="money-list">
+            {cards.map((c) => (
+              <li key={c.card.client_id} className="money-row money-row-card">
+                <div className="money-row-main">
+                  <span className="money-row-title">
+                    {c.card.name} <span className="text-meta">{c.card.cashback_percent}%</span>
+                  </span>
+                  <dl className="money-figures">
+                    <Figure label="Spent" value={formatMoney(c.spent)} />
+                    <Figure label="Should earn" value={formatMoney(c.expected)} />
+                    <Figure label="Received" value={formatMoney(c.received)} tone="good" />
+                  </dl>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -387,18 +421,5 @@ function Figure({ label, value, tone }: { label: string; value: string; tone?: "
       <dt className="text-meta">{label}</dt>
       <dd className={tone === "good" ? "money-in" : tone === "over" ? "money-over" : undefined}>{value}</dd>
     </div>
-  );
-}
-
-function Rows({ rows }: { rows: [string, number][] }) {
-  return (
-    <ul className="money-rows">
-      {rows.map(([name, minor]) => (
-        <li key={name}>
-          <span>{name}</span>
-          <span className="text-meta">{formatMoney(minor)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
