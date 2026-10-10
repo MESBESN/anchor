@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
-import com.mesbesn.anchor.data.Card
+import com.mesbesn.anchor.data.Account
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.GoalActiveStep
 import com.mesbesn.anchor.data.GoalStar
@@ -245,13 +245,13 @@ class SyncManager private constructor(private val context: Context) {
         val nodeActions = dao.pendingRoadmapNodeActions()
         val moneyEntries = dao.dirtyMoneyEntries()
         val moneySubscriptions = dao.dirtySubscriptions()
-        val moneyCards = dao.dirtyCards()
+        val moneyAccounts = dao.dirtyAccounts()
         val moneyBudget = AppSettings(context).pendingBudget()
 
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
             versions.isEmpty() && completions.isEmpty() &&
             timerSessions.isEmpty() && nodeActions.isEmpty() &&
-            moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyCards.isEmpty() &&
+            moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyAccounts.isEmpty() &&
             moneyBudget == null
         ) {
             return 0 to 0
@@ -267,9 +267,12 @@ class SyncManager private constructor(private val context: Context) {
             roadmapNodeActions = nodeActions.map { it.toJson() },
             moneyEntries = moneyEntries.map { it.toJson() },
             moneySubscriptions = moneySubscriptions.map { it.toJson() },
-            moneyCards = moneyCards.map { it.toJson() },
+            moneyAccounts = moneyAccounts.map { it.toJson() },
             moneySettings = moneyBudget?.let {
-                JSONObject().put("weeklyBudgetMinor", it.minor).put("updatedAt", Instant.ofEpochMilli(it.updatedAt).toString())
+                JSONObject()
+                    .put("weeklyBudgetMinor", it.weekly)
+                    .put("monthlyBudgetMinor", it.monthly)
+                    .put("updatedAt", Instant.ofEpochMilli(it.updatedAt).toString())
             },
         )
 
@@ -278,7 +281,7 @@ class SyncManager private constructor(private val context: Context) {
         // stays dirty and goes up next time.
         moneyEntries.forEach { dao.markMoneyEntrySynced(it.id, it.updatedAt) }
         moneySubscriptions.forEach { dao.markSubscriptionSynced(it.id, it.updatedAt) }
-        moneyCards.forEach { dao.markCardSynced(it.id, it.updatedAt) }
+        moneyAccounts.forEach { dao.markAccountSynced(it.id, it.updatedAt) }
         if (moneyBudget != null) AppSettings(context).budgetPushed(moneyBudget.updatedAt)
 
         // Sent, so the queue empties and the sessions are clean -- unless a
@@ -408,6 +411,7 @@ class SyncManager private constructor(private val context: Context) {
                 income = obj.optBoolean("income"),
                 category = obj.optString("category"),
                 account = obj.optString("account"),
+                toAccount = obj.stringOrNull("to_account"),
                 note = obj.stringOrNull("note"),
                 localDate = obj.optString("local_date").take(10),
                 createdAt = parseInstant(obj.optString("created_at")),
@@ -446,19 +450,22 @@ class SyncManager private constructor(private val context: Context) {
             changed = true
         }
 
-        val cards = response.array("moneyCards")
-        for (i in 0 until cards.length()) {
-            val obj = cards.getJSONObject(i)
+        val accounts = response.array("moneyAccounts")
+        for (i in 0 until accounts.length()) {
+            val obj = accounts.getJSONObject(i)
             val syncId = obj.stringOrNull("client_id") ?: continue
             val updatedAt = parseInstant(obj.optString("updated_at"))
             val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
-            val existing = dao.cardBySyncId(syncId)
+            val existing = dao.accountBySyncId(syncId)
             if (existing != null && !remoteWins(existing.updatedAt, updatedAt)) continue
             if (existing == null && deletedAt != null) continue
-            val row = Card(
+            val row = Account(
                 id = existing?.id ?: 0,
                 name = obj.optString("name"),
-                cashbackPercent = obj.optDouble("cashback_percent"),
+                kind = obj.optString("kind"),
+                // bigint arrives as a string from the server's driver; optLong reads either.
+                openingMinor = obj.optLong("opening_minor"),
+                cashbackPercent = obj.optDouble("cashback_percent", 0.0),
                 syncId = syncId,
                 updatedAt = updatedAt,
                 deletedAt = deletedAt,
@@ -471,7 +478,8 @@ class SyncManager private constructor(private val context: Context) {
         val budget = response.optJSONObject("moneySettings")
         if (budget != null) {
             val applied = AppSettings(context).applyRemoteBudget(
-                minor = budget.optLong("weekly_budget_minor"),
+                weekly = budget.optLong("weekly_budget_minor"),
+                monthly = budget.optLong("monthly_budget_minor"),
                 updatedAt = parseInstant(budget.optString("updated_at")),
             )
             if (applied) changed = true
@@ -1023,6 +1031,7 @@ class SyncManager private constructor(private val context: Context) {
         put("income", income)
         put("category", category)
         put("account", account)
+        put("toAccount", toAccount)
         put("note", note)
         put("localDate", localDate)
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
@@ -1042,9 +1051,11 @@ class SyncManager private constructor(private val context: Context) {
         put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
     }
 
-    private fun Card.toJson() = JSONObject().apply {
+    private fun Account.toJson() = JSONObject().apply {
         put("clientId", syncId)
         put("name", name)
+        put("kind", kind)
+        put("openingMinor", openingMinor)
         put("cashbackPercent", cashbackPercent)
         put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
         put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
@@ -1094,7 +1105,7 @@ class SyncManager private constructor(private val context: Context) {
             personNotes = c.optLong("personNotesSeq"),
             moneyEntries = c.optLong("moneyEntriesSeq"),
             moneySubscriptions = c.optLong("moneySubscriptionsSeq"),
-            moneyCards = c.optLong("moneyCardsSeq"),
+            moneyAccounts = c.optLong("moneyAccountsSeq"),
         )
     }
 

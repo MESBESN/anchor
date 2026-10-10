@@ -33,13 +33,13 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         roadmapNodeActions: List<JSONObject> = emptyList(),
         moneyEntries: List<JSONObject> = emptyList(),
         moneySubscriptions: List<JSONObject> = emptyList(),
-        moneyCards: List<JSONObject> = emptyList(),
+        moneyAccounts: List<JSONObject> = emptyList(),
         moneySettings: JSONObject? = null,
     ) {
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
             habitVersions.isEmpty() && habitCompletions.isEmpty() &&
             roadmapTimerSessions.isEmpty() && roadmapNodeActions.isEmpty() &&
-            moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyCards.isEmpty() &&
+            moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyAccounts.isEmpty() &&
             moneySettings == null
         ) {
             return
@@ -54,7 +54,7 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             put("roadmapNodeActions", JSONArray(roadmapNodeActions))
             put("moneyEntries", JSONArray(moneyEntries))
             put("moneySubscriptions", JSONArray(moneySubscriptions))
-            put("moneyCards", JSONArray(moneyCards))
+            put("moneyAccounts", JSONArray(moneyAccounts))
             if (moneySettings != null) put("moneySettings", moneySettings)
         }
         request("$baseUrl/api/sync/push", "POST", body)
@@ -90,7 +90,7 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "personNotesSeq" to cursors.personNotes,
             "moneyEntriesSeq" to cursors.moneyEntries,
             "moneySubscriptionsSeq" to cursors.moneySubscriptions,
-            "moneyCardsSeq" to cursors.moneyCards,
+            "moneyAccountsSeq" to cursors.moneyAccounts,
             // Says this client knows what a candidate is. Without it the
             // server sends committed entries only, which is what keeps an
             // older phone from ever seeing a quote it cannot handle.

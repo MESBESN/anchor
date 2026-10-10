@@ -34,7 +34,6 @@ import androidx.glance.unit.ColorProvider
 import com.mesbesn.anchor.MainActivity
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.notify.Notifier
-import com.mesbesn.anchor.settings.AppSettings
 import java.time.LocalDate
 
 // The widget is a fixed dark card whatever the app theme is: a widget sits on
@@ -58,11 +57,10 @@ class MoneyWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val dao = AnchorDatabase.get(context).dao()
         val now = LocalDate.now()
-        val week = dao.moneyEntriesBetween(now.minusDays(6).toString(), now.toString())
-        val budget = budgetFor(week, AppSettings(context).weeklyBudgetNow(), now)
-        val today = week.filter { it.localDate == now.toString() }
+        val budget = todayBudget(context, now)
+        val today = dao.moneyEntriesOn(now.toString())
         val income = today.filter { it.income }.sumOf { it.amountMinor }
-        val spent = today.filter { !it.income }.sumOf { it.amountMinor }
+        val spent = today.filter { it.isSpend }.sumOf { it.amountMinor }
         val line = if (today.isEmpty()) "Nothing noted today" else "In ${formatMoney(income)}  ·  Out ${formatMoney(spent)}"
         val left = "Left today ${formatMoney(budget.todayLeft)}  ·  Week ${formatMoney(budget.weekLeft)}"
 

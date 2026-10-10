@@ -2919,6 +2919,8 @@ export type MoneyEntryRow = {
   income: boolean;
   category: string;
   account: string;
+  /** Set on a transfer: the account the money went to. */
+  to_account: string | null;
   note: string | null;
   local_date: string;
   created_at: string;
@@ -2940,22 +2942,26 @@ export type MoneySubscriptionRow = {
   deleted_at: string | null;
 };
 
-export type MoneyCardRow = {
+export type MoneyAccountRow = {
   id: number;
   seq: number;
   client_id: string;
   name: string;
+  /** CASH, BANK or CARD. */
+  kind: string;
+  opening_minor: number;
   cashback_percent: number;
   updated_at: string;
   deleted_at: string | null;
 };
 
-export type MoneySettingsRow = { weekly_budget_minor: number; updated_at: string };
+export type MoneySettingsRow = { weekly_budget_minor: number; monthly_budget_minor: number; updated_at: string };
 
-const asMoney = <T extends { seq: unknown; amount_minor?: unknown }>(row: T) => ({
+const asMoney = <T extends { seq: unknown; amount_minor?: unknown; opening_minor?: unknown }>(row: T) => ({
   ...row,
   seq: Number(row.seq),
   ...(row.amount_minor === undefined ? {} : { amount_minor: Number(row.amount_minor) }),
+  ...(row.opening_minor === undefined ? {} : { opening_minor: Number(row.opening_minor) }),
 });
 
 export async function upsertMoneyEntry(e: {
@@ -2965,6 +2971,7 @@ export async function upsertMoneyEntry(e: {
   income: boolean;
   category: string;
   account: string;
+  toAccount: string | null;
   note: string | null;
   localDate: string;
   createdAt?: string;
@@ -2973,17 +2980,18 @@ export async function upsertMoneyEntry(e: {
 }): Promise<void> {
   await sql`
     INSERT INTO money_entries
-      (user_id, client_id, amount_minor, income, category, account, note, local_date,
+      (user_id, client_id, amount_minor, income, category, account, to_account, note, local_date,
        created_at, updated_at, deleted_at)
     VALUES (
       ${e.userId}, ${e.clientId}, ${e.amountMinor}, ${e.income}, ${e.category}, ${e.account},
-      ${e.note}, ${e.localDate}, ${e.createdAt ?? e.updatedAt}, ${e.updatedAt}, ${e.deletedAt}
+      ${e.toAccount}, ${e.note}, ${e.localDate}, ${e.createdAt ?? e.updatedAt}, ${e.updatedAt}, ${e.deletedAt}
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       amount_minor = EXCLUDED.amount_minor,
       income = EXCLUDED.income,
       category = EXCLUDED.category,
       account = EXCLUDED.account,
+      to_account = EXCLUDED.to_account,
       note = EXCLUDED.note,
       local_date = EXCLUDED.local_date,
       updated_at = EXCLUDED.updated_at,
@@ -3027,45 +3035,64 @@ export async function upsertMoneySubscription(s: {
   `;
 }
 
-export async function upsertMoneyCard(c: {
+export async function upsertMoneyAccount(a: {
   userId: number;
   clientId: string;
   name: string;
+  kind: string;
+  openingMinor: number;
   cashbackPercent: number;
   updatedAt: string;
   deletedAt: string | null;
 }): Promise<void> {
   await sql`
-    INSERT INTO money_cards (user_id, client_id, name, cashback_percent, updated_at, deleted_at)
-    VALUES (${c.userId}, ${c.clientId}, ${c.name}, ${c.cashbackPercent}, ${c.updatedAt}, ${c.deletedAt})
+    INSERT INTO money_accounts
+      (user_id, client_id, name, kind, opening_minor, cashback_percent, updated_at, deleted_at)
+    VALUES (
+      ${a.userId}, ${a.clientId}, ${a.name}, ${a.kind}, ${a.openingMinor}, ${a.cashbackPercent},
+      ${a.updatedAt}, ${a.deletedAt}
+    )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       name = EXCLUDED.name,
+      kind = EXCLUDED.kind,
+      opening_minor = EXCLUDED.opening_minor,
       cashback_percent = EXCLUDED.cashback_percent,
       updated_at = EXCLUDED.updated_at,
       deleted_at = EXCLUDED.deleted_at,
-      seq = nextval(pg_get_serial_sequence('money_cards', 'seq'))
-    WHERE EXCLUDED.updated_at > money_cards.updated_at
+      seq = nextval(pg_get_serial_sequence('money_accounts', 'seq'))
+    WHERE EXCLUDED.updated_at > money_accounts.updated_at
   `;
 }
 
 export async function upsertMoneySettings(s: {
   userId: number;
   weeklyBudgetMinor: number;
+  monthlyBudgetMinor: number;
   updatedAt: string;
 }): Promise<void> {
   await sql`
-    INSERT INTO money_settings (user_id, weekly_budget_minor, updated_at)
-    VALUES (${s.userId}, ${s.weeklyBudgetMinor}, ${s.updatedAt})
+    INSERT INTO money_settings (user_id, weekly_budget_minor, monthly_budget_minor, updated_at)
+    VALUES (${s.userId}, ${s.weeklyBudgetMinor}, ${s.monthlyBudgetMinor}, ${s.updatedAt})
     ON CONFLICT (user_id) DO UPDATE SET
       weekly_budget_minor = EXCLUDED.weekly_budget_minor,
+      monthly_budget_minor = EXCLUDED.monthly_budget_minor,
       updated_at = EXCLUDED.updated_at
     WHERE EXCLUDED.updated_at > money_settings.updated_at
   `;
 }
 
 export async function getMoneySettings(userId: number): Promise<MoneySettingsRow | null> {
-  const rows = await sql`SELECT weekly_budget_minor, updated_at FROM money_settings WHERE user_id = ${userId}`;
-  return rows[0] ? { ...(rows[0] as MoneySettingsRow), weekly_budget_minor: Number(rows[0].weekly_budget_minor) } : null;
+  const rows = await sql`
+    SELECT weekly_budget_minor, monthly_budget_minor, updated_at FROM money_settings WHERE user_id = ${userId}
+  `;
+  const row = rows[0];
+  return row
+    ? {
+        weekly_budget_minor: Number(row.weekly_budget_minor),
+        monthly_budget_minor: Number(row.monthly_budget_minor),
+        updated_at: row.updated_at as string,
+      }
+    : null;
 }
 
 // The website lists what is alive; the phone's pull asks for everything after a
@@ -3087,11 +3114,11 @@ export async function listMoneySubscriptions(userId: number): Promise<MoneySubsc
   return rows.map((r) => asMoney(r as MoneySubscriptionRow));
 }
 
-export async function listMoneyCards(userId: number): Promise<MoneyCardRow[]> {
+export async function listMoneyAccounts(userId: number): Promise<MoneyAccountRow[]> {
   const rows = await sql`
-    SELECT * FROM money_cards WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY name ASC
+    SELECT * FROM money_accounts WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY id ASC
   `;
-  return rows.map((r) => asMoney(r as MoneyCardRow));
+  return rows.map((r) => asMoney(r as MoneyAccountRow));
 }
 
 export async function moneyEntriesAfterSeq(userId: number, seq: number): Promise<MoneyEntryRow[]> {
@@ -3104,23 +3131,25 @@ export async function moneySubscriptionsAfterSeq(userId: number, seq: number): P
   return rows.map((r) => asMoney(r as MoneySubscriptionRow));
 }
 
-export async function moneyCardsAfterSeq(userId: number, seq: number): Promise<MoneyCardRow[]> {
-  const rows = await sql`SELECT * FROM money_cards WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
-  return rows.map((r) => asMoney(r as MoneyCardRow));
+export async function moneyAccountsAfterSeq(userId: number, seq: number): Promise<MoneyAccountRow[]> {
+  const rows = await sql`SELECT * FROM money_accounts WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows.map((r) => asMoney(r as MoneyAccountRow));
 }
 
 /**
- * A card renamed on the website. Entries and subscriptions name their card as
- * text, so the rename has to carry them, and each carried row is a real edit:
+ * An account renamed on the website. Entries (both ends of a transfer) and
+ * subscriptions name their account as text, so the rename has to carry them, and each carried row is a real edit:
  * it moves to the end of the sequence and takes the new time, or the phone
  * would keep showing the old name on every one of them.
  */
 export async function renameMoneyAccount(userId: number, from: string, to: string, updatedAt: string): Promise<void> {
   await sql`
     UPDATE money_entries
-    SET account = ${to}, updated_at = ${updatedAt},
+    SET account = CASE WHEN account = ${from} THEN ${to} ELSE account END,
+        to_account = CASE WHEN to_account = ${from} THEN ${to} ELSE to_account END,
+        updated_at = ${updatedAt},
         seq = nextval(pg_get_serial_sequence('money_entries', 'seq'))
-    WHERE user_id = ${userId} AND account = ${from} AND deleted_at IS NULL
+    WHERE user_id = ${userId} AND (account = ${from} OR to_account = ${from}) AND deleted_at IS NULL
   `;
   await sql`
     UPDATE money_subscriptions
@@ -3142,11 +3171,11 @@ export async function tombstoneMoneyEntry(userId: number, clientId: string, at: 
   `;
 }
 
-export async function tombstoneMoneyCard(userId: number, clientId: string, at: string): Promise<void> {
+export async function tombstoneMoneyAccount(userId: number, clientId: string, at: string): Promise<void> {
   await sql`
-    UPDATE money_cards
+    UPDATE money_accounts
     SET deleted_at = ${at}, updated_at = ${at},
-        seq = nextval(pg_get_serial_sequence('money_cards', 'seq'))
+        seq = nextval(pg_get_serial_sequence('money_accounts', 'seq'))
     WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL
   `;
 }

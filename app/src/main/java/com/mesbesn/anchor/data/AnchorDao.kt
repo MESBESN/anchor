@@ -449,8 +449,8 @@ interface AnchorDao {
     @Query("SELECT * FROM money_entries WHERE deletedAt IS NULL ORDER BY localDate DESC, createdAt DESC")
     fun allMoneyEntries(): Flow<List<MoneyEntry>>
 
-    @Query("UPDATE money_entries SET amountMinor = :amountMinor, income = :income, category = :category, account = :account, note = :note, localDate = :localDate, updatedAt = :at, dirty = 1 WHERE id = :id")
-    suspend fun updateMoneyEntry(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String, at: Long)
+    @Query("UPDATE money_entries SET amountMinor = :amountMinor, income = :income, category = :category, account = :account, toAccount = :toAccount, note = :note, localDate = :localDate, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun updateMoneyEntry(id: Long, amountMinor: Long, income: Boolean, category: String, account: String, toAccount: String?, note: String?, localDate: String, at: Long)
 
     /** Removing is a tombstone: the website has to be told, and a plain delete would tell it nothing. */
     @Query("UPDATE money_entries SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
@@ -462,8 +462,8 @@ interface AnchorDao {
     @Query("SELECT * FROM subscriptions WHERE deletedAt IS NULL ORDER BY id")
     suspend fun subscriptionsAll(): List<Subscription>
 
-    @Query("SELECT * FROM money_cards WHERE deletedAt IS NULL ORDER BY id")
-    suspend fun cardsAll(): List<Card>
+    @Query("SELECT * FROM money_accounts WHERE deletedAt IS NULL ORDER BY id")
+    suspend fun accountsAll(): List<Account>
 
     @Query("SELECT * FROM money_entries WHERE deletedAt IS NULL AND localDate BETWEEN :from AND :to")
     suspend fun moneyEntriesBetween(from: String, to: String): List<MoneyEntry>
@@ -509,38 +509,39 @@ interface AnchorDao {
     suspend fun update(subscription: Subscription)
 
     @Insert
-    suspend fun insert(card: Card): Long
+    suspend fun insert(account: Account): Long
 
-    @Query("UPDATE money_cards SET name = :name, cashbackPercent = :percent, updatedAt = :at, dirty = 1 WHERE id = :id")
-    suspend fun updateCard(id: Long, name: String, percent: Double, at: Long)
+    @Query("UPDATE money_accounts SET name = :name, kind = :kind, openingMinor = :openingMinor, cashbackPercent = :percent, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun updateAccount(id: Long, name: String, kind: String, openingMinor: Long, percent: Double, at: Long)
 
-    /** Entries and subscriptions name their card as text; a rename has to carry them along, as real edits. */
-    @Query("UPDATE money_entries SET account = :to, updatedAt = :at, dirty = 1 WHERE account = :from AND deletedAt IS NULL")
+    /** Entries (both ends of a transfer) and subscriptions name their account as text; a rename has to carry them along, as real edits. */
+    @Query("UPDATE money_entries SET account = CASE WHEN account = :from THEN :to ELSE account END, toAccount = CASE WHEN toAccount = :from THEN :to ELSE toAccount END, updatedAt = :at, dirty = 1 WHERE (account = :from OR toAccount = :from) AND deletedAt IS NULL")
     suspend fun renameEntryAccount(from: String, to: String, at: Long)
 
     @Query("UPDATE subscriptions SET account = :to, updatedAt = :at, dirty = 1 WHERE account = :from AND deletedAt IS NULL")
     suspend fun renameSubscriptionAccount(from: String, to: String, at: Long)
 
-    @Query("UPDATE money_cards SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
-    suspend fun deleteCard(id: Long, at: Long)
+    @Query("UPDATE money_accounts SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun deleteAccount(id: Long, at: Long)
 
-    @Query("SELECT * FROM money_cards WHERE deletedAt IS NULL ORDER BY name ASC")
-    fun allCards(): Flow<List<Card>>
+    /** In the order they were added: the order you set them up in is the order you think of them in. */
+    @Query("SELECT * FROM money_accounts WHERE deletedAt IS NULL ORDER BY id ASC")
+    fun allAccounts(): Flow<List<Account>>
 
-    @Query("SELECT COUNT(*) FROM money_cards WHERE deletedAt IS NULL AND name = :name AND id != :exceptId")
-    suspend fun liveCardsNamed(name: String, exceptId: Long): Int
+    @Query("SELECT COUNT(*) FROM money_accounts WHERE deletedAt IS NULL AND name = :name AND id != :exceptId")
+    suspend fun liveAccountsNamed(name: String, exceptId: Long): Int
 
-    @Query("SELECT * FROM money_cards WHERE dirty = 1 ORDER BY id")
-    suspend fun dirtyCards(): List<Card>
+    @Query("SELECT * FROM money_accounts WHERE dirty = 1 ORDER BY id")
+    suspend fun dirtyAccounts(): List<Account>
 
-    @Query("UPDATE money_cards SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
-    suspend fun markCardSynced(id: Long, updatedAt: Long)
+    @Query("UPDATE money_accounts SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markAccountSynced(id: Long, updatedAt: Long)
 
-    @Query("SELECT * FROM money_cards WHERE syncId = :syncId LIMIT 1")
-    suspend fun cardBySyncId(syncId: String): Card?
+    @Query("SELECT * FROM money_accounts WHERE syncId = :syncId LIMIT 1")
+    suspend fun accountBySyncId(syncId: String): Account?
 
     @androidx.room.Update
-    suspend fun update(card: Card)
+    suspend fun update(account: Account)
 
     // ---- app state -----------------------------------------------------
 

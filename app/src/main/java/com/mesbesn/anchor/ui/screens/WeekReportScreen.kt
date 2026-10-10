@@ -45,14 +45,15 @@ private val RangeEnd = DateTimeFormatter.ofPattern("d MMM")
  * The week, day by day: which day money went out, on what, and how much.
  *
  * Opened from the budget card on the Money tab. The arrows walk back through
- * earlier weeks, which read against today's limit; there is no walking forward
+ * earlier weeks, each read against the limit it had (with a monthly budget,
+ * every week's limit is its own); there is no walking forward
  * past the current week, because nothing has been spent there yet. Tap an
  * entry to correct it, as on the Money tab itself.
  */
 @Composable
 fun WeekReportScreen(
     entries: List<MoneyEntry>,
-    weeklyBudget: Long,
+    limitFor: (weekStart: LocalDate) -> Long,
     onEdit: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -61,6 +62,7 @@ fun WeekReportScreen(
     var start by remember { mutableStateOf(thisWeek) }
     val days = weekReport(entries, start)
     val spent = days.sumOf { it.total }
+    val weeklyBudget = limitFor(start)
     val left = weeklyBudget - spent
 
     Column(
@@ -111,6 +113,17 @@ fun WeekReportScreen(
             Total("Spent", formatMoney(spent), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
             Total("Limit", formatMoney(weeklyBudget), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
             Total("Left", formatMoney(left), if (left < 0) OverColor else IncomeGreen, Modifier.weight(1f))
+        }
+
+        Spacer(Modifier.height(12.dp))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(18.dp),
+        ) {
+            WeekBarsChart(days, weeklyBudget, today)
         }
 
         Spacer(Modifier.height(20.dp))

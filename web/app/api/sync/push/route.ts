@@ -12,13 +12,13 @@ import {
   setHabitArchived,
   setHabitPositionIfNewer,
   upsertHabitCompletion,
-  upsertMoneyCard,
+  upsertMoneyAccount,
   upsertMoneyEntry,
   upsertMoneySettings,
   upsertMoneySubscription,
   upsertRoadmapTimerSession,
 } from "@/lib/db";
-import { readBudget, readCard, readEntry, readSubscription } from "@/lib/money";
+import { readAccount, readBudget, readEntry, readSubscription } from "@/lib/money";
 import { applyNodeAction, NODE_ACTIONS, type NodeAction } from "@/lib/roadmapActions";
 
 // Called by the phone with whatever it has that the server does not.
@@ -206,7 +206,8 @@ export async function POST(request: NextRequest) {
   // that does not parse is skipped rather than guessed at.
   const moneyEntries = Array.isArray(body?.moneyEntries) ? body.moneyEntries : [];
   const moneySubscriptions = Array.isArray(body?.moneySubscriptions) ? body.moneySubscriptions : [];
-  const moneyCards = Array.isArray(body?.moneyCards) ? body.moneyCards : [];
+  // moneyCards from a phone built before accounts is ignored: cards became accounts.
+  const moneyAccounts = Array.isArray(body?.moneyAccounts) ? body.moneyAccounts : [];
   for (const raw of moneyEntries) {
     const entry = readEntry(raw ?? {});
     if (entry) await upsertMoneyEntry({ userId, ...entry });
@@ -215,9 +216,9 @@ export async function POST(request: NextRequest) {
     const sub = readSubscription(raw ?? {});
     if (sub) await upsertMoneySubscription({ userId, ...sub });
   }
-  for (const raw of moneyCards) {
-    const card = readCard(raw ?? {});
-    if (card) await upsertMoneyCard({ userId, ...card });
+  for (const raw of moneyAccounts) {
+    const account = readAccount(raw ?? {});
+    if (account) await upsertMoneyAccount({ userId, ...account });
   }
   const budget = body?.moneySettings ? readBudget(body.moneySettings) : null;
   if (budget) await upsertMoneySettings({ userId, ...budget });

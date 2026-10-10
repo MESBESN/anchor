@@ -24,9 +24,11 @@ import java.util.UUID
  */
 
 /**
- * One income or one spend, as noted.
+ * One income, one spend, or one transfer between two of your accounts.
  *
- * Amounts are whole minor units (kuruş) so sums are exact.
+ * Amounts are whole minor units (kuruş) so sums are exact. A transfer has
+ * [toAccount] set: money leaves [account] and lands there, and it is neither
+ * income nor spending (see isSpend in MoneyMath).
  */
 @Entity(tableName = "money_entries", indices = [Index("localDate"), Index("syncId", unique = true)])
 data class MoneyEntry(
@@ -35,7 +37,7 @@ data class MoneyEntry(
     val income: Boolean,
     val category: String,
 
-    /** "Cash", or the name of a [Card]. A name rather than an id: cards can be removed, the history should still read. */
+    /** The name of an [Account] ("Cash" before there are any). A name rather than an id: accounts can be removed, the history should still read. */
     val account: String,
     val note: String?,
     val localDate: String,
@@ -44,6 +46,7 @@ data class MoneyEntry(
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
     @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
     @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
+    @ColumnInfo(defaultValue = "NULL") val toAccount: String? = null,
 )
 
 /** A recurring payment. [interval] is one of [Interval]'s names. */
@@ -65,16 +68,22 @@ data class Subscription(
 )
 
 /**
- * A credit card and the flat cashback it earns on what is spent with it.
+ * Somewhere money sits: cash, a bank account, a credit card. [kind] is one of
+ * [AccountKind]'s names.
  *
- * [name] used to be unique. A removed card is now a tombstone that keeps its
- * name, so the same name can be used again; uniqueness among live cards is
- * checked where cards are added and renamed.
+ * A balance is never stored: it is [openingMinor] plus everything noted
+ * against the name since (see balances in MoneyMath), so it cannot drift from
+ * the entries. A card opens at what is owed on it, as a minus, and earns
+ * [cashbackPercent] on what is spent with it. Uniqueness of a name among live
+ * accounts is checked where accounts are added and renamed; a removed one is
+ * a tombstone that keeps its name.
  */
-@Entity(tableName = "money_cards", indices = [Index("name"), Index("syncId", unique = true)])
-data class Card(
+@Entity(tableName = "money_accounts", indices = [Index("name"), Index("syncId", unique = true)])
+data class Account(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    val kind: String,
+    val openingMinor: Long,
     val cashbackPercent: Double,
     @ColumnInfo(defaultValue = "''") val syncId: String = UUID.randomUUID().toString(),
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
@@ -84,7 +93,10 @@ data class Card(
 
 enum class Interval { WEEKLY, MONTHLY, YEARLY }
 
+enum class AccountKind(val label: String) { CASH("Cash"), BANK("Bank account"), CARD("Credit card") }
+
 /** Category of an income entry that counts as cashback received. */
 const val CASHBACK = "Cashback"
 const val BONUS = "Bonus"
 const val CASH = "Cash"
+const val TRANSFER = "Transfer"

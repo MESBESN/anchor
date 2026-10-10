@@ -31,9 +31,10 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mesbesn.anchor.data.CASH
-import com.mesbesn.anchor.data.Card
+import com.mesbesn.anchor.data.Account
+import com.mesbesn.anchor.data.AccountKind
 import com.mesbesn.anchor.data.MoneyEntry
+import com.mesbesn.anchor.data.TRANSFER
 import com.mesbesn.anchor.money.CURRENCY
 import com.mesbesn.anchor.money.minorToInput
 import com.mesbesn.anchor.money.parseMinor
@@ -46,33 +47,38 @@ private val SPEND_CATEGORIES = listOf("Food", "Transport", "Bills", "Shopping", 
 private val INCOME_CATEGORIES = listOf("Salary", "Cashback", "Bonus", "Gift", "Other")
 
 /**
- * Noting one income or one spend.
+ * Noting one income, one spend, or one transfer between two of your accounts.
  *
  * Built for ten seconds: amount first, a tap for the category and the account,
  * nothing else required. The date starts as today and is only there to be
  * changed when you are catching up on yesterday. Given an [editing] entry it
- * starts from that entry instead, and saving rewrites it.
+ * starts from that entry instead, and saving rewrites it. A transfer has no
+ * category: it moves money, it is neither income nor spending.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AddMoneyScreen(
     startIncome: Boolean,
-    cards: List<Card>,
+    accounts: List<Account>,
     editing: MoneyEntry? = null,
-    onSave: (amountMinor: Long, income: Boolean, category: String, account: String, note: String?, localDate: String) -> Unit,
+    startTransfer: Boolean = false,
+    onSave: (amountMinor: Long, income: Boolean, category: String, account: String, toAccount: String?, note: String?, localDate: String) -> Unit,
     onCancel: () -> Unit,
 ) {
+    var transfer by remember { mutableStateOf(editing?.let { it.toAccount != null } ?: startTransfer) }
     var income by remember { mutableStateOf(editing?.income ?: startIncome) }
     var amount by remember { mutableStateOf(editing?.let { minorToInput(it.amountMinor) } ?: "") }
-    var category by remember { mutableStateOf(editing?.category ?: "") }
-    var account by remember { mutableStateOf(editing?.account ?: CASH) }
+    var category by remember { mutableStateOf(editing?.takeIf { it.toAccount == null }?.category ?: "") }
+    val names = accountNames(accounts, editing?.account, editing?.toAccount)
+    var account by remember { mutableStateOf(editing?.account ?: names.first()) }
+    var toAccount by remember { mutableStateOf(editing?.toAccount ?: names.firstOrNull { it != account } ?: "") }
     var note by remember { mutableStateOf(editing?.note ?: "") }
     var date by remember { mutableStateOf(editing?.localDate ?: LocalDate.now().toString()) }
     var picking by remember { mutableStateOf(false) }
 
     val minor = parseMinor(amount)
     val day = parseDate(date)
-    val valid = minor != null && day != null
+    val valid = minor != null && day != null && (!transfer || (toAccount.isNotEmpty() && toAccount != account))
 
     Column(
         Modifier
@@ -88,12 +94,21 @@ fun AddMoneyScreen(
             onBack = onCancel,
             action = "Save",
             actionEnabled = valid,
-            onAction = { if (minor != null && day != null) onSave(minor, income, category, account, note.ifBlank { null }, day.toString()) },
+            onAction = {
+                if (valid && minor != null && day != null) {
+                    if (transfer) onSave(minor, false, TRANSFER, account, toAccount, note.ifBlank { null }, day.toString())
+                    else onSave(minor, income, category, account, null, note.ifBlank { null }, day.toString())
+                }
+            },
         )
 
         Spacer(Modifier.height(24.dp))
         Text(
-            (if (editing != null) "Edit: " else "") + if (income) "Money in" else "Money out",
+            (if (editing != null) "Edit: " else "") + when {
+                transfer -> "Move money"
+                income -> "Money in"
+                else -> "Money out"
+            },
             fontFamily = FontFamily.Serif,
             fontSize = 24.sp,
             color = MaterialTheme.colorScheme.onBackground,
@@ -101,8 +116,9 @@ fun AddMoneyScreen(
 
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MoneyChip("Spend", selected = !income, onClick = { income = false })
-            MoneyChip("Income", selected = income, onClick = { income = true })
+            MoneyChip("Spend", selected = !income && !transfer, onClick = { income = false; transfer = false })
+            MoneyChip("Income", selected = income && !transfer, onClick = { income = true; transfer = false })
+            MoneyChip("Transfer", selected = transfer, onClick = { transfer = true })
         }
 
         Spacer(Modifier.height(20.dp))
@@ -110,26 +126,42 @@ fun AddMoneyScreen(
         Spacer(Modifier.height(8.dp))
         MoneyField(amount, { amount = it }, keyboard = KeyboardType.Decimal)
 
-        Spacer(Modifier.height(20.dp))
-        SectionLabel("Category")
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (if (income) INCOME_CATEGORIES else SPEND_CATEGORIES).forEach {
-                MoneyChip(it, selected = category == it, onClick = { category = it })
+        if (!transfer) {
+            Spacer(Modifier.height(20.dp))
+            SectionLabel("Category")
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                (if (income) INCOME_CATEGORIES else SPEND_CATEGORIES).forEach {
+                    MoneyChip(it, selected = category == it, onClick = { category = it })
+                }
             }
+            Spacer(Modifier.height(8.dp))
+            MoneyField(category, { category = it })
         }
-        Spacer(Modifier.height(8.dp))
-        MoneyField(category, { category = it })
 
         Spacer(Modifier.height(20.dp))
-        SectionLabel("Account")
+        SectionLabel(if (transfer) "From" else "Account")
         Spacer(Modifier.height(8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (listOf(CASH) + cards.map { it.name }.plus(listOfNotNull(editing?.account)).distinct().filter { it != CASH }).forEach {
-                MoneyChip(it, selected = account == it, onClick = { account = it })
+            names.forEach { MoneyChip(it, selected = account == it, onClick = { account = it }) }
+        }
+        if (transfer) {
+            Spacer(Modifier.height(20.dp))
+            SectionLabel("To")
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                names.filter { it != account }.forEach { MoneyChip(it, selected = toAccount == it, onClick = { toAccount = it }) }
+            }
+            if (names.size < 2) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Add a second account first: a transfer needs somewhere to go.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        if (income && account != CASH) {
+        if (!transfer && income && accounts.any { it.name == account && it.kind == AccountKind.CARD.name }) {
             Spacer(Modifier.height(6.dp))
             Text(
                 "Category Cashback or Bonus counts toward this card's cashback.",

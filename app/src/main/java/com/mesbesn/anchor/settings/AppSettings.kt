@@ -37,6 +37,7 @@ class AppSettings(private val context: Context) {
         val REMINDER_HOUR = intPreferencesKey("person_reminder_hour")
         val MONEY_REMINDER = booleanPreferencesKey("money_reminder")
         val WEEKLY_BUDGET = longPreferencesKey("money_weekly_budget")
+        val MONTHLY_BUDGET = longPreferencesKey("money_monthly_budget")
         val WEEKLY_BUDGET_AT = longPreferencesKey("money_weekly_budget_at")
         val WEEKLY_BUDGET_DIRTY = booleanPreferencesKey("money_weekly_budget_dirty")
     }
@@ -51,16 +52,23 @@ class AppSettings(private val context: Context) {
 
     suspend fun weeklyBudgetNow(): Long = weeklyBudget.first()
 
-    /** A budget set here that the website has not seen yet. */
-    data class PendingBudget(val minor: Long, val updatedAt: Long)
+    /** What a month may cost; 0 is none, and then the week runs on [weeklyBudget] alone (see weekLimit). */
+    val monthlyBudget: Flow<Long> = context.appDataStore.data.map { it[Keys.MONTHLY_BUDGET] ?: 0L }
+
+    suspend fun monthlyBudgetNow(): Long = monthlyBudget.first()
+
+    /** Budgets set here that the website has not seen yet. */
+    data class PendingBudget(val weekly: Long, val monthly: Long, val updatedAt: Long)
 
     /**
-     * The budget follows the same rule as the money tables: stamped when it is
-     * set, flagged until pushed, and the newer copy wins on both ends.
+     * The budgets follow the same rule as the money tables: stamped when they
+     * are set, flagged until pushed, and the newer copy wins on both ends. They
+     * travel together, as the website stores them, under one stamp.
      */
-    suspend fun setWeeklyBudget(minor: Long, at: Long = System.currentTimeMillis()) {
+    suspend fun setBudgets(weekly: Long, monthly: Long, at: Long = System.currentTimeMillis()) {
         context.appDataStore.edit {
-            it[Keys.WEEKLY_BUDGET] = minor
+            it[Keys.WEEKLY_BUDGET] = weekly
+            it[Keys.MONTHLY_BUDGET] = monthly
             it[Keys.WEEKLY_BUDGET_AT] = at
             it[Keys.WEEKLY_BUDGET_DIRTY] = true
         }
@@ -71,6 +79,7 @@ class AppSettings(private val context: Context) {
         if (prefs[Keys.WEEKLY_BUDGET_DIRTY] != true) return null
         return PendingBudget(
             prefs[Keys.WEEKLY_BUDGET] ?: com.mesbesn.anchor.money.DEFAULT_WEEKLY_BUDGET,
+            prefs[Keys.MONTHLY_BUDGET] ?: 0L,
             prefs[Keys.WEEKLY_BUDGET_AT] ?: 0L,
         )
     }
@@ -83,11 +92,12 @@ class AppSettings(private val context: Context) {
     }
 
     /** The website's copy, taken only if it is newer than this phone's. */
-    suspend fun applyRemoteBudget(minor: Long, updatedAt: Long): Boolean {
+    suspend fun applyRemoteBudget(weekly: Long, monthly: Long, updatedAt: Long): Boolean {
         var applied = false
         context.appDataStore.edit {
             if (com.mesbesn.anchor.money.remoteWins(it[Keys.WEEKLY_BUDGET_AT] ?: 0L, updatedAt)) {
-                it[Keys.WEEKLY_BUDGET] = minor
+                it[Keys.WEEKLY_BUDGET] = weekly
+                it[Keys.MONTHLY_BUDGET] = monthly
                 it[Keys.WEEKLY_BUDGET_AT] = updatedAt
                 it[Keys.WEEKLY_BUDGET_DIRTY] = false
                 applied = true
