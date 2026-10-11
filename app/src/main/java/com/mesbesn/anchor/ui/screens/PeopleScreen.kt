@@ -1,5 +1,7 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -53,19 +55,7 @@ fun PeopleScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
-
-        Text(
-            "People",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+        ScreenHeader(title = "People", onBack = onBack)
         Spacer(Modifier.height(18.dp))
 
         val people = view.active
@@ -92,7 +82,7 @@ fun PeopleScreen(
 
 @Composable
 private fun PersonBlock(person: PersonView) {
-    Column {
+    AnchorCard(padding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // A letter, not a silhouette: it is already the thing that tells
             // two people apart in a list.

@@ -1,5 +1,7 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.RollingText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,7 +62,6 @@ fun AccountsScreen(
     onBack: () -> Unit,
 ) {
     var adding by remember { mutableStateOf(false) }
-    var removing by remember { mutableStateOf<Account?>(null) }
     var editing by remember { mutableStateOf<Account?>(null) }
     val held = balances(accounts, entries).associateBy { it.name }
     val cashback = cardSummaries(accounts, entries, YearMonth.now()).associateBy { it.card.name }
@@ -76,8 +76,8 @@ fun AccountsScreen(
     ) {
         MoneyHeader(back = "Back", onBack = onBack, action = "Add account", onAction = { adding = true })
 
-        Spacer(Modifier.height(24.dp))
-        Text("Accounts & cards", fontFamily = FontFamily.Serif, fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(4.dp))
+        Text("Accounts & cards", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(6.dp))
         Text(
             "Give each one the balance it has today; everything you note from here moves it. Moving money between them (cash from the bank, paying a card off) is a Transfer.",
@@ -92,14 +92,7 @@ fun AccountsScreen(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             accounts.forEach { account ->
                 val balance = held[account.name]?.balance ?: account.openingMinor
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .clickable { editing = account }
-                        .padding(16.dp),
-                ) {
+                AnchorCard(onClick = { editing = account }, padding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(account.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -110,9 +103,9 @@ fun AccountsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Text(
+                        RollingText(
                             formatMoney(balance),
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleLarge,
                             color = if (balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -141,20 +134,10 @@ fun AccountsScreen(
             account = account,
             taken = accounts.map { it.name }.filter { it != account.name },
             onDismiss = { editing = null },
-            onRemove = { removing = account; editing = null },
+            onRemove = { onRemove(account.id); editing = null },
         ) { name, kind, opening, percent ->
             onSave(account, name, kind, opening, percent) { if (it) editing = null }
         }
-    }
-
-    removing?.let { account ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text("Remove ${account.name}?") },
-            text = { Text("Entries noted against it stay as they are, and so does their money in the total.") },
-            confirmButton = { TextButton(onClick = { onRemove(account.id); removing = null }) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text("Keep") } },
-        )
     }
 }
 

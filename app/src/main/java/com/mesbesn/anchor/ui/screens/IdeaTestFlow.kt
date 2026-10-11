@@ -133,11 +133,15 @@ fun IdeaTestFlow(
             Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                error ?: "Loading…",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (error == null) {
+                androidx.compose.material3.CircularProgressIndicator(color = com.mesbesn.anchor.ui.theme.Gold)
+            } else {
+                Text(
+                    error ?: "",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         return
     }

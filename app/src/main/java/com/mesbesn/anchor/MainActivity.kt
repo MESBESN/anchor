@@ -23,13 +23,14 @@ import com.mesbesn.anchor.notify.ReviewWorker
 import com.mesbesn.anchor.people.PersonReminderAlarm
 import com.mesbesn.anchor.review.ReviewEngine
 import com.mesbesn.anchor.settings.AppSettings
-import com.mesbesn.anchor.settings.ThemeChoice
 import com.mesbesn.anchor.sync.SyncManager
 import com.mesbesn.anchor.ui.AnchorApp
 import com.mesbesn.anchor.ui.AnchorViewModel
 import com.mesbesn.anchor.ui.Routes
 import com.mesbesn.anchor.ui.theme.AnchorTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class AnchorApplication : Application() {
     override fun onCreate() {
@@ -63,11 +64,13 @@ class MainActivity : ComponentActivity() {
             requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        // Read before anything is drawn, so the app does not flash the dark
+        // ramp on every cold start in light mode. One small file, read once.
+        val settings = AppSettings(applicationContext)
+        val firstTheme = runBlocking { settings.theme.first() }
+
         setContent {
-            // Read before anything is drawn, and eagerly, so the app does not
-            // flash the default ramp on every cold start.
-            val settings = remember { AppSettings(applicationContext) }
-            val choice by settings.theme.collectAsState(initial = ThemeChoice.DARK)
+            val choice by settings.theme.collectAsState(initial = firstTheme)
             AnchorTheme(choice = choice) {
                 val authSettings = remember { AuthSettings(applicationContext) }
                 // Signing in only obtains the credential the website/sync features need —

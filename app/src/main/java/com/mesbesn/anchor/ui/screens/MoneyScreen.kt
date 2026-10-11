@@ -18,7 +18,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,16 +39,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Account
 import com.mesbesn.anchor.data.MoneyEntry
 import com.mesbesn.anchor.data.Subscription
@@ -52,8 +65,20 @@ import com.mesbesn.anchor.money.weekLimit
 import com.mesbesn.anchor.money.weekReport
 import com.mesbesn.anchor.money.weekStart
 import com.mesbesn.anchor.money.worthByDay
+import com.mesbesn.anchor.ui.AnchorBar
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.AnchorSwitch
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.CardShape
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.RollingText
 import com.mesbesn.anchor.ui.SectionLabel
+import com.mesbesn.anchor.ui.StepButton
+import com.mesbesn.anchor.ui.rememberBuzz
+import com.mesbesn.anchor.ui.theme.Ember
 import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.GoldFace
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -65,9 +90,9 @@ import java.util.Locale
  * with its charts (any month, via the arrows), the ways into subscriptions and
  * accounts, and that month's entries newest first.
  *
- * Tap an entry to correct it, long-press to remove it, unlike lessons: a mistyped amount is a
- * typo, not a piece of the past, and money that cannot be corrected cannot be
- * trusted.
+ * Tap an entry to correct it, long-press to remove it (with Undo), unlike
+ * lessons: a mistyped amount is a typo, not a piece of the past, and money
+ * that cannot be corrected cannot be trusted.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -90,7 +115,7 @@ fun MoneyScreen(
     onDelete: (Long) -> Unit,
 ) {
     val today = LocalDate.now()
-    var month by remember { mutableStateOf(YearMonth.from(today)) }
+    var month by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
     val limit = weekLimit(entries, weeklyBudget, monthlyBudget, today)
     val budget = budgetFor(entries, limit, today)
     val summary = summarize(entries, subscriptions, month)
@@ -98,7 +123,7 @@ fun MoneyScreen(
     val held = balances(accounts, entries)
     val isCurrentMonth = month >= YearMonth.from(today)
     val lastDay = if (isCurrentMonth) today.dayOfMonth else month.lengthOfMonth()
-    var toDelete by remember { mutableStateOf<MoneyEntry?>(null) }
+    val buzz = rememberBuzz()
     var editingBudget by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -121,7 +146,7 @@ fun MoneyScreen(
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth()) {
                     Figure("Spent this week", formatMoney(budget.spentWeek), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-                    Figure("Week left", formatMoney(budget.weekLeft), if (budget.weekLeft < 0) OverBudget else IncomeGreen, Modifier.weight(1f))
+                    Figure("Week left", formatMoney(budget.weekLeft), if (budget.weekLeft < 0) MaterialTheme.colorScheme.error else IncomeGreen, Modifier.weight(1f))
                     Figure("Days left", "${budget.daysLeft}", MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(16.dp))
@@ -167,26 +192,26 @@ fun MoneyScreen(
 
         item {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "‹",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Gold,
-                    modifier = Modifier.clickable { month = month.minusMonths(1) }.padding(horizontal = 12.dp, vertical = 4.dp),
-                )
-                Text(
-                    "${month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.year}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                StepButton(Icons.Rounded.ChevronLeft, "Previous month", enabled = true) { month = month.minusMonths(1) }
+                AnimatedContent(
+                    targetState = month,
                     modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "›",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (!isCurrentMonth) Gold else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier
-                        .clickable(enabled = !isCurrentMonth) { month = month.plusMonths(1) }
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                )
+                    transitionSpec = {
+                        val forward = targetState > initialState
+                        (slideInHorizontally(Motion.settle()) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(180))) togetherWith
+                            (slideOutHorizontally(Motion.settle()) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(120)))
+                    },
+                    label = "month",
+                ) { shownMonth ->
+                    Text(
+                        "${shownMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${shownMonth.year}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                StepButton(Icons.Rounded.ChevronRight, "Next month", enabled = !isCurrentMonth) { month = month.plusMonths(1) }
             }
         }
 
@@ -217,7 +242,7 @@ fun MoneyScreen(
                     Text(
                         "Budget ${formatMoney(monthlyBudget)}  ·  " + if (left < 0) "${formatMoney(-left)} over" else "${formatMoney(left)} left",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (left < 0) OverBudget else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (left < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -256,50 +281,31 @@ fun MoneyScreen(
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LinkTile("Subscription calendar", onOpenCalendar, Modifier.weight(1f))
+                LinkTile("Subscriptions", onOpenCalendar, Modifier.weight(1f))
                 LinkTile("Accounts & cards", onOpenAccounts, Modifier.weight(1f))
             }
         }
 
         item {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable { onToggleReminder(!reminderOn) }
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Daily reminder", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        "One nudge a day, at your reminder hour, only if you have noted nothing yet.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            AnchorCard(onClick = { onToggleReminder(!reminderOn) }, padding = 16.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Daily reminder", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "One nudge a day, at your reminder hour, only if you have noted nothing yet.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    AnchorSwitch(reminderOn) { onToggleReminder(it) }
                 }
-                Text(
-                    if (reminderOn) "On" else "Off",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (reminderOn) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
 
         item {
-            Text(
-                "Export a backup (JSON)  ›",
-                style = MaterialTheme.typography.labelLarge,
-                color = Gold,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable(onClick = onExport)
-                    .padding(14.dp),
-            )
+            LinkTile("Export a backup (JSON)", onExport, Modifier.fillMaxWidth())
         }
 
         item {
@@ -308,7 +314,7 @@ fun MoneyScreen(
         }
 
         if (shown.isEmpty()) {
-            item {
+            item(key = "none") {
                 Text(
                     if (entries.isEmpty()) "Nothing yet. Tap + to note the first one." else "Nothing noted this month.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -319,37 +325,42 @@ fun MoneyScreen(
 
         items(shown, key = { it.id }) { entry ->
             val transfer = entry.toAccount
-            Row(
+            Lip(
                 Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .combinedClickable(onClick = { onEdit(entry.id) }, onLongClick = { toDelete = entry })
-                    .padding(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .animateItem()
+                    .clip(CardShape)
+                    .combinedClickable(
+                        onClick = { onEdit(entry.id) },
+                        onLongClick = {
+                            buzz(Buzz.Confirm)
+                            onDelete(entry.id)
+                        },
+                    ),
             ) {
-                Column(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (transfer != null) "${entry.account} → $transfer" else entry.category,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            listOfNotNull(entry.localDate, if (transfer != null) "Transfer" else entry.account, entry.note).joinToString("  ·  "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     Text(
-                        if (transfer != null) "${entry.account} → $transfer" else entry.category,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        listOfNotNull(entry.localDate, if (transfer != null) "Transfer" else entry.account, entry.note).joinToString("  ·  "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        (if (transfer != null) "" else if (entry.income) "+" else "−") + formatMoney(entry.amountMinor),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (entry.income) IncomeGreen else MaterialTheme.colorScheme.onSurface,
                     )
                 }
-                Text(
-                    (if (transfer != null) "" else if (entry.income) "+" else "−") + formatMoney(entry.amountMinor),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (entry.income) IncomeGreen else MaterialTheme.colorScheme.onSurface,
-                )
             }
         }
     }
@@ -391,52 +402,36 @@ fun MoneyScreen(
             dismissButton = { TextButton(onClick = { editingBudget = false }) { Text("Cancel") } },
         )
     }
-
-    toDelete?.let { entry ->
-        AlertDialog(
-            onDismissRequest = { toDelete = null },
-            title = { Text("Remove this entry?") },
-            text = { Text("${entry.toAccount?.let { "${entry.account} → $it" } ?: entry.category}, ${formatMoney(entry.amountMinor)}, ${entry.localDate}. This cannot be undone.") },
-            confirmButton = {
-                TextButton(onClick = { onDelete(entry.id); toDelete = null }) { Text("Remove") }
-            },
-            dismissButton = { TextButton(onClick = { toDelete = null }) { Text("Keep") } },
-        )
-    }
 }
-
-/** Spending past the limit reads red; the amount is never clamped to zero. */
-private val OverBudget = Color(0xFFE5736A)
 
 @Composable
-private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(18.dp),
-        content = content,
-    )
-}
+private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) = AnchorCard(content = content)
 
+/** The big figure of a card; it rolls to its new value rather than blinking. */
 @Composable
 private fun Hero(text: String, over: Boolean) {
-    Text(
+    RollingText(
         text,
-        fontFamily = FontFamily.Serif,
-        fontSize = 32.sp,
-        color = if (over) OverBudget else MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.displayMedium,
+        color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
     )
 }
 
-/** How much of [limit] is gone; red once it is all gone. */
+/**
+ * How much of [limit] is gone. Gold while there is room, ember near the end,
+ * the error colour once it is all gone -- the bar warns before the number does.
+ */
 @Composable
 private fun Meter(used: Long, limit: Long) {
-    val share = (used.toFloat() / limit.coerceAtLeast(1)).coerceIn(0f, 1f)
-    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.outline)) {
-        Box(Modifier.fillMaxWidth(share).height(6.dp).background(if (used > limit) OverBudget else Gold))
-    }
+    val share = used.toFloat() / limit.coerceAtLeast(1)
+    AnchorBar(
+        share,
+        color = when {
+            used > limit -> MaterialTheme.colorScheme.error
+            share >= 0.85f -> Ember
+            else -> GoldFace
+        },
+    )
 }
 
 @Composable
@@ -445,7 +440,10 @@ private fun GoldLink(text: String, onClick: () -> Unit) {
         text,
         style = MaterialTheme.typography.labelLarge,
         color = Gold,
-        modifier = Modifier.clickable(onClick = onClick).padding(vertical = 4.dp),
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp, horizontal = 4.dp),
     )
 }
 
@@ -454,20 +452,16 @@ private fun Figure(label: String, value: String, color: Color, modifier: Modifie
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = color)
+        RollingText(value, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }
 
 @Composable
 private fun LinkTile(label: String, onClick: () -> Unit, modifier: Modifier) {
-    Text(
-        "$label  ›",
-        style = MaterialTheme.typography.labelLarge,
-        color = Gold,
-        modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-    )
+    AnchorCard(modifier, onClick = onClick, padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.labelLarge, color = Gold, modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Gold, modifier = Modifier.size(18.dp))
+        }
+    }
 }

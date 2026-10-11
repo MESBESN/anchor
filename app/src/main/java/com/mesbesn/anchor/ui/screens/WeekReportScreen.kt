@@ -1,5 +1,20 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.text.style.TextAlign
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.RollingText
+import com.mesbesn.anchor.ui.StepButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,67 +89,51 @@ fun WeekReportScreen(
     ) {
         MoneyHeader(back = "Back", onBack = onBack)
 
-        Spacer(Modifier.height(24.dp))
-        Text("The week", fontFamily = FontFamily.Serif, fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(4.dp))
+        Text("The week", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
 
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "‹",
-                style = MaterialTheme.typography.titleLarge,
-                color = Gold,
-                modifier = Modifier.clickable { start = start.minusWeeks(1) }.padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-            Text(
-                "${start.format(RangeEnd)} – ${start.plusDays(6).format(RangeEnd)}",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+            StepButton(Icons.Rounded.ChevronLeft, "Previous week", enabled = true) { start = start.minusWeeks(1) }
+            AnimatedContent(
+                targetState = start,
                 modifier = Modifier.weight(1f),
-            )
-            Text(
-                "›",
-                style = MaterialTheme.typography.titleLarge,
-                color = if (start < thisWeek) Gold else MaterialTheme.colorScheme.outline,
-                modifier = Modifier
-                    .clickable(enabled = start < thisWeek) { start = start.plusWeeks(1) }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+                transitionSpec = {
+                    val forward = targetState > initialState
+                    (slideInHorizontally(Motion.settle()) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(180))) togetherWith
+                        (slideOutHorizontally(Motion.settle()) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(120)))
+                },
+                label = "week-range",
+            ) { shown ->
+                Text(
+                    "${shown.format(RangeEnd)} – ${shown.plusDays(6).format(RangeEnd)}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            StepButton(Icons.Rounded.ChevronRight, "Next week", enabled = start < thisWeek) { start = start.plusWeeks(1) }
         }
 
         Spacer(Modifier.height(12.dp))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(18.dp),
-        ) {
+        AnchorCard {
+          Row {
             Total("Spent", formatMoney(spent), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
             Total("Limit", formatMoney(weeklyBudget), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-            Total("Left", formatMoney(left), if (left < 0) OverColor else IncomeGreen, Modifier.weight(1f))
+            Total("Left", formatMoney(left), if (left < 0) MaterialTheme.colorScheme.error else IncomeGreen, Modifier.weight(1f))
+          }
         }
 
         Spacer(Modifier.height(12.dp))
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(18.dp),
-        ) {
+        AnchorCard {
             WeekBarsChart(days, weeklyBudget, today)
         }
 
         Spacer(Modifier.height(20.dp))
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             days.forEach { day ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(16.dp),
-                ) {
+                AnchorCard(padding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -173,13 +171,11 @@ fun WeekReportScreen(
     }
 }
 
-private val OverColor = Color(0xFFE5736A)
-
 @Composable
 private fun Total(label: String, value: String, color: Color, modifier: Modifier) {
     Column(modifier) {
         SectionLabel(label)
         Spacer(Modifier.height(4.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = color)
+        RollingText(value, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }

@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,15 +54,7 @@ fun IdeasScreen(
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text("Ideas", style = MaterialTheme.typography.headlineMedium)
+        ScreenHeader(title = "Ideas", onBack = onBack, modifier = Modifier.padding(top = 8.dp))
 
         val ready = ideas.count { it.availableAt(now) }
         Spacer(Modifier.height(4.dp))
@@ -76,9 +71,9 @@ fun IdeasScreen(
         )
 
         Spacer(Modifier.height(16.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(ideas, key = { it.clientId }) { idea ->
-                IdeaRow(idea = idea, now = now, onClick = { onOpen(idea.clientId) })
+                IdeaRow(idea = idea, now = now, onClick = { onOpen(idea.clientId) }, modifier = Modifier.animateItem())
             }
             item { Spacer(Modifier.height(32.dp)) }
         }
@@ -86,18 +81,13 @@ fun IdeasScreen(
 }
 
 @Composable
-private fun IdeaRow(idea: Idea, now: Long, onClick: () -> Unit) {
+private fun IdeaRow(idea: Idea, now: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val ready = idea.availableAt(now)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    AnchorCard(modifier, onClick = onClick, padding = 16.dp) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             idea.title,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.weight(1f),
         )
@@ -112,6 +102,7 @@ private fun IdeaRow(idea: Idea, now: Long, onClick: () -> Unit) {
             color = if (ready) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = if (ready) FontWeight.SemiBold else FontWeight.Normal,
         )
+    }
     }
 }
 
@@ -140,29 +131,13 @@ fun IdeaDetailScreen(
             .padding(horizontal = 20.dp)
             .verticalScroll(scroll),
     ) {
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Ideas",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack).padding(vertical = 8.dp),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(idea.title, style = MaterialTheme.typography.headlineMedium)
+        ScreenHeader(title = idea.title, onBack = onBack, backLabel = "Ideas", modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(16.dp))
 
         when {
             ready -> {
-                Text(
-                    "Start the test",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Gold,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onStartTest)
-                        .padding(vertical = 14.dp),
-                )
+                LipButton("Start the test", onClick = onStartTest, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
                 Text(
                     "Ten questions.",
                     style = MaterialTheme.typography.bodySmall,

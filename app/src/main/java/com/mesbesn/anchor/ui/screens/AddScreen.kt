@@ -1,5 +1,12 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DocumentScanner
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.ScreenHeader
+import com.mesbesn.anchor.ui.theme.QuoteStyleSmall
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -45,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.ocr.PageParser
@@ -131,46 +137,24 @@ fun AddScreen(
             .padding(horizontal = 20.dp)
             .navigationBarsPadding(),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onCancel) {
-                Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Spacer(Modifier.weight(1f))
-        }
-
-        Text(
-            "A new lesson",
-            fontFamily = FontFamily.Serif,
-            fontSize = 30.sp,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Write what you learned, and the quote that holds it.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ScreenHeader(
+            title = "A new lesson",
+            subtitle = "Write what you learned, and the quote that holds it.",
+            onBack = onCancel,
+            backIcon = Icons.Rounded.Close,
+            backLabel = "Cancel",
+            modifier = Modifier.padding(top = 8.dp),
         )
 
         Spacer(Modifier.height(16.dp))
 
-        OutlinedButton(
+        LipButton(
+            if (scanning) "Reading…" else "Scan handwriting",
             onClick = { showScanChooser = true },
-            enabled = !scanning,
-            shape = RoundedCornerShape(14.dp),
-        ) {
-            if (scanning) {
-                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("Reading…")
-            } else {
-                Icon(Icons.Outlined.DocumentScanner, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Scan handwriting")
-            }
-        }
+            loading = scanning,
+            icon = Icons.Rounded.DocumentScanner,
+            secondary = true,
+        )
 
         Spacer(Modifier.height(28.dp))
 
@@ -219,7 +203,8 @@ fun AddScreen(
 
         Spacer(Modifier.height(32.dp))
 
-        Button(
+        LipButton(
+            "Keep this",
             onClick = {
                 onSave(
                     lesson,
@@ -230,17 +215,9 @@ fun AddScreen(
                 )
             },
             enabled = canSave,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Gold,
-                contentColor = Color.Black,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            Text("Keep this", style = MaterialTheme.typography.labelLarge)
-        }
+            buzz = Buzz.Confirm,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Spacer(Modifier.height(12.dp))
         Text(
@@ -392,7 +369,6 @@ private fun Field(
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(label)
             if (required) {
-                Spacer(Modifier.height(0.dp))
                 Text(
                     "  •  required",
                     style = MaterialTheme.typography.labelSmall,
@@ -401,31 +377,12 @@ private fun Field(
             }
         }
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = {
-                Text(
-                    placeholder,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                )
-            },
-            minLines = minLines,
-            shape = RoundedCornerShape(14.dp),
-            textStyle = if (serif) {
-                MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Serif)
-            } else {
-                MaterialTheme.typography.bodyLarge
-            },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Gold,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                cursorColor = Gold,
-            ),
+        AnchorField(
+            value,
+            onValueChange,
+            placeholder = placeholder,
+            lines = minLines,
+            textStyle = if (serif) QuoteStyleSmall else MaterialTheme.typography.bodyLarge,
         )
     }
 }

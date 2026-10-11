@@ -88,6 +88,11 @@ class MoneyRepository private constructor(private val context: Context) {
         changed()
     }
 
+    suspend fun restore(id: Long) {
+        dao.restoreMoneyEntry(id, System.currentTimeMillis())
+        changed()
+    }
+
     suspend fun addSubscription(name: String, amountMinor: Long, interval: Interval, startDate: LocalDate, account: String) {
         dao.insert(
             Subscription(
@@ -105,6 +110,11 @@ class MoneyRepository private constructor(private val context: Context) {
     /** Ending keeps the past payments on the calendar; deleting would erase them. */
     suspend fun endSubscription(id: Long) {
         dao.endSubscription(id, System.currentTimeMillis())
+        changed()
+    }
+
+    suspend fun reopenSubscription(id: Long) {
+        dao.reopenSubscription(id, System.currentTimeMillis())
         changed()
     }
 
@@ -147,6 +157,14 @@ class MoneyRepository private constructor(private val context: Context) {
     /** Entries noted against it stay, and so does their money in the total, under its name. */
     suspend fun removeAccount(id: Long) {
         dao.deleteAccount(id, System.currentTimeMillis())
+        changed()
+    }
+
+    /** Not if a live account took the name meanwhile: entries find their account by name. */
+    suspend fun restoreAccount(id: Long) {
+        val name = dao.accountName(id) ?: return
+        if (dao.liveAccountsNamed(name, exceptId = id) > 0) return
+        dao.restoreAccount(id, System.currentTimeMillis())
         changed()
     }
 

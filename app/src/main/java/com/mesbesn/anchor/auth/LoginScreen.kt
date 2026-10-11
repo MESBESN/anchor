@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.auth
 
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.LipButton
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -107,8 +109,7 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
     ) {
         Text(
             "Anchor",
-            fontFamily = FontFamily.Serif,
-            fontSize = 34.sp,
+            style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Spacer(Modifier.height(8.dp))
@@ -172,24 +173,13 @@ fun LoginScreen(authSettings: AuthSettings, initialServerUrl: String) {
             code.length == 6
         }
 
-        Button(
+        LipButton(
+            if (step == Step.ServerAndEmail) "Send code" else "Verify",
             onClick = { if (step == Step.ServerAndEmail) requestCode() else verifyCode() },
-            enabled = canSubmit && !loading,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Gold,
-                contentColor = Color.Black,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-            if (loading) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.Black)
-            } else {
-                Text(if (step == Step.ServerAndEmail) "Send code" else "Verify", style = MaterialTheme.typography.labelLarge)
-            }
-        }
+            enabled = canSubmit,
+            loading = loading,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         if (step == Step.Code) {
             Spacer(Modifier.height(8.dp))
@@ -215,23 +205,12 @@ private fun LabeledField(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = {
-                Text(placeholder, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Gold,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                cursorColor = Gold,
-            ),
+        AnchorField(
+            value,
+            onValueChange,
+            placeholder = placeholder,
+            keyboard = keyboardType,
+            capitalization = KeyboardCapitalization.None,
         )
     }
 }
