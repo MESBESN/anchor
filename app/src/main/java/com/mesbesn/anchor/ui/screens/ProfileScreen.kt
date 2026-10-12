@@ -1,5 +1,14 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Person
+import com.mesbesn.anchor.ui.AnchorBar
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.RollingText
+import com.mesbesn.anchor.ui.ScreenHeader
+import com.mesbesn.anchor.ui.theme.GoldFace
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -46,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -115,18 +123,7 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onBack) {
-                    Text("← Back", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                "Where things stand",
-                fontFamily = FontFamily.Serif,
-                fontSize = 30.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            ScreenHeader(title = "Where things stand", onBack = onBack)
             Spacer(Modifier.height(20.dp))
         }
 
@@ -148,12 +145,14 @@ fun ProfileScreen(
         }
 
         item {
-            Text(
-                "Settings",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(onClick = onOpenSettings),
-            )
+            AnchorCard(onClick = onOpenSettings, padding = 16.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text("Settings", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                }
+            }
             Spacer(Modifier.height(20.dp))
             AccountSection()
             Spacer(Modifier.height(28.dp))
@@ -194,15 +193,7 @@ fun ProfileScreen(
         if (exactAlarmsBlocked) {
             item {
                 Spacer(Modifier.height(4.dp))
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-                        .clickable { NotificationStatus.openExactAlarmSettings(context) }
-                        .padding(16.dp),
-                ) {
+                AnchorCard(onClick = { NotificationStatus.openExactAlarmSettings(context) }, padding = 16.dp) {
                     Text(
                         "Reviews may arrive late",
                         style = MaterialTheme.typography.titleSmall,
@@ -314,7 +305,7 @@ private fun AccountSection() {
                     modifier = Modifier.fillMaxSize().clip(CircleShape),
                 )
                 else -> Icon(
-                    Icons.Outlined.Person,
+                    Icons.Rounded.Person,
                     contentDescription = "Add a profile picture",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -339,9 +330,7 @@ private fun AccountSection() {
     Spacer(Modifier.height(16.dp))
 
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        TextButton(onClick = { scope.launch { runSync() } }, enabled = !syncing) {
-            Text(if (syncing) "Syncing…" else "Sync now")
-        }
+        LipButton("Sync now", onClick = { scope.launch { runSync() } }, loading = syncing, secondary = true)
         TextButton(onClick = { scope.launch { authSettings.signOut() } }) {
             Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
@@ -365,19 +354,8 @@ private fun buildScheduleExplainer(): String {
 
 @Composable
 private fun Stat(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-            .padding(vertical = 16.dp, horizontal = 12.dp),
-    ) {
-        Text(
-            value,
-            fontFamily = FontFamily.Serif,
-            fontSize = 26.sp,
-            color = Gold,
-        )
+    AnchorCard(modifier, padding = 14.dp) {
+        RollingText(value, style = MaterialTheme.typography.displaySmall, color = Gold)
         Spacer(Modifier.height(4.dp))
         Text(
             label,
@@ -402,21 +380,12 @@ private fun ScoreRow(entry: Entry) {
         )
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(0.08f + 0.92f * fraction)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (fraction < 0.5f) Ember else Gold),
-                )
-            }
+            AnchorBar(
+                0.08f + 0.92f * fraction,
+                modifier = Modifier.weight(1f),
+                color = if (fraction < 0.5f) Ember else GoldFace,
+                track = MaterialTheme.colorScheme.surfaceVariant,
+            )
             Spacer(Modifier.width(12.dp))
             Text(
                 String.format("%.1f", average),
@@ -452,14 +421,7 @@ private fun GoalsCard(
     goals: com.mesbesn.anchor.goals.GoalsView,
     onOpen: () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
         val active = goals.goals.sumOf { it.active.size }
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Goals", Modifier.weight(1f))
@@ -496,14 +458,7 @@ private fun PeopleCard(
     people: com.mesbesn.anchor.people.PeopleView,
     onOpen: () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
         val active = people.active
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("People", Modifier.weight(1f))
@@ -535,14 +490,7 @@ private fun IdeasCard(
     now: Long,
     onOpen: () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Ideas", Modifier.weight(1f))
             Text(
@@ -590,15 +538,8 @@ private fun IdeasCard(
 /** The long road in one line: what is in progress and how far along it is. */
 @Composable
 private fun RoadmapCard(roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>, onOpen: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
-        SectionLabel("Goals")
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
+        SectionLabel("Roadmap")
         Spacer(Modifier.height(12.dp))
         val view = roadmaps.firstOrNull()
         if (view == null) {
@@ -626,14 +567,7 @@ private fun RoadmapCard(roadmaps: List<com.mesbesn.anchor.roadmap.RoadmapView>, 
 
 @Composable
 private fun WorkCard(work: WorkView, onOpen: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(16.dp),
-    ) {
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Work", Modifier.weight(1f))
             Text(
@@ -673,8 +607,8 @@ private fun WorkCard(work: WorkView, onOpen: () -> Unit) {
                         .clip(CircleShape)
                         .background(
                             when {
-                                day.worked -> Gold
-                                day.isToday -> Gold.copy(alpha = 0.45f)
+                                day.worked -> GoldFace
+                                day.isToday -> GoldFace.copy(alpha = 0.45f)
                                 else -> MaterialTheme.colorScheme.outline
                             },
                         ),

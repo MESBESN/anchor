@@ -1,5 +1,12 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
+import com.mesbesn.anchor.ui.RollingText
+import com.mesbesn.anchor.ui.SelectChip
+import com.mesbesn.anchor.ui.StepButton
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,19 +60,7 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
-
-        Text(
-            "Settings",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+        ScreenHeader(title = "Settings", onBack = onBack)
         Spacer(Modifier.height(24.dp))
 
         SectionLabel("Appearance")
@@ -102,27 +97,14 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "−",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clickable { onReminderHour((reminderHour + 23) % 24) }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
-            Text(
+            StepButton(Icons.Rounded.Remove, "An hour earlier", enabled = true) { onReminderHour((reminderHour + 23) % 24) }
+            RollingText(
                 "%02d:00".format(reminderHour),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = 18.dp),
             )
-            Text(
-                "+",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clickable { onReminderHour((reminderHour + 1) % 24) }
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+            StepButton(Icons.Rounded.Add, "An hour later", enabled = true) { onReminderHour((reminderHour + 1) % 24) }
         }
 
         Spacer(Modifier.height(30.dp))
@@ -151,26 +133,4 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
-    Text(
-        label,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (selected) {
-            MaterialTheme.colorScheme.onBackground
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.background,
-            )
-            .border(
-                1.dp,
-                if (selected) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(8.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
-}
+private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) = SelectChip(label, selected, onClick)

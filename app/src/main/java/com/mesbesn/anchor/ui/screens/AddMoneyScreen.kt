@@ -1,5 +1,19 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.Motion
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +21,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -27,7 +42,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,6 +93,12 @@ fun AddMoneyScreen(
     val minor = parseMinor(amount)
     val day = parseDate(date)
     val valid = minor != null && day != null && (!transfer || (toAccount.isNotEmpty() && toAccount != account))
+    val save = {
+        if (valid && minor != null && day != null) {
+            if (transfer) onSave(minor, false, TRANSFER, account, toAccount, note.ifBlank { null }, day.toString())
+            else onSave(minor, income, category, account, null, note.ifBlank { null }, day.toString())
+        }
+    }
 
     Column(
         Modifier
@@ -94,25 +114,24 @@ fun AddMoneyScreen(
             onBack = onCancel,
             action = "Save",
             actionEnabled = valid,
-            onAction = {
-                if (valid && minor != null && day != null) {
-                    if (transfer) onSave(minor, false, TRANSFER, account, toAccount, note.ifBlank { null }, day.toString())
-                    else onSave(minor, income, category, account, null, note.ifBlank { null }, day.toString())
-                }
-            },
+            onAction = save,
         )
 
-        Spacer(Modifier.height(24.dp))
-        Text(
-            (if (editing != null) "Edit: " else "") + when {
+        Spacer(Modifier.height(12.dp))
+        AnimatedContent(
+            targetState = (if (editing != null) "Edit: " else "") + when {
                 transfer -> "Move money"
                 income -> "Money in"
                 else -> "Money out"
             },
-            fontFamily = FontFamily.Serif,
-            fontSize = 24.sp,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+            transitionSpec = {
+                (fadeIn(tween(180)) + slideInVertically(Motion.settle()) { it / 2 }) togetherWith
+                    (fadeOut(tween(120)) + slideOutVertically(Motion.settle()) { -it / 2 })
+            },
+            label = "money-title",
+        ) { title ->
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+        }
 
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -124,9 +143,17 @@ fun AddMoneyScreen(
         Spacer(Modifier.height(20.dp))
         SectionLabel("Amount ($CURRENCY)")
         Spacer(Modifier.height(8.dp))
-        MoneyField(amount, { amount = it }, keyboard = KeyboardType.Decimal)
+        // Big, because it is the one thing on this screen you must type.
+        AnchorField(
+            amount,
+            { amount = it },
+            placeholder = "0",
+            keyboard = KeyboardType.Decimal,
+            textStyle = MaterialTheme.typography.displaySmall,
+        )
 
-        if (!transfer) {
+        AnimatedVisibility(visible = !transfer, enter = expandVertically(Motion.settle()) + fadeIn(), exit = shrinkVertically(Motion.settle()) + fadeOut()) {
+          Column {
             Spacer(Modifier.height(20.dp))
             SectionLabel("Category")
             Spacer(Modifier.height(8.dp))
@@ -137,6 +164,7 @@ fun AddMoneyScreen(
             }
             Spacer(Modifier.height(8.dp))
             MoneyField(category, { category = it })
+          }
         }
 
         Spacer(Modifier.height(20.dp))
@@ -145,7 +173,8 @@ fun AddMoneyScreen(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             names.forEach { MoneyChip(it, selected = account == it, onClick = { account = it }) }
         }
-        if (transfer) {
+        AnimatedVisibility(visible = transfer, enter = expandVertically(Motion.settle()) + fadeIn(), exit = shrinkVertically(Motion.settle()) + fadeOut()) {
+          Column {
             Spacer(Modifier.height(20.dp))
             SectionLabel("To")
             Spacer(Modifier.height(8.dp))
@@ -160,6 +189,7 @@ fun AddMoneyScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+          }
         }
         if (!transfer && income && accounts.any { it.name == account && it.kind == AccountKind.CARD.name }) {
             Spacer(Modifier.height(6.dp))
@@ -178,19 +208,27 @@ fun AddMoneyScreen(
         Spacer(Modifier.height(20.dp))
         SectionLabel("Date")
         Spacer(Modifier.height(8.dp))
+        val today = LocalDate.now()
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            MoneyChip("Today", selected = day == today, onClick = { date = today.toString() })
+            MoneyChip("Yesterday", selected = day == today.minusDays(1), onClick = { date = today.minusDays(1).toString() })
+            MoneyChip("Pick a day", selected = false, onClick = { picking = true })
+        }
+        Spacer(Modifier.height(8.dp))
         MoneyField(date, { date = it })
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Pick from calendar",
-            style = MaterialTheme.typography.labelLarge,
-            color = com.mesbesn.anchor.ui.theme.Gold,
-            modifier = Modifier.clickable { picking = true },
-        )
         if (day == null) {
             Spacer(Modifier.height(6.dp))
             Text("Use yyyy-mm-dd.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
 
+        Spacer(Modifier.height(28.dp))
+        LipButton(
+            if (editing != null) "Save changes" else "Save",
+            onClick = save,
+            enabled = valid,
+            buzz = Buzz.Confirm,
+            modifier = Modifier.fillMaxWidth(),
+        )
         Spacer(Modifier.height(40.dp))
     }
 

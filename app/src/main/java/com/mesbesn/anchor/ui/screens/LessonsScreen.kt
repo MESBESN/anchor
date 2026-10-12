@@ -2,9 +2,8 @@ package com.mesbesn.anchor.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -69,21 +68,21 @@ fun LessonsScreen(
             item(key = "notifications-blocked") {
                 NotificationsBlockedBanner(
                     onClick = { NotificationStatus.openNotificationSettings(context) },
+                    modifier = Modifier.animateItem(),
                 )
-                Spacer(Modifier.height(4.dp))
             }
         }
 
         if (ui.pending != null) {
             item(key = "banner") {
-                ReviewBanner(onClick = onReview)
-                Spacer(Modifier.height(4.dp))
+                ReviewBanner(onClick = onReview, modifier = Modifier.animateItem())
             }
         }
 
         if (ui.entries.isEmpty()) {
             item(key = "empty") {
                 EmptyState(
+                    modifier = Modifier.animateItem(),
                     title = if (showQuote) "No quotes yet" else "No lessons yet",
                     body = "Tap the plus to write the first one. " +
                         "It will find its way back to you when you need it.",
@@ -92,17 +91,15 @@ fun LessonsScreen(
         }
 
         items(active, key = { it.id }) { entry ->
-            EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) })
+            EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) }, modifier = Modifier.animateItem())
         }
 
         if (retired.isNotEmpty()) {
             item(key = "retired-label") {
-                Spacer(Modifier.height(12.dp))
-                SectionLabel("Part of you")
-                Spacer(Modifier.height(4.dp))
+                SectionLabel("Part of you", Modifier.animateItem().padding(top = 12.dp, bottom = 4.dp))
             }
             items(retired, key = { it.id }) { entry ->
-                EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) })
+                EntryCard(entry = entry, showQuote = showQuote, onClick = { onOpen(entry.id) }, modifier = Modifier.animateItem())
             }
         }
     }

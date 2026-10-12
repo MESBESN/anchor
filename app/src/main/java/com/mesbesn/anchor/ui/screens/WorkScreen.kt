@@ -1,5 +1,18 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.ui.text.style.TextAlign
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.StepButton
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,37 +74,26 @@ fun WorkScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
+        ScreenHeader(title = null, onBack = onBack)
+        Spacer(Modifier.height(8.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "‹",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clickable { onWeek(-1) }
-                    .padding(horizontal = 8.dp),
-            )
-            Text(
-                WorkRepository.weekLabel(view.monday),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+            StepButton(Icons.Rounded.ChevronLeft, "Previous week", enabled = true) { onWeek(-1) }
+            AnimatedContent(
+                targetState = WorkRepository.weekLabel(view.monday),
                 modifier = Modifier.weight(1f),
-            )
-            Text(
-                "›",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .clickable { onWeek(1) }
-                    .padding(horizontal = 8.dp),
-            )
+                transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
+                label = "week",
+            ) { label ->
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            StepButton(Icons.Rounded.ChevronRight, "Next week", enabled = true) { onWeek(1) }
         }
 
         Spacer(Modifier.height(14.dp))
@@ -147,8 +149,8 @@ private fun WeekStrip(view: WorkView) {
                         .clip(CircleShape)
                         .background(
                             when {
-                                day.worked -> Gold
-                                day.isToday -> Gold.copy(alpha = 0.45f)
+                                day.worked -> GoldFace
+                                day.isToday -> GoldFace.copy(alpha = 0.45f)
                                 else -> MaterialTheme.colorScheme.outline
                             },
                         ),
@@ -171,14 +173,10 @@ private fun ProjectBlock(project: ProjectView) {
         }
     }
     Spacer(Modifier.height(10.dp))
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = 12.dp),
-    ) {
+    AnchorCard(padding = 0.dp) {
+        Spacer(Modifier.height(12.dp))
         WorkRepository.flatten(project.goals).forEach { GoalRow(it) }
+        Spacer(Modifier.height(12.dp))
     }
 }
 

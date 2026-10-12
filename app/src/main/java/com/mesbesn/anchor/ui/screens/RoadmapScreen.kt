@@ -1,5 +1,23 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import com.mesbesn.anchor.ui.AnchorBar
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.theme.GoldLip
+import com.mesbesn.anchor.ui.theme.OnGold
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,13 +85,8 @@ fun RoadmapScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
+        ScreenHeader(title = null, onBack = onBack)
+        Spacer(Modifier.height(8.dp))
 
         if (roadmaps.isEmpty()) {
             Text(
@@ -100,7 +112,7 @@ fun RoadmapScreen(
 @Composable
 private fun Roadmap(view: RoadmapView, now: Long, actions: RoadmapActions) {
     val speed = view.roadmap.speedFactor
-    Text(view.roadmap.title, fontFamily = FontFamily.Serif, fontSize = 24.sp, color = MaterialTheme.colorScheme.onBackground)
+    Text(view.roadmap.title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
     Spacer(Modifier.height(6.dp))
     Text(
         "Normally ${formatHours(view.normalHours)} → you ${formatHours(view.youHours)} at ×${trim(speed)}",
@@ -119,8 +131,12 @@ private fun Roadmap(view: RoadmapView, now: Long, actions: RoadmapActions) {
 
     view.running?.let { session ->
         val step = view.steps.firstOrNull { it.clientId == session.nodeClientId }
-        Card {
-            SectionLabel("Timer running")
+        AnchorCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LiveDot()
+                Spacer(Modifier.width(8.dp))
+                SectionLabel("Timer running")
+            }
             Spacer(Modifier.height(6.dp))
             Text(step?.title ?: "A step", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(
@@ -233,34 +249,49 @@ private fun CategoryRow(category: CategoryView) {
                 (if (category.shifted) " (was ${category.category.originalDeadline})" else "") +
                 (if (category.daysLeft >= 0) " · ${category.daysLeft} days left" else ""),
             style = MaterialTheme.typography.bodySmall,
-            color = if (category.passed || (category.behindHours > 0.25 && !category.finished)) Color(0xFFC0654F) else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (category.passed || (category.behindHours > 0.25 && !category.finished)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(vertical = 8.dp),
-    ) { content() }
+    AnchorCard(padding = 0.dp) {
+        Spacer(Modifier.height(8.dp))
+        content()
+        Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** A running timer breathes, so it reads as live from across the room. */
+@Composable
+private fun LiveDot() {
+    val pulse by rememberInfiniteTransition(label = "live").animateFloat(
+        initialValue = 1f,
+        targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        label = "live-alpha",
+    )
+    Box(Modifier.size(8.dp).graphicsLayer { alpha = pulse }.clip(CircleShape).background(MaterialTheme.colorScheme.error))
 }
 
 @Composable
 private fun Chip(label: String, primary: Boolean = false, onClick: () -> Unit) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelLarge,
-        color = if (primary) Color.Black else Gold,
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (primary) Gold else Gold.copy(alpha = 0.12f))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-    )
+    Lip(
+        face = if (primary) GoldFace else MaterialTheme.colorScheme.surface,
+        edge = if (primary) GoldLip else MaterialTheme.colorScheme.outline,
+        shape = RoundedCornerShape(12.dp),
+        outlined = !primary,
+        onClick = onClick,
+        buzz = if (label == "Done") Buzz.Confirm else Buzz.Tap,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (primary) OnGold else Gold,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+    }
 }
 
 @Composable
@@ -270,16 +301,7 @@ private fun Muted(text: String) {
 
 @Composable
 private fun Bar(value: Double, total: Double) {
-    val fraction = if (total > 0) (value / total).toFloat().coerceIn(0f, 1f) else 0f
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(5.dp)
-            .clip(RoundedCornerShape(3.dp))
-            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
-    ) {
-        Box(Modifier.fillMaxWidth(fraction).height(5.dp).background(Gold))
-    }
+    AnchorBar(if (total > 0) (value / total).toFloat() else 0f, height = 8.dp)
 }
 
 private fun trim(value: Double): String =

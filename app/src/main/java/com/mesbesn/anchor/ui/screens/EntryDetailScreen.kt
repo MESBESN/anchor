@@ -1,5 +1,6 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,14 +35,12 @@ fun EntryDetailScreen(entry: Entry?, onBack: () -> Unit) {
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = 20.dp)
             .navigationBarsPadding(),
     ) {
-        TextButton(onClick = onBack) {
-            Text("← Back", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        ScreenHeader(title = null, onBack = onBack, modifier = Modifier.padding(top = 8.dp))
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             "“${entry.quote}”",
             style = QuoteStyle,

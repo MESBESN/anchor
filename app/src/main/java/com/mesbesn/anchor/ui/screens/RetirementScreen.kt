@@ -1,5 +1,23 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.Confetti
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.theme.GoldLip
+import com.mesbesn.anchor.ui.theme.OnGold
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -36,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,6 +70,19 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
     if (entry == null) return
     var note by remember(entry.id) { mutableStateOf("") }
 
+    // The biggest moment the app has: the badge springs in, its ring keeps
+    // breathing, and paper falls once.
+    val arrive = remember(entry.id) { Animatable(0.3f) }
+    LaunchedEffect(entry.id) { arrive.animateTo(1f, Motion.pop()) }
+    val ring = rememberInfiniteTransition(label = "ring")
+    val pulse by ring.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Restart),
+        label = "pulse",
+    )
+
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -66,28 +96,43 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
     ) {
         Spacer(Modifier.height(48.dp))
 
-        Box(
-            Modifier
-                .size(88.dp)
-                .clip(CircleShape)
-                .background(Gold.copy(alpha = 0.12f))
-                .border(1.dp, Gold, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.AutoAwesome,
-                contentDescription = null,
-                tint = Gold,
-                modifier = Modifier.size(34.dp),
+        Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .size(88.dp)
+                    .graphicsLayer {
+                        scaleX = pulse
+                        scaleY = pulse
+                        alpha = (1.35f - pulse) / 0.35f * 0.6f
+                    }
+                    .border(2.dp, GoldFace, CircleShape),
             )
+            Box(
+                Modifier
+                    .size(88.dp)
+                    .graphicsLayer {
+                        scaleX = arrive.value
+                        scaleY = arrive.value
+                        rotationZ = (1f - arrive.value) * -40f
+                    }
+                    .clip(CircleShape)
+                    .background(GoldFace)
+                    .border(4.dp, GoldLip, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = OnGold,
+                    modifier = Modifier.size(38.dp),
+                )
+            }
         }
 
         Spacer(Modifier.height(32.dp))
         Text(
             "This one is part of you now",
-            fontFamily = FontFamily.Serif,
-            fontSize = 30.sp,
-            lineHeight = 38.sp,
+            style = MaterialTheme.typography.displaySmall,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -102,14 +147,7 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
 
         Spacer(Modifier.height(40.dp))
 
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
-                .padding(20.dp),
-        ) {
+        AnchorCard(padding = 20.dp) {
             Text(
                 "“${entry.quote}”",
                 style = QuoteStyle,
@@ -142,33 +180,15 @@ fun RetirementScreen(entry: Entry?, onDone: (Long, String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 3,
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Gold,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    cursorColor = Gold,
-                ),
-            )
+            AnchorField(note, { note = it }, lines = 3)
         }
 
         Spacer(Modifier.height(24.dp))
 
-        Button(
-            onClick = { onDone(entry.id, note) },
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
-        ) {
-            Text("Let it rest", style = MaterialTheme.typography.labelLarge)
-        }
+        LipButton("Let it rest", onClick = { onDone(entry.id, note) }, buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
 
         Spacer(Modifier.height(40.dp))
+    }
+    Confetti(trigger = 1)
     }
 }

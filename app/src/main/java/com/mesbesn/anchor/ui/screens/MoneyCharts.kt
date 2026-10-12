@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -17,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +38,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,14 +59,32 @@ import java.util.Locale
 // Six small charts drawn on a Canvas, no chart library. The series colours are
 // the dataviz reference palette, checked against this app's own surfaces
 // (#FEFAEA light, #1C1A18 dark) with validate_palette.js -- the same values the
-// website uses. Single-series marks wear the theme's primary (gold in dark,
-// azure in light); text never wears a series colour. Tap a chart to read the
-// value under your finger in the line above it.
+// website uses. Single-series marks wear the theme's primary (gold, deeper by
+// day); text never wears a series colour. Tap a chart to read the value under
+// your finger in the line above it. Each chart draws itself in when it first
+// comes into view, and again when the month changes under it.
 
 private val VizLight = listOf(0xFF2A78D6, 0xFFEB6834, 0xFF1BAF7A, 0xFFEDA100, 0xFFE87BA4, 0xFF4A3AA7).map { Color(it) }
 private val VizDark = listOf(0xFF3987E5, 0xFFD95926, 0xFF199E70, 0xFFC98500, 0xFFD55181, 0xFF9085E9).map { Color(it) }
 private val OtherLight = Color(0xFFB3A796)
 private val OtherDark = Color(0xFF6D6157)
+
+/** 0 to 1 as the chart draws in; restarts when [key] changes. */
+@Composable
+private fun reveal(key: Any?): Float {
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(key) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(650, easing = FastOutSlowInEasing))
+    }
+    return progress.value
+}
+
+/** Item [i] of [n]'s share of [r], so columns rise one after another. */
+private fun staggered(r: Float, i: Int, n: Int): Float {
+    val step = 0.35f / n.coerceAtLeast(1)
+    return ((r - i * step) / (1f - 0.35f)).coerceIn(0f, 1f)
+}
 
 @Composable
 private fun dark() = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -114,6 +137,7 @@ private fun DrawScope.label(measurer: TextMeasurer, text: String, style: android
 /** The week's seven days as columns, against the even daily share of its limit. Today stands out. */
 @Composable
 fun WeekBarsChart(days: List<DayReport>, limit: Long, today: LocalDate) {
+    val r = reveal(days.firstOrNull()?.date)
     val mark = MaterialTheme.colorScheme.primary
     val axis = MaterialTheme.colorScheme.outline
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -140,7 +164,8 @@ fun WeekBarsChart(days: List<DayReport>, limit: Long, today: LocalDate) {
             if (share > 0) drawLine(muted.copy(alpha = 0.6f), Offset(0f, y(share)), Offset(size.width, y(share)), 1.dp.toPx())
             days.forEachIndexed { i, d ->
                 val strong = d.date == today || selected == i
-                column(if (strong) mark else mark.copy(alpha = 0.45f), i * slot + (slot - bar) / 2, y(d.total), bar, base)
+                val grow = staggered(r, i, days.size)
+                column(if (strong) mark else mark.copy(alpha = 0.45f), i * slot + (slot - bar) / 2, base - (base - y(d.total)) * grow, bar, base)
                 val initial = d.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, Locale.getDefault())
                 label(measurer, initial, style.copy(color = if (d.date == today) ink else muted), i * slot + slot / 2, base + 3.dp.toPx())
             }
@@ -154,6 +179,7 @@ fun WeekBarsChart(days: List<DayReport>, limit: Long, today: LocalDate) {
  */
 @Composable
 fun BurnChart(month: YearMonth, daily: List<Long>, budget: Long, lastDay: Int) {
+    val r = reveal(month)
     val mark = MaterialTheme.colorScheme.primary
     val axis = MaterialTheme.colorScheme.outline
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
@@ -196,12 +222,16 @@ fun BurnChart(month: YearMonth, daily: List<Long>, budget: Long, lastDay: Int) {
                     lineTo(x(1f), base)
                     close()
                 }
-                drawPath(area, mark.copy(alpha = 0.1f))
-                drawPath(line, mark, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                val i = selected ?: cumulative.lastIndex
-                val dot = Offset(x(i + 1f), y(cumulative[i]))
-                drawCircle(surface, 6.dp.toPx(), dot)
-                drawCircle(mark, 4.dp.toPx(), dot)
+                clipRect(right = size.width * r) {
+                    drawPath(area, mark.copy(alpha = 0.1f))
+                    drawPath(line, mark, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+                if (r >= 1f) {
+                    val i = selected ?: cumulative.lastIndex
+                    val dot = Offset(x(i + 1f), y(cumulative[i]))
+                    drawCircle(surface, 6.dp.toPx(), dot)
+                    drawCircle(mark, 4.dp.toPx(), dot)
+                }
             }
             listOf(1, 15, n).forEach { label(measurer, "$it", style, x(it.toFloat()), base + 3.dp.toPx()) }
         }
@@ -220,6 +250,7 @@ fun CategoryDonut(rows: List<Pair<String, Long>>) {
     val ink = MaterialTheme.colorScheme.onSurface
     val style = MaterialTheme.typography.titleMedium.copy(color = ink)
     val measurer = rememberTextMeasurer()
+    val r = reveal(total)
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(110.dp)) {
@@ -227,12 +258,14 @@ fun CategoryDonut(rows: List<Pair<String, Long>>) {
             val inset = thickness / 2
             val gap = if (slices.size > 1) 2f else 0f
             var angle = -90f
+            val end = -90f + 360f * r
             slices.forEachIndexed { i, (_, value) ->
                 val sweep = value.toFloat() / total * 360f
-                drawArc(
+                val visible = (minOf(angle + sweep, end) - angle - gap).coerceAtLeast(0f)
+                if (visible > 0f) drawArc(
                     colorOf(i),
                     startAngle = angle + gap / 2,
-                    sweepAngle = (sweep - gap).coerceAtLeast(0.5f),
+                    sweepAngle = visible.coerceAtLeast(0.5f),
                     useCenter = false,
                     topLeft = Offset(inset, inset),
                     size = Size(size.width - thickness, size.height - thickness),
@@ -275,6 +308,7 @@ fun AccountBars(balances: List<Balance>) {
     val least = minOf(0L, balances.minOfOrNull { it.balance } ?: 0L)
     val span = (most - least).toFloat()
     val zero = -least / span
+    val r = reveal(balances.size)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         balances.forEach { b ->
@@ -285,7 +319,7 @@ fun AccountBars(balances: List<Balance>) {
                 }
                 Canvas(Modifier.weight(0.36f).height(12.dp).padding(horizontal = 4.dp)) {
                     val zx = zero * size.width
-                    val w = kotlin.math.abs(b.balance) / span * size.width
+                    val w = kotlin.math.abs(b.balance) / span * size.width * r
                     val r = CornerRadius(minOf(4.dp.toPx(), w / 2))
                     if (least < 0) drawLine(zeroLine, Offset(zx, -3.dp.toPx()), Offset(zx, size.height + 3.dp.toPx()), 1.dp.toPx())
                     if (w > 0f) {
@@ -317,6 +351,7 @@ fun WorthLine(month: YearMonth, values: List<Long>) {
     val style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
     var selected by remember(values) { mutableStateOf<Int?>(null) }
+    val r = reveal(month)
 
     Column {
         Readout(selected?.let { "${month.atDay(it + 1).format(DayFormat)} · ${formatMoney(values[it])}" } ?: "Held at the end of each day: ${formatMoney(values.last())} now")
@@ -339,19 +374,23 @@ fun WorthLine(month: YearMonth, values: List<Long>) {
             val zeroY = y(maxOf(lo, 0L))
             drawLine(axis, Offset(0f, zeroY), Offset(size.width, zeroY), 1.dp.toPx())
             val line = Path().apply { values.forEachIndexed { i, v -> if (i == 0) moveTo(x(i), y(v)) else lineTo(x(i), y(v)) } }
-            drawPath(
-                Path().apply {
-                    addPath(line)
-                    lineTo(x(values.lastIndex), zeroY)
-                    lineTo(x(0), zeroY)
-                    close()
-                },
-                mark.copy(alpha = 0.1f),
-            )
-            drawPath(line, mark, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-            val i = selected ?: values.lastIndex
-            drawCircle(surface, 6.dp.toPx(), Offset(x(i), y(values[i])))
-            drawCircle(mark, 4.dp.toPx(), Offset(x(i), y(values[i])))
+            clipRect(right = size.width * r) {
+                drawPath(
+                    Path().apply {
+                        addPath(line)
+                        lineTo(x(values.lastIndex), zeroY)
+                        lineTo(x(0), zeroY)
+                        close()
+                    },
+                    mark.copy(alpha = 0.1f),
+                )
+                drawPath(line, mark, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            if (r >= 1f) {
+                val i = selected ?: values.lastIndex
+                drawCircle(surface, 6.dp.toPx(), Offset(x(i), y(values[i])))
+                drawCircle(mark, 4.dp.toPx(), Offset(x(i), y(values[i])))
+            }
             label(measurer, "1", style, x(0), base + 3.dp.toPx())
             label(measurer, "${values.size}", style, x(values.lastIndex), base + 3.dp.toPx())
         }
@@ -368,6 +407,7 @@ fun MonthPairs(rows: List<MonthTotal>) {
     val style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val measurer = rememberTextMeasurer()
     var selected by remember(rows) { mutableStateOf<Int?>(null) }
+    val r = reveal(rows.lastOrNull()?.month)
 
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -395,12 +435,13 @@ fun MonthPairs(rows: List<MonthTotal>) {
             val gap = 2.dp.toPx()
             fun y(v: Long) = base - v.toFloat() / top * (base - 6.dp.toPx())
             drawLine(axis, Offset(0f, base), Offset(size.width, base), 1.dp.toPx())
-            rows.forEachIndexed { i, r ->
+            rows.forEachIndexed { i, row ->
                 val mid = i * slot + slot / 2
                 val faded = selected != null && selected != i
-                column(if (faded) inColor.copy(alpha = 0.4f) else inColor, mid - bar - gap / 2, y(r.income), bar, base)
-                column(if (faded) outColor.copy(alpha = 0.4f) else outColor, mid + gap / 2, y(r.spent), bar, base)
-                label(measurer, r.month.format(MonthShort), style, mid, base + 3.dp.toPx())
+                val grow = staggered(r, i, rows.size)
+                column(if (faded) inColor.copy(alpha = 0.4f) else inColor, mid - bar - gap / 2, base - (base - y(row.income)) * grow, bar, base)
+                column(if (faded) outColor.copy(alpha = 0.4f) else outColor, mid + gap / 2, base - (base - y(row.spent)) * grow, bar, base)
+                label(measurer, row.month.format(MonthShort), style, mid, base + 3.dp.toPx())
             }
         }
     }

@@ -1,5 +1,19 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import com.mesbesn.anchor.ui.AnchorBar
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.theme.GoldLip
+import com.mesbesn.anchor.ui.theme.OnGold
+import kotlinx.coroutines.delay
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,12 +83,19 @@ fun ReviewScreen(
                 title = "Nothing waiting",
                 body = "The next lesson arrives an hour after your last one.",
             )
-            TextButton(onClick = onBack) { Text("Go back", color = Gold) }
+            LipButton("Go back", onClick = onBack, secondary = true)
         }
         return
     }
 
     var revealed by remember(entry.id) { mutableStateOf(false) }
+    var rated by remember(entry.id) { mutableStateOf<Int?>(null) }
+    // A beat to see your answer land before the screen closes.
+    LaunchedEffect(rated) {
+        val r = rated ?: return@LaunchedEffect
+        delay(650)
+        onRate(entry.id, r)
+    }
 
     Column(
         Modifier
@@ -86,19 +106,32 @@ fun ReviewScreen(
             .padding(horizontal = 24.dp)
             .navigationBarsPadding(),
     ) {
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Written ${formatDay(entry.createdAt)}")
             Spacer(Modifier.weight(1f))
             SectionLabel("${entry.appearances + 1} of ${Schedule.MAX_APPEARANCES}")
         }
+        Spacer(Modifier.height(10.dp))
+        // How far along its ladder this lesson is, the way a lesson's progress
+        // bar reads: it steps forward as soon as you rate.
+        AnchorBar((entry.appearances + if (rated != null) 1 else 0).toFloat() / Schedule.MAX_APPEARANCES, height = 12.dp)
 
-        Spacer(Modifier.height(56.dp))
+        Spacer(Modifier.height(48.dp))
 
-        if (!revealed) {
-            RecallPrompt(entry = entry, onReady = { revealed = true })
-        } else {
-            Revealed(entry = entry, onRate = { onRate(entry.id, it) })
+        AnimatedContent(
+            targetState = revealed,
+            transitionSpec = {
+                (fadeIn(tween(300, delayMillis = 80)) + slideInVertically(Motion.settle()) { it / 10 }) togetherWith
+                    fadeOut(tween(150))
+            },
+            label = "reveal",
+        ) { open ->
+            if (!open) {
+                RecallPrompt(entry = entry, onReady = { revealed = true })
+            } else {
+                Revealed(entry = entry, rated = rated, onRate = { if (rated == null) rated = it })
+            }
         }
 
         Spacer(Modifier.height(40.dp))
@@ -140,9 +173,7 @@ private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
 
         Text(
             "What was the lesson?",
-            fontFamily = FontFamily.Serif,
-            fontSize = 26.sp,
-            lineHeight = 34.sp,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
         )
@@ -156,24 +187,13 @@ private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
 
         Spacer(Modifier.height(48.dp))
 
-        Button(
-            onClick = onReady,
-            modifier = Modifier.fillMaxWidth().height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color.Black),
-        ) {
-            Text("I'm ready", style = MaterialTheme.typography.labelLarge)
-        }
+        LipButton("I'm ready", onClick = onReady, modifier = Modifier.fillMaxWidth())
     }
 }
 
 @Composable
-private fun Revealed(entry: Entry, onRate: (Int) -> Unit) {
-    AnimatedVisibility(
-        visible = true,
-        enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { it / 12 },
-        exit = fadeOut(),
-    ) {
+private fun Revealed(entry: Entry, rated: Int?, onRate: (Int) -> Unit) {
+    run {
         Column(Modifier.fillMaxWidth()) {
             Text(
                 "“${entry.quote}”",
@@ -224,9 +244,21 @@ private fun Revealed(entry: Entry, onRate: (Int) -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RatingButton(1, "Still hits hard", Modifier.weight(1f)) { onRate(1) }
-                RatingButton(2, "Settling", Modifier.weight(1f)) { onRate(2) }
-                RatingButton(3, "Part of me", Modifier.weight(1f)) { onRate(3) }
+                RatingButton(1, "Still hits hard", rated, Modifier.weight(1f)) { onRate(1) }
+                RatingButton(2, "Settling", rated, Modifier.weight(1f)) { onRate(2) }
+                RatingButton(3, "Part of me", rated, Modifier.weight(1f)) { onRate(3) }
+            }
+            AnimatedVisibility(
+                visible = rated != null,
+                enter = fadeIn(tween(200)) + slideInVertically(Motion.pop()) { it },
+            ) {
+                Text(
+                    "Noted. It will come back when it is due.",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Gold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                )
             }
         }
     }
@@ -236,30 +268,48 @@ private fun Revealed(entry: Entry, onRate: (Int) -> Unit) {
 private fun RatingButton(
     value: Int,
     label: String,
+    rated: Int?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Column(
-        modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 18.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val chosen = rated == value
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(chosen) {
+        if (chosen) {
+            scale.snapTo(0.85f)
+            scale.animateTo(1f, Motion.pop())
+        }
+    }
+    Lip(
+        modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+            alpha = if (rated != null && !chosen) 0.45f else 1f
+        },
+        face = if (chosen) GoldFace else MaterialTheme.colorScheme.surface,
+        edge = if (chosen) GoldLip else MaterialTheme.colorScheme.outline,
+        outlined = !chosen,
+        depth = 4.dp,
+        onClick = onClick,
+        enabled = rated == null,
+        buzz = Buzz.Confirm,
     ) {
-        Text(
-            value.toString(),
-            fontFamily = FontFamily.Serif,
-            fontSize = 30.sp,
-            color = Gold,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                value.toString(),
+                style = MaterialTheme.typography.displaySmall,
+                color = if (chosen) OnGold else Gold,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                color = if (chosen) OnGold else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

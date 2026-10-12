@@ -204,6 +204,7 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { moneyRepository.update(id, amountMinor, income, category, account, toAccount, note, localDate) }
 
     fun deleteMoney(id: Long) = viewModelScope.launch { moneyRepository.delete(id) }
+    fun restoreMoney(id: Long) = viewModelScope.launch { moneyRepository.restore(id) }
 
     fun addSubscription(
         name: String,
@@ -214,6 +215,7 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     ) = viewModelScope.launch { moneyRepository.addSubscription(name, amountMinor, interval, start, account) }
 
     fun endSubscription(id: Long) = viewModelScope.launch { moneyRepository.endSubscription(id) }
+    fun reopenSubscription(id: Long) = viewModelScope.launch { moneyRepository.reopenSubscription(id) }
 
     /** Calls back with false, and saves nothing, if a live account already has the name. */
     fun saveAccount(
@@ -231,6 +233,7 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removeAccount(id: Long) = viewModelScope.launch { moneyRepository.removeAccount(id) }
+    fun restoreAccount(id: Long) = viewModelScope.launch { moneyRepository.restoreAccount(id) }
 
     fun setMoneyReminder(on: Boolean) = viewModelScope.launch { appSettings.setMoneyReminder(on) }
 

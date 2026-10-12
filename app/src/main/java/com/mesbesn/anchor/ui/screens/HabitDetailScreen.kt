@@ -1,5 +1,18 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.habits.Bump
@@ -74,57 +86,30 @@ fun HabitDetailScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
+        ScreenHeader(title = null, onBack = onBack)
+        Spacer(Modifier.height(8.dp))
 
-        if (editing) {
+        AnimatedContent(
+            targetState = editing,
+            transitionSpec = {
+                (fadeIn(tween(220, delayMillis = 60)) + slideInVertically(Motion.settle()) { it / 12 }) togetherWith fadeOut(tween(120))
+            },
+            label = "habit-edit",
+        ) { isEditing ->
+        Column {
+        if (isEditing) {
             SectionLabel("The habit")
             Spacer(Modifier.height(8.dp))
-            FieldBox {
-                BasicTextField(
-                    value = title,
-                    onValueChange = { title = it },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(Gold),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            AnchorField(title, { title = it })
             Spacer(Modifier.height(14.dp))
             SectionLabel("Why, if it needs saying")
             Spacer(Modifier.height(8.dp))
-            FieldBox {
-                BasicTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(Gold),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            AnchorField(note, { note = it })
 
             Spacer(Modifier.height(14.dp))
             SectionLabel("Time of day")
             Spacer(Modifier.height(8.dp))
-            FieldBox {
-                BasicTextField(
-                    value = atTime,
-                    onValueChange = { atTime = it },
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(Gold),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            AnchorField(atTime, { atTime = it })
 
             Spacer(Modifier.height(20.dp))
             SectionLabel("What kind of change is this")
@@ -171,8 +156,7 @@ fun HabitDetailScreen(
         } else {
             Text(
                 habit.title,
-                fontFamily = FontFamily.Serif,
-                fontSize = 24.sp,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             if (!habit.note.isNullOrBlank()) {
@@ -203,6 +187,8 @@ fun HabitDetailScreen(
                     onArchive(!habit.archived)
                 }
             }
+        }
+        }
         }
 
         if (habit.history.size > 1) {
@@ -253,73 +239,36 @@ private fun nextVersion(current: String, bump: Bump): String {
 
 @Composable
 private fun BumpChip(label: String, version: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface,
+    Lip(
+        face = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        edge = if (selected) GoldFace else MaterialTheme.colorScheme.outline,
+        shape = RoundedCornerShape(12.dp),
+        onClick = onClick,
+        buzz = Buzz.Tap,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurface,
             )
-            .border(
-                width = 1.dp,
-                color = if (selected) Gold else MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(10.dp),
+            Text(
+                version,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            version,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        }
     }
 }
 
 @Composable
-private fun FieldBox(content: @Composable () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(14.dp),
-    ) { content() }
-}
+private fun PrimaryAction(label: String, onClick: () -> Unit) =
+    LipButton(label, onClick = onClick, buzz = Buzz.Confirm)
 
 @Composable
-private fun PrimaryAction(label: String, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(Gold)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
-    }
-}
-
-@Composable
-private fun SecondaryAction(label: String, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 11.dp),
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
+private fun SecondaryAction(label: String, onClick: () -> Unit) =
+    LipButton(label, onClick = onClick, secondary = true)

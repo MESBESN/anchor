@@ -456,6 +456,10 @@ interface AnchorDao {
     @Query("UPDATE money_entries SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
     suspend fun deleteMoneyEntry(id: Long, at: Long)
 
+    /** Undo of [deleteMoneyEntry]: newer than the tombstone, so it wins on every device. */
+    @Query("UPDATE money_entries SET deletedAt = NULL, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun restoreMoneyEntry(id: Long, at: Long)
+
     @Query("SELECT * FROM money_entries WHERE deletedAt IS NULL ORDER BY id")
     suspend fun moneyEntriesAll(): List<MoneyEntry>
 
@@ -493,6 +497,9 @@ interface AnchorDao {
     @Query("UPDATE subscriptions SET endedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
     suspend fun endSubscription(id: Long, at: Long)
 
+    @Query("UPDATE subscriptions SET endedAt = NULL, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun reopenSubscription(id: Long, at: Long)
+
     @Query("SELECT * FROM subscriptions WHERE deletedAt IS NULL ORDER BY name ASC")
     fun allSubscriptions(): Flow<List<Subscription>>
 
@@ -523,6 +530,12 @@ interface AnchorDao {
 
     @Query("UPDATE money_accounts SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
     suspend fun deleteAccount(id: Long, at: Long)
+
+    @Query("UPDATE money_accounts SET deletedAt = NULL, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun restoreAccount(id: Long, at: Long)
+
+    @Query("SELECT name FROM money_accounts WHERE id = :id")
+    suspend fun accountName(id: Long): String?
 
     /** In the order they were added: the order you set them up in is the order you think of them in. */
     @Query("SELECT * FROM money_accounts WHERE deletedAt IS NULL ORDER BY id ASC")

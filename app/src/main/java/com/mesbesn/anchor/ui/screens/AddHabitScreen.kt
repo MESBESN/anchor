@@ -1,5 +1,14 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.HeaderAction
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.LipButton
+import com.mesbesn.anchor.ui.ScreenHeader
+import com.mesbesn.anchor.ui.theme.GoldFace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
@@ -66,42 +74,25 @@ fun AddHabitScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Row {
-            Text(
-                "Cancel",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clickable(onClick = onCancel),
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                "Save",
-                style = MaterialTheme.typography.labelLarge,
-                color = if (title.isBlank()) MaterialTheme.colorScheme.outline else Gold,
-                modifier = Modifier.clickable(enabled = title.isNotBlank()) {
-                    onSave(
-                        title.trim(),
-                        note.trim().takeIf { it.isNotEmpty() },
-                        linkedEntryId,
-                        atTime.takeIf { isValidTime(it) },
-                    )
-                },
-            )
+        val save = {
+            if (title.isNotBlank()) {
+                onSave(
+                    title.trim(),
+                    note.trim().takeIf { it.isNotEmpty() },
+                    linkedEntryId,
+                    atTime.takeIf { isValidTime(it) },
+                )
+            }
         }
-
-        Spacer(Modifier.height(24.dp))
-        Text(
-            "A new habit",
-            fontFamily = FontFamily.Serif,
-            fontSize = 24.sp,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Every day, no exceptions. It starts at v0.0.0 and can be improved later.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ScreenHeader(
+            title = "A new habit",
+            subtitle = "Every day, no exceptions. It starts at v0.0.0 and can be improved later.",
+            onBack = onCancel,
+            backIcon = Icons.Rounded.Close,
+            backLabel = "Cancel",
+        ) {
+            HeaderAction("Save", onClick = save, enabled = title.isNotBlank())
+        }
 
         Spacer(Modifier.height(24.dp))
         SectionLabel("What you will do")
@@ -134,56 +125,30 @@ fun AddHabitScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 linkable.forEach { entry ->
                     val selected = linkedEntryId == entry.syncId
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surface,
-                            )
-                            .border(
-                                width = 1.dp,
-                                color = if (selected) Gold else MaterialTheme.colorScheme.outline,
-                                shape = RoundedCornerShape(10.dp),
-                            )
-                            .clickable {
-                                linkedEntryId = if (selected) null else entry.syncId
-                            }
-                            .padding(12.dp),
+                    Lip(
+                        face = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                        edge = if (selected) GoldFace else MaterialTheme.colorScheme.outline,
+                        shape = RoundedCornerShape(14.dp),
+                        onClick = { linkedEntryId = if (selected) null else entry.syncId },
+                        buzz = Buzz.Tap,
                     ) {
                         Text(
                             entry.lesson,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 2,
+                            modifier = Modifier.fillMaxWidth().padding(14.dp),
                         )
                     }
                 }
             }
         }
 
+        Spacer(Modifier.height(28.dp))
+        LipButton("Add habit", onClick = save, enabled = title.isNotBlank(), buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(40.dp))
     }
 }
 
 @Composable
-private fun Field(value: String, onValueChange: (String) -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(14.dp),
-    ) {
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface,
-            ),
-            cursorBrush = SolidColor(Gold),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
+private fun Field(value: String, onValueChange: (String) -> Unit) = AnchorField(value, onValueChange)

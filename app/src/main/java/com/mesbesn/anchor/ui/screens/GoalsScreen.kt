@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.ScreenHeader
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -56,19 +59,7 @@ fun GoalsScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
-        Text(
-            "Back",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clickable(onClick = onBack),
-        )
-        Spacer(Modifier.height(20.dp))
-
-        Text(
-            "Goals",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
+        ScreenHeader(title = "Goals", onBack = onBack)
         Spacer(Modifier.height(18.dp))
 
         if (view.goals.isEmpty()) {
@@ -94,7 +85,7 @@ fun GoalsScreen(
 
 @Composable
 private fun GoalBlock(goal: GoalView) {
-    Column {
+    AnchorCard(padding = 16.dp) {
         Text(
             goal.title,
             style = MaterialTheme.typography.titleSmall,
@@ -118,7 +109,7 @@ private fun GoalBlock(goal: GoalView) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            return@Column
+            return@AnchorCard
         }
 
         SectionLabel("Underway")
@@ -172,7 +163,7 @@ private fun StarLine(star: GoalStar) {
                 .padding(top = 7.dp)
                 .size(5.dp)
                 .clip(CircleShape)
-                .background(Gold),
+                .background(GoldFace),
         )
         Spacer(Modifier.width(10.dp))
         Column {

@@ -1,18 +1,36 @@
 package com.mesbesn.anchor.ui
 
+import com.mesbesn.anchor.ui.theme.Fraunces
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -21,29 +39,30 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.FormatQuote
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -76,7 +95,11 @@ import com.mesbesn.anchor.ui.screens.ProfileScreen
 import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
 import com.mesbesn.anchor.ui.screens.WorkScreen
+import com.mesbesn.anchor.money.formatMoney
 import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.theme.GoldLip
+import com.mesbesn.anchor.ui.theme.OnGold
 
 object Routes {
     /**
@@ -88,6 +111,13 @@ object Routes {
     const val ENTRIES = "entries"
     const val HABITS = "habits"
     const val MONEY = "money"
+
+    /**
+     * Quotes, Habits and Money are one place now: three pages side by side
+     * that you swipe between, with the plus under them. The three names above
+     * survive as launch targets, each naming a page.
+     */
+    const val HOME = "home"
     const val ADD_MONEY = "add-money/{income}"
     const val EDIT_MONEY = "edit-money/{id}"
     const val SUBSCRIPTIONS = "subscriptions"
@@ -122,7 +152,18 @@ object Routes {
     fun ideaTest(clientId: String) = "idea/$clientId/test"
 }
 
-private val TABBED = setOf(Routes.ENTRIES, Routes.HABITS, Routes.MONEY)
+private const val QUOTES_PAGE = 0
+private const val HABITS_PAGE = 1
+private const val MONEY_PAGE = 2
+
+/** Days in a row worth a burst of paper. Rare on purpose. */
+private val MILESTONES = setOf(7, 30, 100, 365)
+
+private fun moneyLine(amount: Long, income: Boolean, account: String, toAccount: String?) = when {
+    toAccount != null -> "Moved ${formatMoney(amount)} · $account → $toAccount"
+    income -> "Income ${formatMoney(amount)} · $account"
+    else -> "Spent ${formatMoney(amount)} · $account"
+}
 
 @Composable
 fun AnchorApp(
@@ -165,6 +206,14 @@ fun AnchorApp(
     // different destination.
     var quoteFirst by rememberSaveable { mutableStateOf(true) }
 
+    // Opens on Habits, in the middle: the thing you do every day.
+    val pager = rememberPagerState(initialPage = HABITS_PAGE) { 3 }
+    val banner = remember { SnackbarHostState() }
+    var confetti by remember { mutableIntStateOf(0) }
+    fun say(message: String, action: String? = null, onAction: () -> Unit = {}) {
+        scope.launch { if (banner.say(message, action)) onAction() }
+    }
+
     LaunchedEffect(startDestination) {
         when (startDestination) {
             Routes.REVIEW -> if (ui.state.pendingEntryId != null) nav.navigate(Routes.REVIEW)
@@ -176,15 +225,13 @@ fun AnchorApp(
             Routes.PEOPLE -> nav.navigate(Routes.PEOPLE)
             Routes.GOALS -> nav.navigate(Routes.GOALS)
             Routes.ROADMAP -> nav.navigate(Routes.ROADMAP)
-            Routes.HABITS -> nav.navigate(Routes.HABITS) {
-                popUpTo(Routes.ENTRIES)
-                launchSingleTop = true
+            Routes.HABITS -> {
+                nav.popBackStack(Routes.HOME, inclusive = false)
+                pager.scrollToPage(HABITS_PAGE)
             }
             Routes.MONEY, Routes.MONEY_INCOME, Routes.MONEY_SPEND -> {
-                nav.navigate(Routes.MONEY) {
-                    popUpTo(Routes.ENTRIES)
-                    launchSingleTop = true
-                }
+                nav.popBackStack(Routes.HOME, inclusive = false)
+                pager.scrollToPage(MONEY_PAGE)
                 if (startDestination != Routes.MONEY) {
                     nav.navigate(Routes.addMoney(startDestination == Routes.MONEY_INCOME))
                 }
@@ -193,85 +240,112 @@ fun AnchorApp(
         if (startDestination != null) onStartHandled()
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            if (route in TABBED) {
-                TopBar(
-                    showToggle = route == Routes.ENTRIES,
-                    quoteFirst = quoteFirst,
-                    onToggle = { quoteFirst = !quoteFirst },
-                    onProfile = { nav.navigate(Routes.PROFILE) },
-                )
-            }
-        },
-        bottomBar = {
-            if (route in TABBED) {
-                BottomBar(
-                    current = route,
-                    onSelect = { target ->
-                        nav.navigate(target) {
-                            popUpTo(Routes.ENTRIES) { inclusive = target == Routes.ENTRIES }
-                            launchSingleTop = true
-                        }
-                    },
-                    // The + adds whatever the tab you are standing on holds.
-                    onAdd = {
-                        nav.navigate(
-                            when (route) {
-                                Routes.HABITS -> Routes.ADD_HABIT
-                                Routes.MONEY -> Routes.addMoney(income = false)
-                                else -> Routes.ADD
-                            },
-                        )
-                    },
-                )
-            }
-        },
-    ) { padding ->
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         NavHost(
             navController = nav,
-            startDestination = Routes.ENTRIES,
+            startDestination = Routes.HOME,
             modifier = Modifier.fillMaxSize(),
+            // Short and directional: forward slides in from the right, back
+            // returns it. The default was a 700ms cross-fade on everything.
+            enterTransition = {
+                fadeIn(tween(220, delayMillis = 40)) +
+                    slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 8 }
+            },
+            exitTransition = {
+                fadeOut(tween(160)) + slideOutHorizontally(tween(280, easing = FastOutSlowInEasing)) { -it / 14 }
+            },
+            popEnterTransition = {
+                fadeIn(tween(220, delayMillis = 40)) +
+                    slideInHorizontally(tween(280, easing = FastOutSlowInEasing)) { -it / 14 }
+            },
+            popExitTransition = {
+                fadeOut(tween(160)) + slideOutHorizontally(tween(280, easing = FastOutSlowInEasing)) { it / 8 }
+            },
         ) {
-            composable(Routes.ENTRIES) {
-                LessonsScreen(
-                    ui = ui,
-                    showQuote = quoteFirst,
-                    contentPadding = padding,
-                    onReview = { nav.navigate(Routes.REVIEW) },
-                    onOpen = { nav.navigate(Routes.detail(it)) },
-                )
-            }
-            composable(Routes.HABITS) {
-                HabitsScreen(
-                    habits = habits,
-                    contentPadding = padding,
-                    onToggle = { syncId, done -> viewModel.toggleHabit(syncId, done) },
-                    onOpen = { nav.navigate(Routes.habitDetail(it)) },
-                    onReorder = { viewModel.reorderHabits(it) },
-                )
-            }
-            composable(Routes.MONEY) {
-                MoneyScreen(
-                    entries = moneyEntries,
-                    subscriptions = subscriptions,
-                    accounts = accounts,
-                    reminderOn = moneyReminder,
-                    weeklyBudget = weeklyBudget,
-                    monthlyBudget = monthlyBudget,
-                    contentPadding = padding,
-                    onToggleReminder = { viewModel.setMoneyReminder(it) },
-                    onSetBudgets = { weekly, monthly -> viewModel.setBudgets(weekly, monthly) },
-                    onEdit = { nav.navigate(Routes.editMoney(it)) },
-                    onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
-                    onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
-                    onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
-                    onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
-                    onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
-                    onDelete = { viewModel.deleteMoney(it) },
-                )
+            composable(Routes.HOME) {
+                // Back walks home to Habits before it leaves the app.
+                BackHandler(enabled = pager.currentPage != HABITS_PAGE) {
+                    scope.launch { pager.animateScrollToPage(HABITS_PAGE) }
+                }
+                Column(Modifier.fillMaxSize()) {
+                    TopBar(
+                        page = pager.currentPage,
+                        quoteFirst = quoteFirst,
+                        onToggle = { quoteFirst = !quoteFirst },
+                        onProfile = { nav.navigate(Routes.PROFILE) },
+                    )
+                    HorizontalPager(
+                        state = pager,
+                        modifier = Modifier.weight(1f),
+                    ) { page ->
+                        when (page) {
+                            QUOTES_PAGE -> LessonsScreen(
+                                ui = ui,
+                                showQuote = quoteFirst,
+                                contentPadding = PaddingValues(0.dp),
+                                onReview = { nav.navigate(Routes.REVIEW) },
+                                onOpen = { nav.navigate(Routes.detail(it)) },
+                            )
+                            HABITS_PAGE -> HabitsScreen(
+                                habits = habits,
+                                contentPadding = PaddingValues(0.dp),
+                                onToggle = { syncId, done ->
+                                    viewModel.toggleHabit(syncId, done)
+                                    val habit = habits.firstOrNull { it.syncId == syncId }
+                                    if (done && habit != null && !habit.doneToday && habit.streak + 1 in MILESTONES) {
+                                        confetti++
+                                        say("${habit.streak + 1} days in a row · ${habit.title}")
+                                    }
+                                },
+                                onOpen = { nav.navigate(Routes.habitDetail(it)) },
+                                onReorder = { viewModel.reorderHabits(it) },
+                            )
+                            else -> MoneyScreen(
+                                entries = moneyEntries,
+                                subscriptions = subscriptions,
+                                accounts = accounts,
+                                reminderOn = moneyReminder,
+                                weeklyBudget = weeklyBudget,
+                                monthlyBudget = monthlyBudget,
+                                contentPadding = PaddingValues(0.dp),
+                                onToggleReminder = { viewModel.setMoneyReminder(it) },
+                                onSetBudgets = { weekly, monthly ->
+                                    viewModel.setBudgets(weekly, monthly)
+                                    say("Budget saved")
+                                },
+                                onEdit = { nav.navigate(Routes.editMoney(it)) },
+                                onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
+                                onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
+                                onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
+                                onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
+                                onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
+                                onDelete = { id ->
+                                    val gone = moneyEntries.firstOrNull { it.id == id }
+                                    viewModel.deleteMoney(id)
+                                    say(
+                                        gone?.let { "Deleted ${it.category} · ${formatMoney(it.amountMinor)}" } ?: "Deleted",
+                                        "Undo",
+                                    ) { viewModel.restoreMoney(id) }
+                                },
+                            )
+                        }
+                    }
+                    PlusBar(
+                        page = pager.currentPage,
+                        quoteFirst = quoteFirst,
+                        onPage = { scope.launch { pager.animateScrollToPage(it) } },
+                        // The + adds whatever the page you are standing on holds.
+                        onAdd = {
+                            nav.navigate(
+                                when (pager.currentPage) {
+                                    HABITS_PAGE -> Routes.ADD_HABIT
+                                    MONEY_PAGE -> Routes.addMoney(income = false)
+                                    else -> Routes.ADD
+                                },
+                            )
+                        },
+                    )
+                }
             }
             composable(
                 Routes.ADD_MONEY,
@@ -283,6 +357,7 @@ fun AnchorApp(
                     onSave = { amount, income, category, account, toAccount, note, date ->
                         viewModel.addMoney(amount, income, category, account, toAccount, note, date)
                         nav.popBackStack()
+                        say(moneyLine(amount, income, account, toAccount))
                     },
                     onCancel = { nav.popBackStack() },
                 )
@@ -295,6 +370,7 @@ fun AnchorApp(
                     onSave = { amount, income, category, account, toAccount, note, date ->
                         viewModel.addMoney(amount, income, category, account, toAccount, note, date)
                         nav.popBackStack()
+                        say(moneyLine(amount, income, account, toAccount))
                     },
                     onCancel = { nav.popBackStack() },
                 )
@@ -315,6 +391,7 @@ fun AnchorApp(
                         onSave = { amount, income, category, account, toAccount, note, date ->
                             viewModel.updateMoney(entry.id, amount, income, category, account, toAccount, note, date)
                             nav.popBackStack()
+                            say("Updated · ${formatMoney(amount)}")
                         },
                         onCancel = { nav.popBackStack() },
                     )
@@ -327,7 +404,11 @@ fun AnchorApp(
                     onAdd = { name, amount, interval, start, account ->
                         viewModel.addSubscription(name, amount, interval, start, account)
                     },
-                    onEnd = { viewModel.endSubscription(it) },
+                    onEnd = { id ->
+                        val name = subscriptions.firstOrNull { it.id == id }?.name
+                        viewModel.endSubscription(id)
+                        say(name?.let { "Ended $it" } ?: "Ended", "Undo") { viewModel.reopenSubscription(id) }
+                    },
                     onBack = { nav.popBackStack() },
                 )
             }
@@ -344,7 +425,11 @@ fun AnchorApp(
                     accounts = accounts,
                     entries = moneyEntries,
                     onSave = { existing, name, kind, opening, percent, done -> viewModel.saveAccount(existing, name, kind, opening, percent, done) },
-                    onRemove = { viewModel.removeAccount(it) },
+                    onRemove = { id ->
+                        val name = accounts.firstOrNull { it.id == id }?.name
+                        viewModel.removeAccount(id)
+                        say(name?.let { "Removed $it" } ?: "Removed", "Undo") { viewModel.restoreAccount(id) }
+                    },
                     onBack = { nav.popBackStack() },
                 )
             }
@@ -354,6 +439,7 @@ fun AnchorApp(
                     onSave = { title, note, entrySyncId, atTime ->
                         viewModel.addHabit(title, note, entrySyncId, atTime)
                         nav.popBackStack()
+                        say("Habit added · $title")
                     },
                     onCancel = { nav.popBackStack() },
                 )
@@ -363,10 +449,16 @@ fun AnchorApp(
                 HabitDetailScreen(
                     habit = habits.firstOrNull { it.syncId == syncId },
                     onSave = { title, note, bump, atTime ->
-                        if (syncId != null) viewModel.editHabit(syncId, title, note, bump, atTime)
+                        if (syncId != null) {
+                            viewModel.editHabit(syncId, title, note, bump, atTime)
+                            say("Saved · $title")
+                        }
                     },
                     onArchive = { archived ->
-                        if (syncId != null) viewModel.setHabitArchived(syncId, archived)
+                        if (syncId != null) {
+                            viewModel.setHabitArchived(syncId, archived)
+                            say(if (archived) "Stopped. It stays in your history" else "Started again")
+                        }
                     },
                     onBack = { nav.popBackStack() },
                 )
@@ -376,6 +468,7 @@ fun AnchorApp(
                     onSave = { lesson, quote, author, happened, felt ->
                         viewModel.add(lesson, quote, author, happened, felt)
                         nav.popBackStack()
+                        say("Kept. It will find its way back to you")
                     },
                     onCancel = { nav.popBackStack() },
                 )
@@ -506,6 +599,7 @@ fun AnchorApp(
                     onDone = { id, note ->
                         viewModel.completeRetirement(id, note)
                         nav.popBackStack()
+                        say("Part of you now")
                     },
                 )
             }
@@ -517,6 +611,16 @@ fun AnchorApp(
                 )
             }
         }
+
+        BannerHost(
+            banner,
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                // Clear of the plus on the home pages; low everywhere else.
+                .padding(bottom = if (route == Routes.HOME) 92.dp else 20.dp),
+        )
+        Confetti(confetti)
     }
 
     // A retirement always takes precedence: close the loop before anything else.
@@ -527,9 +631,16 @@ fun AnchorApp(
     }
 }
 
+private fun pageName(page: Int, quoteFirst: Boolean) = when (page) {
+    QUOTES_PAGE -> if (quoteFirst) "Quotes" else "Lessons"
+    HABITS_PAGE -> "Habits"
+    else -> "Money"
+}
+
+/** The page's name, big, and the way to Profile. The name rolls as you swipe. */
 @Composable
 private fun TopBar(
-    showToggle: Boolean,
+    page: Int,
     quoteFirst: Boolean,
     onToggle: () -> Unit,
     onProfile: () -> Unit,
@@ -537,121 +648,170 @@ private fun TopBar(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(start = 20.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            "Anchor",
-            fontFamily = FontFamily.Serif,
-            fontSize = 22.sp,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.weight(1f))
-        if (showToggle) {
+        AnimatedContent(
+            targetState = pageName(page, quoteFirst),
+            transitionSpec = {
+                (fadeIn(tween(180)) + slideInVertically(Motion.settle()) { it / 2 }) togetherWith
+                    (fadeOut(tween(120)) + slideOutVertically(Motion.settle()) { -it / 2 })
+            },
+            label = "page-title",
+        ) { name ->
             Text(
-                if (quoteFirst) "Quotes" else "Lessons",
-                style = MaterialTheme.typography.labelLarge,
-                color = Gold,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable(onClick = onToggle)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                name,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(Modifier.width(6.dp))
+        }
+        Spacer(Modifier.weight(1f))
+        AnimatedVisibility(
+            visible = page == QUOTES_PAGE,
+            enter = fadeIn(tween(150)) + scaleIn(Motion.pop(), initialScale = 0.8f),
+            exit = fadeOut(tween(120)) + scaleOut(tween(120), targetScale = 0.8f),
+        ) {
+            // Which face of the pair leads: the same entries, read from the other side.
+            Row(
+                Modifier
+                    .padding(end = 8.dp)
+                    .clip(CircleShape)
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                    .clickable(onClick = onToggle)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Rounded.SwapHoriz,
+                    contentDescription = null,
+                    tint = Gold,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (quoteFirst) "Lessons" else "Quotes",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Gold,
+                )
+            }
         }
         Box(
             Modifier
-                .size(36.dp)
+                .size(44.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape)
                 .clickable(onClick = onProfile),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Outlined.Person,
+                Icons.Rounded.Person,
                 contentDescription = "Profile",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(19.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
     }
 }
 
+/**
+ * Only the plus, dead centre, with the neighbouring pages named faintly on
+ * either side: tap a name to go there, or swipe.
+ */
 @Composable
-private fun BottomBar(
-    current: String?,
-    onSelect: (String) -> Unit,
+private fun PlusBar(
+    page: Int,
+    quoteFirst: Boolean,
+    onPage: (Int) -> Unit,
     onAdd: () -> Unit,
 ) {
+    val line = MaterialTheme.colorScheme.outlineVariant
     Row(
         Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .drawBehind { drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), 1.5.dp.toPx()) }
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Tab(
-            icon = Icons.Outlined.FormatQuote,
-            label = "Entries",
-            selected = current == Routes.ENTRIES,
-            onClick = { onSelect(Routes.ENTRIES) },
+        SideLabel(
+            target = (page - 1).takeIf { it >= 0 },
+            quoteFirst = quoteFirst,
+            leading = true,
+            onPage = onPage,
             modifier = Modifier.weight(1f),
         )
-        Box(
-            Modifier
-                .size(52.dp)
-                .clip(CircleShape)
-                .background(Gold)
-                .clickable(onClick = onAdd),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Outlined.Add,
-                contentDescription = "Add an entry",
-                tint = Color.Black,
-                modifier = Modifier.size(26.dp),
-            )
-        }
-        Tab(
-            icon = Icons.Outlined.Repeat,
-            label = "Habits",
-            selected = current == Routes.HABITS,
-            onClick = { onSelect(Routes.HABITS) },
-            modifier = Modifier.weight(1f),
-        )
-        Tab(
-            icon = Icons.Outlined.AccountBalanceWallet,
-            label = "Money",
-            selected = current == Routes.MONEY,
-            onClick = { onSelect(Routes.MONEY) },
+        PlusButton(onAdd)
+        SideLabel(
+            target = (page + 1).takeIf { it <= MONEY_PAGE },
+            quoteFirst = quoteFirst,
+            leading = false,
+            onPage = onPage,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
 @Composable
-private fun Tab(
-    icon: ImageVector,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
+private fun SideLabel(
+    target: Int?,
+    quoteFirst: Boolean,
+    leading: Boolean,
+    onPage: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val tint =
-        if (selected) Gold else MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(modifier, contentAlignment = if (leading) Alignment.CenterStart else Alignment.CenterEnd) {
+        AnimatedContent(
+            targetState = target,
+            transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },
+            label = "side",
+        ) { t ->
+            if (t != null) {
+                val tint = MaterialTheme.colorScheme.onSurfaceVariant
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .clickable { onPage(t) }
+                        .padding(horizontal = 10.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (leading) {
+                        Icon(Icons.Rounded.ChevronLeft, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                    }
+                    Text(pageName(t, quoteFirst), style = MaterialTheme.typography.labelLarge, color = tint)
+                    if (!leading) {
+                        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Gold on a darker gold. Pressed, it sinks onto the lip and the cross turns a quarter. */
+@Composable
+private fun PlusButton(onAdd: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val turn by animateFloatAsState(if (pressed) 90f else 0f, Motion.press(), label = "turn")
+    Lip(
+        Modifier.size(width = 64.dp, height = 63.dp),
+        face = GoldFace,
+        edge = GoldLip,
+        shape = RoundedCornerShape(20.dp),
+        depth = 5.dp,
+        outlined = false,
+        onClick = onAdd,
+        buzz = Buzz.Tap,
+        source = source,
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(3.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = tint)
+        Icon(
+            Icons.Rounded.Add,
+            contentDescription = "Add",
+            tint = OnGold,
+            modifier = Modifier.size(32.dp).graphicsLayer { rotationZ = turn },
+        )
     }
 }

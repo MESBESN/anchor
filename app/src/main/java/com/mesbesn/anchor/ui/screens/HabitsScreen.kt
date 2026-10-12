@@ -1,7 +1,10 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.theme.Fraunces
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,31 +13,54 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.habits.HabitView
+import com.mesbesn.anchor.ui.AnchorCard
+import com.mesbesn.anchor.ui.Buzz
+import com.mesbesn.anchor.ui.EmptyState
+import com.mesbesn.anchor.ui.Lip
+import com.mesbesn.anchor.ui.Motion
+import com.mesbesn.anchor.ui.RollingText
 import com.mesbesn.anchor.ui.SectionLabel
+import com.mesbesn.anchor.ui.rememberBuzz
 import com.mesbesn.anchor.ui.theme.Gold
+import com.mesbesn.anchor.ui.theme.GoldFace
+import com.mesbesn.anchor.ui.theme.GoldLip
+import com.mesbesn.anchor.ui.theme.OnGold
+import kotlinx.coroutines.launch
 
 /**
  * Today's practices.
@@ -56,7 +82,11 @@ fun HabitsScreen(
     val archived = habits.filter { it.archived }
 
     if (active.isEmpty() && archived.isEmpty()) {
-        EmptyHabits(contentPadding)
+        EmptyState(
+            title = "Nothing yet",
+            body = "A habit is a lesson you stopped needing to be reminded of. Add one with the plus below.",
+            modifier = Modifier.padding(contentPadding),
+        )
         return
     }
 
@@ -68,12 +98,12 @@ fun HabitsScreen(
             top = contentPadding.calculateTopPadding() + 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 24.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         itemsIndexed(active, key = { _, habit -> habit.syncId }) { index, habit ->
             HabitRow(
                 habit = habit,
-                onToggle = { onToggle(habit.syncId, !habit.doneToday) },
+                onToggle = { done -> onToggle(habit.syncId, done) },
                 onOpen = { onOpen(habit.syncId) },
                 // Arrows rather than dragging: a drag needs a real device under
                 // a thumb to get right, and an order you cannot change at all is
@@ -88,14 +118,16 @@ fun HabitsScreen(
                 } else {
                     null
                 },
+                modifier = Modifier.animateItem(),
             )
         }
 
         if (archived.isNotEmpty()) {
-            item {
-                Spacer(Modifier.height(18.dp))
-                SectionLabel("Stopped")
-                Spacer(Modifier.height(10.dp))
+            item(key = "stopped") {
+                Column(Modifier.animateItem()) {
+                    Spacer(Modifier.height(18.dp))
+                    SectionLabel("Stopped")
+                }
             }
             items(archived, key = { it.syncId }) { habit ->
                 HabitRow(
@@ -103,6 +135,7 @@ fun HabitsScreen(
                     onToggle = {},
                     onOpen = { onOpen(habit.syncId) },
                     dimmed = true,
+                    modifier = Modifier.animateItem(),
                 )
             }
         }
@@ -112,140 +145,162 @@ fun HabitsScreen(
 @Composable
 private fun HabitRow(
     habit: HabitView,
-    onToggle: () -> Unit,
+    onToggle: (Boolean) -> Unit,
     onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
     dimmed: Boolean = false,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onOpen)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .size(26.dp)
-                .clip(CircleShape)
-                .background(if (habit.doneToday) Gold else MaterialTheme.colorScheme.surfaceVariant)
-                .border(
-                    width = 1.dp,
-                    color = if (habit.doneToday) Gold else MaterialTheme.colorScheme.outline,
-                    shape = CircleShape,
-                )
-                .clickable(enabled = !dimmed, onClick = onToggle),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (habit.doneToday) {
-                Icon(
-                    Icons.Outlined.Check,
-                    contentDescription = "Done today",
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-        }
+    // Ticked here at once, not when the database answers: the moment of
+    // doing it is the whole point of the screen.
+    var done by remember(habit.doneToday) { mutableStateOf(habit.doneToday) }
+    val streak = when {
+        done == habit.doneToday -> habit.streak
+        done -> habit.streak + 1
+        else -> (habit.streak - 1).coerceAtLeast(0)
+    }
+    val buzz = rememberBuzz()
 
-        Spacer(Modifier.size(14.dp))
-
-        Column(Modifier.weight(1f)) {
-            Text(
-                habit.title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (dimmed) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
+    AnchorCard(modifier, onClick = onOpen, padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Check(
+                done = done,
+                enabled = !dimmed,
+                onClick = {
+                    done = !done
+                    buzz(if (done) Buzz.Confirm else Buzz.Tap)
+                    onToggle(done)
                 },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(3.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                habit.atTime?.let { time ->
-                    Text(
-                        "$time  ",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Gold,
-                    )
-                }
+
+            Spacer(Modifier.size(14.dp))
+
+            Column(Modifier.weight(1f)) {
                 Text(
-                    "v${habit.version}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    habit.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (dimmed) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                if (habit.streak > 0 && !dimmed) {
+                Spacer(Modifier.height(3.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    habit.atTime?.let { time ->
+                        Text(
+                            "$time  ",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Gold,
+                        )
+                    }
                     Text(
-                        "  ·  ${habit.streak} day${if (habit.streak == 1) "" else "s"} running",
-                        style = MaterialTheme.typography.labelSmall,
+                        "v${habit.version}",
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (streak > 0 && !dimmed) {
+                        Text(
+                            "  ·  ",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        RollingText(
+                            "$streak day${if (streak == 1) "" else "s"} running",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (done) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
-        }
 
-        if (onMoveUp != null || onMoveDown != null) {
-            Column {
-                MoveButton("\u2191", onMoveUp)
-                Spacer(Modifier.height(4.dp))
-                MoveButton("\u2193", onMoveDown)
+            if (onMoveUp != null || onMoveDown != null) {
+                Column {
+                    MoveButton(Icons.Rounded.KeyboardArrowUp, "Move up", onMoveUp)
+                    Spacer(Modifier.height(4.dp))
+                    MoveButton(Icons.Rounded.KeyboardArrowDown, "Move down", onMoveDown)
+                }
             }
         }
     }
 }
 
+/**
+ * The tick. Done, it pops -- shrinks a touch and springs back past its size --
+ * fills gold, and the check draws itself in.
+ */
 @Composable
-private fun MoveButton(glyph: String, onClick: (() -> Unit)?) {
+private fun Check(done: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val scale = remember { Animatable(1f) }
+    val draw = remember { Animatable(if (done) 1f else 0f) }
+    var seen by remember { mutableStateOf(done) }
+    LaunchedEffect(done) {
+        if (done == seen) return@LaunchedEffect
+        seen = done
+        if (done) {
+            launch { draw.snapTo(0f); draw.animateTo(1f, tween(260, delayMillis = 60)) }
+            scale.snapTo(0.78f)
+            scale.animateTo(1f, Motion.pop())
+        } else {
+            draw.snapTo(0f)
+            scale.snapTo(0.92f)
+            scale.animateTo(1f, Motion.press())
+        }
+    }
+    val ink = OnGold
+    Lip(
+        Modifier
+            .size(width = 46.dp, height = 49.dp)
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value },
+        face = if (done) GoldFace else MaterialTheme.colorScheme.surface,
+        edge = if (done) GoldLip else MaterialTheme.colorScheme.outline,
+        shape = CircleShape,
+        depth = 3.dp,
+        outlined = !done,
+        onClick = onClick,
+        enabled = enabled,
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp).semantics { contentDescription = if (done) "Done today" else "Not done today" }) {
+            if (draw.value <= 0f) return@Canvas
+            val path = Path().apply {
+                moveTo(size.width * 0.16f, size.height * 0.54f)
+                lineTo(size.width * 0.40f, size.height * 0.76f)
+                lineTo(size.width * 0.86f, size.height * 0.26f)
+            }
+            val measure = PathMeasure().apply { setPath(path, false) }
+            val partial = Path()
+            measure.getSegment(0f, measure.length * draw.value, partial, true)
+            drawPath(partial, ink, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+}
+
+@Composable
+private fun MoveButton(icon: ImageVector, label: String, onClick: (() -> Unit)?) {
     Box(
         Modifier
-            .size(26.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .size(30.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            glyph,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (onClick != null) {
+        Icon(
+            icon,
+            contentDescription = label,
+            tint = if (onClick != null) {
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
                 MaterialTheme.colorScheme.outline
             },
+            modifier = Modifier.size(20.dp),
         )
     }
 }
 
 private fun List<String>.swapped(a: Int, b: Int): List<String> =
     toMutableList().also { it[a] = this[b]; it[b] = this[a] }
-
-@Composable
-private fun EmptyHabits(contentPadding: PaddingValues) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .padding(contentPadding)
-            .padding(horizontal = 40.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                "Nothing yet",
-                fontFamily = FontFamily.Serif,
-                fontSize = 22.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                "A habit is a lesson you stopped needing to be reminded of. " +
-                    "Add one with the button below.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
