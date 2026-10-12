@@ -7,6 +7,7 @@ import { ACCOUNT_NAV, PRIMARY_NAV } from "./nav";
 import { NavLink } from "./NavLink";
 import { IconButton } from "./Button";
 import { LogoutButton } from "./LogoutButton";
+import { BannerProvider } from "./Banner";
 import { CloseIcon, MenuIcon, PlusIcon } from "./icons";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -35,6 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
+    <BannerProvider>
     <div className="shell">
       <Sidebar />
 
@@ -89,5 +91,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="shell-main-inner">{children}</div>
       </main>
     </div>
+    </BannerProvider>
   );
 }

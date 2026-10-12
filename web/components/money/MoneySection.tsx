@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { useBanner } from "@/components/Banner";
+import { ChevronDownIcon } from "@/components/icons";
 import { AccountForm, BudgetForm, EntryForm, SubscriptionForm } from "./MoneyForms";
 import { AccountBars, BurnChart, CategoryDonut, MonthPairs, WeekBars, WorthLine } from "./MoneyCharts";
 import { WeekReport } from "./WeekReport";
@@ -39,6 +41,26 @@ function monthLabel(month: string): string {
 
 const CADENCE_LABEL = { WEEKLY: "Weekly", MONTHLY: "Monthly", YEARLY: "Yearly" } as const;
 
+const SAVES = new Set(["saveEntry", "saveAccount", "addSubscription", "setBudget"]);
+
+/** The banner line for a write that went through, in the phone's words. */
+function savedLine(body: Record<string, unknown>): string {
+  const amount = typeof body.amountMinor === "number" ? formatMoney(body.amountMinor) : "";
+  switch (body.op) {
+    case "saveEntry":
+      if (body.toAccount) return `Moved ${amount} · ${body.account} → ${body.toAccount}`;
+      return `${body.income ? "Income" : "Spent"} ${amount} · ${body.account}`;
+    case "addSubscription":
+      return `Added ${body.name}`;
+    case "saveAccount":
+      return `Saved ${body.name}`;
+    case "setBudget":
+      return "Budget saved";
+    default:
+      return "Saved";
+  }
+}
+
 /**
  * Money on the website: the same figures as the phone, from the same records.
  *
@@ -57,8 +79,7 @@ export function MoneySection() {
   const [subscriptionForm, setSubscriptionForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
-  // The id of the row whose removal is waiting for a second click.
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const say = useBanner();
 
   const load = useCallback(async () => {
     try {
@@ -89,21 +110,32 @@ export function MoneySection() {
           return payload?.error ?? "Could not save.";
         }
         await load();
+        if (SAVES.has(String(body.op))) say(savedLine(body));
         return null;
       } catch {
         return "Could not reach the server.";
       }
     },
-    [load],
+    [load, say],
   );
 
+  /**
+   * Removals happen at once and the banner offers Undo, instead of asking
+   * "Sure?" first: the second click was friction on every removal to guard
+   * against the rare mistake, and Undo guards against it after the fact.
+   */
   const remove = useCallback(
-    async (op: string, clientId: string) => {
-      setConfirming(null);
+    async (op: string, undoOp: string, clientId: string, line: string) => {
       const failure = await save({ op, clientId });
-      if (failure) setError(failure);
+      if (failure) {
+        setError(failure);
+        return;
+      }
+      say(line, () => {
+        void save({ op: undoOp, clientId }).then((f) => f && setError(f));
+      });
     },
-    [save],
+    [save, say],
   );
 
   if (error && !data) return <p className="field-error">{error}</p>;
@@ -207,15 +239,13 @@ export function MoneySection() {
                   <button type="button" className="money-link" onClick={() => setAccountForm(a)}>
                     Edit
                   </button>
-                  {confirming === `a:${a.client_id}` ? (
-                    <button type="button" className="money-link money-danger" onClick={() => remove("deleteAccount", a.client_id)}>
-                      Sure?
-                    </button>
-                  ) : (
-                    <button type="button" className="money-link" onClick={() => setConfirming(`a:${a.client_id}`)}>
-                      Remove
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="money-link"
+                    onClick={() => remove("deleteAccount", "restoreAccount", a.client_id, `Removed ${a.name}`)}
+                  >
+                    Remove
+                  </button>
                 </div>
               </li>
             ))}
@@ -224,18 +254,20 @@ export function MoneySection() {
       </section>
 
       <div className="money-months">
-        <button type="button" className="money-link" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
-          ‹
+        <button type="button" className="money-step money-step-back" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
+          <ChevronDownIcon size={20} />
         </button>
-        <h2 className="money-month">{monthLabel(month)}</h2>
+        <h2 key={month} className="money-month">
+          {monthLabel(month)}
+        </h2>
         <button
           type="button"
-          className="money-link"
+          className="money-step money-step-next"
           aria-label="Next month"
           disabled={isCurrentMonth}
           onClick={() => setMonth(shiftMonth(month, 1))}
         >
-          ›
+          <ChevronDownIcon size={20} />
         </button>
       </div>
 
@@ -325,15 +357,15 @@ export function MoneySection() {
                 <button type="button" className="money-link" onClick={() => setEntryForm(e)}>
                   Edit
                 </button>
-                {confirming === `e:${e.client_id}` ? (
-                  <button type="button" className="money-link money-danger" onClick={() => remove("deleteEntry", e.client_id)}>
-                    Sure?
-                  </button>
-                ) : (
-                  <button type="button" className="money-link" onClick={() => setConfirming(`e:${e.client_id}`)}>
-                    Remove
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="money-link"
+                  onClick={() =>
+                    remove("deleteEntry", "restoreEntry", e.client_id, `Deleted ${e.to_account ? "transfer" : e.category} · ${formatMoney(e.amount_minor)}`)
+                  }
+                >
+                  Remove
+                </button>
               </div>
             </li>
           ))}
@@ -370,16 +402,15 @@ export function MoneySection() {
                 </div>
                 <span className="money-amount">{formatMoney(s.amount_minor)}</span>
                 <div className="money-row-actions">
-                  {!ended &&
-                    (confirming === `s:${s.client_id}` ? (
-                      <button type="button" className="money-link money-danger" onClick={() => remove("endSubscription", s.client_id)}>
-                        End it?
-                      </button>
-                    ) : (
-                      <button type="button" className="money-link" onClick={() => setConfirming(`s:${s.client_id}`)}>
-                        End
-                      </button>
-                    ))}
+                  {!ended && (
+                    <button
+                      type="button"
+                      className="money-link"
+                      onClick={() => remove("endSubscription", "reopenSubscription", s.client_id, `Ended ${s.name}`)}
+                    >
+                      End
+                    </button>
+                  )}
                 </div>
               </li>
             );
