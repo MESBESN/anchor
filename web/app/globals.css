@@ -67,14 +67,26 @@
   --space-16: 64px;
 
   /* Radius scale */
-  /* Cards are the sharpest surface in the system. 18px read as soft and
-     app-like; 6px reads as a printed card, which is the register the serif
-     and the paper-white canvas are already in. Controls stay softer than
-     the cards they sit on, so the hierarchy still reads. */
+  /* Cards were the sharpest surface here (6px, a printed card). They now
+     match the phone: 14px corners, standing on a thicker bottom edge (see
+     "The lip" at the end of this file), so the two read as one product. */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 6px;
+  --radius-lg: 14px;
   --radius-full: 999px;
+
+  /* Motion. The same three feels as the phone: a quick ease for presses, a
+     spring for things arriving or filling (a damped spring sampled into
+     linear(), about 12% overshoot), and nothing over ~700ms. Everything is
+     switched off under prefers-reduced-motion below. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: linear(0, 0.075, 0.25, 0.464, 0.674, 0.851, 0.984, 1.07, 1.114, 1.126, 1.117,
+    1.094, 1.067, 1.041, 1.018, 1.002, 0.991, 0.986, 0.984, 0.985, 0.988, 0.992, 0.995, 0.998, 1);
+
+  /* The lip: the darker edge a button or card stands on, which a press
+     closes. Ink's lip is a deeper ink. */
+  --lip: 3px;
+  --color-ink-lip: #2b1c16;
 
   /* Layout */
   --sidebar-width: 248px;
@@ -143,6 +155,7 @@
      bright enough to carry a primary button without inventing a new hue. */
   --color-ink: #fef0b6;
   --color-ink-hover: #f7e49c;
+  --color-ink-lip: #bfa75c;
 
   /* The azure stays pale, so every rule about it still holds: it is a shape,
      and glyphs on it stay dark (#472f26 on #bbd3e0 is 7.93:1). Only the
@@ -199,6 +212,9 @@ body {
 
 body {
   background: var(--color-canvas);
+  /* Fraunces set soft, as on the phone: the SOFT axis rounds its terminals.
+     Inherited everywhere; Figtree has no such axis and ignores it. */
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -397,31 +413,37 @@ label {
 /* Buttons                                                                 */
 /* ---------------------------------------------------------------------- */
 
+/* Every button stands on a lip of its own darker colour and, pressed, sinks
+   onto it: the press is the feedback, as on the phone. Shadow and transform
+   only, so pressing never moves the layout around it. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: 10px 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 10px 18px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.08s ease, border-color 0.15s ease,
-    background 0.15s ease;
+  box-shadow: 0 var(--lip) 0 var(--btn-lip, var(--color-border-default));
+  transition: opacity 0.15s ease, transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out),
+    border-color 0.15s ease, background 0.15s ease;
   font-family: inherit;
-  min-height: 40px;
+  min-height: 42px;
   white-space: nowrap;
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(var(--lip));
+  box-shadow: 0 0 0 var(--btn-lip, var(--color-border-default));
 }
 
 .btn:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+  box-shadow: none;
 }
 
 .btn-block {
@@ -431,9 +453,9 @@ label {
 /* Primary is ink, not azure: the accent is a pale wash at 1.55:1 and could
    never hold a label. The accent points at things, ink does the pressing. */
 .btn-primary {
+  --btn-lip: var(--color-ink-lip);
   background: var(--color-ink);
   color: var(--color-text-inverse);
-  box-shadow: var(--shadow-card);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -443,6 +465,7 @@ label {
 /* Accent-outlined secondary: the accent gets to speak on a button without
    ever carrying the label. Deep-azure text, azure border, wash on hover. */
 .btn-accent-outline {
+  --btn-lip: var(--color-accent-border);
   background: transparent;
   color: var(--color-accent-ink);
   border-color: var(--color-accent-border);
@@ -483,6 +506,7 @@ label {
 
 .btn-danger-ghost:hover:not(:disabled) {
   border-color: var(--color-error);
+  --btn-lip: var(--color-error);
 }
 
 .icon-btn {
@@ -863,7 +887,7 @@ label {
   padding: 7px 12px;
   border-radius: calc(var(--radius-sm) - 3px);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .segmented-option:hover {
@@ -871,8 +895,9 @@ label {
 }
 
 .segmented-option[aria-pressed="true"] {
-  background: var(--color-surface-elevated);
+  background: var(--color-canvas);
   color: var(--color-text-primary);
+  box-shadow: 0 2px 0 var(--color-border-default);
 }
 
 .segmented-option-count {
@@ -1442,17 +1467,29 @@ label {
 
 .habit-check {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border-strong);
+  border: 1.5px solid var(--color-border-strong);
   background: var(--color-surface-elevated);
   color: var(--color-text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 2px 0 var(--color-border-strong);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out);
+}
+
+.habit-check:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Done, the tick springs in -- the one moment the list exists for. */
+.habit-check-done svg {
+  animation: pop 420ms var(--ease-spring) both;
 }
 
 .habit-check:hover:not(:disabled) {
@@ -1467,6 +1504,8 @@ label {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
+  box-shadow: 0 2px 0 var(--color-accent-ink);
+  animation: pop 420ms var(--ease-spring);
 }
 
 .habit-check:disabled {
@@ -3557,7 +3596,7 @@ button.ladder-title:not(:disabled) {
 
 .money-hero {
   font-family: var(--font-serif, Georgia, serif);
-  font-size: 36px;
+  font-size: 40px;
   line-height: 1.1;
   color: var(--color-text-primary);
   margin: 0;
@@ -3573,15 +3612,33 @@ button.ladder-title:not(:disabled) {
 }
 
 .money-bar {
-  height: 6px;
-  border-radius: 3px;
+  height: 12px;
+  border-radius: var(--radius-full);
   background: var(--color-border-default);
   overflow: hidden;
 }
 
+/* Grows from empty the first time it is drawn and eases to each new width;
+   the pale strip along its top is what makes a bar read as rounded. */
 .money-bar-fill {
+  position: relative;
   height: 100%;
+  border-radius: var(--radius-full);
   background: var(--color-accent-ink);
+  transform-origin: left center;
+  animation: grow-x 700ms var(--ease-spring) both;
+  transition: width 500ms var(--ease-spring), background 0.3s ease;
+}
+
+.money-bar-fill::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 2px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .money-bar-over {
@@ -3618,9 +3675,49 @@ button.ladder-title:not(:disabled) {
 .money-month {
   flex: 1;
   margin: 0;
-  font-size: 17px;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  text-align: center;
   color: var(--color-text-primary);
+  /* Keyed on the month, so each change rolls the new name in. */
+  animation: rise 320ms var(--ease-out) both;
+}
+
+.money-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border-default);
+  background: transparent;
+  color: var(--color-accent-ink);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 90ms var(--ease-out);
+}
+
+.money-step:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.money-step:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.money-step:disabled {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+
+.money-step-back svg {
+  transform: rotate(90deg);
+}
+
+.money-step-next svg {
+  transform: rotate(-90deg);
 }
 
 .money-split {
@@ -3796,14 +3893,23 @@ button.ladder-title:not(:disabled) {
 }
 
 .money-chip {
-  padding: 6px 12px;
+  padding: 7px 14px;
   font: inherit;
   font-size: 13px;
+  font-weight: 600;
   color: var(--color-text-primary);
   background: var(--color-canvas);
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border-default);
+  border-radius: var(--radius-md);
   cursor: pointer;
+  box-shadow: 0 2px 0 var(--color-border-default);
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out), background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.money-chip:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 /* accent-muted rather than cream: cream is a light fill in both themes, and the
@@ -3811,6 +3917,7 @@ button.ladder-title:not(:disabled) {
 .money-chip[aria-pressed="true"] {
   background: var(--color-accent-muted);
   border-color: var(--color-accent-ink);
+  box-shadow: 0 2px 0 var(--color-accent-ink);
 }
 
 .money-actions,
@@ -4077,5 +4184,261 @@ button.ladder-title:not(:disabled) {
   }
   .money-row-actions {
     grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
+/* The lip, and things arriving                                           */
+/*                                                                        */
+/* Every card stands on a thicker bottom edge in its border colour -- the */
+/* phone's card, ported. One rule, so a new card joins by adding its      */
+/* class here rather than restating the border.                           */
+/* ---------------------------------------------------------------------- */
+
+.entry-card,
+.skeleton-card,
+.error-state,
+.settings-section-body,
+.stat-tile,
+.login-card,
+.review-card,
+.habit-row,
+.habit-editor,
+.habit-source,
+.idea-option,
+.book-active-card,
+.book-pending,
+.book-done,
+.person-card,
+.goal-card,
+.step-card,
+.roadmap-summary,
+.work-empty,
+.goal-empty,
+.admin-chart,
+.money-card,
+.money-row {
+  border: 1.5px solid var(--color-border-default);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+}
+
+/* A card you can press sinks onto its edge: the edge thins as the card
+   drops, so its bottom stays put and nothing below it moves. */
+:is(a, button):is(.entry-card, .person-card, .goal-card, .step-card, .roadmap-summary, .book-active-card, .idea-option) {
+  transition: transform 90ms var(--ease-out), border-color 0.15s ease, background 0.15s ease;
+}
+
+:is(a, button):is(.entry-card, .person-card, .goal-card, .step-card, .roadmap-summary, .book-active-card, .idea-option):active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+/* A page arrives rather than appears: a short rise, every navigation
+   (app/(shell)/template.tsx remounts this wrapper). */
+.page-enter {
+  animation: rise 280ms var(--ease-out) both;
+}
+
+/* Lists come in one after another, the first six only: a long list must not
+   take a second to finish arriving. */
+.entry-list > *,
+.money-list > *,
+.habit-list > *,
+.money > * {
+  animation: rise 360ms var(--ease-out) both;
+}
+
+.entry-list > :nth-child(2),
+.money-list > :nth-child(2),
+.habit-list > :nth-child(2),
+.money > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.entry-list > :nth-child(3),
+.money-list > :nth-child(3),
+.habit-list > :nth-child(3),
+.money > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.entry-list > :nth-child(4),
+.money-list > :nth-child(4),
+.habit-list > :nth-child(4),
+.money > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.entry-list > :nth-child(5),
+.money-list > :nth-child(5),
+.habit-list > :nth-child(5),
+.money > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.entry-list > :nth-child(n + 6),
+.money-list > :nth-child(n + 6),
+.habit-list > :nth-child(n + 6),
+.money > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
+/* Charts draw themselves in: columns rise from their base, lines trace from
+   the left (they carry pathLength="1"), the donut turns into place. */
+.money-chart svg path:is(.viz-fill, .viz-fill-strong, .viz-in, .viz-out) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: grow-y 650ms var(--ease-spring) both;
+}
+
+.money-chart svg .viz-line {
+  stroke-dasharray: 1;
+  animation: trace 900ms var(--ease-out) both;
+}
+
+.money-chart svg :is(.viz-wash, .viz-dot) {
+  animation: fade-in 400ms ease 500ms both;
+}
+
+.money-donut svg {
+  animation: turn-in 700ms var(--ease-spring) both;
+}
+
+.viz-bar {
+  animation: grow-x 650ms var(--ease-spring) both;
+  transform-origin: left center;
+}
+
+.viz-bar-neg {
+  transform-origin: right center;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- the banner ------------------------------------------------------ */
+/* After a save, or a removal with its Undo. Rises on the spring from the  */
+/* bottom of the window and stands on a lip like everything else.         */
+
+.banner {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  z-index: 40;
+  width: min(480px, calc(100vw - var(--space-8)));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: 1.5px solid var(--color-border-strong);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+  animation: banner-in 420ms var(--ease-spring) both;
+}
+
+.banner-leaving {
+  animation: banner-out 200ms ease both;
+}
+
+.banner-icon {
+  flex: none;
+  color: var(--color-success);
+}
+
+.banner-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.banner-action {
+  flex: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+  cursor: pointer;
+}
+
+.banner-action:hover {
+  background: var(--color-accent-muted);
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes banner-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 16px);
   }
 }

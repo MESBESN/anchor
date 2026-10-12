@@ -3189,3 +3189,38 @@ export async function endMoneySubscription(userId: number, clientId: string, at:
     WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL AND ended_at IS NULL
   `;
 }
+
+// Undo for the three above. Stamped later than the removal it reverses, so it
+// wins on the phone too, by the same newer-edit rule.
+
+export async function restoreMoneyEntry(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_entries
+    SET deleted_at = NULL, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_entries', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NOT NULL
+  `;
+}
+
+/** Not if a live account has taken the name meanwhile: entries find their account by name. */
+export async function restoreMoneyAccount(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_accounts AS a
+    SET deleted_at = NULL, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_accounts', 'seq'))
+    WHERE a.user_id = ${userId} AND a.client_id = ${clientId} AND a.deleted_at IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM money_accounts b
+        WHERE b.user_id = ${userId} AND b.deleted_at IS NULL AND b.name = a.name
+      )
+  `;
+}
+
+export async function reopenMoneySubscription(userId: number, clientId: string, at: string): Promise<void> {
+  await sql`
+    UPDATE money_subscriptions
+    SET ended_at = NULL, updated_at = ${at},
+        seq = nextval(pg_get_serial_sequence('money_subscriptions', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL AND ended_at IS NOT NULL
+  `;
+}

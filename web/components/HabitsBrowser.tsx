@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { HabitView } from "@/lib/habits";
 import { localDateString } from "@/lib/habits";
+import { useBanner } from "./Banner";
 import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { SearchField } from "./SearchField";
@@ -287,6 +288,7 @@ function NewHabit({
   const [entryClientId, setEntryClientId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const say = useBanner();
 
   async function save() {
     if (!title.trim()) return;
@@ -299,6 +301,7 @@ function NewHabit({
         body: JSON.stringify({ title, note, atTime: atTime || null, entryClientId }),
       });
       if (!res.ok) throw new Error("Couldn't save that habit.");
+      say(`Habit added · ${title.trim()}`);
       onDone();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't save that habit.");

@@ -138,7 +138,7 @@ export function BurnChart({ month, daily, budget, lastDay }: { month: string; da
           </>
         )}
         {area && <path d={area} className="viz-wash" />}
-        {line && <path d={line} className="viz-line" />}
+        {line && <path d={line} className="viz-line" pathLength={1} />}
         {end > 0 && (
           <>
             <circle cx={x(end)} cy={y(spent)} r="4" className="viz-dot" />
@@ -271,7 +271,7 @@ export function WorthLine({ month, values }: { month: string; values: number[] }
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="What you hold, day by day this month">
         <line x1="0" x2={W} y1={y(Math.max(lo, 0))} y2={y(Math.max(lo, 0))} className="viz-axis" />
         <path d={`${line}L${x(last).toFixed(1)},${y(Math.max(lo, 0))}L${x(0)},${y(Math.max(lo, 0))}Z`} className="viz-wash" />
-        <path d={line} className="viz-line" />
+        <path d={line} className="viz-line" pathLength={1} />
         <circle cx={x(last)} cy={y(values[last])} r="4" className="viz-dot" />
         <text x={x(last) + 8} y={y(values[last]) + 4} className="viz-value">
           {short(values[last])}

@@ -144,6 +144,40 @@ export default function StyleguidePage() {
         </div>
       </section>
 
+      <section className="money" style={{ gap: "var(--space-4)" }}>
+        <h2 className="text-section-heading">Money parts</h2>
+        <div className="money-card">
+          <span className="field-label">Left today</span>
+          <p className="money-hero">380,00 ₺</p>
+          <div className="money-bar">
+            <div className="money-bar-fill" style={{ width: "34%" }} />
+          </div>
+          <div className="money-chips">
+            <button type="button" className="money-chip" aria-pressed="true">Spend</button>
+            <button type="button" className="money-chip" aria-pressed="false">Income</button>
+            <button type="button" className="money-chip" aria-pressed="false">Transfer</button>
+          </div>
+        </div>
+        <ul className="money-list">
+          <li className="money-row">
+            <div className="money-row-main">
+              <span className="money-row-title">Food</span>
+              <span className="text-meta">2026-10-12 · Cash</span>
+            </div>
+            <span className="money-amount">−120,00 ₺</span>
+            <div className="money-row-actions">
+              <button type="button" className="money-link">Edit</button>
+              <button type="button" className="money-link">Remove</button>
+            </div>
+          </li>
+        </ul>
+        {/* The banner, held in place here; in the app it rises from the bottom. */}
+        <div className="banner" style={{ position: "static", transform: "none", animation: "none", width: "100%" }}>
+          <span className="banner-text">Deleted Food · 120,00 ₺</span>
+          <button type="button" className="banner-action">Undo</button>
+        </div>
+      </section>
+
       <section style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <h2 className="text-section-heading">Form</h2>
         <div className="field">

@@ -7,6 +7,9 @@ import {
   listMoneyEntries,
   listMoneySubscriptions,
   renameMoneyAccount,
+  reopenMoneySubscription,
+  restoreMoneyAccount,
+  restoreMoneyEntry,
   tombstoneMoneyAccount,
   tombstoneMoneyEntry,
   upsertMoneyAccount,
@@ -95,6 +98,17 @@ export async function POST(request: NextRequest) {
     case "deleteAccount": {
       if (typeof body.clientId !== "string") return bad();
       await tombstoneMoneyAccount(userId, body.clientId, now);
+      break;
+    }
+    // The Undo on a removal's banner.
+    case "restoreEntry":
+    case "restoreAccount":
+    case "reopenSubscription": {
+      if (typeof body.clientId !== "string") return bad();
+      const undo = { restoreEntry: restoreMoneyEntry, restoreAccount: restoreMoneyAccount, reopenSubscription: reopenMoneySubscription }[
+        body.op as "restoreEntry" | "restoreAccount" | "reopenSubscription"
+      ];
+      await undo(userId, body.clientId, now);
       break;
     }
     case "setBudget": {

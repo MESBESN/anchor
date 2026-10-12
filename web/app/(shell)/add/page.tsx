@@ -6,6 +6,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/Button";
 import { ArrowLeftIcon } from "@/components/icons";
+import { useBanner } from "@/components/Banner";
 
 type Source = "lived" | "witnessed" | "learned";
 
@@ -55,6 +56,7 @@ export default function AddPage() {
 
   const borrowed = source !== "lived";
   const canSave = Boolean(lesson.trim() && quote.trim());
+  const say = useBanner();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -79,6 +81,7 @@ export default function AddPage() {
     setSaving(false);
     if (res.ok) {
       const body = await res.json().catch(() => null);
+      say("Kept. It will find its way back to you");
       router.push("/lessons");
       router.refresh();
     } else {
