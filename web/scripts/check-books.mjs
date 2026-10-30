@@ -19,6 +19,8 @@ import {
   startable,
   suggestNext,
   notOpenProblem,
+  bookExam,
+  examWhy,
 } from "../lib/books.ts";
 
 const blank = { readAt: null, entryClientId: null, hasCommit: false, completedAt: null };
@@ -115,5 +117,29 @@ assert.equal(notOpenProblem("reading"), null);
 assert.equal(notOpenProblem("unread"), "Start this book to work on it.");
 assert.equal(notOpenProblem("set_aside"), "Start this book to work on it.");
 assert.equal(notOpenProblem("finished"), "This book is finished.");
+
+// The exam: an idea's test pointed at a book.
+{
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  assert.equal(bookExam([], false, 30, now).state, "locked", "a book not finished has no exam");
+  assert.equal(bookExam([], true, 9, now).state, "coming", "nine questions cannot fill a sitting");
+  const first = bookExam([], true, 10, now);
+  assert.equal(first.state, "ready");
+  assert.equal(first.nextAvailableAt, 0, "the first exam opens the moment the book is finished");
+  // Passed yesterday: rung 2, a five-day gap, so it is waiting.
+  const passed = bookExam([{ completedAt: now - DAY, score: 9 }], true, 30, now);
+  assert.equal(passed.state, "waiting");
+  assert.equal(passed.rung, 2);
+  assert.equal(passed.nextAvailableAt, now - DAY + 5 * DAY);
+  assert.equal(passed.lastScore, 9);
+  // Failed three days ago: the gap stays at three, so it is back.
+  const failed = bookExam([{ completedAt: now - 3 * DAY, score: 5 }], true, 30, now);
+  assert.equal(failed.state, "ready");
+  assert.equal(failed.rung, 1);
+}
+assert.equal(examWhy({ rationales: ["because"], options: ["a", "b", "c", "d"], answer_index: 2 }), "because");
+assert.equal(examWhy({ rationales: ["w", "x", "y", "z"], options: ["a", "b", "c", "d"], answer_index: 2 }), "y");
+assert.equal(examWhy({ rationales: [], options: ["a", "b"], answer_index: 0 }), "");
 
 console.log("books: all checks passed");

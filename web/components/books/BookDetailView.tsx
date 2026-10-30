@@ -7,6 +7,7 @@ import type { BookDetail } from "@/lib/bookState";
 import { Button } from "@/components/Button";
 import { useBanner } from "@/components/Banner";
 import { ArrowLeftIcon } from "@/components/icons";
+import { formatWait } from "@/lib/ideas";
 
 const STEP_LABEL: Record<string, string> = {
   read: "to read",
@@ -120,6 +121,33 @@ export function BookDetailView({ detail }: { detail: BookDetail }) {
               <span className="stat-label">have fired</span>
             </div>
           </section>
+
+          {book.exam.state !== "locked" && (
+            <section className={`book-exam${book.exam.state === "ready" ? " is-ready" : ""}`}>
+              <h2 className="text-section-heading">The exam</h2>
+              {book.exam.state === "coming" && (
+                <p className="text-description">Exam coming: its questions are still being written.</p>
+              )}
+              {book.exam.state === "ready" && (
+                <>
+                  <p className="text-description">
+                    {book.exam.testsTaken === 0
+                      ? "Ten questions on the whole book. Eight right and the next one waits longer."
+                      : `Back again. Last time: ${book.exam.lastScore} of 10.`}
+                  </p>
+                  <Link href={`/books/${book.slug}/exam`} className="btn btn-primary btn-block">
+                    Take the exam
+                  </Link>
+                </>
+              )}
+              {book.exam.state === "waiting" && book.exam.nextAvailableAt !== null && (
+                <p className="text-description">
+                  Last time: {book.exam.lastScore} of 10. The next one opens{" "}
+                  {formatWait(book.exam.nextAvailableAt - Date.now())}.
+                </p>
+              )}
+            </section>
+          )}
 
           {(book.status === "unread" || book.status === "set_aside") && (
             <>

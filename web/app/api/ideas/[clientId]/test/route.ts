@@ -115,12 +115,16 @@ export async function POST(
   const now = Date.now();
   const summaries = await listIdeaSummaries(userId, now);
 
+  const summary = summaries.find((i) => i.clientId === params.clientId) ?? null;
+  // `summary` is what the shared test component reads (book exams answer in
+  // the same shape); `idea` stays for the phone, which reads that name.
   return NextResponse.json({
     score,
     passed: score >= PASS_SCORE,
     passScore: PASS_SCORE,
     results: graded,
     now,
-    idea: summaries.find((i) => i.clientId === params.clientId) ?? null,
+    idea: summary,
+    summary,
   });
 }

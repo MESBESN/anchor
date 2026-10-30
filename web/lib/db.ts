@@ -3279,3 +3279,118 @@ export async function upsertCalendarSlot(s: {
     WHERE EXCLUDED.updated_at > calendar_slots.updated_at
   `;
 }
+
+// ---- book exams ------------------------------------------------------------
+// The same shape as an idea's test rows (idea_reviews, idea_answers,
+// idea_attempts), keyed by book. Questions are book_questions at ordinal 0.
+
+/** The section_ordinal that marks a question as the book's exam, not a chapter's. */
+export const BOOK_EXAM_ORDINAL = 0;
+
+export type BookExamRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  book_client_id: string;
+  client_id: string;
+  test_index: number;
+  score: number;
+  completed_at: string;
+};
+
+export type BookExamAttemptRow = {
+  id: number;
+  user_id: number;
+  book_client_id: string;
+  review_client_id: string;
+  question_client_id: string;
+  chosen_index: number;
+  correct: boolean;
+  answered_at: string;
+};
+
+export async function listBookExams(userId: number): Promise<BookExamRow[]> {
+  const rows = await sql`SELECT * FROM book_exams WHERE user_id = ${userId} ORDER BY completed_at ASC`;
+  return rows as BookExamRow[];
+}
+
+/** How many exam questions each book has, by slug. */
+export async function bookExamQuestionCounts(userId: number): Promise<Map<string, number>> {
+  const rows = await sql`
+    SELECT book_client_id, count(*)::int AS n FROM book_questions
+    WHERE user_id = ${userId} AND section_ordinal = ${BOOK_EXAM_ORDINAL} AND deleted_at IS NULL
+    GROUP BY book_client_id
+  `;
+  return new Map((rows as { book_client_id: string; n: number }[]).map((r) => [r.book_client_id, r.n]));
+}
+
+export async function listBookExamAnswers(
+  userId: number,
+  bookClientId: string,
+): Promise<{ question_client_id: string; correct: boolean; test_index: number }[]> {
+  const rows = await sql`
+    SELECT question_client_id, correct, test_index FROM book_exam_answers
+    WHERE user_id = ${userId} AND book_client_id = ${bookClientId}
+  `;
+  return rows as { question_client_id: string; correct: boolean; test_index: number }[];
+}
+
+/** First tap wins, as with an idea's test. */
+export async function recordBookExamAttempt(params: {
+  userId: number;
+  bookClientId: string;
+  reviewClientId: string;
+  questionClientId: string;
+  chosenIndex: number;
+  correct: boolean;
+}): Promise<BookExamAttemptRow> {
+  const { userId, bookClientId, reviewClientId, questionClientId, chosenIndex, correct } = params;
+  await sql`
+    INSERT INTO book_exam_attempts
+      (user_id, book_client_id, review_client_id, question_client_id, chosen_index, correct)
+    VALUES (${userId}, ${bookClientId}, ${reviewClientId}, ${questionClientId}, ${chosenIndex}, ${correct})
+    ON CONFLICT (user_id, review_client_id, question_client_id) DO NOTHING
+  `;
+  const rows = await sql`
+    SELECT * FROM book_exam_attempts
+    WHERE user_id = ${userId} AND review_client_id = ${reviewClientId} AND question_client_id = ${questionClientId}
+  `;
+  return rows[0] as BookExamAttemptRow;
+}
+
+export async function listBookExamAttempts(userId: number, reviewClientId: string): Promise<BookExamAttemptRow[]> {
+  const rows = await sql`
+    SELECT * FROM book_exam_attempts
+    WHERE user_id = ${userId} AND review_client_id = ${reviewClientId}
+    ORDER BY answered_at ASC
+  `;
+  return rows as BookExamAttemptRow[];
+}
+
+export async function clearBookExamAttempts(userId: number, reviewClientId: string): Promise<void> {
+  await sql`DELETE FROM book_exam_attempts WHERE user_id = ${userId} AND review_client_id = ${reviewClientId}`;
+}
+
+export async function recordBookExam(params: {
+  userId: number;
+  bookClientId: string;
+  reviewClientId: string;
+  testIndex: number;
+  score: number;
+  answers: { questionClientId: string; correct: boolean }[];
+}): Promise<void> {
+  const { userId, bookClientId, reviewClientId, testIndex, score, answers } = params;
+  await sql`
+    INSERT INTO book_exams (user_id, book_client_id, client_id, test_index, score)
+    VALUES (${userId}, ${bookClientId}, ${reviewClientId}, ${testIndex}, ${score})
+    ON CONFLICT (user_id, book_client_id, test_index) DO NOTHING
+  `;
+  for (const answer of answers) {
+    await sql`
+      INSERT INTO book_exam_answers
+        (user_id, book_client_id, review_client_id, question_client_id, test_index, correct)
+      VALUES (${userId}, ${bookClientId}, ${reviewClientId}, ${answer.questionClientId}, ${testIndex}, ${answer.correct})
+      ON CONFLICT (user_id, review_client_id, question_client_id) DO NOTHING
+    `;
+  }
+}

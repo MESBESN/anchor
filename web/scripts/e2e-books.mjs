@@ -28,7 +28,7 @@ async function cleanup() {
   await sql`DELETE FROM habit_versions WHERE user_id = ${uid} AND habit_client_id = ANY(${ids})`;
   await sql`DELETE FROM habits WHERE user_id = ${uid} AND client_id = ANY(${ids})`;
   await sql`DELETE FROM entries WHERE user_id = ${uid} AND source = 'learned'`;
-  for (const t of ["book_answers", "book_commits", "book_completions", "book_sessions", "book_sections", "books"]) {
+  for (const t of ["book_exam_attempts", "book_exam_answers", "book_exams", "book_questions", "book_answers", "book_commits", "book_completions", "book_sessions", "book_sections", "books"]) {
     await sql(`DELETE FROM ${t} WHERE user_id = $1`, [uid]);
   }
 }
@@ -90,6 +90,39 @@ check("one completion", completions[0].n === 1);
 check("a finished book cannot reopen", (await call("PUT", "e2e-one/status", { status: "reading" })).status === 409);
 check("nor take writing", (await session("e2e-one", { expectation: "y" })).status === 409);
 check("the next book can open now", (await call("PUT", "e2e-two/status", { status: "reading" })).ok);
+
+
+// ---- the exam ----------------------------------------------------------
+const examState = async () => (await (await call("GET", "e2e-one")).json()).detail?.book?.exam;
+check("a finished book with no bank says the exam is coming", (await examState())?.state === "coming");
+check("and will not hand out an exam", (await call("GET", "e2e-one/exam")).status === 409);
+for (let n = 1; n <= 12; n++) {
+  await sql`INSERT INTO book_questions (user_id, client_id, book_client_id, section_ordinal, position, stem, options, answer_index, rationales)
+            VALUES (${uid}, ${`e2e-one#exam-q${n}`}, 'e2e-one', 0, ${n}, ${`Question ${n}?`}, ${["a", "b", "c", "d"]}, ${n % 4}, ${[`because ${n}`]})`;
+}
+check("with a bank it is ready", (await examState())?.state === "ready");
+const exam = await (await call("GET", "e2e-one/exam")).json();
+check("ten questions, no key", exam.questions?.length === 10 && exam.testIndex === 1 && exam.questions[0].answerIndex === undefined);
+const sitting = `e2e-sitting-${Date.now()}`;
+let wrongOnPurpose = 0;
+for (const [i, q] of exam.questions.entries()) {
+  const key = Number(q.clientId.split("q").pop()) % 4;
+  const chosen = i < 2 ? (key + 1) % 4 : key; // two wrong: 8 of 10, still a pass
+  if (chosen !== key) wrongOnPurpose++;
+  const r = await (await call("POST", "e2e-one/exam/answer", { reviewClientId: sitting, questionClientId: q.clientId, chosenIndex: chosen })).json();
+  if (i === 0) check("each answer is marked as it is given", r.correct === false && r.answerIndex === key && r.why === `because ${Number(q.clientId.split("q").pop())}`);
+}
+check("a second tap does not change the verdict",
+  (await (await call("POST", "e2e-one/exam/answer", { reviewClientId: sitting, questionClientId: exam.questions[0].clientId, chosenIndex: Number(exam.questions[0].clientId.split("q").pop()) % 4 })).json()).correct === false);
+check("a short sitting cannot be filed", (await call("POST", "e2e-one/exam", { reviewClientId: "nothing", testIndex: 1 })).status === 400);
+const filed = await (await call("POST", "e2e-one/exam", { reviewClientId: sitting, testIndex: exam.testIndex })).json();
+check("8 of 10 passes", filed.score === 10 - wrongOnPurpose && filed.passed === true, String(filed.score));
+check("and the next one waits five days", filed.summary?.exam?.state === "waiting" && filed.summary?.exam?.rung === 2);
+check("so it is not handed out now", (await call("GET", "e2e-one/exam")).status === 409);
+const attemptsLeft = await sql`SELECT count(*)::int n FROM book_exam_attempts WHERE user_id = ${uid}`;
+check("the sitting's scratch rows are gone", attemptsLeft[0].n === 0);
+const shelf = await (await fetch(`${base}/api/books`, { headers: H })).json().catch(() => null);
+check("the shelf carries the exam state", shelf?.books?.find((b) => b.slug === "e2e-one")?.exam?.state === "waiting");
 
 await cleanup();
 console.log(failures === 0 ? "\nbooks e2e: ok" : `\nbooks e2e: ${failures} failed`);

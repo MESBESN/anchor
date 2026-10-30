@@ -33,6 +33,7 @@ import { BOOKS } from "../../content/books/catalog.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const questionsDir = join(here, "..", "..", "content", "books", "questions");
+const examsDir = join(here, "..", "..", "content", "books", "exams");
 
 const argv = process.argv.slice(2);
 const dry = argv.includes("--dry");
@@ -59,14 +60,61 @@ const sql = neon(connectionString);
  */
 function readQuestions() {
   const bySlug = new Map();
-  if (!existsSync(questionsDir)) return bySlug;
-  for (const file of readdirSync(questionsDir)) {
-    if (!file.endsWith(".json")) continue;
-    const slug = file.replace(/\.json$/, "");
-    const parsed = JSON.parse(readFileSync(join(questionsDir, file), "utf8"));
-    bySlug.set(slug, parsed);
+  if (existsSync(questionsDir)) {
+    for (const file of readdirSync(questionsDir)) {
+      if (!file.endsWith(".json")) continue;
+      const slug = file.replace(/\.json$/, "");
+      const parsed = JSON.parse(readFileSync(join(questionsDir, file), "utf8"));
+      bySlug.set(slug, parsed);
+    }
+  }
+  // A book's exam bank joins its questions as section 0: the book as a whole.
+  if (existsSync(examsDir)) {
+    for (const file of readdirSync(examsDir)) {
+      if (!file.endsWith(".md") || file === "AUTHORING_SPEC.md") continue;
+      const { slug, questions } = readExamBank(file);
+      bySlug.set(slug, { ...(bySlug.get(slug) ?? {}), 0: questions });
+    }
   }
   return bySlug;
+}
+
+/** The exam needs this many to run once (lib/ideas.ts QUESTIONS_PER_TEST). */
+const EXAM_SIZE = 10;
+
+/**
+ * content/books/exams/<slug>.md, in the Ideas bank format (see
+ * content/books/exams/AUTHORING_SPEC.md). A question's id is the slug and its
+ * number, so questions are immutable once seeded: a fix is a new number.
+ */
+function readExamBank(file) {
+  const text = readFileSync(join(examsDir, file), "utf8");
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!fm) throw new Error(`exams/${file}: no frontmatter`);
+  const meta = Object.fromEntries(
+    fm[1].split("\n").filter(Boolean).map((l) => {
+      const i = l.indexOf(":");
+      return [l.slice(0, i).trim(), l.slice(i + 1).trim().replace(/^["']|["']$/g, "")];
+    }),
+  );
+  const slug = file.replace(/\.md$/, "");
+  if (meta.id !== slug) throw new Error(`exams/${file}: id "${meta.id}" does not match the filename`);
+  if (!BOOKS.some((b) => b.slug === slug)) throw new Error(`exams/${file}: no book "${slug}" in the catalog`);
+
+  const questions = text.split(/^## Q/m).slice(1).map((block, i) => {
+    const number = parseInt(block, 10);
+    if (number !== i + 1) throw new Error(`exams/${file}: Q${number} out of order, expected Q${i + 1}`);
+    const stem = (block.match(/\*\*Stem:\*\*\s*(.+)/) ?? [])[1];
+    const options = [...block.matchAll(/^- ([A-D])\)\s*(.+)$/gm)].map((m) => m[2].trim());
+    const letter = (block.match(/\*\*Answer:\*\*\s*([A-D])\b/) ?? [])[1];
+    const why = (block.match(/\*\*Why:\*\*\s*(.+)/) ?? [])[1] ?? "";
+    if (!stem || options.length !== 4 || !letter) throw new Error(`exams/${file}: Q${number} is malformed`);
+    return { id: `${slug}#exam-q${number}`, stem, options, answer: "ABCD".indexOf(letter), rationales: why ? [why] : [] };
+  });
+  if (questions.length < EXAM_SIZE) {
+    console.warn(`  ! exams/${file}: ${questions.length} questions, the exam needs ${EXAM_SIZE} before it opens`);
+  }
+  return { slug, questions };
 }
 
 function checkQuestion(slug, ordinal, q, index) {
@@ -80,7 +128,8 @@ function checkQuestion(slug, ordinal, q, index) {
     throw new Error(`${where}: answer ${q.answer} is not one of the options`);
   }
   const rationales = q.rationales ?? [];
-  if (rationales.length && rationales.length !== q.options.length) {
+  // An exam question carries one "why"; a chapter question one per option.
+  if (ordinal !== 0 && rationales.length && rationales.length !== q.options.length) {
     throw new Error(`${where}: ${rationales.length} rationales for ${q.options.length} options`);
   }
   // Length is the giveaway an option list leaks first: if the key is much the

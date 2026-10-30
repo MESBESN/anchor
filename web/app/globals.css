@@ -548,6 +548,13 @@ label {
   padding: 3px 8px;
 }
 
+/* Something waiting for you: an exam that has come back round. */
+.tag-accent {
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-muted);
+}
+
 .tag-dot {
   width: 5px;
   height: 5px;
@@ -2693,6 +2700,19 @@ label {
   flex-direction: column;
 }
 
+.book-exam {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  background: var(--color-surface);
+}
+
+.book-exam.is-ready {
+  background: var(--color-cream-tint);
+  border-color: var(--color-accent-border);
+}
+
 .book-next-list {
   list-style: none;
   margin: 0;
@@ -4268,6 +4288,7 @@ button.ladder-title:not(:disabled) {
 .book-active-card,
 .book-pending,
 .book-step,
+.book-exam,
 .person-card,
 .goal-card,
 .step-card,

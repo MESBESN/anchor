@@ -1,3 +1,5 @@
+import { QUESTIONS_PER_TEST, isAvailable, nextAvailableAt, rung, type IdeaTest } from "@/lib/ideas";
+
 /**
  * What a book and a section currently are, worked out from the rows that
  * record what has happened to them.
@@ -199,4 +201,51 @@ export const activeBook = <T extends { status: BookStatus }>(books: T[]): T | nu
  */
 export function suggestNext<T extends ShelfBook>(books: T[]): T[] {
   return books.filter((b) => b.status === "unread" && b.pendingContents === null).sort(byLevelThenNumber);
+}
+
+// ---- the exam ---------------------------------------------------------------
+
+/**
+ * Where a book's exam stands. It is an idea's test pointed at a book: the same
+ * ten questions, pass mark and widening gap (lib/ideas.ts), with finishing the
+ * book as the gate the videos are for an idea.
+ *
+ *   locked   the book is not finished
+ *   coming   finished, but its question bank is not written yet
+ *   ready    take it now
+ *   waiting  taken; the next one opens at nextAvailableAt
+ */
+export type ExamState = "locked" | "coming" | "ready" | "waiting";
+
+export type BookExam = {
+  state: ExamState;
+  nextAvailableAt: number | null;
+  testsTaken: number;
+  rung: number;
+  lastScore: number | null;
+};
+
+export function bookExam(tests: IdeaTest[], finished: boolean, questionCount: number, now: number): BookExam {
+  const sorted = [...tests].sort((a, b) => a.completedAt - b.completedAt);
+  const base = {
+    testsTaken: sorted.length,
+    rung: rung(sorted),
+    lastScore: sorted.length ? sorted[sorted.length - 1].score : null,
+  };
+  if (!finished) return { state: "locked", nextAvailableAt: null, ...base };
+  if (questionCount < QUESTIONS_PER_TEST) return { state: "coming", nextAvailableAt: null, ...base };
+  return {
+    state: isAvailable(sorted, true, now) ? "ready" : "waiting",
+    nextAvailableAt: nextAvailableAt(sorted, true),
+    ...base,
+  };
+}
+
+/**
+ * The explanation shown once an exam answer is in. A bank question carries one
+ * "why" (stored as a one-item rationales list); a chapter question carried one
+ * per option, in which case the key's own is the one that explains it.
+ */
+export function examWhy(q: { rationales: string[]; options: string[]; answer_index: number }): string {
+  return q.rationales.length === q.options.length ? (q.rationales[q.answer_index] ?? "") : (q.rationales[0] ?? "");
 }
