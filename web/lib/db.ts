@@ -2126,12 +2126,19 @@ export async function insertBookCommit(params: {
             ${params.sectionOrdinal}, ${params.sessionClientId ?? null}, ${params.kind},
             ${params.cue}, ${params.response}, ${params.anchor ?? ""},
             ${params.habitClientId ?? null})
-    ON CONFLICT (user_id, client_id) DO NOTHING
+    ON CONFLICT DO NOTHING
     RETURNING *
   `;
   if (rows[0]) return rows[0] as BookCommitRow;
+  // Lost to a row with the same id, or to the session's one commitment
+  // (book_commits_session_idx) written by a press racing this one: either
+  // way the row already there is the commitment, and the caller carries on
+  // with its habit rather than failing.
   const existing = await sql`
-    SELECT * FROM book_commits WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+    SELECT * FROM book_commits
+    WHERE user_id = ${params.userId}
+      AND (client_id = ${params.clientId} OR session_client_id = ${params.sessionClientId ?? null})
+    LIMIT 1
   `;
   return existing[0] as BookCommitRow;
 }
