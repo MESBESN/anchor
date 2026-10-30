@@ -21,6 +21,7 @@ export const config = {
     "/people",
     "/people/:path*",
     "/money",
+    "/calendar",
   ],
 };
 

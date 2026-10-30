@@ -155,7 +155,7 @@ fun MoneyScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         if (monthlyBudget > 0) "${formatMoney(budget.limit)} this week, from the ${formatMoney(monthlyBudget)} month."
-                        else "Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.",
+                        else "Limit ${formatMoney(budget.limit)} a week, Friday to Thursday.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(end = 12.dp),

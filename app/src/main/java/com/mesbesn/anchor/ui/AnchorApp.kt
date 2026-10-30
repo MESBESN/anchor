@@ -73,6 +73,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddMoneyScreen
+import com.mesbesn.anchor.ui.screens.CalendarScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.AccountsScreen
@@ -155,6 +156,7 @@ object Routes {
 private const val QUOTES_PAGE = 0
 private const val HABITS_PAGE = 1
 private const val MONEY_PAGE = 2
+private const val CALENDAR_PAGE = 3
 
 /** Days in a row worth a burst of paper. Rare on purpose. */
 private val MILESTONES = setOf(7, 30, 100, 365)
@@ -186,6 +188,7 @@ fun AnchorApp(
     val moneyReminder by viewModel.moneyReminder.collectAsStateWithLifecycle()
     val weeklyBudget by viewModel.weeklyBudget.collectAsStateWithLifecycle()
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
+    val calendar by viewModel.calendar.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val exportMoney = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -207,7 +210,9 @@ fun AnchorApp(
     var quoteFirst by rememberSaveable { mutableStateOf(true) }
 
     // Opens on Habits, in the middle: the thing you do every day.
-    val pager = rememberPagerState(initialPage = HABITS_PAGE) { 3 }
+    val pager = rememberPagerState(initialPage = HABITS_PAGE) { 4 }
+    // Presses of the plus while on the calendar: the screen opens the hour you are in.
+    var calendarAdds by rememberSaveable { mutableIntStateOf(0) }
     val banner = remember { SnackbarHostState() }
     var confetti by remember { mutableIntStateOf(0) }
     fun say(message: String, action: String? = null, onAction: () -> Unit = {}) {
@@ -300,6 +305,17 @@ fun AnchorApp(
                                 onOpen = { nav.navigate(Routes.habitDetail(it)) },
                                 onReorder = { viewModel.reorderHabits(it) },
                             )
+                            CALENDAR_PAGE -> CalendarScreen(
+                                week = calendar,
+                                contentPadding = PaddingValues(0.dp),
+                                addRequests = calendarAdds,
+                                onShiftWeek = { viewModel.shiftCalendarWeek(it) },
+                                onThisWeek = { viewModel.calendarThisWeek() },
+                                onSave = { date, hour, plan, actual ->
+                                    viewModel.saveCalendarSlot(date, hour, plan, actual)
+                                    say(if (hour == null) "Day saved" else "Saved ${com.mesbesn.anchor.calendar.hourRange(hour)}")
+                                },
+                            )
                             else -> MoneyScreen(
                                 entries = moneyEntries,
                                 subscriptions = subscriptions,
@@ -336,13 +352,17 @@ fun AnchorApp(
                         onPage = { scope.launch { pager.animateScrollToPage(it) } },
                         // The + adds whatever the page you are standing on holds.
                         onAdd = {
-                            nav.navigate(
-                                when (pager.currentPage) {
-                                    HABITS_PAGE -> Routes.ADD_HABIT
-                                    MONEY_PAGE -> Routes.addMoney(income = false)
-                                    else -> Routes.ADD
-                                },
-                            )
+                            if (pager.currentPage == CALENDAR_PAGE) {
+                                calendarAdds++
+                            } else {
+                                nav.navigate(
+                                    when (pager.currentPage) {
+                                        HABITS_PAGE -> Routes.ADD_HABIT
+                                        MONEY_PAGE -> Routes.addMoney(income = false)
+                                        else -> Routes.ADD
+                                    },
+                                )
+                            }
                         },
                     )
                 }
@@ -634,7 +654,8 @@ fun AnchorApp(
 private fun pageName(page: Int, quoteFirst: Boolean) = when (page) {
     QUOTES_PAGE -> if (quoteFirst) "Quotes" else "Lessons"
     HABITS_PAGE -> "Habits"
-    else -> "Money"
+    MONEY_PAGE -> "Money"
+    else -> "Calendar"
 }
 
 /** The page's name, big, and the way to Profile. The name rolls as you swipe. */
@@ -744,7 +765,7 @@ private fun PlusBar(
         )
         PlusButton(onAdd)
         SideLabel(
-            target = (page + 1).takeIf { it <= MONEY_PAGE },
+            target = (page + 1).takeIf { it <= CALENDAR_PAGE },
             quoteFirst = quoteFirst,
             leading = false,
             onPage = onPage,

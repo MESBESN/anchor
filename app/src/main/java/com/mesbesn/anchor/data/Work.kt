@@ -35,7 +35,7 @@ data class Project(
  * One line of a goal outline, at any depth.
  *
  * [parentClientId] is the whole structure: null means a main goal, which
- * belongs to the project rather than to any week. [weekStart] is the Monday of
+ * belongs to the project rather than to any week. [weekStart] is the Friday of
  * the week the goal was placed in, and it is a lens rather than a container —
  * a goal is drawn in the week it names, and in every later week while it is
  * still open (see WorkRepository.pruneToWeek).
@@ -56,7 +56,7 @@ data class WorkGoal(
     val title: String,
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
 
-    /** ISO yyyy-MM-dd, always a Monday. Null means the goal sits in no week. */
+    /** ISO yyyy-MM-dd, always a Friday (weeks run Friday to Thursday; rows from before 2026-10-30 were re-keyed from their Monday). Null means the goal sits in no week. */
     @ColumnInfo(defaultValue = "NULL") val weekStart: String? = null,
 
     /** Set when the goal was called with a # from a day's writing. */

@@ -5,6 +5,7 @@ import android.util.Log
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.AnchorDatabase
 import com.mesbesn.anchor.data.Account
+import com.mesbesn.anchor.data.CalendarSlot
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.data.GoalActiveStep
 import com.mesbesn.anchor.data.GoalStar
@@ -223,6 +224,7 @@ class SyncManager private constructor(private val context: Context) {
         applyPeople(response)
         applyRoadmaps(response)
         applyMoney(response)
+        applyCalendar(response)
         settings.recordCursors(response.cursors())
         settings.markRestored()
 
@@ -247,12 +249,13 @@ class SyncManager private constructor(private val context: Context) {
         val moneySubscriptions = dao.dirtySubscriptions()
         val moneyAccounts = dao.dirtyAccounts()
         val moneyBudget = AppSettings(context).pendingBudget()
+        val calendarSlots = dao.dirtyCalendarSlots()
 
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
             versions.isEmpty() && completions.isEmpty() &&
             timerSessions.isEmpty() && nodeActions.isEmpty() &&
             moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyAccounts.isEmpty() &&
-            moneyBudget == null
+            moneyBudget == null && calendarSlots.isEmpty()
         ) {
             return 0 to 0
         }
@@ -274,6 +277,7 @@ class SyncManager private constructor(private val context: Context) {
                     .put("monthlyBudgetMinor", it.monthly)
                     .put("updatedAt", Instant.ofEpochMilli(it.updatedAt).toString())
             },
+            calendarSlots = calendarSlots.map { it.toJson() },
         )
 
         // The server has them. Each flag clears only if the row is still the
@@ -283,6 +287,7 @@ class SyncManager private constructor(private val context: Context) {
         moneySubscriptions.forEach { dao.markSubscriptionSynced(it.id, it.updatedAt) }
         moneyAccounts.forEach { dao.markAccountSynced(it.id, it.updatedAt) }
         if (moneyBudget != null) AppSettings(context).budgetPushed(moneyBudget.updatedAt)
+        calendarSlots.forEach { dao.markCalendarSlotSynced(it.id, it.updatedAt) }
 
         // Sent, so the queue empties and the sessions are clean -- unless a
         // session changed again while the request was out, in which case its
@@ -379,6 +384,7 @@ class SyncManager private constructor(private val context: Context) {
         applyPeople(response)
         applyRoadmaps(response)
         applyMoney(response)
+        applyCalendar(response)
         settings.recordCursors(response.cursors())
         return addedEntries to addedReviews
     }
@@ -487,6 +493,30 @@ class SyncManager private constructor(private val context: Context) {
 
         // The widget reads today's entries, which may have just changed.
         if (changed) runCatching { MoneyWidget.refresh(context) }
+    }
+
+    /** Calendar hours, both ways, settled the way money is: the newer edit wins. */
+    private suspend fun applyCalendar(response: JSONObject) {
+        val slots = response.array("calendarSlots")
+        for (i in 0 until slots.length()) {
+            val obj = slots.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            val updatedAt = parseInstant(obj.optString("updated_at"))
+            val existing = dao.calendarSlotBySyncId(syncId)
+            if (existing != null && !remoteWins(existing.updatedAt, updatedAt)) continue
+            dao.upsert(
+                CalendarSlot(
+                    id = existing?.id ?: 0,
+                    syncId = syncId,
+                    localDate = obj.optString("local_date").take(10),
+                    hour = if (obj.isNull("hour")) null else obj.optInt("hour"),
+                    plan = obj.optString("plan"),
+                    actual = obj.optString("actual"),
+                    updatedAt = updatedAt,
+                    dirty = false,
+                ),
+            )
+        }
     }
 
     private suspend fun applyHabits(response: JSONObject) {
@@ -1051,6 +1081,15 @@ class SyncManager private constructor(private val context: Context) {
         put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
     }
 
+    private fun CalendarSlot.toJson() = JSONObject().apply {
+        put("clientId", syncId)
+        put("localDate", localDate)
+        put("hour", hour ?: JSONObject.NULL)
+        put("plan", plan)
+        put("actual", actual)
+        put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
+    }
+
     private fun Account.toJson() = JSONObject().apply {
         put("clientId", syncId)
         put("name", name)
@@ -1106,6 +1145,7 @@ class SyncManager private constructor(private val context: Context) {
             moneyEntries = c.optLong("moneyEntriesSeq"),
             moneySubscriptions = c.optLong("moneySubscriptionsSeq"),
             moneyAccounts = c.optLong("moneyAccountsSeq"),
+            calendarSlots = c.optLong("calendarSlotsSeq"),
         )
     }
 

@@ -136,67 +136,67 @@ assert.deepEqual(
   [["Bills", 5_000], ["Food", 3_000]],
 );
 
-// the weekly budget. The week runs Saturday to Friday; 2026-10-03 is a Saturday.
+// the weekly budget. The week runs Friday to Thursday; 2026-10-02 is a Friday.
 {
-  const b = budgetFor([], 300_000, "2026-10-03");
+  const b = budgetFor([], 300_000, "2026-10-02");
   assert.equal(b.daysLeft, 7);
   assert.equal(b.weekLeft, 300_000);
   assert.equal(b.todayLeft, 42_857);
 }
 {
-  const b = budgetFor([entry(10_000, false, "2026-10-03")], 300_000, "2026-10-03");
+  const b = budgetFor([entry(10_000, false, "2026-10-02")], 300_000, "2026-10-02");
   assert.equal(b.weekLeft, 290_000);
   assert.equal(b.todayLeft, 42_857 - 10_000);
 }
 {
   // yesterday's overspend shrinks today's allowance
-  const b = budgetFor([entry(120_000, false, "2026-10-03")], 300_000, "2026-10-04");
+  const b = budgetFor([entry(120_000, false, "2026-10-02")], 300_000, "2026-10-03");
   assert.equal(b.daysLeft, 6);
   assert.equal(b.todayLeft, 30_000);
 }
 {
-  // friday: one day left; last week and income do not count
+  // thursday: one day left; last week and income do not count
   const b = budgetFor(
-    [entry(50_000, false, "2026-10-02"), entry(999_999, true, "2026-10-06"), entry(100_000, false, "2026-10-08")],
+    [entry(50_000, false, "2026-10-01"), entry(999_999, true, "2026-10-05"), entry(100_000, false, "2026-10-07")],
     300_000,
-    "2026-10-09",
+    "2026-10-08",
   );
   assert.equal(b.daysLeft, 1);
   assert.equal(b.spentWeek, 100_000);
   assert.equal(b.todayLeft, 200_000);
 }
 {
-  // the week turns over on Saturday, not Monday
+  // the week turns over on Friday, not Monday
   const entries = [entry(70_000, false, "2026-10-05")]; // a Monday
-  assert.equal(budgetFor(entries, 300_000, "2026-10-09").spentWeek, 70_000); // Friday, same week
-  assert.equal(budgetFor(entries, 300_000, "2026-10-05").daysLeft, 5); // Monday: Mon..Fri
-  assert.equal(budgetFor(entries, 300_000, "2026-10-10").spentWeek, 0); // next Saturday, a new week
-  assert.equal(budgetFor(entries, 300_000, "2026-10-10").daysLeft, 7);
+  assert.equal(budgetFor(entries, 300_000, "2026-10-08").spentWeek, 70_000); // Thursday, same week
+  assert.equal(budgetFor(entries, 300_000, "2026-10-05").daysLeft, 4); // Monday: Mon..Thu
+  assert.equal(budgetFor(entries, 300_000, "2026-10-09").spentWeek, 0); // next Friday, a new week
+  assert.equal(budgetFor(entries, 300_000, "2026-10-09").daysLeft, 7);
 }
 {
   // the week report: seven days, spending only, grouped by day
   const entries = [
-    entry(28_550, false, "2026-10-03", { category: "Food" }),
-    entry(5_000, false, "2026-10-03", { category: "Transport" }),
-    entry(94_000, false, "2026-10-05", { category: "Shopping" }),
-    entry(999_999, true, "2026-10-04", { category: "Salary" }), // income: left out
-    entry(7_000, false, "2026-10-10", { category: "Food" }), // next week: left out
-    entry(1_000, false, "2026-10-02", { category: "Food" }), // last week: left out
-    transfer(60_000, "2026-10-04", "Bank", "Cash"), // a transfer: left out
+    entry(28_550, false, "2026-10-02", { category: "Food" }),
+    entry(5_000, false, "2026-10-02", { category: "Transport" }),
+    entry(94_000, false, "2026-10-04", { category: "Shopping" }),
+    entry(999_999, true, "2026-10-03", { category: "Salary" }), // income: left out
+    entry(7_000, false, "2026-10-09", { category: "Food" }), // next week: left out
+    entry(1_000, false, "2026-10-01", { category: "Food" }), // last week: left out
+    transfer(60_000, "2026-10-03", "Bank", "Cash"), // a transfer: left out
   ];
   const start = weekStartOf("2026-10-06");
-  assert.equal(start, "2026-10-03");
+  assert.equal(start, "2026-10-02");
   const days = weekReport(entries, start);
   assert.equal(days.length, 7);
-  assert.equal(days[0].date, "2026-10-03");
-  assert.equal(days[6].date, "2026-10-09");
+  assert.equal(days[0].date, "2026-10-02");
+  assert.equal(days[6].date, "2026-10-08");
   assert.deepEqual(days.map((d) => d.total), [33_550, 0, 94_000, 0, 0, 0, 0]);
   assert.deepEqual(days[0].entries.map((e) => e.category), ["Food", "Transport"]);
   assert.equal(days.reduce((t, d) => t + d.total, 0), budgetFor(entries, 300_000, "2026-10-06").spentWeek);
 }
 {
   // over budget goes negative instead of stopping at zero
-  const b = budgetFor([entry(350_000, false, "2026-10-03")], 300_000, "2026-10-03");
+  const b = budgetFor([entry(350_000, false, "2026-10-02")], 300_000, "2026-10-02");
   assert.equal(b.weekLeft, -50_000);
   assert.ok(b.todayLeft < 0);
 }
@@ -207,23 +207,23 @@ assert.deepEqual(
   assert.equal(weekLimit([entry(999_999, false, "2026-10-01")], 300_000, 0, "2026-10-05"), 300_000);
 
   // A week inside October: the month's remainder at the week's start, shared
-  // over the 29 days from Saturday 3rd, times the week's seven.
+  // over the 30 days from Friday 2nd, times the week's seven.
   const entries = [
     entry(100_000, false, "2026-10-01"),
-    transfer(50_000, "2026-10-02", "Bank", "Cash"), // not spending
-    entry(500_000, true, "2026-10-02"), // income never raises a budget
+    transfer(50_000, "2026-10-01", "Bank", "Cash"), // not spending
+    entry(500_000, true, "2026-10-01"), // income never raises a budget
     entry(80_000, false, "2026-10-04"), // inside the week: moves "left today", not the limit
   ];
-  assert.equal(weekLimit(entries, 300_000, 3_100_000, "2026-10-05"), 724_137); // 3_000_000 * 7 / 29
+  assert.equal(weekLimit(entries, 300_000, 3_100_000, "2026-10-05"), 700_000); // 3_000_000 * 7 / 30
 
-  // A week straddling September and October: five September days from what
-  // September had left, two October days from October's budget.
+  // A week straddling September and October: six September days from what
+  // September had left, one October day from October's budget.
   const straddle = [entry(2_000_000, false, "2026-09-10")];
-  assert.equal(weekStartOf("2026-10-01"), "2026-09-26");
-  assert.equal(weekLimit(straddle, 300_000, 3_000_000, "2026-10-01"), 1_000_000 + 193_548);
+  assert.equal(weekStartOf("2026-10-01"), "2026-09-25");
+  assert.equal(weekLimit(straddle, 300_000, 3_000_000, "2026-10-01"), 1_000_000 + 96_774);
 
   // A month already blown gives the rest of it nothing, never a negative limit.
-  assert.equal(weekLimit([entry(4_000_000, false, "2026-10-02")], 300_000, 3_000_000, "2026-10-05"), 0);
+  assert.equal(weekLimit([entry(4_000_000, false, "2026-10-01")], 300_000, 3_000_000, "2026-10-05"), 0);
 }
 
 // where the money is

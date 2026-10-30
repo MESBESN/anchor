@@ -14,6 +14,7 @@
     "check-goals": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-goals.mjs",
     "check-people": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-people.mjs",
     "check-money": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-money.mjs",
+    "check-calendar": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-calendar.mjs",
     "seed-ideas": "node --env-file=.env.local scripts/seed-ideas.mjs",
     "seed-goals": "node --env-file=.env.local scripts/seed-goals.mjs",
     "seed-books": "node --env-file=.env.local scripts/seed-books.mjs",

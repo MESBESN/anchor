@@ -45,6 +45,7 @@ class SyncSettings(private val context: Context) {
         val MONEY_ENTRIES_SEQ = longPreferencesKey("money_entries_seq")
         val MONEY_SUBSCRIPTIONS_SEQ = longPreferencesKey("money_subscriptions_seq")
         val MONEY_ACCOUNTS_SEQ = longPreferencesKey("money_accounts_seq")
+        val CALENDAR_SLOTS_SEQ = longPreferencesKey("calendar_slots_seq")
 
         val RESTORED = booleanPreferencesKey("restored")
     }
@@ -74,6 +75,7 @@ class SyncSettings(private val context: Context) {
                 moneyEntries = prefs[Keys.MONEY_ENTRIES_SEQ] ?: 0L,
                 moneySubscriptions = prefs[Keys.MONEY_SUBSCRIPTIONS_SEQ] ?: 0L,
                 moneyAccounts = prefs[Keys.MONEY_ACCOUNTS_SEQ] ?: 0L,
+                calendarSlots = prefs[Keys.CALENDAR_SLOTS_SEQ] ?: 0L,
             ),
             restored = prefs[Keys.RESTORED] ?: false,
         )
@@ -114,6 +116,7 @@ class SyncSettings(private val context: Context) {
             it[Keys.MONEY_ENTRIES_SEQ] = cursors.moneyEntries
             it[Keys.MONEY_SUBSCRIPTIONS_SEQ] = cursors.moneySubscriptions
             it[Keys.MONEY_ACCOUNTS_SEQ] = cursors.moneyAccounts
+            it[Keys.CALENDAR_SLOTS_SEQ] = cursors.calendarSlots
         }
     }
 
@@ -154,6 +157,9 @@ class SyncSettings(private val context: Context) {
         val moneyEntries: Long = 0,
         val moneySubscriptions: Long = 0,
         val moneyAccounts: Long = 0,
+
+        // The calendar goes both ways too, the same way money does.
+        val calendarSlots: Long = 0,
     )
 
     data class Config(

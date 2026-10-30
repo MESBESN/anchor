@@ -117,7 +117,7 @@ fun breakdown(entries: List<MoneyEntry>, month: YearMonth, income: Boolean, by: 
 const val DEFAULT_WEEKLY_BUDGET = 300_000L
 
 /**
- * A week's spending against its limit. Weeks run Saturday to Friday ([WEEK_STARTS_ON]).
+ * A week's spending against its limit. Weeks run Friday to Thursday ([WEEK_STARTS_ON]).
  *
  * [todayLeft] spreads what the week had left at the start of today over the
  * days remaining (today included), then takes today's spending off. Overspend
@@ -130,8 +130,8 @@ data class Budget(val limit: Long, val spentWeek: Long, val spentToday: Long, va
     val todayLeft: Long get() = (limit - (spentWeek - spentToday)) / daysLeft - spentToday
 }
 
-/** The budget week begins on this day and includes it. Saturday, so it runs Saturday to Friday. */
-val WEEK_STARTS_ON: DayOfWeek = DayOfWeek.SATURDAY
+/** The budget week begins on this day and includes it. Friday, so it runs Friday to Thursday. */
+val WEEK_STARTS_ON: DayOfWeek = DayOfWeek.FRIDAY
 
 /** The first day of the budget week that [date] falls in. */
 fun weekStart(date: LocalDate): LocalDate =

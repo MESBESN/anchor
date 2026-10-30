@@ -35,12 +35,13 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         moneySubscriptions: List<JSONObject> = emptyList(),
         moneyAccounts: List<JSONObject> = emptyList(),
         moneySettings: JSONObject? = null,
+        calendarSlots: List<JSONObject> = emptyList(),
     ) {
         if (entries.isEmpty() && reviews.isEmpty() && habits.isEmpty() &&
             habitVersions.isEmpty() && habitCompletions.isEmpty() &&
             roadmapTimerSessions.isEmpty() && roadmapNodeActions.isEmpty() &&
             moneyEntries.isEmpty() && moneySubscriptions.isEmpty() && moneyAccounts.isEmpty() &&
-            moneySettings == null
+            moneySettings == null && calendarSlots.isEmpty()
         ) {
             return
         }
@@ -56,6 +57,7 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             put("moneySubscriptions", JSONArray(moneySubscriptions))
             put("moneyAccounts", JSONArray(moneyAccounts))
             if (moneySettings != null) put("moneySettings", moneySettings)
+            put("calendarSlots", JSONArray(calendarSlots))
         }
         request("$baseUrl/api/sync/push", "POST", body)
     }
@@ -91,6 +93,7 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "moneyEntriesSeq" to cursors.moneyEntries,
             "moneySubscriptionsSeq" to cursors.moneySubscriptions,
             "moneyAccountsSeq" to cursors.moneyAccounts,
+            "calendarSlotsSeq" to cursors.calendarSlots,
             // Says this client knows what a candidate is. Without it the
             // server sends committed entries only, which is what keeps an
             // older phone from ever seeing a quote it cannot handle.

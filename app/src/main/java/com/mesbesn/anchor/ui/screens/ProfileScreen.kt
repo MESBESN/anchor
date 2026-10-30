@@ -571,7 +571,7 @@ private fun WorkCard(work: WorkView, onOpen: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Work", Modifier.weight(1f))
             Text(
-                WorkRepository.weekLabel(work.monday),
+                WorkRepository.weekLabel(work.friday),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

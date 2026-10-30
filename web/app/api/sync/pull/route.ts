@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
+  calendarSlotsAfterSeq,
   entriesAfterSeq,
   getMoneySettings,
   habitCompletionsAfterSeq,
@@ -60,6 +61,9 @@ export async function GET(request: NextRequest) {
     getMoneySettings(userId),
   ]);
 
+  // The calendar is edited from both sides too, last write wins.
+  const calendarSlots = await calendarSlotsAfterSeq(userId, cursor("calendarSlotsSeq"));
+
   const [
     entries,
     reviews,
@@ -114,7 +118,9 @@ export async function GET(request: NextRequest) {
     moneySubscriptions,
     moneyAccounts,
     moneySettings,
+    calendarSlots,
     cursors: {
+      calendarSlotsSeq: maxSeq(calendarSlots, cursor("calendarSlotsSeq")),
       moneyEntriesSeq: maxSeq(moneyEntries, cursor("moneyEntriesSeq")),
       moneySubscriptionsSeq: maxSeq(moneySubscriptions, cursor("moneySubscriptionsSeq")),
       moneyAccountsSeq: maxSeq(moneyAccounts, cursor("moneyAccountsSeq")),

@@ -8,6 +8,7 @@ import com.mesbesn.anchor.data.WorkNote
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -50,7 +51,7 @@ data class WorkDay(
 )
 
 data class WorkView(
-    val monday: String,
+    val friday: String,
     val days: List<WorkDay> = emptyList(),
     val projects: List<ProjectView> = emptyList(),
 ) {
@@ -71,17 +72,17 @@ class WorkRepository private constructor(context: Context) {
 
     private val dao = AnchorDatabase.get(context).dao()
 
-    fun week(monday: String): Flow<WorkView> =
+    fun week(friday: String): Flow<WorkView> =
         combine(
             dao.allProjects(),
             dao.allWorkGoals(),
-            dao.workNotesSince(monday),
+            dao.workNotesSince(friday),
         ) { projects, goals, notes ->
-            build(monday, projects, goals, notes)
+            build(friday, projects, goals, notes)
         }
 
     private fun build(
-        monday: String,
+        friday: String,
         projects: List<Project>,
         goals: List<WorkGoal>,
         notes: List<WorkNote>,
@@ -96,7 +97,7 @@ class WorkRepository private constructor(context: Context) {
                 // Pruned to the week on screen, ancestors kept for context: a
                 // subgoal read without the goal it serves is a to-do item,
                 // which is the thing this section is deliberately not.
-                val tree = pruneToWeek(buildTree(mine), monday)
+                val tree = pruneToWeek(buildTree(mine), friday)
                 val leaves = flatten(tree).filter { it.children.isEmpty() }
                 ProjectView(
                     project = project,
@@ -110,7 +111,7 @@ class WorkRepository private constructor(context: Context) {
         val written = notes.filter { it.body.isNotBlank() }.map { it.localDate }.toSet()
         val clearedOn = goals.mapNotNull { it.clearedOn }.toSet()
         val days = (0..6).map { offset ->
-            val date = LocalDate.parse(monday).plusDays(offset.toLong()).toString()
+            val date = LocalDate.parse(friday).plusDays(offset.toLong()).toString()
             WorkDay(
                 date = date,
                 label = LocalDate.parse(date).format(DAY_LABEL),
@@ -119,7 +120,7 @@ class WorkRepository private constructor(context: Context) {
             )
         }
 
-        return WorkView(monday = monday, days = days, projects = views)
+        return WorkView(friday = friday, days = days, projects = views)
     }
 
     companion object {
@@ -136,16 +137,16 @@ class WorkRepository private constructor(context: Context) {
         /** ISO date as this device reckons it. A day belongs to where you stand. */
         fun todayLocalDate(): String = LocalDate.now().toString()
 
-        /** Monday of the week a date falls in. Weeks are named by their Monday. */
+        /** Friday of the week a date falls in. Weeks run Friday to Thursday and are named by their Friday. */
         fun weekStart(date: String): String =
-            LocalDate.parse(date).with(DayOfWeek.MONDAY).toString()
+            LocalDate.parse(date).with(TemporalAdjusters.previousOrSame(DayOfWeek.FRIDAY)).toString()
 
-        fun shiftWeeks(monday: String, weeks: Long): String =
-            LocalDate.parse(monday).plusWeeks(weeks).toString()
+        fun shiftWeeks(friday: String, weeks: Long): String =
+            LocalDate.parse(friday).plusWeeks(weeks).toString()
 
         /** "12 – 18 Aug", naming one month when the week does not straddle two. */
-        fun weekLabel(monday: String): String {
-            val start = LocalDate.parse(monday)
+        fun weekLabel(friday: String): String {
+            val start = LocalDate.parse(friday)
             val end = start.plusDays(6)
             val month = DateTimeFormatter.ofPattern("MMM")
             return if (start.month == end.month) {
@@ -201,9 +202,9 @@ class WorkRepository private constructor(context: Context) {
          * earlier one. Same rule as isCarried on the website: dates are ISO
          * strings, so comparing them as text compares them as days.
          */
-        fun isCarried(node: GoalNode, monday: String): Boolean {
+        fun isCarried(node: GoalNode, friday: String): Boolean {
             val week = node.goal.weekStart ?: return false
-            return week < monday && !node.done
+            return week < friday && !node.done
         }
 
         /**
@@ -212,10 +213,10 @@ class WorkRepository private constructor(context: Context) {
          * placed in the exact week, so an open goal from last week vanished
          * from the phone while the website still showed it.
          */
-        fun pruneToWeek(nodes: List<GoalNode>, monday: String): List<GoalNode> {
+        fun pruneToWeek(nodes: List<GoalNode>, friday: String): List<GoalNode> {
             val keep = mutableSetOf<String>()
             fun walk(node: GoalNode, ancestors: List<GoalNode>) {
-                if (node.goal.weekStart == monday || isCarried(node, monday)) {
+                if (node.goal.weekStart == friday || isCarried(node, friday)) {
                     keep.add(node.clientId)
                     ancestors.forEach { keep.add(it.clientId) }
                 }

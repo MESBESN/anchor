@@ -556,6 +556,25 @@ interface AnchorDao {
     @androidx.room.Update
     suspend fun update(account: Account)
 
+    // ---- calendar ------------------------------------------------------
+
+    @Query("SELECT * FROM calendar_slots WHERE localDate BETWEEN :from AND :to")
+    fun calendarSlotsBetween(from: String, to: String): Flow<List<CalendarSlot>>
+
+    @Query("SELECT * FROM calendar_slots WHERE syncId = :syncId LIMIT 1")
+    suspend fun calendarSlotBySyncId(syncId: String): CalendarSlot?
+
+    /** By primary key: pass the existing row's id to replace it, 0 to add one. */
+    @androidx.room.Upsert
+    suspend fun upsert(slot: CalendarSlot)
+
+    @Query("SELECT * FROM calendar_slots WHERE dirty = 1 ORDER BY id")
+    suspend fun dirtyCalendarSlots(): List<CalendarSlot>
+
+    /** Only if unchanged since it was sent, so an edit made meanwhile still goes up. */
+    @Query("UPDATE calendar_slots SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markCalendarSlotSynced(id: Long, updatedAt: Long)
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

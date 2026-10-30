@@ -66,14 +66,14 @@ function newId(): string {
 export function GoalOutline({
   nodes,
   doneIds,
-  monday,
+  friday,
   onChange,
   emptyLabel,
 }: {
   nodes: GoalNode[];
   doneIds: Set<string>;
-  /** The Monday of the week being looked at, to tell carried lines from placed ones. */
-  monday: string;
+  /** The Friday of the week being looked at, to tell carried lines from placed ones. */
+  friday: string;
   onChange: (lines: OutlineLine[], removed: string[]) => void;
   emptyLabel: string;
 }) {
@@ -203,7 +203,7 @@ export function GoalOutline({
     <ol className="goal-outline">
       {lines.map((line, index) => {
         const done = doneIds.has(line.clientId);
-        const carried = !done && line.weekStart !== null && line.weekStart < monday;
+        const carried = !done && line.weekStart !== null && line.weekStart < friday;
         const from = carried ? `Carried over from ${formatWeekRange(line.weekStart!)}` : null;
         return (
           <li

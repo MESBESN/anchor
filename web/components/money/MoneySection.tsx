@@ -179,8 +179,8 @@ export function MoneySection() {
         ) : (
           <p className="text-meta">
             {monthlyBudget > 0
-              ? `${formatMoney(budget.limit)} this week, from the ${formatMoney(monthlyBudget)} monthly budget. Saturday to Friday.`
-              : `Limit ${formatMoney(budget.limit)} a week, Saturday to Friday.`}{" "}
+              ? `${formatMoney(budget.limit)} this week, from the ${formatMoney(monthlyBudget)} monthly budget. Friday to Thursday.`
+              : `Limit ${formatMoney(budget.limit)} a week, Friday to Thursday.`}{" "}
             <button type="button" className="money-link" onClick={() => setEditingBudget(true)}>
               Budgets
             </button>

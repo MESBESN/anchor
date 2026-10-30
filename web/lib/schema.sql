@@ -323,7 +323,8 @@ CREATE TABLE IF NOT EXISTS projects (
 -- A goal tree, any depth: parent_client_id NULL means it is a main goal, and
 -- main goals belong to the project rather than to any one week.
 --
--- week_start is the Monday of the week the goal was placed in, and it is
+-- week_start is the Friday of the week the goal was placed in (weeks run
+-- Friday to Thursday; rows from before 2026-10-30 were re-keyed from Monday), and it is
 -- written once. A goal still open when its week ends is carried into every
 -- week after it until it is cleared, but the row never moves: the carry is
 -- derived on read (goalsForWeek in lib/work.ts), so the week you first meant
@@ -1239,3 +1240,40 @@ CREATE UNIQUE INDEX IF NOT EXISTS money_accounts_user_client_idx ON money_accoun
 CREATE INDEX IF NOT EXISTS money_entries_seq_idx ON money_entries (user_id, seq);
 CREATE INDEX IF NOT EXISTS money_subscriptions_seq_idx ON money_subscriptions (user_id, seq);
 CREATE INDEX IF NOT EXISTS money_accounts_seq_idx ON money_accounts (user_id, seq);
+
+-- ---- calendar --------------------------------------------------------------
+-- The week laid out an hour at a time, 09:00 to midnight, plus one line for
+-- the day as a whole (hour NULL). Each hour holds two texts: what you meant to
+-- do (plan) and what you did (actual), so the gap between them is readable.
+--
+-- client_id is not a random uuid here but the slot's own name, the date and
+-- the hour (2026-10-30@09, 2026-10-30@day), so the phone and the website
+-- writing the same hour land on the same row instead of making two. Both
+-- sides edit, so it settles by last write wins like money does, and seq moves
+-- on every accepted write. Clearing a slot is writing it empty, which is why
+-- there is no deleted_at.
+
+CREATE TABLE IF NOT EXISTS calendar_slots (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    local_date TEXT NOT NULL,
+    hour SMALLINT,
+    plan TEXT NOT NULL DEFAULT '',
+    actual TEXT NOT NULL DEFAULT '',
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_slots_user_client_idx ON calendar_slots (user_id, client_id);
+CREATE INDEX IF NOT EXISTS calendar_slots_seq_idx ON calendar_slots (user_id, seq);
+CREATE INDEX IF NOT EXISTS calendar_slots_date_idx ON calendar_slots (user_id, local_date);
+
+-- Weeks moved from Monday to Friday on 2026-10-30. A goal placed in a Monday
+-- week is re-keyed to the Friday before it, the week its Monday to Thursday
+-- now belong to (the same answer weekStart gives an old Monday). Safe to run
+-- again: nothing writes a Monday any more, so once done it matches no rows.
+UPDATE work_goals
+SET week_start = week_start - 3,
+    seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
+WHERE week_start IS NOT NULL AND EXTRACT(ISODOW FROM week_start) = 1;
