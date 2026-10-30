@@ -220,6 +220,16 @@ export const byLevelThenNumber = (a: ShelfBook, b: ShelfBook): number =>
 export const startable = (b: ShelfBook): boolean =>
   b.pendingContents === null && (b.status === "unread" || b.status === "set_aside");
 
+/**
+ * Why a book's sections cannot be worked on right now, or null when they can.
+ * Only the open book takes writing: working on an unread or set-aside book
+ * would be reading two at once by the back door, and a finished book is closed.
+ */
+export function notOpenProblem(status: string): string | null {
+  if (status === "reading") return null;
+  return status === "finished" ? "This book is finished." : "Start this book to work on it.";
+}
+
 export const activeBook = <T extends { status: BookStatus }>(books: T[]): T | null =>
   books.find((b) => b.status === "reading") ?? null;
 

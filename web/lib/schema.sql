@@ -1281,3 +1281,10 @@ WHERE week_start IS NOT NULL AND EXTRACT(ISODOW FROM week_start) = 1;
 -- The calendar's one-tap "did it": the plan for the hour happened as planned.
 -- Only an hour with a plan can be done (readSlot in lib/calendar.ts).
 ALTER TABLE calendar_slots ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Books, hardened 2026-10-30. The one-book-at-a-time rule now holds in the
+-- database too, not only in the status route. A section gets one commitment
+-- (a second press used to make a second habit), and a book one completion.
+CREATE UNIQUE INDEX IF NOT EXISTS books_one_reading_idx ON books (user_id) WHERE status = 'reading' AND deleted_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS book_commits_session_idx ON book_commits (user_id, session_client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_completions_book_idx ON book_completions (user_id, book_client_id);

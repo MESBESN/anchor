@@ -10,6 +10,7 @@ import {
 } from "@/lib/db";
 import { isValidLocalDate } from "@/lib/habits";
 import { getSectionWorkout } from "@/lib/bookState";
+import { notOpenProblem } from "@/lib/books";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,8 @@ export async function POST(
 
   const book = await getBook(userId, params.slug);
   if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  const closed = notOpenProblem(book.status);
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
 
   const sections = await listBookSections(userId, params.slug);
   const section = sections.find((s) => s.ordinal === ordinal && s.kind !== "group");

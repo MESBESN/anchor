@@ -141,15 +141,18 @@ export function SectionWorkoutView({ initial }: { initial: SectionWorkout }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    setBusy(false);
     if (!res.ok) {
+      setBusy(false);
       const body = await res.json().catch(() => null);
       setError(body?.error ?? "That did not save.");
       return false;
     }
+    // Held busy until the fresh workout is in, so the button that was just
+    // pressed cannot be pressed again before the step has moved on.
     router.refresh();
     const fresh = await fetch(`${base}/session`, { method: "GET" });
     if (fresh.ok) setWorkout((await fresh.json()).workout);
+    setBusy(false);
     return true;
   }
 

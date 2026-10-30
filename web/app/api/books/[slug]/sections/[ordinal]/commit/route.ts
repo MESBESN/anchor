@@ -11,7 +11,7 @@ import {
   listBookSections,
 } from "@/lib/db";
 import { INITIAL_VERSION } from "@/lib/habits";
-import { commitKindFor, commitProblem, commitSentence, isCommitKind, sectionMode } from "@/lib/books";
+import { commitKindFor, commitProblem, commitSentence, isCommitKind, notOpenProblem, sectionMode } from "@/lib/books";
 
 export const dynamic = "force-dynamic";
 
@@ -52,10 +52,15 @@ export async function POST(
 
   const book = await getBook(userId, params.slug);
   if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  const closed = notOpenProblem(book.status);
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
 
   const session = await getBookSession(userId, params.slug, ordinal);
   if (!session) {
     return NextResponse.json({ error: "This section has not been started" }, { status: 409 });
+  }
+  if (session.completed_at) {
+    return NextResponse.json({ error: "This section is already committed." }, { status: 409 });
   }
   if (!session.entry_client_id) {
     return NextResponse.json(
@@ -80,7 +85,7 @@ export async function POST(
 
   if (body?.kind !== undefined && (!isCommitKind(body.kind) || body.kind !== kind)) {
     return NextResponse.json(
-      { error: `This section asks for a ${kind === "act" ? "an Act" : "a Notice"} commitment.` },
+      { error: `This section asks for ${kind === "act" ? "an Act" : "a Notice"} commitment.` },
       { status: 400 },
     );
   }
@@ -99,31 +104,14 @@ export async function POST(
 
   const title = commitSentence({ kind, cue, response });
 
-  const habit = await insertHabit({
-    userId,
-    clientId: crypto.randomUUID(),
-    entryClientId: session.entry_client_id,
-  });
-  await insertHabitVersion({
-    userId,
-    clientId: crypto.randomUUID(),
-    habitClientId: habit.client_id,
-    ...INITIAL_VERSION,
-    title,
-    note: anchor ? `Rides on: ${anchor}` : null,
-  });
-
-  await commitEntry({
-    userId,
-    clientId: session.entry_client_id,
-    precedent,
-    cue,
-    response,
-  });
-
+  // The commitment is claimed first, under an id that belongs to this
+  // session, so a second press (or a retry after a failure part-way) finds
+  // the same row and carries on with the same habit instead of making
+  // another. Every write after it is keyed the same way and is a no-op when
+  // repeated.
   const record = await insertBookCommit({
     userId,
-    clientId: crypto.randomUUID(),
+    clientId: `${session.client_id}:commit`,
     bookClientId: params.slug,
     sectionOrdinal: ordinal,
     sessionClientId: session.client_id,
@@ -131,7 +119,30 @@ export async function POST(
     cue,
     response,
     anchor,
-    habitClientId: habit.client_id,
+    habitClientId: crypto.randomUUID(),
+  });
+  const habitClientId = record.habit_client_id as string;
+
+  const habit = await insertHabit({
+    userId,
+    clientId: habitClientId,
+    entryClientId: session.entry_client_id,
+  });
+  await insertHabitVersion({
+    userId,
+    clientId: `${habitClientId}:0.0.0`,
+    habitClientId,
+    ...INITIAL_VERSION,
+    title: commitSentence({ kind: record.kind === "notice" ? "notice" : "act", cue: record.cue, response: record.response }),
+    note: record.anchor ? `Rides on: ${record.anchor}` : null,
+  });
+
+  await commitEntry({
+    userId,
+    clientId: session.entry_client_id,
+    precedent,
+    cue: record.cue,
+    response: record.response,
   });
 
   await completeBookSession(userId, session.client_id);

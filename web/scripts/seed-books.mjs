@@ -22,7 +22,7 @@
 // A section with no questions yet still runs its workout and skips the check.
 // Drop a file in content/books/questions/<slug>.json when a book is started.
 //
-// Usage: npm run seed-books [-- --dry] [-- --user <email>]
+// Usage: npm run seed-books [-- --dry] [-- --user <email>] [-- --force]
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -134,8 +134,10 @@ async function seedForUser(userId, email, questionsBySlug) {
     }
     booksWritten += 1;
 
-    // Ordinal counts group headings too, so a section keeps its identity if a
-    // later one is split. book_sessions point at these numbers.
+    // Ordinal is the position in the catalog, group headings included, and
+    // book_sessions point at these numbers -- so a section inserted or split
+    // mid-book would move every later one under its saved work. The check
+    // before any writing (workBesideOtherTitles) refuses a catalog that does.
     for (const [index, section] of book.sections.entries()) {
       const ordinal = index + 1;
       const [pageStart, pageEnd] = section.pages ?? [null, null];
@@ -162,6 +164,14 @@ async function seedForUser(userId, email, questionsBySlug) {
         `;
       }
       sectionsWritten += 1;
+    }
+    // Sections dropped off the end of a book are hidden, not left live.
+    if (!dry) {
+      await sql`
+        UPDATE book_sections SET deleted_at = now()
+        WHERE user_id = ${userId} AND book_client_id = ${book.slug}
+          AND ordinal > ${book.sections.length} AND deleted_at IS NULL
+      `;
     }
 
     const bank = questionsBySlug.get(book.slug);
@@ -234,6 +244,34 @@ const users = onlyEmail
 
 if (users.length === 0) {
   console.error(onlyEmail ? `No user with email ${onlyEmail}.` : "No users yet.");
+  process.exit(1);
+}
+
+/**
+ * Saved work whose section the catalog would now put a different title on.
+ * Sessions are keyed by ordinal, so writing such a catalog silently moves a
+ * reader's notes, answers and commitment onto another chapter.
+ */
+async function workBesideOtherTitles(userIds) {
+  const rows = await sql`
+    SELECT s.user_id, s.book_client_id, s.section_ordinal, bs.title
+    FROM book_sessions s
+    JOIN book_sections bs
+      ON bs.user_id = s.user_id AND bs.book_client_id = s.book_client_id AND bs.ordinal = s.section_ordinal
+    WHERE s.user_id = ANY(${userIds})
+  `;
+  const bySlug = new Map(BOOKS.map((b) => [b.slug, b]));
+  return rows.filter((r) => bySlug.get(r.book_client_id)?.sections[r.section_ordinal - 1]?.title !== r.title);
+}
+
+const moved = await workBesideOtherTitles(users.map((u) => u.id));
+if (moved.length > 0 && !process.argv.includes("--force")) {
+  console.error("Refusing to seed: these sections have saved work, and the catalog now puts a different title at their position.");
+  for (const r of moved) {
+    const now = BOOKS.find((b) => b.slug === r.book_client_id)?.sections[r.section_ordinal - 1]?.title ?? "(nothing)";
+    console.error(`  ${r.book_client_id} #${r.section_ordinal}: was "${r.title}", catalog has "${now}"`);
+  }
+  console.error("Add new sections at the end of a book instead, or pass --force if the work should move.");
   process.exit(1);
 }
 

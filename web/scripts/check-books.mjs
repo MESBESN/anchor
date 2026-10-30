@@ -20,6 +20,7 @@ import {
   sessionComplete,
   startable,
   suggestNext,
+  notOpenProblem,
 } from "../lib/books.ts";
 
 const blank = {
@@ -153,5 +154,11 @@ assert.deepEqual(
 // Local, never UTC: a session at 11pm must stay on the day it happened.
 const late = new Date(2026, 0, 5, 23, 30);
 assert.equal(localDateOrToday(late), "2026-01-05");
+
+// Only the open book takes writing.
+assert.equal(notOpenProblem("reading"), null);
+assert.equal(notOpenProblem("unread"), "Start this book to work on it.");
+assert.equal(notOpenProblem("set_aside"), "Start this book to work on it.");
+assert.equal(notOpenProblem("finished"), "This book is finished.");
 
 console.log("books: all checks passed");

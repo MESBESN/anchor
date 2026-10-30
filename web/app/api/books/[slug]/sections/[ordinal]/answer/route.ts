@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { getBookSession, listBookQuestions, recordBookAnswer } from "@/lib/db";
+import { getBook, getBookSession, listBookQuestions, recordBookAnswer } from "@/lib/db";
+import { notOpenProblem } from "@/lib/books";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,11 @@ export async function POST(
       { status: 400 },
     );
   }
+
+  const book = await getBook(userId, params.slug);
+  if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  const closed = notOpenProblem(book.status);
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
 
   const session = await getBookSession(userId, params.slug, ordinal);
   if (!session) {

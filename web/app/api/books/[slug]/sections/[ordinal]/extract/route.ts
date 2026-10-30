@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
+import { notOpenProblem } from "@/lib/books";
 import {
   getBook,
   getBookSession,
@@ -38,6 +39,8 @@ export async function POST(
 
   const book = await getBook(userId, params.slug);
   if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  const closed = notOpenProblem(book.status);
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
 
   const body = await request.json().catch(() => null);
   const lesson = typeof body?.lesson === "string" ? body.lesson.trim() : "";

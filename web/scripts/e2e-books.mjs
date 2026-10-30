@@ -1,0 +1,86 @@
+// End to end against a dev server on :3111, as the selftest account:
+//   npx next dev -p 3111 & node --env-file=.env.local scripts/e2e-books.mjs
+// Walks one throwaway book through the guards fixed on 2026-10-30: only the
+// open book takes writing, a double commit makes one habit, finishing happens
+// once and only through its route. Cleans up after itself.
+import { neon } from "@neondatabase/serverless";
+const sql = neon(process.env.DATABASE_URL, { fetchOptions: { cache: "no-store" } });
+const base = "http://localhost:3111";
+let failures = 0;
+const check = (name, ok, extra = "") => {
+  if (!ok) failures++;
+  console.log((ok ? "  PASS  " : "  FAIL  ") + name + (extra ? "  [" + extra + "]" : ""));
+};
+
+const [user] = await sql`
+  INSERT INTO users (email, email_verified) VALUES (${"selftest@anchor.local"}, TRUE)
+  ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING id`;
+const uid = user.id;
+const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(process.env.ANCHOR_SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+const payload = uid + "." + (Date.now() + 600000);
+const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+const token = payload + "." + Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+const H = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
+
+async function cleanup() {
+  const habits = await sql`SELECT habit_client_id FROM book_commits WHERE user_id = ${uid}`;
+  const ids = habits.map((h) => h.habit_client_id);
+  await sql`DELETE FROM habit_versions WHERE user_id = ${uid} AND habit_client_id = ANY(${ids})`;
+  await sql`DELETE FROM habits WHERE user_id = ${uid} AND client_id = ANY(${ids})`;
+  await sql`DELETE FROM entries WHERE user_id = ${uid} AND source = 'learned'`;
+  for (const t of ["book_answers", "book_commits", "book_completions", "book_sessions", "book_sections", "books"]) {
+    await sql(`DELETE FROM ${t} WHERE user_id = $1`, [uid]);
+  }
+}
+await cleanup();
+
+for (const [slug, number] of [["e2e-one", 901], ["e2e-two", 902]]) {
+  await sql`INSERT INTO books (user_id, client_id, number, title, author, topic, level, mode)
+            VALUES (${uid}, ${slug}, ${number}, ${slug}, ${"Tester"}, ${"Testing"}, ${"foundation"}, ${"practice"})`;
+  await sql`INSERT INTO book_sections (user_id, book_client_id, ordinal, kind, label, title, blurb)
+            VALUES (${uid}, ${slug}, 1, 'section', '1', 'Only chapter', '')`;
+}
+
+const call = (method, path, body) =>
+  fetch(`${base}/api/books/${path}`, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
+const session = (slug, body) => call("POST", `${slug}/sections/1/session`, body);
+
+check("an unread book takes no writing", (await session("e2e-one", { expectation: "x" })).status === 409);
+check("finished cannot be set through status", (await call("PUT", "e2e-one/status", { status: "finished" })).status === 400);
+check("unread cannot be set through status", (await call("PUT", "e2e-one/status", { status: "unread" })).status === 400);
+check("an unread book cannot be set aside", (await call("PUT", "e2e-one/status", { status: "set_aside" })).status === 409);
+check("an unread book cannot be finished", (await call("POST", "e2e-one/finish", {})).status === 409);
+check("start the first book", (await call("PUT", "e2e-one/status", { status: "reading" })).ok);
+check("a second book cannot open", (await call("PUT", "e2e-two/status", { status: "reading" })).status === 409);
+check("and takes no writing", (await session("e2e-two", { expectation: "x" })).status === 409);
+
+check("prime", (await session("e2e-one", { localDate: "2026-10-30", expectation: "An answer", priorBelief: "A belief" })).ok);
+check("read", (await session("e2e-one", { markRead: true, completedPages: 10 })).ok);
+check("recall", (await session("e2e-one", { centralClaim: "Claim", ideaOne: "Idea" })).ok);
+check("extract", (await call("POST", "e2e-one/sections/1/extract", { lesson: "Lesson", quote: "Quote" })).status === 201);
+
+const commit = { cue: "When I sit down", response: "write one line", precedent: "Yesterday", kind: "act" };
+const wrongKind = await call("POST", "e2e-one/sections/1/commit", { ...commit, kind: "notice" });
+check("wrong kind reads properly", (await wrongKind.json()).error === "This section asks for an Act commitment.");
+const [a, b] = await Promise.all([1, 2].map(() => call("POST", "e2e-one/sections/1/commit", commit)));
+check("a double press commits", a.status === 201 || b.status === 201, `${a.status}/${b.status}`);
+const habits = await sql`SELECT count(*)::int n FROM habits WHERE user_id = ${uid} AND entry_client_id IS NOT NULL
+                         AND client_id IN (SELECT habit_client_id FROM book_commits WHERE user_id = ${uid})`;
+const commits = await sql`SELECT count(*)::int n FROM book_commits WHERE user_id = ${uid}`;
+const versions = await sql`SELECT count(*)::int n FROM habit_versions WHERE user_id = ${uid}
+                           AND habit_client_id IN (SELECT habit_client_id FROM book_commits WHERE user_id = ${uid})`;
+check("and makes one habit, one version, one commit", habits[0].n === 1 && versions[0].n === 1 && commits[0].n === 1,
+  `${habits[0].n}/${versions[0].n}/${commits[0].n}`);
+check("a later commit is refused", (await call("POST", "e2e-one/sections/1/commit", commit)).status === 409);
+
+check("finish", (await call("POST", "e2e-one/finish", { closingNote: "Done" })).ok);
+check("finish again is refused", (await call("POST", "e2e-one/finish", {})).status === 409);
+const completions = await sql`SELECT count(*)::int n FROM book_completions WHERE user_id = ${uid}`;
+check("one completion", completions[0].n === 1);
+check("a finished book cannot reopen", (await call("PUT", "e2e-one/status", { status: "reading" })).status === 409);
+check("nor take writing", (await session("e2e-one", { expectation: "y" })).status === 409);
+check("the next book can open now", (await call("PUT", "e2e-two/status", { status: "reading" })).ok);
+
+await cleanup();
+console.log(failures === 0 ? "\nbooks e2e: ok" : `\nbooks e2e: ${failures} failed`);
+process.exit(failures === 0 ? 0 : 1);

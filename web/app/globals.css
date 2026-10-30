@@ -2753,7 +2753,14 @@ label {
   border-color: var(--color-border-strong);
 }
 
-.book-option-wrong {
+/* An answered question is a correction to read, not a dimmed control. These
+   outrank .idea-option:disabled, which faded every option, the key and its
+   reason included, to half. */
+.book-question .idea-option:disabled {
+  opacity: 1;
+}
+
+.book-question .idea-option.book-option-wrong {
   opacity: 0.85;
 }
 
