@@ -31,6 +31,7 @@ object Notifier {
     const val CHANNEL_ROADMAP = "roadmap"
     const val CHANNEL_HABITS = "habits"
     const val CHANNEL_MONEY = "money"
+    const val CHANNEL_BOOKS = "books"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -42,6 +43,7 @@ object Notifier {
     private const val ID_TIMER = 8
     private const val ID_HABIT = 9
     private const val ID_MONEY = 10
+    private const val ID_EXAMS = 11
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -52,6 +54,7 @@ object Notifier {
     const val DESTINATION_ROADMAP = "roadmap"
     const val DESTINATION_HABITS = "habits"
     const val DESTINATION_MONEY = "money"
+    const val DESTINATION_BOOKS = "books"
 
     // The widget's two buttons open the add screen already set to one side.
     const val DESTINATION_MONEY_INCOME = "money-income"
@@ -81,6 +84,13 @@ object Notifier {
                 "Ideas",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "When an idea is ready to be answered for." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_BOOKS,
+                "Book exams",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "When a finished book's exam comes back round." },
         )
         manager.createNotificationChannel(
             NotificationChannel(
@@ -339,6 +349,22 @@ object Notifier {
                 title = heading,
                 text = text,
                 destination = DESTINATION_IDEAS,
+            ),
+        )
+    }
+
+    /** One line per renewal, the way ideas announce themselves. */
+    fun examsReady(context: Context, titles: List<String>) {
+        if (titles.isEmpty()) return
+        notify(
+            context,
+            ID_EXAMS,
+            build(
+                context,
+                channel = CHANNEL_BOOKS,
+                title = if (titles.size == 1) "Exam ready: ${titles.first()}" else "${titles.size} book exams are ready",
+                text = if (titles.size == 1) "Ten questions on the book, when you have a minute." else titles.take(3).joinToString(", "),
+                destination = DESTINATION_BOOKS,
             ),
         )
     }

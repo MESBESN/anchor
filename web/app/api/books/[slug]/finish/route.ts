@@ -23,9 +23,22 @@ export async function POST(
 
   const book = await getBook(userId, params.slug);
   if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  // Only the open book can close, and only once: finishing an unread book,
+  // or the same book twice, would count a book that was never read.
+  if (book.status === "finished") {
+    return NextResponse.json({ error: "This book is already finished." }, { status: 409 });
+  }
+  if (book.status !== "reading") {
+    return NextResponse.json({ error: "Start this book before finishing it." }, { status: 409 });
+  }
 
   const detail = await getBookDetail(userId, params.slug);
   if (!detail) return NextResponse.json({ error: "No such book" }, { status: 404 });
+
+  // A book whose contents are not in Anchor yet has nothing to have finished.
+  if (book.pending_contents || detail.book.sectionCount === 0) {
+    return NextResponse.json({ error: "This book's sections are not in Anchor yet." }, { status: 409 });
+  }
 
   if (detail.nextOrdinal !== null) {
     const left = detail.book.sectionCount - detail.book.completedCount;
@@ -43,7 +56,8 @@ export async function POST(
 
   await insertBookCompletion({
     userId,
-    clientId: crypto.randomUUID(),
+    // One completion per book, named by it, so a repeated request adds nothing.
+    clientId: `${params.slug}:finished`,
     bookClientId: params.slug,
     closingNote,
   });
@@ -55,7 +69,6 @@ export async function POST(
     finished: detail.book,
     lessons: detail.harvest.length,
     fired: detail.firedCount,
-    accuracy: detail.accuracy,
     commits: detail.commits.length,
     next: suggestNext(
       summaries.map((b) => ({

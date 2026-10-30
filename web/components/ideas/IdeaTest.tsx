@@ -34,13 +34,16 @@ type Verdict = { correct: boolean; answerIndex: number; why: string; chosenIndex
  * Options are shuffled per sitting so a question met three times cannot be
  * answered from the shape of the list rather than from the material.
  */
-export function IdeaTest({
+export function IdeaTest<S = IdeaSummary>({
   clientId,
+  base = `/api/ideas/${clientId}/test`,
   onDone,
   onCancel,
 }: {
   clientId: string;
-  onDone: (idea: IdeaSummary, now: number) => void;
+  /** Where the sitting lives. Book exams run on the same three calls under /api/books. */
+  base?: string;
+  onDone: (summary: S, now: number) => void;
   onCancel: () => void;
 }) {
   const [questions, setQuestions] = useState<Question[] | null>(null);
@@ -54,7 +57,7 @@ export function IdeaTest({
     passed: boolean;
     passScore: number;
     results: Result[];
-    idea: IdeaSummary;
+    summary: S;
     now: number;
   } | null>(null);
 
@@ -68,7 +71,7 @@ export function IdeaTest({
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/ideas/${clientId}/test`)
+    fetch(base)
       .then(async (r) => {
         const data = await r.json();
         if (!r.ok) throw new Error(data.error ?? "Could not start the test");
@@ -83,7 +86,7 @@ export function IdeaTest({
     return () => {
       cancelled = true;
     };
-  }, [clientId]);
+  }, [base]);
 
   // A stable shuffle per question for this sitting only.
   const order = useMemo(() => {
@@ -95,7 +98,7 @@ export function IdeaTest({
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(`/api/ideas/${clientId}/test/answer`, {
+      const response = await fetch(`${base}/answer`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -127,7 +130,7 @@ export function IdeaTest({
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(`/api/ideas/${clientId}/test`, {
+      const response = await fetch(base, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviewClientId, testIndex }),
@@ -145,7 +148,7 @@ export function IdeaTest({
   /** Leaving mid-test throws the answers away rather than banking them. */
   async function quit() {
     await fetch(
-      `/api/ideas/${clientId}/test/answer?reviewClientId=${encodeURIComponent(reviewClientId)}`,
+      `${base}/answer?reviewClientId=${encodeURIComponent(reviewClientId)}`,
       { method: "DELETE" },
     ).catch(() => {});
     onCancel();
@@ -192,7 +195,7 @@ export function IdeaTest({
           </section>
         )}
 
-        <Button onClick={() => onDone(outcome.idea, outcome.now)}>Done</Button>
+        <Button onClick={() => onDone(outcome.summary, outcome.now)}>Done</Button>
       </div>
     );
   }

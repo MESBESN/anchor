@@ -32,11 +32,17 @@ export async function PUT(
 
   const body = await request.json().catch(() => null);
   const status = body?.status;
-  if (!isBookStatus(status)) {
-    return NextResponse.json(
-      { error: "status must be unread, reading, finished or set_aside" },
-      { status: 400 },
-    );
+  // Only opening and setting aside happen here. Finishing has its own route,
+  // which checks every section is done and records the completion; letting
+  // "finished" through here skipped both. Nothing goes back to unread.
+  if (!isBookStatus(status) || (status !== "reading" && status !== "set_aside")) {
+    return NextResponse.json({ error: "status must be reading or set_aside" }, { status: 400 });
+  }
+  if (book.status === "finished") {
+    return NextResponse.json({ error: "This book is finished." }, { status: 409 });
+  }
+  if (status === "set_aside" && book.status !== "reading") {
+    return NextResponse.json({ error: "Only the book you are reading can be set aside." }, { status: 409 });
   }
 
   if (status === "reading") {

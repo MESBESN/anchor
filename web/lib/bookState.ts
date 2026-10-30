@@ -8,8 +8,13 @@
  */
 
 import {
+  BOOK_EXAM_ORDINAL,
+  bookExamQuestionCounts,
   entriesByClientIds,
   getBook,
+  listBookExamAnswers,
+  listBookExams,
+  type BookExamRow,
   listAllBookSections,
   listAllBookSessions,
   listBookAnswers,
@@ -25,11 +30,12 @@ import {
   type BookSessionRow,
 } from "@/lib/db";
 import {
-  accuracy,
+  bookExam,
   commitKindFor,
   currentStep,
   sectionMode,
   sessionComplete,
+  type BookExam,
   type BookStatus,
   type CommitKind,
   type Level,
@@ -37,6 +43,7 @@ import {
   type SessionShape,
   type Step,
 } from "@/lib/books";
+import { foldAnswers, selectQuestions } from "@/lib/ideas";
 
 export type SectionView = {
   ordinal: number;
@@ -51,9 +58,6 @@ export type SectionView = {
   /** Null until the section has been opened. */
   step: Step | null;
   complete: boolean;
-  questionCount: number;
-  answeredCount: number;
-  difficulty: number | null;
 };
 
 export type BookSummary = {
@@ -77,7 +81,16 @@ export type BookSummary = {
   finishedAt: string | null;
   sectionCount: number;
   completedCount: number;
+  exam: BookExam;
 };
+
+/** What the exam state is worked out from, loaded once for every book. */
+type ExamRows = { exams: BookExamRow[]; questionCounts: Map<string, number>; now: number };
+
+async function loadExamRows(userId: number, now = Date.now()): Promise<ExamRows> {
+  const [exams, questionCounts] = await Promise.all([listBookExams(userId), bookExamQuestionCounts(userId)]);
+  return { exams, questionCounts, now };
+}
 
 const toMode = (v: string): Mode => (v === "practice" ? "practice" : "interpretive");
 const toLevel = (v: string): Level =>
@@ -86,28 +99,10 @@ const toStatus = (v: string): BookStatus =>
   v === "reading" || v === "finished" || v === "set_aside" ? v : "unread";
 
 /** The session as lib/books.ts wants to see it, with its answer count folded in. */
-function toShape(
-  session: BookSessionRow,
-  questionCount: number,
-  answeredCount: number,
-  hasCommit: boolean,
-): SessionShape {
+function toShape(session: BookSessionRow, hasCommit: boolean): SessionShape {
   return {
-    expectation: session.expectation,
-    priorBelief: session.prior_belief,
     readAt: session.read_at ? new Date(session.read_at).getTime() : null,
-    centralClaim: session.central_claim,
-    ideaOne: session.idea_one,
-    ideaTwo: session.idea_two,
-    ideaThree: session.idea_three,
-    strongestPassage: session.strongest_passage,
-    disagreement: session.disagreement,
-    connection: session.connection,
-    practicalApplication: session.practical_application,
-    carriedQuestion: session.carried_question,
     entryClientId: session.entry_client_id,
-    answeredCount,
-    questionCount,
     hasCommit,
     completedAt: session.completed_at ? new Date(session.completed_at).getTime() : null,
   };
@@ -115,7 +110,12 @@ function toShape(
 
 const readable = (s: BookSectionRow) => s.kind !== "group";
 
-function summarise(book: BookRow, sections: BookSectionRow[], sessions: BookSessionRow[]): BookSummary {
+function summarise(
+  book: BookRow,
+  sections: BookSectionRow[],
+  sessions: BookSessionRow[],
+  rows: ExamRows,
+): BookSummary {
   const mine = sections.filter((s) => s.book_client_id === book.client_id).filter(readable);
   const done = sessions.filter(
     (s) => s.book_client_id === book.client_id && s.completed_at !== null,
@@ -141,17 +141,26 @@ function summarise(book: BookRow, sections: BookSectionRow[], sessions: BookSess
     finishedAt: book.finished_at,
     sectionCount: mine.length,
     completedCount: done.length,
+    exam: bookExam(
+      rows.exams
+        .filter((e) => e.book_client_id === book.client_id)
+        .map((e) => ({ completedAt: new Date(e.completed_at).getTime(), score: e.score })),
+      book.status === "finished",
+      rows.questionCounts.get(book.client_id) ?? 0,
+      rows.now,
+    ),
   };
 }
 
 /** The shelf: every book with enough state to sort and label it. */
 export async function listBookSummaries(userId: number): Promise<BookSummary[]> {
-  const [books, sections, sessions] = await Promise.all([
+  const [books, sections, sessions, rows] = await Promise.all([
     listBooks(userId),
     listAllBookSections(userId),
     listAllBookSessions(userId),
+    loadExamRows(userId),
   ]);
-  return books.map((b) => summarise(b, sections, sessions));
+  return books.map((b) => summarise(b, sections, sessions, rows));
 }
 
 export type BookHarvestEntry = {
@@ -190,9 +199,6 @@ export type BookDetail = {
   sections: SectionView[];
   harvest: BookHarvestEntry[];
   commits: BookCommitView[];
-  /** Correct answers over answered questions, across the whole book. */
-  accuracy: number | null;
-  answeredTotal: number;
   /** How many extracted lessons have ever fired in life. */
   firedCount: number;
   /** The next section to work on, or null when the book is done. */
@@ -214,31 +220,12 @@ export async function getBookDetail(
 
   const sessionByOrdinal = new Map(sessions.map((s) => [s.section_ordinal, s]));
   const commitByOrdinal = new Map(commits.map((c) => [c.section_ordinal, c]));
-  const answers = await listBookAnswers(userId, sessions.map((s) => s.client_id));
-  const answersBySession = new Map<string, typeof answers>();
-  for (const a of answers) {
-    const list = answersBySession.get(a.session_client_id) ?? [];
-    list.push(a);
-    answersBySession.set(a.session_client_id, list);
-  }
-
-  // Questions are authored a book at a time, so most sections have none yet.
-  // One query for the book rather than one per section.
-  const allQuestions = await Promise.all(
-    sections.filter(readable).map((s) => listBookQuestions(userId, slug, s.ordinal)),
-  );
-  const questionsByOrdinal = new Map<number, BookQuestionRow[]>();
-  sections.filter(readable).forEach((s, i) => questionsByOrdinal.set(s.ordinal, allQuestions[i]));
 
   const bookMode = toMode(book.mode);
   const sectionViews: SectionView[] = sections.map((s) => {
     const mode = sectionMode({ mode: bookMode }, { mode: s.mode ? toMode(s.mode) : null });
     const session = sessionByOrdinal.get(s.ordinal) ?? null;
-    const questionCount = questionsByOrdinal.get(s.ordinal)?.length ?? 0;
-    const answered = session ? (answersBySession.get(session.client_id)?.length ?? 0) : 0;
-    const shape = session
-      ? toShape(session, questionCount, answered, commitByOrdinal.has(s.ordinal))
-      : null;
+    const shape = session ? toShape(session, commitByOrdinal.has(s.ordinal)) : null;
     return {
       ordinal: s.ordinal,
       kind: s.kind === "group" ? "group" : "section",
@@ -251,9 +238,6 @@ export async function getBookDetail(
       commitKind: commitKindFor(mode),
       step: shape ? currentStep(shape) : null,
       complete: shape ? sessionComplete(shape) && session!.completed_at !== null : false,
-      questionCount,
-      answeredCount: answered,
-      difficulty: session?.difficulty ?? null,
     };
   });
 
@@ -290,7 +274,7 @@ export async function getBookDetail(
   const nextSection = sectionViews.find((s) => s.kind === "section" && !s.complete);
 
   return {
-    book: summarise(book, sections, sessions),
+    book: summarise(book, sections, sessions, await loadExamRows(userId)),
     sections: sectionViews,
     harvest,
     commits: commits.map((c) => ({
@@ -303,8 +287,6 @@ export async function getBookDetail(
       habitClientId: c.habit_client_id,
       createdAt: c.created_at,
     })),
-    accuracy: accuracy(answers.map((a) => ({ correct: a.correct }))),
-    answeredTotal: answers.length,
     firedCount: harvest.filter((h) => h.fired).length,
     nextOrdinal: nextSection?.ordinal ?? null,
   };
@@ -319,39 +301,12 @@ export type SectionWorkout = {
   session: {
     clientId: string;
     localDate: string;
-    plannedPages: number | null;
-    completedPages: number | null;
-    readingMinutes: number | null;
-    difficulty: number | null;
-    expectation: string;
-    priorBelief: string;
-    centralClaim: string;
-    ideaOne: string;
-    ideaTwo: string;
-    ideaThree: string;
-    strongestPassage: string;
-    disagreement: string;
-    connection: string;
-    connectionEntryClientId: string | null;
-    practicalApplication: string;
-    carriedQuestion: string;
-    entryClientId: string | null;
     readAt: string | null;
     completedAt: string | null;
+    entryClientId: string | null;
   } | null;
-  /**
-   * Questions with the key and rationales withheld until answered, so the page
-   * cannot leak the answer into the markup before the reader has committed to
-   * one. What has already been answered comes back with its rationale.
-   */
-  questions: {
-    clientId: string;
-    stem: string;
-    options: string[];
-    answeredIndex: number | null;
-    correctIndex: number | null;
-    rationales: string[] | null;
-  }[];
+  /** The lesson this chapter left, once written. */
+  lesson: { lesson: string; quote: string } | null;
   commit: BookCommitView | null;
 };
 
@@ -368,14 +323,8 @@ export async function getSectionWorkout(
 
   const readableOrdinals = detail.sections.filter((s) => s.kind === "section").map((s) => s.ordinal);
   const at = readableOrdinals.indexOf(ordinal);
-
-  const [sessions, questions] = await Promise.all([
-    listBookSessions(userId, slug),
-    listBookQuestions(userId, slug, ordinal),
-  ]);
-  const session = sessions.find((s) => s.section_ordinal === ordinal) ?? null;
-  const answers = session ? await listBookAnswers(userId, [session.client_id]) : [];
-  const answerByQuestion = new Map(answers.map((a) => [a.question_client_id, a]));
+  const session = (await listBookSessions(userId, slug)).find((s) => s.section_ordinal === ordinal) ?? null;
+  const kept = detail.harvest.find((h) => h.sectionOrdinal === ordinal) ?? null;
 
   return {
     book: detail.book,
@@ -386,38 +335,46 @@ export async function getSectionWorkout(
       ? {
           clientId: session.client_id,
           localDate: session.local_date,
-          plannedPages: session.planned_pages,
-          completedPages: session.completed_pages,
-          readingMinutes: session.reading_minutes,
-          difficulty: session.difficulty,
-          expectation: session.expectation,
-          priorBelief: session.prior_belief,
-          centralClaim: session.central_claim,
-          ideaOne: session.idea_one,
-          ideaTwo: session.idea_two,
-          ideaThree: session.idea_three,
-          strongestPassage: session.strongest_passage,
-          disagreement: session.disagreement,
-          connection: session.connection,
-          connectionEntryClientId: session.connection_entry_client_id,
-          practicalApplication: session.practical_application,
-          carriedQuestion: session.carried_question,
-          entryClientId: session.entry_client_id,
           readAt: session.read_at,
           completedAt: session.completed_at,
+          entryClientId: session.entry_client_id,
         }
       : null,
-    questions: questions.map((q) => {
-      const answered = answerByQuestion.get(q.client_id) ?? null;
-      return {
-        clientId: q.client_id,
-        stem: q.stem,
-        options: q.options,
-        answeredIndex: answered?.chosen_index ?? null,
-        correctIndex: answered ? q.answer_index : null,
-        rationales: answered ? q.rationales : null,
-      };
-    }),
+    lesson: kept ? { lesson: kept.lesson, quote: kept.quote } : null,
     commit: detail.commits.find((c) => c.sectionOrdinal === ordinal) ?? null,
+  };
+}
+
+// ---- the exam ---------------------------------------------------------------
+
+export type ExamQuestion = { clientId: string; stem: string; options: string[] };
+
+/**
+ * The ten questions for a book's next exam, chosen the way an idea's are
+ * (lib/ideas.ts selectQuestions): most overdue first, never-seen first of all.
+ * The answer key stays on the server.
+ */
+export async function buildBookExam(
+  userId: number,
+  slug: string,
+): Promise<{ testIndex: number; questions: ExamQuestion[] }> {
+  const [questions, exams, answers] = await Promise.all([
+    listBookQuestions(userId, slug, BOOK_EXAM_ORDINAL),
+    listBookExams(userId),
+    listBookExamAnswers(userId, slug),
+  ]);
+  const taken = exams.filter((e) => e.book_client_id === slug).length;
+  const states = foldAnswers(
+    questions.map((q) => q.client_id),
+    answers.map((a) => ({ questionId: a.question_client_id, correct: a.correct, testIndex: a.test_index })),
+    taken,
+  );
+  const byId = new Map(questions.map((q) => [q.client_id, q]));
+  return {
+    testIndex: taken + 1,
+    questions: selectQuestions(states).map((id) => {
+      const q = byId.get(id)!;
+      return { clientId: q.client_id, stem: q.stem, options: q.options };
+    }),
   };
 }

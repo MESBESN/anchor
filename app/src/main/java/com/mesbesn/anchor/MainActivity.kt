@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
             Notifier.DESTINATION_PEOPLE -> Routes.PEOPLE
             Notifier.DESTINATION_HABITS -> Routes.HABITS
             Notifier.DESTINATION_MONEY -> Routes.MONEY
+            Notifier.DESTINATION_BOOKS -> Routes.BOOKS
             Notifier.DESTINATION_MONEY_INCOME -> Routes.MONEY_INCOME
             Notifier.DESTINATION_MONEY_SPEND -> Routes.MONEY_SPEND
             else -> null

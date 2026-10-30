@@ -14,74 +14,32 @@ import {
   commitSentence,
   currentStep,
   localDateOrToday,
-  primeDone,
-  recallDone,
   sectionMode,
   sessionComplete,
   startable,
   suggestNext,
+  notOpenProblem,
+  bookExam,
+  examWhy,
 } from "../lib/books.ts";
 
-const blank = {
-  expectation: "",
-  priorBelief: "",
-  readAt: null,
-  centralClaim: "",
-  ideaOne: "",
-  ideaTwo: "",
-  ideaThree: "",
-  strongestPassage: "",
-  disagreement: "",
-  connection: "",
-  practicalApplication: "",
-  carriedQuestion: "",
-  entryClientId: null,
-  answeredCount: 0,
-  questionCount: 0,
-  hasCommit: false,
-  completedAt: null,
-};
+const blank = { readAt: null, entryClientId: null, hasCommit: false, completedAt: null };
 
-// ---- the order ----------------------------------------------------------
+// ---- the chapter: read, lesson, done -----------------------------------
 
-assert.deepEqual(
-  [...STEPS],
-  ["prime", "read", "recall", "check", "extract", "commit"],
-  "recall must come before check: once the options have been seen, the section can no longer test whether the answer could be produced",
-);
+assert.deepEqual([...STEPS], ["read", "lesson", "done"]);
+assert.equal(currentStep(blank), "read");
+const read = { ...blank, readAt: 1 };
+assert.equal(currentStep(read), "lesson", "the lesson comes after the reading");
+assert.equal(sessionComplete(read), false);
+const kept = { ...read, entryClientId: "e1", completedAt: 2 };
+assert.equal(currentStep(kept), "done");
 
-assert.equal(currentStep(blank), "prime");
-
-const primed = { ...blank, expectation: "how to start", priorBelief: "that I already do" };
-assert.ok(primeDone(primed));
-assert.equal(currentStep(primed), "read", "reading comes after the prior belief is recorded");
-
-const read = { ...primed, readAt: 1 };
-assert.equal(currentStep(read), "recall");
-
-// Two fields are required, not seven. A section that gave one real idea must
-// not be held up while two more are invented to fill the form.
-assert.equal(recallDone({ ...read, centralClaim: "x" }), false);
-const recalled = { ...read, centralClaim: "x", ideaOne: "y" };
-assert.ok(recallDone(recalled));
-
-// A section with no questions authored yet still runs; it just has nothing to
-// check. Every book ships before its question bank does.
-assert.equal(currentStep(recalled), "extract", "no questions means no check step");
-assert.equal(currentStep({ ...recalled, questionCount: 3 }), "check");
-assert.equal(currentStep({ ...recalled, questionCount: 3, answeredCount: 3 }), "extract");
-
-const extracted = { ...recalled, entryClientId: "e1" };
-assert.equal(currentStep(extracted), "commit");
-
-// ---- finishing ----------------------------------------------------------
-
-assert.equal(
-  sessionComplete(extracted),
-  false,
-  "a section is not done until it has a commitment: the one step that reaches past the page",
-);
-assert.ok(sessionComplete({ ...extracted, hasCommit: true }));
+// The habit is an offer, not a gate: a chapter with a lesson and no habit is done.
+assert.ok(sessionComplete(kept), "a chapter is done once its lesson is kept");
+assert.ok(sessionComplete({ ...kept, hasCommit: true }));
+// A lesson somehow saved without the read mark does not finish the chapter.
+assert.equal(sessionComplete({ ...blank, entryClientId: "e1" }), false);
 
 // ---- what a section asks for -------------------------------------------
 
@@ -153,5 +111,35 @@ assert.deepEqual(
 // Local, never UTC: a session at 11pm must stay on the day it happened.
 const late = new Date(2026, 0, 5, 23, 30);
 assert.equal(localDateOrToday(late), "2026-01-05");
+
+// Only the open book takes writing.
+assert.equal(notOpenProblem("reading"), null);
+assert.equal(notOpenProblem("unread"), "Start this book to work on it.");
+assert.equal(notOpenProblem("set_aside"), "Start this book to work on it.");
+assert.equal(notOpenProblem("finished"), "This book is finished.");
+
+// The exam: an idea's test pointed at a book.
+{
+  const DAY = 86_400_000;
+  const now = 100 * DAY;
+  assert.equal(bookExam([], false, 30, now).state, "locked", "a book not finished has no exam");
+  assert.equal(bookExam([], true, 9, now).state, "coming", "nine questions cannot fill a sitting");
+  const first = bookExam([], true, 10, now);
+  assert.equal(first.state, "ready");
+  assert.equal(first.nextAvailableAt, 0, "the first exam opens the moment the book is finished");
+  // Passed yesterday: rung 2, a five-day gap, so it is waiting.
+  const passed = bookExam([{ completedAt: now - DAY, score: 9 }], true, 30, now);
+  assert.equal(passed.state, "waiting");
+  assert.equal(passed.rung, 2);
+  assert.equal(passed.nextAvailableAt, now - DAY + 5 * DAY);
+  assert.equal(passed.lastScore, 9);
+  // Failed three days ago: the gap stays at three, so it is back.
+  const failed = bookExam([{ completedAt: now - 3 * DAY, score: 5 }], true, 30, now);
+  assert.equal(failed.state, "ready");
+  assert.equal(failed.rung, 1);
+}
+assert.equal(examWhy({ rationales: ["because"], options: ["a", "b", "c", "d"], answer_index: 2 }), "because");
+assert.equal(examWhy({ rationales: ["w", "x", "y", "z"], options: ["a", "b", "c", "d"], answer_index: 2 }), "y");
+assert.equal(examWhy({ rationales: [], options: ["a", "b"], answer_index: 0 }), "");
 
 console.log("books: all checks passed");

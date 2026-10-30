@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
+import { notOpenProblem } from "@/lib/books";
 import {
+  completeBookSession,
   getBook,
   getBookSession,
   insertEntry,
@@ -11,15 +13,15 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * Turns a section into an entry: the one lesson it left, and the quote that
- * carries it.
+ * The chapter's last move: the one lesson it left, written from memory, and
+ * an optional quote. Saving it finishes the chapter.
  *
- * The entry is a candidate, not a committed one. Its source is "learned" --
- * a book lesson is a borrowed lesson by definition, a sentence you agree with
- * rather than a mistake you paid for -- and the existing rule for borrowed
- * lessons applies unchanged: it joins the review queue only once it has a
- * precedent and an if-then, which is exactly what the commit step supplies.
- * Nothing new was needed here; the pile already worked this way.
+ * The lesson goes straight into the review queue. Its source is "learned" --
+ * a book lesson is a borrowed lesson by definition -- so the queue's rule for
+ * borrowed lessons still holds it at its rung until a review says it fired in
+ * life. It used to wait as a candidate until a commitment put it in; with the
+ * habit now optional, that would leave most lessons never reviewed, and the
+ * spaced recall is the point.
  *
  * source_note names the book and section, so the harvest on a book's page and
  * the entry in the journal are the same row seen from two directions.
@@ -38,17 +40,13 @@ export async function POST(
 
   const book = await getBook(userId, params.slug);
   if (!book) return NextResponse.json({ error: "No such book" }, { status: 404 });
+  const closed = notOpenProblem(book.status);
+  if (closed) return NextResponse.json({ error: closed }, { status: 409 });
 
   const body = await request.json().catch(() => null);
   const lesson = typeof body?.lesson === "string" ? body.lesson.trim() : "";
   const quote = typeof body?.quote === "string" ? body.quote.trim() : "";
-  if (!lesson) return NextResponse.json({ error: "A lesson is required." }, { status: 400 });
-  if (!quote) {
-    return NextResponse.json(
-      { error: "A quote is required: it is the cue you will be recalling the lesson from." },
-      { status: 400 },
-    );
-  }
+  if (!lesson) return NextResponse.json({ error: "Write the lesson in one line." }, { status: 400 });
 
   const session = await getBookSession(userId, params.slug, ordinal);
   if (!session) {
@@ -70,21 +68,24 @@ export async function POST(
     ? [section.label, section.title].filter(Boolean).join(" ")
     : `section ${ordinal}`;
 
+  // Named by its session, so two saves racing each other write one entry.
   const entry = await insertEntry({
     userId,
-    clientId: body?.clientId ?? crypto.randomUUID(),
+    clientId: `${session.client_id}:lesson`,
     lesson,
-    quote,
+    // Every entry has a quote, the face it is reviewed from. Without one the
+    // lesson is its own.
+    quote: quote || lesson,
     // The quote's author is the book's, unless the reader names someone the
     // book was itself quoting.
     author: typeof body?.author === "string" && body.author.trim() ? body.author.trim() : book.author,
     origin: "web",
     source: "learned",
     sourceNote: `${book.title} — ${where}`,
-    // Captured, not committed. The commit step is what puts it in the queue.
-    committedAt: null,
+    committedAt: new Date().toISOString(),
   });
 
   await setSessionEntry(userId, session.client_id, entry.client_id);
+  await completeBookSession(userId, session.client_id);
   return NextResponse.json({ entry }, { status: 201 });
 }

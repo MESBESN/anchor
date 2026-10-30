@@ -453,49 +453,34 @@ it. The delivered log is the one thing that travels the other way.
 
 ## Books
 
-A twenty-book curriculum, on the website only. Reading is a desk activity;
-reviewing is a phone activity, and the split follows that.
+A twenty-book curriculum, on the website and as the phone's fifth page.
 
-One book is open at a time. You choose it in the app, and when its last section
-is done the app closes it — the lessons it left, how many have actually fired in
-life, the commitments still standing — and asks which book is next. A book you
-stop reading is *set aside* rather than finished, so the closing screen never
-has to lie about a book abandoned at chapter four.
+One book is open at a time. You choose it from the shelf, and when its last
+chapter is done you close it with a closing word, and Anchor suggests which
+book is next. A book you stop reading is *set aside* rather than finished.
 
-Each section is one pass, and the order is the point:
+Each chapter is three moves:
 
-1. **Before reading.** What do I expect this to answer, and what do I already
-   believe? The second question only works before the chapter overwrites it.
-2. **Read.** Anchor does not hold the text. Pages, minutes, difficulty 1–5.
-3. **From memory, closed book.** The central claim, the ideas, the strongest
-   passage in your own words, what you question, what it connects to.
-4. **Check.** Three multiple-choice questions, recorded rather than graded.
-   These come *after* the recall, never before: once three options have been
-   seen you can only find out whether you recognise the answer, not whether you
-   could have produced it, and recognition is the thing that feels like knowing
-   without being it.
-5. **The lesson.** One lesson and the quote that carries it, which becomes a
-   normal entry.
-6. **The commitment.** *When X, I do Y* for a practice book; *when X, I see it
-   as Y* for an interpretive one. Forcing a habit out of Camus produces a fake
-   habit, and letting Drucker off with a reframe wastes a chapter that had a
-   real instruction in it. Both forms carry a cue, because a commitment without
-   one is a resolution.
+1. **Read it.** Anchor does not hold the text; one tap says you read it.
+2. **The lesson.** One line, from memory with the book closed, and a quote if
+   a line landed. It goes straight into the review queue, and the chapter is
+   done. Spaced recall of a line you produced yourself is what makes it stick.
+3. **Make it a habit (optional).** *When X, I do Y* for a practice book; *when
+   X, I see it as Y* for an interpretive one. At most one per chapter.
 
-The commitment is required. It is the only step that reaches past the page, and
-an optional last step is the step everyone skips.
+It used to be six steps and a habit for every chapter, which was too heavy to
+keep doing and made far more habits than a habit list can hold.
 
-Nothing new was needed to make those lessons stick. A book lesson is a
-*borrowed* lesson — a sentence you agree with rather than a mistake you paid
-for — so it takes the path borrowed lessons already take: captured as a
-candidate, committed once it has a precedent and an if-then, then held at rung 4
-of the ladder until one review reports that the situation came up and the lesson
-met it. Rate it "part of me" twenty times and it still will not climb. The
-book's page reports that number, which is the only honest measure of what a book
-did to you.
+A book lesson is a *borrowed* lesson, a sentence you agree with rather than a
+mistake you paid for, so the queue holds it at rung 4 until a review reports
+that the situation came up and the lesson met it. The book's page reports how
+many have fired, which is the honest measure of what a book did to you.
 
-Content lives in `content/books/` and is carried in by `npm run seed-books`.
-Questions are authored a book at a time — 236 readable sections would be some
-seven hundred items, and distractors written before a book has been read are the
-transparent kind. A section with no questions yet runs its workout and skips the
-check, so all twenty books work from the first day.
+**The exam.** A finished book gets an exam that comes back on the same
+widening gap as an idea's test: ten questions, eight to pass, then 3, 5, 8, 12,
+18, 27 and 41 days. The phone notifies when one reopens. Questions live in
+`content/books/exams/<slug>.md` (format in that folder's `AUTHORING_SPEC.md`);
+until a book's bank is written its page says "Exam coming".
+
+Content lives in `content/books/` and is carried in by `npm run seed-books`,
+which refuses a catalog that would move a chapter with saved work under it.

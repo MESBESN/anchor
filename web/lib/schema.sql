@@ -1281,3 +1281,60 @@ WHERE week_start IS NOT NULL AND EXTRACT(ISODOW FROM week_start) = 1;
 -- The calendar's one-tap "did it": the plan for the hour happened as planned.
 -- Only an hour with a plan can be done (readSlot in lib/calendar.ts).
 ALTER TABLE calendar_slots ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Books, hardened 2026-10-30. The one-book-at-a-time rule now holds in the
+-- database too, not only in the status route. A section gets one commitment
+-- (a second press used to make a second habit), and a book one completion.
+CREATE UNIQUE INDEX IF NOT EXISTS books_one_reading_idx ON books (user_id) WHERE status = 'reading' AND deleted_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS book_commits_session_idx ON book_commits (user_id, session_client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_completions_book_idx ON book_completions (user_id, book_client_id);
+
+-- ---- book exams ------------------------------------------------------------
+-- A finished book gets an exam that comes back on the same widening ladder as
+-- an idea's test (lib/ideas.ts): ten questions, eight to pass, 3 to 41 days.
+-- The questions are book_questions rows with section_ordinal 0 (the book as a
+-- whole, not a chapter), seeded from content/books/exams/<slug>.md. These three
+-- tables are idea_reviews, idea_answers and idea_attempts again, keyed by book.
+
+CREATE TABLE IF NOT EXISTS book_exams (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    book_client_id TEXT NOT NULL,
+    client_id TEXT NOT NULL,
+    test_index INTEGER NOT NULL,
+    score INTEGER NOT NULL,
+    completed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS book_exam_answers (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    book_client_id TEXT NOT NULL,
+    review_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    test_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- A sitting in progress, temporary like idea_attempts: marked per tap, filed
+-- whole at the end, deleted on abandon.
+CREATE TABLE IF NOT EXISTS book_exam_attempts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    book_client_id TEXT NOT NULL,
+    review_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    chosen_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS book_exams_user_client_idx ON book_exams (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_exams_index_idx ON book_exams (user_id, book_client_id, test_index);
+CREATE INDEX IF NOT EXISTS book_exams_seq_idx ON book_exams (user_id, seq);
+CREATE UNIQUE INDEX IF NOT EXISTS book_exam_answers_once_idx ON book_exam_answers (user_id, review_client_id, question_client_id);
+CREATE INDEX IF NOT EXISTS book_exam_answers_book_idx ON book_exam_answers (user_id, book_client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS book_exam_attempts_once_idx ON book_exam_attempts (user_id, review_client_id, question_client_id);

@@ -132,6 +132,7 @@ export function BookShelf({ books }: { books: BookSummary[] }) {
                     </Link>
                     <span className="book-row-state">
                       {book.status === "finished" && <span className="tag">finished</span>}
+                      {book.exam.state === "ready" && <span className="tag tag-accent">exam ready</span>}
                       {book.status === "set_aside" && <span className="tag">set aside</span>}
                       {isActive && <span className="tag">reading</span>}
                       <Progress book={book} />
