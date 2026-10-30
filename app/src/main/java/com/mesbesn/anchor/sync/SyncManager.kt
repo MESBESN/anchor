@@ -512,6 +512,7 @@ class SyncManager private constructor(private val context: Context) {
                     hour = if (obj.isNull("hour")) null else obj.optInt("hour"),
                     plan = obj.optString("plan"),
                     actual = obj.optString("actual"),
+                    done = obj.optBoolean("done"),
                     updatedAt = updatedAt,
                     dirty = false,
                 ),
@@ -1087,6 +1088,7 @@ class SyncManager private constructor(private val context: Context) {
         put("hour", hour ?: JSONObject.NULL)
         put("plan", plan)
         put("actual", actual)
+        put("done", done)
         put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
     }
 

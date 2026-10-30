@@ -315,6 +315,11 @@ fun AnchorApp(
                                     viewModel.saveCalendarSlot(date, hour, plan, actual)
                                     say(if (hour == null) "Day saved" else "Saved ${com.mesbesn.anchor.calendar.hourRange(hour)}")
                                 },
+                                onSetDone = { date, hour, done -> viewModel.setCalendarDone(date, hour, done) },
+                                onDayDone = {
+                                    confetti++
+                                    say("Day done · every planned hour happened")
+                                },
                             )
                             else -> MoneyScreen(
                                 entries = moneyEntries,

@@ -59,6 +59,7 @@ export type SlotInput = {
   hour: number | null;
   plan: string;
   actual: string;
+  done: boolean;
   updatedAt: string;
 };
 
@@ -77,7 +78,10 @@ export function readSlot(raw: Record<string, unknown>, now?: string): SlotInput 
   if (plan.length > MAX_TEXT || actual.length > MAX_TEXT) return null;
   const clientId = slotClientId(localDate, hour as number | null);
   if (raw.clientId !== undefined && raw.clientId !== clientId) return null;
-  return { clientId, localDate, hour: hour as number | null, plan: plan.trim(), actual: actual.trim(), updatedAt };
+  if (raw.done !== undefined && typeof raw.done !== "boolean") return null;
+  // An hour with no plan has nothing to have done.
+  const done = raw.done === true && plan.trim() !== "";
+  return { clientId, localDate, hour: hour as number | null, plan: plan.trim(), actual: actual.trim(), done, updatedAt };
 }
 
 // ---- what else the week holds ---------------------------------------------

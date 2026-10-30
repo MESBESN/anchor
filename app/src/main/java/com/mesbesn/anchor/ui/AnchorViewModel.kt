@@ -89,6 +89,9 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     fun saveCalendarSlot(date: String, hour: Int?, plan: String, actual: String) =
         viewModelScope.launch { calendarRepository.save(date, hour, plan, actual) }
 
+    fun setCalendarDone(date: String, hour: Int, done: Boolean) =
+        viewModelScope.launch { calendarRepository.setDone(date, hour, done) }
+
     // ---- goals (roadmaps) ----------------------------------------------
 
     private val roadmapRepository = com.mesbesn.anchor.roadmap.RoadmapRepository.get(app)
