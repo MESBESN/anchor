@@ -1,10 +1,13 @@
 package com.mesbesn.anchor.calendar
 
+import com.mesbesn.anchor.data.CalendarSlot
 import com.mesbesn.anchor.data.Project
 import com.mesbesn.anchor.data.WorkGoal
 import com.mesbesn.anchor.work.ProjectView
 import com.mesbesn.anchor.work.WorkRepository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -84,5 +87,23 @@ class CalendarMathTest {
             ),
             weekGoals(projects, "2026-10-30"),
         )
+    }
+
+    @Test
+    fun `day progress counts planned hours and their ticks, not the day line`() {
+        fun slot(date: String, hour: Int?, plan: String, done: Boolean = false) =
+            CalendarSlot(syncId = slotId(date, hour), localDate = date, hour = hour, plan = plan, actual = "", updatedAt = 0, dirty = false, done = done)
+        val day = "2026-10-30"
+        val slots = listOf(
+            slot(day, 9, "Write", done = true),
+            slot(day, 10, "Read"),
+            slot(day, 11, "  "), // no plan: not counted
+            slot(day, null, "Errands"), // the day line: a note, not a plan
+            slot("2026-10-31", 9, "Other day", done = true),
+        )
+        assertEquals(DayProgress(planned = 2, done = 1), dayProgress(slots, day))
+        assertFalse(dayProgress(slots, day).complete)
+        assertTrue(dayProgress(slots, "2026-10-31").complete)
+        assertFalse(dayProgress(emptyList(), day).complete) // nothing planned is not a finished day
     }
 }

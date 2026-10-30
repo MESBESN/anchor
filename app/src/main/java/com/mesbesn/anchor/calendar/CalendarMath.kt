@@ -1,5 +1,6 @@
 package com.mesbesn.anchor.calendar
 
+import com.mesbesn.anchor.data.CalendarSlot
 import com.mesbesn.anchor.roadmap.RoadmapView
 import com.mesbesn.anchor.work.ProjectView
 import com.mesbesn.anchor.work.WorkRepository
@@ -32,6 +33,17 @@ fun habitHour(atTime: String): Int? {
     if (!Regex("""^\d{2}:\d{2}""").containsMatchIn(atTime)) return null
     val hour = atTime.take(2).toInt()
     return hour.takeIf { it in FIRST_HOUR..LAST_HOUR }
+}
+
+/** How much of a day's plan happened: hours with a plan, and how many of them are ticked. */
+data class DayProgress(val planned: Int, val done: Int) {
+    val complete: Boolean get() = planned > 0 && done == planned
+}
+
+/** Counts the hours only, not the day line: it is a note, not a plan to tick. */
+fun dayProgress(slots: Collection<CalendarSlot>, date: String): DayProgress {
+    val planned = slots.filter { it.localDate == date && it.hour != null && it.plan.isNotBlank() }
+    return DayProgress(planned.size, planned.count { it.done })
 }
 
 data class WeekGoal(val title: String, val done: Boolean, val carried: Boolean)

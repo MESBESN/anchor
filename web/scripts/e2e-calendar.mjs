@@ -39,18 +39,23 @@ check("the hour comes back", hour?.plan === "Write" && hour?.hour === 10);
 check("the day line comes back", w.slots?.find((s) => s.client_id === `${day}@day`)?.plan === "Errands");
 check("overlays are present", Array.isArray(w.habits) && Array.isArray(w.work) && Array.isArray(w.roadmap?.active));
 
-const push = (updatedAt, plan, actual) =>
+const push = (updatedAt, plan, actual, done = false) =>
   fetch(`${base}/api/sync/push`, {
     method: "POST",
     headers: H,
-    body: JSON.stringify({ entries: [], reviews: [], calendarSlots: [{ clientId: `${day}@10`, localDate: day, hour: 10, plan, actual, updatedAt }] }),
+    body: JSON.stringify({ entries: [], reviews: [], calendarSlots: [{ clientId: `${day}@10`, localDate: day, hour: 10, plan, actual, done, updatedAt }] }),
   });
 await push("2020-01-01T00:00:00Z", "Stale", "");
 w = await week();
 check("an older phone edit does not overwrite", w.slots.find((s) => s.client_id === `${day}@10`).plan === "Write");
-await push(new Date(Date.now() + 1000).toISOString(), "Write", "Read instead");
+await push(new Date(Date.now() + 1000).toISOString(), "Write", "Read instead", true);
 w = await week();
 check("a newer phone edit wins", w.slots.find((s) => s.client_id === `${day}@10`).actual === "Read instead");
+check("and its tick comes with it", w.slots.find((s) => s.client_id === `${day}@10`).done === true);
+await new Promise((r) => setTimeout(r, 1100)); // past the phone's future-dated edit
+check("a website save keeps the tick", (await put({ localDate: day, hour: 10, plan: "Write", actual: "Read instead", done: true })).ok);
+w = await week();
+check("still ticked", w.slots.find((s) => s.client_id === `${day}@10`).done === true);
 
 const pulled = await (await fetch(`${base}/api/sync/pull?calendarSlotsSeq=0`, { headers: H })).json();
 check("the pull returns the slots", pulled.calendarSlots?.length === 2);

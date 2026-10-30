@@ -3237,6 +3237,8 @@ export type CalendarSlotRow = {
   hour: number | null;
   plan: string;
   actual: string;
+  /** The plan happened as planned: the one-tap tick. */
+  done: boolean;
   updated_at: string;
 };
 
@@ -3262,14 +3264,16 @@ export async function upsertCalendarSlot(s: {
   hour: number | null;
   plan: string;
   actual: string;
+  done: boolean;
   updatedAt: string;
 }): Promise<void> {
   await sql`
-    INSERT INTO calendar_slots (user_id, client_id, local_date, hour, plan, actual, updated_at)
-    VALUES (${s.userId}, ${s.clientId}, ${s.localDate}, ${s.hour}, ${s.plan}, ${s.actual}, ${s.updatedAt})
+    INSERT INTO calendar_slots (user_id, client_id, local_date, hour, plan, actual, done, updated_at)
+    VALUES (${s.userId}, ${s.clientId}, ${s.localDate}, ${s.hour}, ${s.plan}, ${s.actual}, ${s.done}, ${s.updatedAt})
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       plan = EXCLUDED.plan,
       actual = EXCLUDED.actual,
+      done = EXCLUDED.done,
       updated_at = EXCLUDED.updated_at,
       seq = nextval(pg_get_serial_sequence('calendar_slots', 'seq'))
     WHERE EXCLUDED.updated_at > calendar_slots.updated_at

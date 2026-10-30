@@ -1,5 +1,6 @@
 package com.mesbesn.anchor.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -27,4 +28,6 @@ data class CalendarSlot(
     val actual: String,
     val updatedAt: Long,
     val dirty: Boolean,
+    /** The one-tap tick: the plan happened as planned. Only an hour with a plan can be done. */
+    @ColumnInfo(defaultValue = "0") val done: Boolean = false,
 )

@@ -1277,3 +1277,7 @@ UPDATE work_goals
 SET week_start = week_start - 3,
     seq = nextval(pg_get_serial_sequence('work_goals', 'seq'))
 WHERE week_start IS NOT NULL AND EXTRACT(ISODOW FROM week_start) = 1;
+
+-- The calendar's one-tap "did it": the plan for the hour happened as planned.
+-- Only an hour with a plan can be done (readSlot in lib/calendar.ts).
+ALTER TABLE calendar_slots ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT FALSE;

@@ -63,11 +63,13 @@ export function CalendarSection() {
 
   const save = useCallback(
     async (date: string, hour: number | null, plan: string, actual: string): Promise<string | null> => {
+      // The phone's tick is not shown here yet, so a save carries it over unchanged.
+      const done = data?.slots.find((s) => s.client_id === slotClientId(date, hour))?.done ?? false;
       try {
         const res = await fetch("/api/calendar", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ localDate: date, hour, plan, actual }),
+          body: JSON.stringify({ localDate: date, hour, plan, actual, done }),
         });
         if (!res.ok) {
           const payload = await res.json().catch(() => null);
@@ -80,7 +82,7 @@ export function CalendarSection() {
         return "Could not reach the server.";
       }
     },
-    [load, say],
+    [data, load, say],
   );
 
   const stepper = (

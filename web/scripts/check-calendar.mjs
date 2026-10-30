@@ -42,8 +42,13 @@ assert.equal(habitHour("00:15"), null);
     hour: 9,
     plan: "Write",
     actual: "",
+    done: false,
     updatedAt: at,
   });
+  // the tick: kept with a plan, dropped without one, refused when not a boolean
+  assert.equal(readSlot({ localDate: "2026-10-30", hour: 9, plan: "Write", actual: "", done: true }, at).done, true);
+  assert.equal(readSlot({ localDate: "2026-10-30", hour: 9, plan: "  ", actual: "", done: true }, at).done, false);
+  assert.equal(readSlot({ localDate: "2026-10-30", hour: 9, plan: "Write", actual: "", done: "yes" }, at), null);
   assert.equal(readSlot({ localDate: "2026-10-30", plan: "Note", actual: "" }, at).clientId, "2026-10-30@day");
   assert.equal(readSlot({ clientId: "2026-10-30@09", localDate: "2026-10-30", hour: 9, plan: "", actual: "", updatedAt: at }).updatedAt, at);
   // refused: hours outside the day, a client_id that is not the slot's name, bad dates, no time

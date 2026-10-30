@@ -233,7 +233,12 @@ private fun HabitRow(
  * fills gold, and the check draws itself in.
  */
 @Composable
-private fun Check(done: Boolean, enabled: Boolean, onClick: () -> Unit) {
+internal fun Check(
+    done: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    description: String = if (done) "Done today" else "Not done today",
+) {
     val scale = remember { Animatable(1f) }
     val draw = remember { Animatable(if (done) 1f else 0f) }
     var seen by remember { mutableStateOf(done) }
@@ -264,7 +269,7 @@ private fun Check(done: Boolean, enabled: Boolean, onClick: () -> Unit) {
         enabled = enabled,
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(22.dp).semantics { contentDescription = if (done) "Done today" else "Not done today" }) {
+        Canvas(Modifier.size(22.dp).semantics { contentDescription = description }) {
             if (draw.value <= 0f) return@Canvas
             val path = Path().apply {
                 moveTo(size.width * 0.16f, size.height * 0.54f)

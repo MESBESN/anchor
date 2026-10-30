@@ -61,14 +61,26 @@ class CalendarRepository private constructor(private val context: Context) {
         }
     }
 
-    /** One hour (or the day line, [hour] null) written. An unchanged save writes nothing. */
+    /** One hour (or the day line, [hour] null) written. The tick stays unless the plan is cleared. */
     suspend fun save(date: String, hour: Int?, plan: String, actual: String) {
+        val existing = dao.calendarSlotBySyncId(slotId(date, hour))
+        write(date, hour, plan, actual, done = existing?.done ?: false)
+    }
+
+    /** The one-tap tick. Does nothing to an hour with no plan. */
+    suspend fun setDone(date: String, hour: Int, done: Boolean) {
+        val existing = dao.calendarSlotBySyncId(slotId(date, hour)) ?: return
+        write(date, hour, existing.plan, existing.actual, done)
+    }
+
+    private suspend fun write(date: String, hour: Int?, plan: String, actual: String, done: Boolean) {
         val id = slotId(date, hour)
         val existing = dao.calendarSlotBySyncId(id)
         val newPlan = plan.trim().take(MAX_TEXT)
         val newActual = if (hour == null) "" else actual.trim().take(MAX_TEXT)
+        val newDone = done && hour != null && newPlan.isNotEmpty()
         if (existing == null && newPlan.isEmpty() && newActual.isEmpty()) return
-        if (existing != null && existing.plan == newPlan && existing.actual == newActual) return
+        if (existing != null && existing.plan == newPlan && existing.actual == newActual && existing.done == newDone) return
         dao.upsert(
             CalendarSlot(
                 id = existing?.id ?: 0,
@@ -77,6 +89,7 @@ class CalendarRepository private constructor(private val context: Context) {
                 hour = hour,
                 plan = newPlan,
                 actual = newActual,
+                done = newDone,
                 updatedAt = System.currentTimeMillis(),
                 dirty = true,
             ),
