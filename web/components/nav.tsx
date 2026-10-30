@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   BookIcon,
+  CalendarIcon,
   CheckIcon,
   GoalIcon,
   IdeaIcon,
@@ -31,6 +32,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // material comes in.
   { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
+  // The calendar sits beside Work: Work says what the week is for, the
+  // calendar says which hour each piece of it goes in.
+  { href: "/calendar", label: "Calendar", icon: (p) => <CalendarIcon {...p} /> },
   // Goals sits after Work: Work is the week's jobs, Goals is the long road
   // those weeks are spent on.
   { href: "/goals", label: "Goals", icon: (p) => <TargetIcon {...p} /> },

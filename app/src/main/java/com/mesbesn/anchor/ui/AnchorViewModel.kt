@@ -43,7 +43,7 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     private val workRepository = WorkRepository.get(app)
 
     /**
-     * Which week the Work screen is looking at, as a Monday. Held here rather
+     * Which week the Work screen is looking at, as a Friday. Held here rather
      * than in the screen so paging back and forth does not re-subscribe the
      * whole app, and so the choice survives a rotation.
      */
@@ -55,12 +55,39 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5_000),
-                WorkView(monday = workWeek.value),
+                WorkView(friday = workWeek.value),
             )
 
     fun shiftWorkWeek(weeks: Long) {
         workWeek.value = WorkRepository.shiftWeeks(workWeek.value, weeks)
     }
+
+    // ---- calendar ------------------------------------------------------
+
+    private val calendarRepository = com.mesbesn.anchor.calendar.CalendarRepository.get(app)
+
+    /** Which week the calendar is on, as a Friday. Held here for the same reasons as [workWeek]. */
+    private val calendarWeek = MutableStateFlow(WorkRepository.weekStart(WorkRepository.todayLocalDate()))
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val calendar: StateFlow<com.mesbesn.anchor.calendar.CalendarWeek> =
+        calendarWeek.flatMapLatest { calendarRepository.week(it) }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                com.mesbesn.anchor.calendar.CalendarWeek(friday = calendarWeek.value),
+            )
+
+    fun shiftCalendarWeek(weeks: Long) {
+        calendarWeek.value = WorkRepository.shiftWeeks(calendarWeek.value, weeks)
+    }
+
+    fun calendarThisWeek() {
+        calendarWeek.value = WorkRepository.weekStart(WorkRepository.todayLocalDate())
+    }
+
+    fun saveCalendarSlot(date: String, hour: Int?, plan: String, actual: String) =
+        viewModelScope.launch { calendarRepository.save(date, hour, plan, actual) }
 
     // ---- goals (roadmaps) ----------------------------------------------
 

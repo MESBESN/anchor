@@ -16,8 +16,8 @@ class PruneToWeekTest {
         createdAt = 0L,
     )
 
-    private fun ids(goals: List<WorkGoal>, monday: String): Set<String> =
-        WorkRepository.flatten(WorkRepository.pruneToWeek(WorkRepository.buildTree(goals), monday))
+    private fun ids(goals: List<WorkGoal>, friday: String): Set<String> =
+        WorkRepository.flatten(WorkRepository.pruneToWeek(WorkRepository.buildTree(goals), friday))
             .map { it.clientId }
             .toSet()
 

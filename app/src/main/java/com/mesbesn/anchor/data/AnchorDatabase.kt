@@ -33,8 +33,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MoneyEntry::class,
         Subscription::class,
         Account::class,
+        CalendarSlot::class,
     ],
-    version = 16,
+    version = 17,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -674,6 +675,36 @@ abstract class AnchorDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * The calendar arrives, and money starts over a second time: its rows
+         * are deleted here on purpose, at the user's request, as 15 to 16 did.
+         * The website's copies were tombstoned separately, so a pull cannot
+         * bring them back.
+         */
+        private val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DELETE FROM `money_entries`")
+                db.execSQL("DELETE FROM `subscriptions`")
+                db.execSQL("DELETE FROM `money_accounts`")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `calendar_slots` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `syncId` TEXT NOT NULL,
+                        `localDate` TEXT NOT NULL,
+                        `hour` INTEGER,
+                        `plan` TEXT NOT NULL,
+                        `actual` TEXT NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        `dirty` INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_calendar_slots_syncId` ON `calendar_slots` (`syncId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_calendar_slots_localDate` ON `calendar_slots` (`localDate`)")
+            }
+        }
+
         private fun addColumnIfMissing(db: SupportSQLiteDatabase, table: String, column: String, type: String) {
             val hasColumn = db.query("PRAGMA table_info(`$table`)").use { cursor ->
                 val nameIndex = cursor.getColumnIndex("name")
@@ -689,7 +720,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17).build().also { instance = it }
             }
     }
 }

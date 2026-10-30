@@ -209,8 +209,8 @@ export function cardSummaries(accounts: MoneyAccountRow[], entries: Entry[], mon
 
 // ---- the weekly budget -----------------------------------------------------
 
-/** The budget week begins on this day (JS numbering, Sunday = 0) and includes it: Saturday. */
-export const WEEK_STARTS_ON = 6;
+/** The budget week begins on this day (JS numbering, Sunday = 0) and includes it: Friday. */
+export const WEEK_STARTS_ON = 5;
 
 export type Budget = {
   limit: number;
@@ -222,7 +222,7 @@ export type Budget = {
 };
 
 /**
- * A week's spending against its limit. Weeks run Saturday to Friday.
+ * A week's spending against its limit. Weeks run Friday to Thursday.
  *
  * todayLeft spreads what the week had left at the start of today over the days
  * remaining (today included), then takes today's spending off. Overspend one

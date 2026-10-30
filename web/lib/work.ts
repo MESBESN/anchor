@@ -52,27 +52,30 @@ export function addDays(localDate: string, days: number): string {
   return shifted.toISOString().slice(0, 10);
 }
 
-/** Monday of the week a date falls in. Weeks are named by their Monday. */
+/** Weeks run Friday to Thursday (JS numbering, Sunday = 0), like the money week. */
+export const WEEK_STARTS_ON = 5;
+
+/** Friday of the week a date falls in. Weeks are named by their Friday. */
 export function weekStart(localDate: string): string {
   const [y, m, d] = localDate.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, d));
-  const dayOfWeek = (date.getUTCDay() + 6) % 7; // Monday = 0
-  return addDays(localDate, -dayOfWeek);
+  const sinceStart = (date.getUTCDay() - WEEK_STARTS_ON + 7) % 7; // Friday = 0
+  return addDays(localDate, -sinceStart);
 }
 
-export function weekDays(monday: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+export function weekDays(friday: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(friday, i));
 }
 
 /** "12 – 18 Aug" — one month named when the week does not straddle two. */
-export function formatWeekRange(monday: string): string {
-  const end = addDays(monday, 6);
+export function formatWeekRange(friday: string): string {
+  const end = addDays(friday, 6);
   const month = (iso: string) =>
     new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { month: "short" });
   const day = (iso: string) => Number(iso.slice(8, 10));
-  return month(monday) === month(end)
-    ? `${day(monday)} – ${day(end)} ${month(end)}`
-    : `${day(monday)} ${month(monday)} – ${day(end)} ${month(end)}`;
+  return month(friday) === month(end)
+    ? `${day(friday)} – ${day(end)} ${month(end)}`
+    : `${day(friday)} ${month(friday)} – ${day(end)} ${month(end)}`;
 }
 
 export function formatDayLong(localDate: string): string {
@@ -257,8 +260,8 @@ export function openLeaves(nodes: GoalNode[]): GoalNode[] {
  * than being dropped, because a subgoal read without the goal it serves is a
  * to-do item, which is the thing this section is deliberately not.
  */
-export function pruneToWeek(nodes: GoalNode[], monday: string): GoalNode[] {
-  const keep = goalsForWeek(nodes, monday);
+export function pruneToWeek(nodes: GoalNode[], friday: string): GoalNode[] {
+  const keep = goalsForWeek(nodes, friday);
   const prune = (list: GoalNode[]): GoalNode[] =>
     list
       .filter((node) => keep.has(node.clientId))
@@ -267,8 +270,8 @@ export function pruneToWeek(nodes: GoalNode[], monday: string): GoalNode[] {
 }
 
 /** True when a goal is in this week because it was left open in an earlier one. */
-export function isCarried(node: GoalNode, monday: string): boolean {
-  return node.weekStart !== null && node.weekStart < monday && !node.done;
+export function isCarried(node: GoalNode, friday: string): boolean {
+  return node.weekStart !== null && node.weekStart < friday && !node.done;
 }
 
 /**
@@ -284,10 +287,10 @@ export function isCarried(node: GoalNode, monday: string): boolean {
  * open, and a done subgoal is not dragged along to be read again. Only earlier
  * weeks carry forward: a goal placed in a week yet to come stays there.
  */
-export function goalsForWeek(nodes: GoalNode[], monday: string): Set<string> {
+export function goalsForWeek(nodes: GoalNode[], friday: string): Set<string> {
   const keep = new Set<string>();
   const walk = (node: GoalNode, ancestors: GoalNode[]) => {
-    if (node.weekStart === monday || isCarried(node, monday)) {
+    if (node.weekStart === friday || isCarried(node, friday)) {
       keep.add(node.clientId);
       ancestors.forEach((a) => keep.add(a.clientId));
     }

@@ -58,11 +58,11 @@ export function WorkSection() {
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("week");
   const [today] = useState(() => localDateString());
-  const [monday, setMonday] = useState(() => weekStart(localDateString()));
+  const [friday, setFriday] = useState(() => weekStart(localDateString()));
   // Read by the outline handlers, which are made once and kept: without this
   // they would save into whichever week was on screen when they were built.
-  const mondayRef = useRef(monday);
-  mondayRef.current = monday;
+  const fridayRef = useRef(friday);
+  fridayRef.current = friday;
   const [day, setDay] = useState(() => localDateString());
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [openProject, setOpenProject] = useState<string | null>(null);
@@ -96,10 +96,10 @@ export function WorkSection() {
   // goal placed in the week, or by being asked in — and asking one in is a
   // decision you make on purpose, not a list that shows up on its own.
   const [invited, setInvited] = useState<Set<string>>(new Set());
-  useEffect(() => setInvited(new Set()), [monday]);
+  useEffect(() => setInvited(new Set()), [friday]);
 
   const thisWeek = active.filter(
-    (project) => goalsForWeek(project.goals, monday).size > 0 || invited.has(project.clientId),
+    (project) => goalsForWeek(project.goals, friday).size > 0 || invited.has(project.clientId),
   );
   const elsewhere = active.filter((project) => !thisWeek.includes(project));
 
@@ -278,7 +278,7 @@ export function WorkSection() {
       pendingOutlines.current.set(projectClientId, {
         lines: lines.filter((line) => line.title.trim()),
         removed,
-        week: mondayRef.current,
+        week: fridayRef.current,
       });
       markDirty();
     };
@@ -371,11 +371,11 @@ export function WorkSection() {
       {view === "week" && (
         <>
           <Stepper
-            label={formatWeekRange(monday)}
-            onBack={() => go(() => setMonday(addDays(monday, -7)))}
-            onForward={() => go(() => setMonday(addDays(monday, 7)))}
+            label={formatWeekRange(friday)}
+            onBack={() => go(() => setFriday(addDays(friday, -7)))}
+            onForward={() => go(() => setFriday(addDays(friday, 7)))}
             trailing={
-              <a className="btn btn-ghost" href={`/api/work/export?week=${monday}&date=${today}`}>
+              <a className="btn btn-ghost" href={`/api/work/export?week=${friday}&date=${today}`}>
                 Export
               </a>
             }
@@ -398,10 +398,10 @@ export function WorkSection() {
                 </span>
               </header>
               <GoalOutline
-                key={`${project.clientId}:${monday}`}
-                nodes={pruneToWeek(project.goals, monday)}
+                key={`${project.clientId}:${friday}`}
+                nodes={pruneToWeek(project.goals, friday)}
                 doneIds={doneIds}
-                monday={monday}
+                friday={friday}
                 emptyLabel="Write the first goal"
                 onChange={outlineHandler(project.clientId)}
               />

@@ -35,7 +35,7 @@ export async function GET(request: NextRequest) {
 
   const params = request.nextUrl.searchParams;
   const today = isValidLocalDate(params.get("date")) ? (params.get("date") as string) : localDateString();
-  const monday = isValidLocalDate(params.get("week"))
+  const friday = isValidLocalDate(params.get("week"))
     ? weekStart(params.get("week") as string)
     : weekStart(today);
   const scope = params.get("scope") === "project" ? "project" : "week";
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     randomQuote(userId),
   ]);
 
-  const days = scope === "week" ? weekDays(monday) : allDays(goals, notes, today);
+  const days = scope === "week" ? weekDays(friday) : allDays(goals, notes, today);
   const inScope = projectFilter ? projects.filter((p) => p.client_id === projectFilter) : projects;
 
   const rows: (string | number)[][] = [];
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
   const best = bestDay(clearedDays);
 
   rows.push(["Anchor — Work"]);
-  rows.push([scope === "week" ? formatWeekRange(monday) : "Every day so far"]);
+  rows.push([scope === "week" ? formatWeekRange(friday) : "Every day so far"]);
   rows.push([]);
   rows.push(["Goals cleared", inRange.length]);
   rows.push(["Days running", workingStreak(activeDays, today)]);
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
   }
 
   const filename =
-    scope === "week" ? `anchor-work-${monday}.csv` : `anchor-work-${today}-all.csv`;
+    scope === "week" ? `anchor-work-${friday}.csv` : `anchor-work-${today}-all.csv`;
 
   return new NextResponse(toCsv(rows), {
     headers: {

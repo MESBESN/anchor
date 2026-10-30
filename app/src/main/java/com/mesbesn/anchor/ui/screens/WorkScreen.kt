@@ -80,7 +80,7 @@ fun WorkScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             StepButton(Icons.Rounded.ChevronLeft, "Previous week", enabled = true) { onWeek(-1) }
             AnimatedContent(
-                targetState = WorkRepository.weekLabel(view.monday),
+                targetState = WorkRepository.weekLabel(view.friday),
                 modifier = Modifier.weight(1f),
                 transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) },
                 label = "week",

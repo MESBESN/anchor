@@ -122,12 +122,12 @@ class MoneyMathTest {
         listOf(5L, 100L, 1250L, 123_456L).forEach { assertEquals(it, parseMinor(minorToInput(it))) }
     }
 
-    // The budget week runs Saturday to Friday. 2026-10-03 is a Saturday.
-    private val saturday = LocalDate.of(2026, 10, 3)
+    // The budget week runs Friday to Thursday. 2026-10-02 is a Friday.
+    private val friday = LocalDate.of(2026, 10, 2)
 
     @Test
-    fun `budget on Saturday spreads the week over seven days`() {
-        val b = budgetFor(emptyList(), 300_000, saturday)
+    fun `budget on Friday spreads the week over seven days`() {
+        val b = budgetFor(emptyList(), 300_000, friday)
         assertEquals(7, b.daysLeft)
         assertEquals(300_000L, b.weekLeft)
         assertEquals(42_857L, b.todayLeft)
@@ -135,58 +135,58 @@ class MoneyMathTest {
 
     @Test
     fun `spending today lowers today but not the later days' share`() {
-        val b = budgetFor(listOf(entry(10_000, false, "2026-10-03")), 300_000, saturday)
+        val b = budgetFor(listOf(entry(10_000, false, "2026-10-02")), 300_000, friday)
         assertEquals(290_000L, b.weekLeft)
         assertEquals(42_857L - 10_000, b.todayLeft)
     }
 
     @Test
     fun `yesterday's overspend shrinks today's allowance`() {
-        val sunday = saturday.plusDays(1)
-        val b = budgetFor(listOf(entry(120_000, false, "2026-10-03")), 300_000, sunday)
+        val saturday = friday.plusDays(1)
+        val b = budgetFor(listOf(entry(120_000, false, "2026-10-02")), 300_000, saturday)
         assertEquals(6, b.daysLeft)
         assertEquals(30_000L, b.todayLeft) // (300_000 - 120_000) / 6
     }
 
     @Test
-    fun `friday has one day left, the previous week and income do not count`() {
-        val friday = saturday.plusDays(6)
+    fun `thursday has one day left, the previous week and income do not count`() {
+        val thursday = friday.plusDays(6)
         val entries = listOf(
-            entry(50_000, false, "2026-10-02"), // the Friday before: last week
-            entry(999_999, true, "2026-10-06"), // income
-            entry(100_000, false, "2026-10-08"),
+            entry(50_000, false, "2026-10-01"), // the Thursday before: last week
+            entry(999_999, true, "2026-10-05"), // income
+            entry(100_000, false, "2026-10-07"),
         )
-        val b = budgetFor(entries, 300_000, friday)
+        val b = budgetFor(entries, 300_000, thursday)
         assertEquals(1, b.daysLeft)
         assertEquals(100_000L, b.spentWeek)
         assertEquals(200_000L, b.todayLeft)
     }
 
     @Test
-    fun `the week turns over on Saturday, not Monday`() {
-        // Friday and the Monday after it are the same week; the next Saturday is a new one.
+    fun `the week turns over on Friday, not Monday`() {
+        // Thursday and the Monday before it are the same week; the next Friday is a new one.
         val entries = listOf(entry(70_000, false, "2026-10-05")) // a Monday
-        assertEquals(70_000L, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 9)).spentWeek) // Friday
-        assertEquals(5, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 5)).daysLeft) // Monday: Mon..Fri
-        assertEquals(0L, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 10)).spentWeek) // next Saturday
-        assertEquals(7, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 10)).daysLeft)
+        assertEquals(70_000L, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 8)).spentWeek) // Thursday
+        assertEquals(4, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 5)).daysLeft) // Monday: Mon..Thu
+        assertEquals(0L, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 9)).spentWeek) // next Friday
+        assertEquals(7, budgetFor(entries, 300_000, LocalDate.of(2026, 10, 9)).daysLeft)
     }
 
     @Test
     fun `the week report has seven days, spending only, grouped by day`() {
         val entries = listOf(
-            entry(28_550, false, "2026-10-03", category = "Food"),
-            entry(5_000, false, "2026-10-03", category = "Transport"),
-            entry(94_000, false, "2026-10-05", category = "Shopping"),
-            entry(999_999, true, "2026-10-04", category = "Salary"), // income: left out
-            entry(7_000, false, "2026-10-10", category = "Food"), // next week: left out
-            entry(1_000, false, "2026-10-02", category = "Food"), // last week: left out
-            transfer(60_000, "2026-10-04", "Bank", "Cash"), // a transfer: left out
+            entry(28_550, false, "2026-10-02", category = "Food"),
+            entry(5_000, false, "2026-10-02", category = "Transport"),
+            entry(94_000, false, "2026-10-04", category = "Shopping"),
+            entry(999_999, true, "2026-10-03", category = "Salary"), // income: left out
+            entry(7_000, false, "2026-10-09", category = "Food"), // next week: left out
+            entry(1_000, false, "2026-10-01", category = "Food"), // last week: left out
+            transfer(60_000, "2026-10-03", "Bank", "Cash"), // a transfer: left out
         )
         val days = weekReport(entries, weekStart(LocalDate.of(2026, 10, 6)))
         assertEquals(7, days.size)
-        assertEquals(LocalDate.of(2026, 10, 3), days.first().date)
-        assertEquals(LocalDate.of(2026, 10, 9), days.last().date)
+        assertEquals(LocalDate.of(2026, 10, 2), days.first().date)
+        assertEquals(LocalDate.of(2026, 10, 8), days.last().date)
         assertEquals(listOf(33_550L, 0L, 94_000L, 0L, 0L, 0L, 0L), days.map { it.total })
         assertEquals(listOf("Food", "Transport"), days[0].entries.map { it.category })
         assertEquals(budgetFor(entries, 300_000, LocalDate.of(2026, 10, 6)).spentWeek, days.sumOf { it.total })
@@ -194,7 +194,7 @@ class MoneyMathTest {
 
     @Test
     fun `over budget goes negative instead of stopping at zero`() {
-        val b = budgetFor(listOf(entry(350_000, false, "2026-10-03")), 300_000, saturday)
+        val b = budgetFor(listOf(entry(350_000, false, "2026-10-02")), 300_000, friday)
         assertEquals(-50_000L, b.weekLeft)
         assertEquals(true, b.todayLeft < 0)
     }
@@ -240,23 +240,23 @@ class MoneyMathTest {
     fun `a week inside the month gets its days' share of what the month had left`() {
         val entries = listOf(
             entry(100_000, false, "2026-10-01"),
-            transfer(50_000, "2026-10-02", "Bank", "Cash"), // not spending
-            entry(500_000, true, "2026-10-02"), // income never raises a budget
+            transfer(50_000, "2026-10-01", "Bank", "Cash"), // not spending
+            entry(500_000, true, "2026-10-01"), // income never raises a budget
             entry(80_000, false, "2026-10-04"), // inside the week: moves "left today", not the limit
         )
-        assertEquals(724_137L, weekLimit(entries, 300_000, 3_100_000, LocalDate.of(2026, 10, 5))) // 3_000_000 * 7 / 29
+        assertEquals(700_000L, weekLimit(entries, 300_000, 3_100_000, LocalDate.of(2026, 10, 5))) // 3_000_000 * 7 / 30
     }
 
     @Test
     fun `a week straddling two months takes each month's share for its own days`() {
         val straddle = listOf(entry(2_000_000, false, "2026-09-10"))
-        assertEquals(LocalDate.of(2026, 9, 26), weekStart(LocalDate.of(2026, 10, 1)))
-        assertEquals(1_000_000L + 193_548L, weekLimit(straddle, 300_000, 3_000_000, LocalDate.of(2026, 10, 1)))
+        assertEquals(LocalDate.of(2026, 9, 25), weekStart(LocalDate.of(2026, 10, 1)))
+        assertEquals(1_000_000L + 96_774L, weekLimit(straddle, 300_000, 3_000_000, LocalDate.of(2026, 10, 1)))
     }
 
     @Test
     fun `a blown month gives the rest of it nothing, never a negative limit`() {
-        assertEquals(0L, weekLimit(listOf(entry(4_000_000, false, "2026-10-02")), 300_000, 3_000_000, LocalDate.of(2026, 10, 5)))
+        assertEquals(0L, weekLimit(listOf(entry(4_000_000, false, "2026-10-01")), 300_000, 3_000_000, LocalDate.of(2026, 10, 5)))
     }
 
     @Test

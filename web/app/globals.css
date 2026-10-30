@@ -4442,3 +4442,221 @@ button.ladder-title:not(:disabled) {
     transform: translate(-50%, 16px);
   }
 }
+
+/* ---------------------------------------------------------------------- */
+/* Calendar                                                                */
+/* ---------------------------------------------------------------------- */
+
+/* Seven days do not fit the reading width, so this page alone gets more. */
+.shell-main-inner:has(.calendar) {
+  max-width: 1200px;
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+
+.calendar-week-group {
+  margin-top: var(--space-3);
+}
+
+.calendar-week-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.calendar-week ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.calendar-week li.is-done {
+  color: var(--color-success);
+}
+
+/* On a narrow screen the grid scrolls inside itself; the page never does. */
+.calendar-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 56px repeat(7, minmax(112px, 1fr));
+  min-width: 840px;
+}
+
+.calendar-corner,
+.calendar-day-head {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.calendar-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.calendar-day-head strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--color-text-primary);
+}
+
+.calendar-day-head.is-today {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+
+.calendar-hour {
+  padding: var(--space-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: right;
+}
+
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-canvas);
+  border: 0;
+  border-left: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background-color 0.15s ease;
+}
+
+.calendar-cell:hover {
+  background: var(--color-surface-hover);
+}
+
+.calendar-cell:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.calendar-cell.is-past {
+  background: var(--color-surface);
+}
+
+.calendar-cell.is-now {
+  box-shadow: inset 3px 0 0 var(--color-accent-ink);
+  background: var(--color-accent-muted);
+}
+
+.calendar-cell.is-day {
+  min-height: 88px;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.calendar-plan {
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* What happened, under what was meant: muted, so the plan still reads first. */
+.calendar-actual {
+  color: var(--color-text-secondary);
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.calendar-actual::before {
+  content: "→ ";
+  font-style: normal;
+  color: var(--color-accent-ink);
+}
+
+.calendar-habit {
+  font-size: 11px;
+  color: var(--color-accent-ink);
+  background: var(--color-accent-muted);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-2);
+}
+
+.calendar-dialog {
+  width: min(480px, calc(100vw - 32px));
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
+  padding: var(--space-6);
+}
+
+.calendar-dialog::backdrop {
+  background: rgba(43, 28, 22, 0.4);
+}
+
+.calendar-dialog-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0;
+}
+
+.calendar-dialog .text-meta {
+  margin: var(--space-1) 0 var(--space-4);
+}
+
+.calendar-dialog-habits {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.calendar-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

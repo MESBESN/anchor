@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
   commitEntry,
+  upsertCalendarSlot,
   entryExists,
   habitExists,
   insertEntry,
@@ -20,6 +21,7 @@ import {
 } from "@/lib/db";
 import { readAccount, readBudget, readEntry, readSubscription } from "@/lib/money";
 import { applyNodeAction, NODE_ACTIONS, type NodeAction } from "@/lib/roadmapActions";
+import { readSlot } from "@/lib/calendar";
 
 // Called by the phone with whatever it has that the server does not.
 // Everything here is append-only and deduped by (user_id, client_id), so
@@ -223,9 +225,17 @@ export async function POST(request: NextRequest) {
   const budget = body?.moneySettings ? readBudget(body.moneySettings) : null;
   if (budget) await upsertMoneySettings({ userId, ...budget });
 
+  // Calendar hours settle the same way money does: the newer edit wins.
+  const calendarSlots = Array.isArray(body?.calendarSlots) ? body.calendarSlots : [];
+  for (const raw of calendarSlots) {
+    const slot = readSlot(raw ?? {});
+    if (slot) await upsertCalendarSlot({ userId, ...slot });
+  }
+
   return NextResponse.json({
     ok: true,
     moneyEntries: moneyEntries.length,
+    calendarSlots: calendarSlots.length,
     entries: entries.length,
     reviews: reviews.length,
     habits: habits.length,

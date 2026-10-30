@@ -3224,3 +3224,54 @@ export async function reopenMoneySubscription(userId: number, clientId: string, 
     WHERE user_id = ${userId} AND client_id = ${clientId} AND deleted_at IS NULL AND ended_at IS NOT NULL
   `;
 }
+
+// ---- calendar --------------------------------------------------------------
+
+export type CalendarSlotRow = {
+  id: number;
+  seq: number;
+  user_id: number;
+  client_id: string;
+  local_date: string;
+  /** 9 to 23 for an hour, null for the line about the whole day. */
+  hour: number | null;
+  plan: string;
+  actual: string;
+  updated_at: string;
+};
+
+export async function calendarSlotsBetween(userId: number, from: string, to: string): Promise<CalendarSlotRow[]> {
+  const rows = await sql`
+    SELECT * FROM calendar_slots
+    WHERE user_id = ${userId} AND local_date >= ${from} AND local_date <= ${to}
+    ORDER BY local_date, hour NULLS LAST
+  `;
+  return rows as CalendarSlotRow[];
+}
+
+export async function calendarSlotsAfterSeq(userId: number, seq: number): Promise<CalendarSlotRow[]> {
+  const rows = await sql`SELECT * FROM calendar_slots WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
+  return rows as CalendarSlotRow[];
+}
+
+/** Keeps whichever side's edit is newer, as money does. */
+export async function upsertCalendarSlot(s: {
+  userId: number;
+  clientId: string;
+  localDate: string;
+  hour: number | null;
+  plan: string;
+  actual: string;
+  updatedAt: string;
+}): Promise<void> {
+  await sql`
+    INSERT INTO calendar_slots (user_id, client_id, local_date, hour, plan, actual, updated_at)
+    VALUES (${s.userId}, ${s.clientId}, ${s.localDate}, ${s.hour}, ${s.plan}, ${s.actual}, ${s.updatedAt})
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      plan = EXCLUDED.plan,
+      actual = EXCLUDED.actual,
+      updated_at = EXCLUDED.updated_at,
+      seq = nextval(pg_get_serial_sequence('calendar_slots', 'seq'))
+    WHERE EXCLUDED.updated_at > calendar_slots.updated_at
+  `;
+}
