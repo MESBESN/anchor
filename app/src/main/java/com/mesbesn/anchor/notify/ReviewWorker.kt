@@ -44,6 +44,7 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
         engine.announcePending()
         SyncManager.get(applicationContext).syncNowAsync()
         announceReadyIdeas()
+        announceReadyExams()
         // Roadmap deadlines and the Sunday pace summary ride the same hourly
         // loop; the timer's own three-hour check is scheduled separately.
         runCatching { com.mesbesn.anchor.roadmap.RoadmapNotifications.check(applicationContext) }
@@ -78,6 +79,13 @@ class ReviewWorker(context: Context, params: WorkerParameters) :
         ready.forEach { idea ->
             idea.nextAvailableAt?.let { dao.markIdeaNotified(idea.clientId, it) }
         }
+    }
+
+    /** The same for book exams: the server knows when each reopens, so ask it hourly. */
+    private suspend fun announceReadyExams() {
+        val books = com.mesbesn.anchor.books.BookRepository.get(applicationContext)
+        if (!books.refresh()) return
+        Notifier.examsReady(applicationContext, books.takeUnannouncedExams().map { it.title })
     }
 
     companion object {

@@ -92,6 +92,37 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     fun setCalendarDone(date: String, hour: Int, done: Boolean) =
         viewModelScope.launch { calendarRepository.setDone(date, hour, done) }
 
+    // ---- books -----------------------------------------------------------
+
+    private val bookRepository = com.mesbesn.anchor.books.BookRepository.get(app)
+
+    val books: StateFlow<com.mesbesn.anchor.books.BooksState> = bookRepository.state
+
+    fun refreshBooks() = viewModelScope.launch { bookRepository.refresh() }
+
+    /** Runs one Books action; [done] hears null when it went through, or the server's reason when not. */
+    fun bookAction(done: (String?) -> Unit, action: suspend com.mesbesn.anchor.books.BookRepository.() -> Unit) =
+        viewModelScope.launch {
+            done(
+                try {
+                    bookRepository.action()
+                    null
+                } catch (e: com.mesbesn.anchor.sync.SyncApiException) {
+                    e.message ?: "That did not go through."
+                },
+            )
+        }
+
+    /** Closes the open book; [done] hears what to read next, or why it failed. */
+    fun finishBook(slug: String, note: String, done: (List<com.mesbesn.anchor.books.BookSummary>, String?) -> Unit) =
+        viewModelScope.launch {
+            try {
+                done(bookRepository.finish(slug, note), null)
+            } catch (e: com.mesbesn.anchor.sync.SyncApiException) {
+                done(emptyList(), e.message ?: "That did not go through.")
+            }
+        }
+
     // ---- goals (roadmaps) ----------------------------------------------
 
     private val roadmapRepository = com.mesbesn.anchor.roadmap.RoadmapRepository.get(app)

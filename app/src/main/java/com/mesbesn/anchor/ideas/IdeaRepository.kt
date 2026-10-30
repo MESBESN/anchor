@@ -133,126 +133,64 @@ class IdeaRepository private constructor(context: Context) {
         }
     }
 
-    /** @throws SyncApiException when the test cannot be fetched. */
-    suspend fun startTest(ideaClientId: String): LoadedTest {
-        val api = api() ?: throw SyncApiException("Sign in to take a test.")
-        val payload = api.ideaTest(ideaClientId)
-        val array = payload.getJSONArray("questions")
-        val questions = (0 until array.length()).map { i ->
-            val json = array.getJSONObject(i)
-            val options = json.getJSONArray("options")
-            TestQuestion(
-                clientId = json.getString("clientId"),
-                stem = json.getString("stem"),
-                options = (0 until options.length()).map { options.getString(it) },
-            )
+    /** An idea's test, as something IdeaTestFlow can sit. */
+    fun testSource(ideaClientId: String): TestSource = object : TestSource {
+        private val path = "/api/ideas/$ideaClientId/test"
+
+        override suspend fun start(): LoadedTest {
+            val api = api() ?: throw SyncApiException("Sign in to take a test.")
+            return parseLoadedTest(api.startTest(path))
         }
-        return LoadedTest(testIndex = payload.getInt("testIndex"), questions = questions)
-    }
 
-    /**
-     * Answers one question and takes back its marking straight away.
-     *
-     * The correction is worth more here than in a summary at the end: it
-     * arrives while you can still feel why you picked what you picked. The
-     * server keeps the verdict as well as returning it, so the score filed at
-     * the end is built from what was answered cold rather than from anything
-     * this device sends back once it knows which answers were wrong.
-     *
-     * @throws SyncApiException when the answer cannot be marked.
-     */
-    suspend fun answer(
-        ideaClientId: String,
-        reviewClientId: String,
-        questionClientId: String,
-        chosenIndex: Int,
-    ): Verdict {
-        val api = api() ?: throw SyncApiException("Sign in to take a test.")
-        val payload = api.answerIdeaQuestion(
-            ideaClientId = ideaClientId,
-            reviewClientId = reviewClientId,
-            questionClientId = questionClientId,
-            chosenIndex = chosenIndex,
-        )
-        return Verdict(
-            correct = payload.getBoolean("correct"),
-            chosenIndex = payload.optInt("chosenIndex", chosenIndex),
-            answerIndex = payload.getInt("answerIndex"),
-            why = payload.optString("why", ""),
-        )
-    }
+        /**
+         * Answers one question and takes back its marking straight away: the
+         * correction is worth more while you can still feel why you picked
+         * what you picked. The server keeps the verdict too, so the score filed
+         * at the end is built from what was answered cold.
+         */
+        override suspend fun answer(reviewClientId: String, questionClientId: String, chosenIndex: Int): Verdict {
+            val api = api() ?: throw SyncApiException("Sign in to take a test.")
+            return parseVerdict(api.answerTest(path, reviewClientId, questionClientId, chosenIndex), chosenIndex)
+        }
 
-    /**
-     * Leaves a test unfinished, which costs nothing.
-     *
-     * The answers so far are deleted and the idea stays exactly where it was,
-     * still open, its schedule untouched. Best-effort: if the call cannot be
-     * made, the rows are simply never read, because a test is filed against
-     * its own sitting id.
-     */
-    suspend fun abandon(ideaClientId: String, reviewClientId: String) {
-        runCatching { api()?.abandonIdeaTest(ideaClientId, reviewClientId) }
-            .onFailure { Log.w(TAG, "abandon failed", it) }
-    }
+        /**
+         * Leaving a test unfinished costs nothing: the answers so far are
+         * deleted and the idea stays open, its schedule untouched.
+         */
+        override suspend fun abandon(reviewClientId: String) {
+            runCatching { api()?.abandonTest(path, reviewClientId) }
+                .onFailure { Log.w(TAG, "abandon failed", it) }
+        }
 
-    /**
-     * Files the finished test and takes back the marking.
-     *
-     * [reviewClientId] is minted once per sitting and reused on a retry, so a
-     * dropped reply followed by a second attempt records one test rather than
-     * two. Counting it twice would move every later due time.
-     *
-     * @throws SyncApiException when the test cannot be recorded.
-     */
-    suspend fun submitTest(
-        ideaClientId: String,
-        reviewClientId: String,
-        testIndex: Int,
-    ): TestOutcome {
-        val api = api() ?: throw SyncApiException("Sign in to take a test.")
-        val payload = api.submitIdeaTest(
-            ideaClientId = ideaClientId,
-            reviewClientId = reviewClientId,
-            testIndex = testIndex,
-        )
+        /**
+         * Files the finished test. [reviewClientId] is minted once per sitting
+         * and reused on a retry, so a dropped reply and a second attempt record
+         * one test rather than two.
+         */
+        override suspend fun submit(reviewClientId: String, testIndex: Int): TestOutcome {
+            val api = api() ?: throw SyncApiException("Sign in to take a test.")
+            val payload = api.submitTest(path, reviewClientId, testIndex)
 
-        // The reply carries the idea's recomputed state, so the phone does not
-        // have to work out what finishing a test did to the schedule.
-        payload.optJSONObject("idea")?.let { updated ->
-            val existing = dao.idea(ideaClientId)
-            if (existing != null) {
-                val nextAt = if (updated.isNull("nextAvailableAt")) null else updated.getLong("nextAvailableAt")
-                dao.putIdea(
-                    existing.copy(
-                        nextAvailableAt = nextAt,
-                        testsTaken = updated.optInt("testsTaken", existing.testsTaken),
-                        lastScore = if (updated.isNull("lastScore")) null else updated.getInt("lastScore"),
-                        // The announcement is spent. Clearing it lets the next
-                        // opening raise one of its own.
-                        notifiedFor = null,
-                    ),
-                )
+            // The reply carries the idea's recomputed state, so the phone does not
+            // have to work out what finishing a test did to the schedule.
+            payload.optJSONObject("idea")?.let { updated ->
+                val existing = dao.idea(ideaClientId)
+                if (existing != null) {
+                    val nextAt = if (updated.isNull("nextAvailableAt")) null else updated.getLong("nextAvailableAt")
+                    dao.putIdea(
+                        existing.copy(
+                            nextAvailableAt = nextAt,
+                            testsTaken = updated.optInt("testsTaken", existing.testsTaken),
+                            lastScore = if (updated.isNull("lastScore")) null else updated.getInt("lastScore"),
+                            // The announcement is spent. Clearing it lets the next
+                            // opening raise one of its own.
+                            notifiedFor = null,
+                        ),
+                    )
+                }
             }
+            return parseOutcome(payload)
         }
-
-        val results = payload.getJSONArray("results")
-        return TestOutcome(
-            score = payload.getInt("score"),
-            passed = payload.getBoolean("passed"),
-            passScore = payload.optInt("passScore", 8),
-            results = (0 until results.length()).map { i ->
-                val json = results.getJSONObject(i)
-                val options = json.getJSONArray("options")
-                TestResult(
-                    stem = json.getString("stem"),
-                    options = (0 until options.length()).map { options.getString(it) },
-                    answerIndex = json.getInt("answerIndex"),
-                    chosenIndex = json.optInt("chosenIndex", -1),
-                    correct = json.getBoolean("correct"),
-                    why = json.optString("why", ""),
-                )
-            },
-        )
     }
 
     companion object {

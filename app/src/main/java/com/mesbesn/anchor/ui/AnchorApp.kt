@@ -73,7 +73,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddMoneyScreen
+import com.mesbesn.anchor.ui.screens.BookActions
+import com.mesbesn.anchor.ui.screens.BooksScreen
 import com.mesbesn.anchor.ui.screens.CalendarScreen
+import com.mesbesn.anchor.ui.screens.ShelfScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.AccountsScreen
@@ -112,6 +115,11 @@ object Routes {
     const val ENTRIES = "entries"
     const val HABITS = "habits"
     const val MONEY = "money"
+    /** A launch target only: the Books page of home. */
+    const val BOOKS = "books"
+    const val SHELF = "shelf"
+    const val BOOK_EXAM = "book-exam/{slug}"
+    fun bookExam(slug: String) = "book-exam/$slug"
 
     /**
      * Quotes, Habits and Money are one place now: three pages side by side
@@ -157,6 +165,7 @@ private const val QUOTES_PAGE = 0
 private const val HABITS_PAGE = 1
 private const val MONEY_PAGE = 2
 private const val CALENDAR_PAGE = 3
+private const val BOOKS_PAGE = 4
 
 /** Days in a row worth a burst of paper. Rare on purpose. */
 private val MILESTONES = setOf(7, 30, 100, 365)
@@ -189,6 +198,7 @@ fun AnchorApp(
     val weeklyBudget by viewModel.weeklyBudget.collectAsStateWithLifecycle()
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
     val calendar by viewModel.calendar.collectAsStateWithLifecycle()
+    val books by viewModel.books.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val exportMoney = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -210,14 +220,49 @@ fun AnchorApp(
     var quoteFirst by rememberSaveable { mutableStateOf(true) }
 
     // Opens on Habits, in the middle: the thing you do every day.
-    val pager = rememberPagerState(initialPage = HABITS_PAGE) { 4 }
+    val pager = rememberPagerState(initialPage = HABITS_PAGE) { 5 }
     // Presses of the plus while on the calendar: the screen opens the hour you are in.
     var calendarAdds by rememberSaveable { mutableIntStateOf(0) }
+    var bookAdds by rememberSaveable { mutableIntStateOf(0) }
     val banner = remember { SnackbarHostState() }
     var confetti by remember { mutableIntStateOf(0) }
     fun say(message: String, action: String? = null, onAction: () -> Unit = {}) {
         scope.launch { if (banner.say(message, action)) onAction() }
     }
+
+    // Every Books action answers with a banner: what happened, or the
+    // server's reason it did not ("You are already reading Chatter").
+    fun bookCall(line: String, done: (Boolean) -> Unit, action: suspend com.mesbesn.anchor.books.BookRepository.() -> Unit) =
+        viewModel.bookAction({ failure ->
+            say(failure ?: line)
+            done(failure == null)
+        }, action)
+    val bookActions = BookActions(
+        refresh = { viewModel.refreshBooks() },
+        openShelf = { nav.navigate(Routes.SHELF) },
+        openExam = { nav.navigate(Routes.bookExam(it.slug)) },
+        start = { slug, done -> bookCall("Reading ${books.shelf.firstOrNull { it.slug == slug }?.title ?: "it"}", done) { start(slug) } },
+        markRead = { slug, ordinal, done -> bookCall("Marked read", done) { markRead(slug, ordinal) } },
+        saveLesson = { slug, ordinal, lesson, quote, done ->
+            bookCall("Lesson saved · it joins your review queue", done) { saveLesson(slug, ordinal, lesson, quote) }
+        },
+        makeHabit = { slug, ordinal, cue, response, done ->
+            bookCall("It's a habit now", done) { makeHabit(slug, ordinal, cue, response) }
+        },
+        finish = { slug, note, done ->
+            val title = books.open?.book?.title ?: "the book"
+            viewModel.finishBook(slug, note) { next, failure ->
+                if (failure != null) {
+                    say(failure)
+                    done(null)
+                } else {
+                    confetti++
+                    say("Finished $title")
+                    done(next)
+                }
+            }
+        },
+    )
 
     LaunchedEffect(startDestination) {
         when (startDestination) {
@@ -233,6 +278,10 @@ fun AnchorApp(
             Routes.HABITS -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
                 pager.scrollToPage(HABITS_PAGE)
+            }
+            Routes.BOOKS -> {
+                nav.popBackStack(Routes.HOME, inclusive = false)
+                pager.scrollToPage(BOOKS_PAGE)
             }
             Routes.MONEY, Routes.MONEY_INCOME, Routes.MONEY_SPEND -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
@@ -305,6 +354,12 @@ fun AnchorApp(
                                 onOpen = { nav.navigate(Routes.habitDetail(it)) },
                                 onReorder = { viewModel.reorderHabits(it) },
                             )
+                            BOOKS_PAGE -> BooksScreen(
+                                state = books,
+                                contentPadding = PaddingValues(0.dp),
+                                addRequests = bookAdds,
+                                actions = bookActions,
+                            )
                             CALENDAR_PAGE -> CalendarScreen(
                                 week = calendar,
                                 contentPadding = PaddingValues(0.dp),
@@ -359,6 +414,8 @@ fun AnchorApp(
                         onAdd = {
                             if (pager.currentPage == CALENDAR_PAGE) {
                                 calendarAdds++
+                            } else if (pager.currentPage == BOOKS_PAGE) {
+                                bookAdds++
                             } else {
                                 nav.navigate(
                                     when (pager.currentPage) {
@@ -371,6 +428,34 @@ fun AnchorApp(
                         },
                     )
                 }
+            }
+            composable(Routes.SHELF) {
+                ShelfScreen(
+                    shelf = books.shelf,
+                    onBack = { nav.popBackStack() },
+                    onStart = { book ->
+                        bookCall("Reading ${book.title}", { ok ->
+                            if (ok) {
+                                nav.popBackStack(Routes.HOME, inclusive = false)
+                                scope.launch { pager.scrollToPage(BOOKS_PAGE) }
+                            }
+                        }) { start(book.slug) }
+                    },
+                    onSetAside = { book -> bookCall("Set ${book.title} aside", {}) { setAside(book.slug) } },
+                    onExam = { nav.navigate(Routes.bookExam(it.slug)) },
+                )
+            }
+            composable(Routes.BOOK_EXAM, arguments = listOf(navArgument("slug") { type = NavType.StringType })) { entry ->
+                val slug = entry.arguments?.getString("slug") ?: return@composable
+                IdeaTestFlow(
+                    source = remember(slug) { com.mesbesn.anchor.books.BookRepository.get(context).examSource(slug) },
+                    key = "book:$slug",
+                    title = books.shelf.firstOrNull { it.slug == slug }?.title ?: "Exam",
+                    onFinished = {
+                        viewModel.refreshBooks()
+                        nav.popBackStack()
+                    },
+                )
             }
             composable(
                 Routes.ADD_MONEY,
@@ -599,7 +684,8 @@ fun AnchorApp(
                     LaunchedEffect(Unit) { nav.popBackStack() }
                 } else {
                     IdeaTestFlow(
-                        ideaClientId = clientId,
+                        source = remember(clientId) { com.mesbesn.anchor.ideas.IdeaRepository.get(context).testSource(clientId) },
+                        key = clientId,
                         title = idea.title,
                         onFinished = {
                             viewModel.refreshIdeas()
@@ -660,7 +746,8 @@ private fun pageName(page: Int, quoteFirst: Boolean) = when (page) {
     QUOTES_PAGE -> if (quoteFirst) "Quotes" else "Lessons"
     HABITS_PAGE -> "Habits"
     MONEY_PAGE -> "Money"
-    else -> "Calendar"
+    CALENDAR_PAGE -> "Calendar"
+    else -> "Books"
 }
 
 /** The page's name, big, and the way to Profile. The name rolls as you swipe. */
@@ -770,7 +857,7 @@ private fun PlusBar(
         )
         PlusButton(onAdd)
         SideLabel(
-            target = (page + 1).takeIf { it <= CALENDAR_PAGE },
+            target = (page + 1).takeIf { it <= BOOKS_PAGE },
             quoteFirst = quoteFirst,
             leading = false,
             onPage = onPage,

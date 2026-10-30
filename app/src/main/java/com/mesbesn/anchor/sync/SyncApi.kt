@@ -202,65 +202,98 @@ class SyncApi(private val baseUrl: String, private val token: String) {
      *
      * @throws SyncApiException on any failure, including a test that is not open.
      */
-    suspend fun ideaTest(ideaClientId: String): JSONObject =
-        request("$baseUrl/api/ideas/$ideaClientId/test", "GET", null)
-            ?: throw SyncApiException("Server returned an empty response.")
+    suspend fun ideaTest(ideaClientId: String): JSONObject = startTest("/api/ideas/$ideaClientId/test")
+
+    // ---- a sitting -------------------------------------------------------
+    //
+    // An idea's test and a book's exam are the same three calls in the same
+    // shapes under different paths (/api/ideas/<id>/test, /api/books/<slug>/exam),
+    // so one set of methods sits both.
+
+    /** @throws SyncApiException on any failure, including a sitting that is not open. */
+    suspend fun startTest(path: String): JSONObject =
+        request("$baseUrl$path", "GET", null) ?: throw SyncApiException("Server returned an empty response.")
 
     /**
      * Marks one answer, the moment it is given, and takes back that verdict.
      *
-     * The marking is a round trip rather than a check on the device for the
-     * same reason the questions arrive without their answers: a phone holding
-     * the key can be read for it before the test is sat. What comes back is
-     * one verdict for one question already committed to.
+     * A round trip rather than a check on the device for the same reason the
+     * questions arrive without their answers: a phone holding the key can be
+     * read for it before the test is sat.
      *
      * @throws SyncApiException on any failure.
      */
-    suspend fun answerIdeaQuestion(
-        ideaClientId: String,
-        reviewClientId: String,
-        questionClientId: String,
-        chosenIndex: Int,
-    ): JSONObject {
+    suspend fun answerTest(path: String, reviewClientId: String, questionClientId: String, chosenIndex: Int): JSONObject {
         val body = JSONObject().apply {
             put("reviewClientId", reviewClientId)
             put("questionClientId", questionClientId)
             put("chosenIndex", chosenIndex)
         }
-        return request("$baseUrl/api/ideas/$ideaClientId/test/answer", "POST", body)
+        return request("$baseUrl$path/answer", "POST", body)
             ?: throw SyncApiException("Server returned an empty response.")
     }
 
-    /**
-     * Throws away a sitting that was not finished, so it never becomes a score.
-     *
-     * Best-effort: a failure here leaves rows the next completed sitting does
-     * not read anyway, since a test is filed against its own review id.
-     */
-    suspend fun abandonIdeaTest(ideaClientId: String, reviewClientId: String) {
+    /** Throws away an unfinished sitting, so it never becomes a score. Best-effort. */
+    suspend fun abandonTest(path: String, reviewClientId: String) {
         val query = URLEncoder.encode(reviewClientId, "UTF-8")
-        request("$baseUrl/api/ideas/$ideaClientId/test/answer?reviewClientId=$query", "DELETE", null)
+        request("$baseUrl$path/answer?reviewClientId=$query", "DELETE", null)
     }
 
     /**
-     * Files a finished test. The answers were marked as they were given, so
-     * this sends nothing but the sitting's identity and takes back the score,
-     * what was missed, and the idea's recomputed state.
+     * Files a finished sitting: the answers were marked as they were given, so
+     * this sends only the sitting's identity and takes back the score.
      *
      * @throws SyncApiException on any failure.
      */
-    suspend fun submitIdeaTest(
-        ideaClientId: String,
-        reviewClientId: String,
-        testIndex: Int,
-    ): JSONObject {
+    suspend fun submitTest(path: String, reviewClientId: String, testIndex: Int): JSONObject {
         val body = JSONObject().apply {
             put("reviewClientId", reviewClientId)
             put("testIndex", testIndex)
         }
-        return request("$baseUrl/api/ideas/$ideaClientId/test", "POST", body)
-            ?: throw SyncApiException("Server returned an empty response.")
+        return request("$baseUrl$path", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
     }
+
+    // ---- books -------------------------------------------------------------
+    //
+    // Fetched whole when the Books page opens, like ideas and goals: the rules
+    // for what a chapter or an exam can do live on the website, and every
+    // action is one call that the server checks.
+
+    /** @throws SyncApiException on any failure. */
+    suspend fun books(): JSONObject =
+        request("$baseUrl/api/books", "GET", null) ?: throw SyncApiException("Server returned an empty response.")
+
+    /** @throws SyncApiException on any failure. */
+    suspend fun book(slug: String): JSONObject =
+        request("$baseUrl/api/books/$slug", "GET", null) ?: throw SyncApiException("Server returned an empty response.")
+
+    /** reading or set_aside. @throws SyncApiException with the server's reason, e.g. another book is open. */
+    suspend fun setBookStatus(slug: String, status: String) {
+        request("$baseUrl/api/books/$slug/status", "PUT", JSONObject().put("status", status))
+    }
+
+    /** @throws SyncApiException on any failure. */
+    suspend fun markChapterRead(slug: String, ordinal: Int, localDate: String) {
+        val body = JSONObject().put("localDate", localDate).put("markRead", true)
+        request("$baseUrl/api/books/$slug/sections/$ordinal/session", "POST", body)
+    }
+
+    /** The chapter's lesson; saving it finishes the chapter. @throws SyncApiException on any failure. */
+    suspend fun saveChapterLesson(slug: String, ordinal: Int, lesson: String, quote: String) {
+        val body = JSONObject().put("lesson", lesson).put("quote", quote)
+        request("$baseUrl/api/books/$slug/sections/$ordinal/extract", "POST", body)
+    }
+
+    /** The optional habit. @throws SyncApiException on any failure. */
+    suspend fun makeChapterHabit(slug: String, ordinal: Int, cue: String, response: String) {
+        val body = JSONObject().put("cue", cue).put("response", response)
+        request("$baseUrl/api/books/$slug/sections/$ordinal/commit", "POST", body)
+    }
+
+    /** Closes the open book; the reply suggests what to read next. @throws SyncApiException on any failure. */
+    suspend fun finishBook(slug: String, closingNote: String): JSONObject =
+        request("$baseUrl/api/books/$slug/finish", "POST", JSONObject().put("closingNote", closingNote))
+            ?: throw SyncApiException("Server returned an empty response.")
 
     private suspend fun request(url: String, method: String, body: JSONObject?): JSONObject? =
         withContext(Dispatchers.IO) {
@@ -288,7 +321,13 @@ class SyncApi(private val baseUrl: String, private val token: String) {
                     ?.bufferedReader()?.use { it.readText() }
                 when {
                     code == 401 -> throw SyncApiException("Your session isn't valid anymore. Sign in again.")
-                    code !in 200..299 -> throw SyncApiException("Server error ($code). Try again shortly.")
+                    // The routes explain a refusal in plain words ("You are
+                    // already reading Chatter"); show that rather than a code.
+                    code !in 200..299 -> throw SyncApiException(
+                        text?.let { runCatching { JSONObject(it).optString("error") }.getOrNull() }
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "Server error ($code). Try again shortly.",
+                    )
                     text.isNullOrBlank() -> null
                     else -> JSONObject(text)
                 }

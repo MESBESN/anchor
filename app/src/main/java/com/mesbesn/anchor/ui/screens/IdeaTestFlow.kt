@@ -15,16 +15,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import com.mesbesn.anchor.ideas.IdeaRepository
 import com.mesbesn.anchor.ideas.LoadedTest
 import com.mesbesn.anchor.ideas.TestOutcome
+import com.mesbesn.anchor.ideas.TestSource
 import com.mesbesn.anchor.ideas.Verdict
 import com.mesbesn.anchor.sync.SyncApiException
 import kotlinx.coroutines.launch
 
 /**
- * Sitting one test, start to finish.
+ * Sitting one test, start to finish: an idea's, or a finished book's exam
+ * ([source] says which, [key] names it for the saved state).
  *
  * The state lives here rather than in the view model because it belongs to the
  * sitting, not to the app: leaving halfway through should lose it, and it now
@@ -36,26 +37,25 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun IdeaTestFlow(
-    ideaClientId: String,
+    source: TestSource,
+    key: String,
     title: String,
     onFinished: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val repository = remember { IdeaRepository.get(context) }
     val scope = rememberCoroutineScope()
 
-    val reviewClientId = rememberSaveable(ideaClientId) { IdeaRepository.newReviewClientId() }
+    val reviewClientId = rememberSaveable(key) { IdeaRepository.newReviewClientId() }
     var test by remember { mutableStateOf<LoadedTest?>(null) }
-    var answered by rememberSaveable(ideaClientId) { mutableStateOf(0) }
+    var answered by rememberSaveable(key) { mutableStateOf(0) }
     var verdict by remember { mutableStateOf<Verdict?>(null) }
     var outcome by remember { mutableStateOf<TestOutcome?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var marking by remember { mutableStateOf(false) }
 
-    LaunchedEffect(ideaClientId) {
+    LaunchedEffect(key) {
         if (test != null) return@LaunchedEffect
         try {
-            test = repository.startTest(ideaClientId)
+            test = source.start()
         } catch (e: SyncApiException) {
             error = e.message
         }
@@ -74,11 +74,7 @@ fun IdeaTestFlow(
         error = null
         scope.launch {
             try {
-                outcome = repository.submitTest(
-                    ideaClientId = ideaClientId,
-                    reviewClientId = reviewClientId,
-                    testIndex = loaded.testIndex,
-                )
+                outcome = source.submit(reviewClientId = reviewClientId, testIndex = loaded.testIndex)
             } catch (e: SyncApiException) {
                 error = e.message
             } finally {
@@ -94,8 +90,7 @@ fun IdeaTestFlow(
         error = null
         scope.launch {
             try {
-                verdict = repository.answer(
-                    ideaClientId = ideaClientId,
+                verdict = source.answer(
                     reviewClientId = reviewClientId,
                     questionClientId = question.clientId,
                     chosenIndex = optionIndex,
@@ -117,7 +112,7 @@ fun IdeaTestFlow(
 
     /** Quitting throws the sitting away rather than banking it as a score. */
     fun quit() {
-        scope.launch { repository.abandon(ideaClientId, reviewClientId) }
+        scope.launch { source.abandon(reviewClientId) }
         onFinished()
     }
 
