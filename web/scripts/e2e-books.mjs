@@ -54,24 +54,34 @@ check("start the first book", (await call("PUT", "e2e-one/status", { status: "re
 check("a second book cannot open", (await call("PUT", "e2e-two/status", { status: "reading" })).status === 409);
 check("and takes no writing", (await session("e2e-two", { expectation: "x" })).status === 409);
 
-check("prime", (await session("e2e-one", { localDate: "2026-10-30", expectation: "An answer", priorBelief: "A belief" })).ok);
-check("read", (await session("e2e-one", { markRead: true, completedPages: 10 })).ok);
-check("recall", (await session("e2e-one", { centralClaim: "Claim", ideaOne: "Idea" })).ok);
-check("extract", (await call("POST", "e2e-one/sections/1/extract", { lesson: "Lesson", quote: "Quote" })).status === 201);
+check("finishing waits for the chapter", (await call("POST", "e2e-one/finish", {})).status === 409);
+check("the lesson waits for the reading", (await call("POST", "e2e-one/sections/1/extract", { lesson: "L" })).status === 409);
+check("read", (await session("e2e-one", { localDate: "2026-10-30", markRead: true })).ok);
+check("a habit waits for the lesson", (await call("POST", "e2e-one/sections/1/commit", { cue: "x", response: "y" })).status === 409);
+check("a lesson needs a line", (await call("POST", "e2e-one/sections/1/extract", { lesson: "  " })).status === 400);
+const [l1, l2] = await Promise.all([1, 2].map(() => call("POST", "e2e-one/sections/1/extract", { lesson: "Write first, edit later" })));
+check("the lesson saves", l1.status === 201 || l2.status === 201, `${l1.status}/${l2.status}`);
+const lessons = await sql`SELECT quote, committed_at, source FROM entries WHERE user_id = ${uid} AND source = 'learned'`;
+check("once, even pressed twice", lessons.length === 1, String(lessons.length));
+check("straight into the review queue", lessons[0]?.committed_at !== null);
+check("with the lesson as its quote", lessons[0]?.quote === "Write first, edit later");
+const w = await (await call("GET", "e2e-one/sections/1/session")).json();
+check("and the chapter is done", w.workout?.session?.completedAt !== null && w.workout?.section?.complete === true);
 
-const commit = { cue: "When I sit down", response: "write one line", precedent: "Yesterday", kind: "act" };
+const commit = { cue: "When I sit down", response: "write one line", kind: "act" };
 const wrongKind = await call("POST", "e2e-one/sections/1/commit", { ...commit, kind: "notice" });
 check("wrong kind reads properly", (await wrongKind.json()).error === "This section asks for an Act commitment.");
+check("a habit needs both halves", (await call("POST", "e2e-one/sections/1/commit", { cue: "x", response: "" })).status === 400);
 const [a, b] = await Promise.all([1, 2].map(() => call("POST", "e2e-one/sections/1/commit", commit)));
-check("a double press commits", a.status === 201 || b.status === 201, `${a.status}/${b.status}`);
-const habits = await sql`SELECT count(*)::int n FROM habits WHERE user_id = ${uid} AND entry_client_id IS NOT NULL
+check("a double press makes the habit", a.status === 201 || b.status === 201, `${a.status}/${b.status}`);
+const habits = await sql`SELECT count(*)::int n FROM habits WHERE user_id = ${uid}
                          AND client_id IN (SELECT habit_client_id FROM book_commits WHERE user_id = ${uid})`;
 const commits = await sql`SELECT count(*)::int n FROM book_commits WHERE user_id = ${uid}`;
 const versions = await sql`SELECT count(*)::int n FROM habit_versions WHERE user_id = ${uid}
                            AND habit_client_id IN (SELECT habit_client_id FROM book_commits WHERE user_id = ${uid})`;
 check("and makes one habit, one version, one commit", habits[0].n === 1 && versions[0].n === 1 && commits[0].n === 1,
   `${habits[0].n}/${versions[0].n}/${commits[0].n}`);
-check("a later commit is refused", (await call("POST", "e2e-one/sections/1/commit", commit)).status === 409);
+check("a second habit is refused", (await call("POST", "e2e-one/sections/1/commit", commit)).status === 409);
 
 check("finish", (await call("POST", "e2e-one/finish", { closingNote: "Done" })).ok);
 check("finish again is refused", (await call("POST", "e2e-one/finish", {})).status === 409);

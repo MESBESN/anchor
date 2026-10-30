@@ -69,7 +69,6 @@ export async function POST(
     finished: detail.book,
     lessons: detail.harvest.length,
     fired: detail.firedCount,
-    accuracy: detail.accuracy,
     commits: detail.commits.length,
     next: suggestNext(
       summaries.map((b) => ({

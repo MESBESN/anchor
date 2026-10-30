@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
   commitEntry,
-  completeBookSession,
   getBook,
   getBookSession,
   insertBookCommit,
+  listBookCommits,
   insertHabit,
   insertHabitVersion,
   listBookSections,
@@ -18,20 +18,13 @@ export const dynamic = "force-dynamic";
 const toMode = (v: string | null) => (v === "practice" ? "practice" : v === "interpretive" ? "interpretive" : null);
 
 /**
- * The step that makes a book do something.
+ * Turns a chapter's lesson into a habit: "When X, I Y". Optional, offered on
+ * the done screen, at most one per chapter. It used to be the step every
+ * chapter ended on, which made a habit per chapter -- far more than a habit
+ * list can hold, and most of them were never meant to be kept.
  *
- * Three things happen together, and they are the reason this feature is not a
- * reading log:
- *
- *   1. The entry is committed. A borrowed lesson needs a precedent and an
- *      if-then before it joins the review queue, and this is where they arrive.
- *      From here the existing schedule takes over: the lesson circles at rung 4
- *      until a review reports that the situation came up and it met it.
- *   2. A habit is created, carrying the entry's client_id. The book did not
- *      just get read; it changed the habit list, and the link is what lets a
- *      book's page show what it caused.
- *   3. The session is finished. A section is complete only once it has a
- *      commitment -- an optional last step is the step everyone skips.
+ * A habit is created carrying the entry's client_id, so a book's page shows
+ * what it changed, and the entry gets the if-then it became.
  *
  * The commitment's kind follows the section's mode rather than the reader's
  * choice: a practice section asks for an Act, an interpretive one for a
@@ -59,14 +52,12 @@ export async function POST(
   if (!session) {
     return NextResponse.json({ error: "This section has not been started" }, { status: 409 });
   }
-  if (session.completed_at) {
-    return NextResponse.json({ error: "This section is already committed." }, { status: 409 });
-  }
   if (!session.entry_client_id) {
-    return NextResponse.json(
-      { error: "Extract the lesson first: the commitment is what puts it in the queue." },
-      { status: 409 },
-    );
+    return NextResponse.json({ error: "Write the lesson first: the habit is made from it." }, { status: 409 });
+  }
+  const already = (await listBookCommits(userId, params.slug)).some((c) => c.session_client_id === session.client_id);
+  if (already) {
+    return NextResponse.json({ error: "This chapter already has its habit." }, { status: 409 });
   }
 
   const sections = await listBookSections(userId, params.slug);
@@ -81,7 +72,6 @@ export async function POST(
   const cue = typeof body?.cue === "string" ? body.cue.trim() : "";
   const response = typeof body?.response === "string" ? body.response.trim() : "";
   const anchor = typeof body?.anchor === "string" ? body.anchor.trim() : "";
-  const precedent = typeof body?.precedent === "string" ? body.precedent.trim() : "";
 
   if (body?.kind !== undefined && (!isCommitKind(body.kind) || body.kind !== kind)) {
     return NextResponse.json(
@@ -92,15 +82,6 @@ export async function POST(
 
   const problem = commitProblem({ kind, cue, response, anchor });
   if (problem) return NextResponse.json({ error: problem }, { status: 400 });
-
-  // The precedent is the existing ceremony's third field: the time this nearly
-  // happened to you. It is what a borrowed lesson has instead of an episode.
-  if (!precedent) {
-    return NextResponse.json(
-      { error: "Name a time this nearly happened to you. Without one it stays a sentence." },
-      { status: 400 },
-    );
-  }
 
   const title = commitSentence({ kind, cue, response });
 
@@ -137,15 +118,14 @@ export async function POST(
     note: record.anchor ? `Rides on: ${record.anchor}` : null,
   });
 
+  // The lesson is already in the queue; this attaches the if-then it became.
   await commitEntry({
     userId,
     clientId: session.entry_client_id,
-    precedent,
+    precedent: null,
     cue: record.cue,
     response: record.response,
   });
-
-  await completeBookSession(userId, session.client_id);
 
   return NextResponse.json({ commit: record, habit, title }, { status: 201 });
 }

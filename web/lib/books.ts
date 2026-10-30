@@ -51,79 +51,36 @@ export const sectionMode = (book: { mode: Mode }, section: { mode?: Mode | null 
 // ---- the workout ---------------------------------------------------------
 
 /**
- * The order is the load-bearing part.
+ * A chapter is three moves: read it, write the one lesson it left from memory,
+ * and it is done. The lesson goes straight into the review queue, which is
+ * what makes it stick -- spaced recall of a line you produced yourself does
+ * the work the old form's eight fields were reaching for.
  *
- * Recall comes before the questions, never after. Once three candidate answers
- * have been seen you can no longer find out whether you could have produced
- * the answer yourself, only whether you can recognise it among options -- and
- * recognition is the thing that feels like knowing without being it. Every
- * step after "read" is closed book for the same reason.
+ * The form used to be six steps (prime, read, recall, check, extract,
+ * commit) and a habit for every chapter; it was too heavy to keep doing, and
+ * a book of twenty chapters made twenty habits. Turning a lesson into a habit
+ * is now an offer on the done screen, not a gate. The multiple-choice check
+ * moved to the end of the book, as an exam (lib/bookExam.ts).
  */
-export const STEPS = ["prime", "read", "recall", "check", "extract", "commit"] as const;
+export const STEPS = ["read", "lesson", "done"] as const;
 export type Step = (typeof STEPS)[number];
 
 export type SessionShape = {
-  expectation: string;
-  priorBelief: string;
   readAt: number | null;
-  centralClaim: string;
-  ideaOne: string;
-  ideaTwo: string;
-  ideaThree: string;
-  strongestPassage: string;
-  disagreement: string;
-  connection: string;
-  practicalApplication: string;
-  carriedQuestion: string;
   entryClientId: string | null;
-  answeredCount: number;
-  questionCount: number;
   hasCommit: boolean;
   completedAt: number | null;
 };
 
-const filled = (s: string) => s.trim().length > 0;
-
-/** The prime is done when both before-reading questions have an answer. */
-export const primeDone = (s: SessionShape) => filled(s.expectation) && filled(s.priorBelief);
-
-/**
- * Recall is done when the claim and at least one idea are written. The other
- * fields are invited, not demanded: a section that genuinely yielded one idea
- * should not be blocked behind inventing two more to fill the form.
- */
-export const recallDone = (s: SessionShape) => filled(s.centralClaim) && filled(s.ideaOne);
-
-/** A section with no questions authored yet has nothing to check. */
-export const checkDone = (s: SessionShape) =>
-  s.questionCount === 0 || s.answeredCount >= s.questionCount;
-
-export const extractDone = (s: SessionShape) => s.entryClientId !== null;
-
-/** Where the workout currently stands. */
+/** Where the chapter stands. */
 export function currentStep(s: SessionShape): Step {
-  if (!primeDone(s)) return "prime";
   if (s.readAt === null) return "read";
-  if (!recallDone(s)) return "recall";
-  if (!checkDone(s)) return "check";
-  if (!extractDone(s)) return "extract";
-  return "commit";
+  if (s.entryClientId === null) return "lesson";
+  return "done";
 }
 
-/**
- * A section is finished only once it has a commitment. That was a deliberate
- * choice: the commit step is the one that touches real life, and an optional
- * step at the end of a form is the step everyone skips.
- */
-export const sessionComplete = (s: SessionShape): boolean =>
-  primeDone(s) &&
-  s.readAt !== null &&
-  recallDone(s) &&
-  checkDone(s) &&
-  extractDone(s) &&
-  s.hasCommit;
-
-export const stepIndex = (step: Step): number => STEPS.indexOf(step);
+/** Read, and a lesson kept. The habit is optional, so it is not part of done. */
+export const sessionComplete = (s: SessionShape): boolean => s.readAt !== null && s.entryClientId !== null;
 
 /**
  * The reading day, as the device sees it.
@@ -173,6 +130,8 @@ export function heldRate(checks: FrictionShape[]): number | null {
  * wording rather than pretending to validate it -- what is checked here is
  * only that the three parts are present.
  */
+const filled = (s: string) => s.trim().length > 0;
+
 export type CommitDraft = { kind: CommitKind; cue: string; response: string; anchor?: string };
 
 export function commitProblem(draft: CommitDraft): string | null {

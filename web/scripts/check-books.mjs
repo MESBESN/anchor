@@ -14,8 +14,6 @@ import {
   commitSentence,
   currentStep,
   localDateOrToday,
-  primeDone,
-  recallDone,
   sectionMode,
   sessionComplete,
   startable,
@@ -23,66 +21,23 @@ import {
   notOpenProblem,
 } from "../lib/books.ts";
 
-const blank = {
-  expectation: "",
-  priorBelief: "",
-  readAt: null,
-  centralClaim: "",
-  ideaOne: "",
-  ideaTwo: "",
-  ideaThree: "",
-  strongestPassage: "",
-  disagreement: "",
-  connection: "",
-  practicalApplication: "",
-  carriedQuestion: "",
-  entryClientId: null,
-  answeredCount: 0,
-  questionCount: 0,
-  hasCommit: false,
-  completedAt: null,
-};
+const blank = { readAt: null, entryClientId: null, hasCommit: false, completedAt: null };
 
-// ---- the order ----------------------------------------------------------
+// ---- the chapter: read, lesson, done -----------------------------------
 
-assert.deepEqual(
-  [...STEPS],
-  ["prime", "read", "recall", "check", "extract", "commit"],
-  "recall must come before check: once the options have been seen, the section can no longer test whether the answer could be produced",
-);
+assert.deepEqual([...STEPS], ["read", "lesson", "done"]);
+assert.equal(currentStep(blank), "read");
+const read = { ...blank, readAt: 1 };
+assert.equal(currentStep(read), "lesson", "the lesson comes after the reading");
+assert.equal(sessionComplete(read), false);
+const kept = { ...read, entryClientId: "e1", completedAt: 2 };
+assert.equal(currentStep(kept), "done");
 
-assert.equal(currentStep(blank), "prime");
-
-const primed = { ...blank, expectation: "how to start", priorBelief: "that I already do" };
-assert.ok(primeDone(primed));
-assert.equal(currentStep(primed), "read", "reading comes after the prior belief is recorded");
-
-const read = { ...primed, readAt: 1 };
-assert.equal(currentStep(read), "recall");
-
-// Two fields are required, not seven. A section that gave one real idea must
-// not be held up while two more are invented to fill the form.
-assert.equal(recallDone({ ...read, centralClaim: "x" }), false);
-const recalled = { ...read, centralClaim: "x", ideaOne: "y" };
-assert.ok(recallDone(recalled));
-
-// A section with no questions authored yet still runs; it just has nothing to
-// check. Every book ships before its question bank does.
-assert.equal(currentStep(recalled), "extract", "no questions means no check step");
-assert.equal(currentStep({ ...recalled, questionCount: 3 }), "check");
-assert.equal(currentStep({ ...recalled, questionCount: 3, answeredCount: 3 }), "extract");
-
-const extracted = { ...recalled, entryClientId: "e1" };
-assert.equal(currentStep(extracted), "commit");
-
-// ---- finishing ----------------------------------------------------------
-
-assert.equal(
-  sessionComplete(extracted),
-  false,
-  "a section is not done until it has a commitment: the one step that reaches past the page",
-);
-assert.ok(sessionComplete({ ...extracted, hasCommit: true }));
+// The habit is an offer, not a gate: a chapter with a lesson and no habit is done.
+assert.ok(sessionComplete(kept), "a chapter is done once its lesson is kept");
+assert.ok(sessionComplete({ ...kept, hasCommit: true }));
+// A lesson somehow saved without the read mark does not finish the chapter.
+assert.equal(sessionComplete({ ...blank, entryClientId: "e1" }), false);
 
 // ---- what a section asks for -------------------------------------------
 
