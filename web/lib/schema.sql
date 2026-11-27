@@ -1338,3 +1338,56 @@ CREATE INDEX IF NOT EXISTS book_exams_seq_idx ON book_exams (user_id, seq);
 CREATE UNIQUE INDEX IF NOT EXISTS book_exam_answers_once_idx ON book_exam_answers (user_id, review_client_id, question_client_id);
 CREATE INDEX IF NOT EXISTS book_exam_answers_book_idx ON book_exam_answers (user_id, book_client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS book_exam_attempts_once_idx ON book_exam_attempts (user_id, review_client_id, question_client_id);
+
+-- ---- the jar ---------------------------------------------------------------
+-- Three goals with a photo, paid for by the weeks you stay under your limit
+-- (lib/jar.ts). Both the phone and the website edit a goal, so it settles by
+-- last write wins like money, and seq moves on every accepted write.
+--
+-- current_price_minor is the server's: the price watcher (api/cron/prices)
+-- writes it from the goal's link, and neither device ever sends it. A new
+-- typed price clears it, since it was a price for what you typed before.
+-- notified_price_minor is the lowest price you have been told about, so a
+-- drop notifies once and a price that bounces back up and down again does
+-- not repeat itself.
+CREATE TABLE IF NOT EXISTS jar_goals (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    slot SMALLINT NOT NULL,
+    name TEXT NOT NULL,
+    price_minor BIGINT NOT NULL,
+    link TEXT,
+    photo_url TEXT,
+    current_price_minor BIGINT,
+    notified_price_minor BIGINT,
+    price_checked_at TIMESTAMPTZ,
+    price_error TEXT,
+    claimed_at TIMESTAMPTZ,
+    claimed_price_minor BIGINT,
+    retired_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS jar_goals_user_client_idx ON jar_goals (user_id, client_id);
+CREATE INDEX IF NOT EXISTS jar_goals_seq_idx ON jar_goals (user_id, seq);
+
+-- The limit each closed week ran on, written once when it closes, by whichever
+-- side sees it first. Changing the budget later moves the weeks ahead, never
+-- one already in the Jar. Small and returned whole on every pull.
+CREATE TABLE IF NOT EXISTS jar_weeks (
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    week_start TEXT NOT NULL,
+    limit_minor BIGINT NOT NULL,
+    PRIMARY KEY (user_id, week_start)
+);
+
+-- The day the Jar started counting: the first goal ever saved. The earlier
+-- of two devices' days wins.
+CREATE TABLE IF NOT EXISTS jar_settings (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    start_date TEXT NOT NULL
+);
