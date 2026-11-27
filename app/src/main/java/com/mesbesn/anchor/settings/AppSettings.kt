@@ -55,6 +55,11 @@ class AppSettings(private val context: Context) {
         context.appDataStore.edit { it.remove(Keys.JAR_START) }
     }
 
+    /** The website's start day, when it is earlier than this phone's (or this phone has none). */
+    suspend fun applyRemoteJarStart(day: String) {
+        context.appDataStore.edit { val mine = it[Keys.JAR_START]; if (mine == null || day < mine) it[Keys.JAR_START] = day }
+    }
+
     /** Sets the start once; later calls keep the first. */
     suspend fun startJarIfNeeded(today: String) {
         context.appDataStore.edit { if (it[Keys.JAR_START] == null) it[Keys.JAR_START] = today }

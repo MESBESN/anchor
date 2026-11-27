@@ -3645,3 +3645,9 @@ export async function recordPriceCheck(r: {
     WHERE user_id = ${r.userId} AND client_id = ${r.clientId} AND link = ${r.link}
   `;
 }
+
+/** Every goal, removed ones too: the phone has to hear about a removal to stop showing it. */
+export async function allJarGoals(userId: number): Promise<JarGoalRow[]> {
+  const rows = await sql(`SELECT ${JAR_COLUMNS} FROM jar_goals WHERE user_id = $1 ORDER BY slot, created_at`, [userId]);
+  return rows.map(asJarGoal);
+}

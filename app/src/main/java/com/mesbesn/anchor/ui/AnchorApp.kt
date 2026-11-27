@@ -120,6 +120,8 @@ object Routes {
     const val ENTRIES = "entries"
     const val HABITS = "habits"
     const val MONEY = "money"
+    /** A launch target only: Money, opened on the Jar. */
+    const val JAR = "jar"
     /** A launch target only: the Books page of home. */
     const val BOOKS = "books"
     const val SHELF = "shelf"
@@ -292,6 +294,11 @@ fun AnchorApp(
             Routes.BOOKS -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
                 pager.scrollToPage(BOOKS_PAGE)
+            }
+            Routes.JAR -> {
+                nav.popBackStack(Routes.HOME, inclusive = false)
+                showJar = true
+                pager.scrollToPage(MONEY_PAGE)
             }
             Routes.MONEY, Routes.MONEY_INCOME, Routes.MONEY_SPEND -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)

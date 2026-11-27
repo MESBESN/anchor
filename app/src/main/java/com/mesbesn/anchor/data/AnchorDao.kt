@@ -612,6 +612,34 @@ interface AnchorDao {
     @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
     suspend fun insertJarWeek(week: JarWeekLimit): Long
 
+    // Jar sync (money/JarSync.kt).
+
+    @Query("SELECT * FROM jar_goals WHERE dirty = 1")
+    suspend fun dirtyJarGoals(): List<JarGoal>
+
+    @Query("SELECT * FROM jar_goals WHERE syncId = :syncId")
+    suspend fun jarGoalBySyncId(syncId: String): JarGoal?
+
+    /** Clean only if unchanged since it was sent, so an edit made meanwhile goes up next time. */
+    @Query("UPDATE jar_goals SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markJarGoalSynced(id: Long, updatedAt: Long)
+
+    @Query("UPDATE jar_goals SET photoUrl = :url WHERE id = :id")
+    suspend fun setJarPhotoUrl(id: Long, url: String)
+
+    @Query("UPDATE jar_goals SET currentPriceMinor = :price WHERE id = :id")
+    suspend fun setJarCurrentPrice(id: Long, price: Long?)
+
+    @Query("SELECT * FROM jar_weeks WHERE dirty = 1")
+    suspend fun dirtyJarWeeks(): List<JarWeekLimit>
+
+    @Query("SELECT * FROM jar_weeks")
+    suspend fun jarWeeksNow(): List<JarWeekLimit>
+
+    /** The server's limit for a week replaces this phone's: the first device to close a week decides it. */
+    @Query("UPDATE jar_weeks SET limitMinor = :limit, dirty = 0 WHERE weekStart = :weekStart")
+    suspend fun applyJarWeek(weekStart: String, limit: Long)
+
     @Query("SELECT weekStart FROM jar_weeks")
     suspend fun jarWeekStarts(): List<String>
 

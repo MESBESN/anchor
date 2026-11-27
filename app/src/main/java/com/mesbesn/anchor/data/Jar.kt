@@ -11,8 +11,7 @@ import java.util.UUID
  * things it is saving for.
  *
  * Both tables carry the same sync columns as Money (syncId, updatedAt,
- * deletedAt, dirty) so the website can share them later; until then they are
- * the phone's alone.
+ * deletedAt, dirty) and are shared with the website through JarSync.
  */
 
 /**
@@ -38,6 +37,8 @@ data class JarGoal(
     val link: String?,
     val photoPath: String?,
     val createdAt: Long,
+    /** The photo's address on the server once uploaded; null while only this phone has it. */
+    val photoUrl: String? = null,
     val currentPriceMinor: Long? = null,
     val claimedAt: Long? = null,
     val claimedPriceMinor: Long? = null,

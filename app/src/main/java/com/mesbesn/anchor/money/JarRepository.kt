@@ -55,6 +55,8 @@ class JarRepository private constructor(private val context: Context) {
                 currentPriceMinor = if (existing != null && existing.priceMinor != priceMinor) null else base.currentPriceMinor,
                 link = link?.trim()?.ifBlank { null },
                 photoPath = photoPath,
+                // A new photo has to go up again before the website can show it.
+                photoUrl = if (photo != null) null else base.photoUrl,
                 updatedAt = now,
                 dirty = true,
             ),

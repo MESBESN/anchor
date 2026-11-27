@@ -152,6 +152,10 @@ class SyncManager private constructor(private val context: Context) {
             // everything this phone has actually shown.
             pushPersonReminders(api)
             val pulled = pull(api, config)
+            // The Jar has its own round trip (whole, no cursors), and a failure
+            // there must not fail the sync of everything else.
+            runCatching { com.mesbesn.anchor.money.JarSync(context, api).run() }
+                .onFailure { Log.w(TAG, "jar sync failed", it) }
             runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(context) }
             // Best effort: the admin page reads this, but a failed report must
             // never fail the sync it rides on. After the habit re-arm, so the
