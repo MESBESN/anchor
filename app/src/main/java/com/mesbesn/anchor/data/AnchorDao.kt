@@ -575,6 +575,46 @@ interface AnchorDao {
     @Query("UPDATE calendar_slots SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
     suspend fun markCalendarSlotSynced(id: Long, updatedAt: Long)
 
+    // ---- the jar -------------------------------------------------------
+
+    /** The goals on the path now: not reset away, not deleted. */
+    @Query("SELECT * FROM jar_goals WHERE retiredAt IS NULL AND deletedAt IS NULL ORDER BY slot")
+    fun liveJarGoals(): Flow<List<JarGoal>>
+
+    /** Every goal ever claimed, the newest first: the trophy shelf, and the claims the Jar subtracts. */
+    @Query("SELECT * FROM jar_goals WHERE claimedAt IS NOT NULL AND deletedAt IS NULL ORDER BY claimedAt DESC")
+    fun claimedJarGoals(): Flow<List<JarGoal>>
+
+    @Query("SELECT * FROM jar_goals WHERE id = :id")
+    suspend fun jarGoal(id: Long): JarGoal?
+
+    /** By primary key: pass the existing row's id to replace it, 0 to add one. */
+    @androidx.room.Upsert
+    suspend fun upsert(goal: JarGoal)
+
+    @Query("UPDATE jar_goals SET claimedAt = :at, claimedPriceMinor = :price, updatedAt = :at, dirty = 1 WHERE id = :id AND claimedAt IS NULL")
+    suspend fun claimJarGoal(id: Long, price: Long, at: Long)
+
+    @Query("UPDATE jar_goals SET claimedAt = NULL, claimedPriceMinor = NULL, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun unclaimJarGoal(id: Long, at: Long)
+
+    /** A reset: every live goal leaves the path at once. Claimed ones stay on the shelf. */
+    @Query("UPDATE jar_goals SET retiredAt = :at, updatedAt = :at, dirty = 1 WHERE retiredAt IS NULL AND deletedAt IS NULL")
+    suspend fun retireJarGoals(at: Long)
+
+    @Query("UPDATE jar_goals SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun deleteJarGoal(id: Long, at: Long)
+
+    @Query("SELECT * FROM jar_weeks")
+    fun jarWeekLimits(): Flow<List<JarWeekLimit>>
+
+    /** Once per week: the first limit written for a week is the one it keeps. */
+    @Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertJarWeek(week: JarWeekLimit): Long
+
+    @Query("SELECT weekStart FROM jar_weeks")
+    suspend fun jarWeekStarts(): List<String>
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

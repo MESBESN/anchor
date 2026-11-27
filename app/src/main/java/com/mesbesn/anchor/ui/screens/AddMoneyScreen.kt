@@ -57,7 +57,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-private val SPEND_CATEGORIES = listOf("Food", "Transport", "Bills", "Shopping", "Other")
+private val SPEND_CATEGORIES = listOf("Food", com.mesbesn.anchor.money.FAST_FOOD, "Transport", "Bills", "Shopping", "Other")
 private val INCOME_CATEGORIES = listOf("Salary", "Cashback", "Bonus", "Gift", "Other")
 
 /**

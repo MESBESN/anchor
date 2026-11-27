@@ -81,6 +81,10 @@ import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
 import com.mesbesn.anchor.ui.screens.AccountsScreen
 import com.mesbesn.anchor.ui.screens.MoneyScreen
+import com.mesbesn.anchor.ui.screens.MoneyTabs
+import com.mesbesn.anchor.ui.screens.JarScreen
+import com.mesbesn.anchor.ui.screens.JarGoalScreen
+import com.mesbesn.anchor.ui.screens.JarShelfScreen
 import com.mesbesn.anchor.ui.screens.SubscriptionsScreen
 import com.mesbesn.anchor.ui.screens.WeekReportScreen
 import com.mesbesn.anchor.ui.screens.EntryDetailScreen
@@ -100,6 +104,7 @@ import com.mesbesn.anchor.ui.screens.RetirementScreen
 import com.mesbesn.anchor.ui.screens.ReviewScreen
 import com.mesbesn.anchor.ui.screens.WorkScreen
 import com.mesbesn.anchor.money.formatMoney
+import com.mesbesn.anchor.money.price
 import com.mesbesn.anchor.ui.theme.Gold
 import com.mesbesn.anchor.ui.theme.GoldFace
 import com.mesbesn.anchor.ui.theme.GoldLip
@@ -133,6 +138,9 @@ object Routes {
     const val ACCOUNTS = "accounts"
     const val ADD_TRANSFER = "add-transfer"
     const val WEEK_REPORT = "week-report"
+    const val JAR_GOAL = "jar-goal/{slot}"
+    const val JAR_SHELF = "jar-shelf"
+    fun jarGoal(slot: Int) = "jar-goal/$slot"
 
     // Launch targets only, from the home-screen widget: they open the Money
     // tab and then the add screen on top, so Back lands somewhere sensible.
@@ -197,6 +205,7 @@ fun AnchorApp(
     val moneyReminder by viewModel.moneyReminder.collectAsStateWithLifecycle()
     val weeklyBudget by viewModel.weeklyBudget.collectAsStateWithLifecycle()
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
+    val jar by viewModel.jar.collectAsStateWithLifecycle()
     val calendar by viewModel.calendar.collectAsStateWithLifecycle()
     val books by viewModel.books.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -218,6 +227,7 @@ fun AnchorApp(
     // navigation graph because it is a way of reading the same records, not a
     // different destination.
     var quoteFirst by rememberSaveable { mutableStateOf(true) }
+    var showJar by rememberSaveable { mutableStateOf(false) }
 
     // Opens on Habits, in the middle: the thing you do every day.
     val pager = rememberPagerState(initialPage = HABITS_PAGE) { 5 }
@@ -376,32 +386,61 @@ fun AnchorApp(
                                     say("Day done · every planned hour happened")
                                 },
                             )
-                            else -> MoneyScreen(
-                                entries = moneyEntries,
-                                subscriptions = subscriptions,
-                                accounts = accounts,
-                                reminderOn = moneyReminder,
-                                weeklyBudget = weeklyBudget,
-                                monthlyBudget = monthlyBudget,
-                                contentPadding = PaddingValues(0.dp),
-                                onToggleReminder = { viewModel.setMoneyReminder(it) },
-                                onSetBudgets = { weekly, monthly ->
-                                    viewModel.setBudgets(weekly, monthly)
-                                    say("Budget saved")
+                            else -> MoneyTabs(
+                                showJar = showJar,
+                                onShowJar = { showJar = it },
+                                spending = {
+                                MoneyScreen(
+                                    entries = moneyEntries,
+                                    subscriptions = subscriptions,
+                                    accounts = accounts,
+                                    reminderOn = moneyReminder,
+                                    weeklyBudget = weeklyBudget,
+                                    monthlyBudget = monthlyBudget,
+                                    contentPadding = PaddingValues(0.dp),
+                                    onToggleReminder = { viewModel.setMoneyReminder(it) },
+                                    onSetBudgets = { weekly, monthly ->
+                                        viewModel.setBudgets(weekly, monthly)
+                                        say("Budget saved")
+                                    },
+                                    onEdit = { nav.navigate(Routes.editMoney(it)) },
+                                    onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
+                                    onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
+                                    onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
+                                    onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
+                                    onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
+                                    onDelete = { id ->
+                                        val gone = moneyEntries.firstOrNull { it.id == id }
+                                        viewModel.deleteMoney(id)
+                                        say(
+                                            gone?.let { "Deleted ${it.category} · ${formatMoney(it.amountMinor)}" } ?: "Deleted",
+                                            "Undo",
+                                        ) { viewModel.restoreMoney(id) }
+                                    },
+                                )
                                 },
-                                onEdit = { nav.navigate(Routes.editMoney(it)) },
-                                onOpenWeek = { nav.navigate(Routes.WEEK_REPORT) },
-                                onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
-                                onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
-                                onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
-                                onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
-                                onDelete = { id ->
-                                    val gone = moneyEntries.firstOrNull { it.id == id }
-                                    viewModel.deleteMoney(id)
-                                    say(
-                                        gone?.let { "Deleted ${it.category} · ${formatMoney(it.amountMinor)}" } ?: "Deleted",
-                                        "Undo",
-                                    ) { viewModel.restoreMoney(id) }
+                                jar = {
+                                    JarScreen(
+                                        jar = jar,
+                                        contentPadding = PaddingValues(0.dp),
+                                        onSettle = { viewModel.settleJar() },
+                                        onAddGoal = { nav.navigate(Routes.jarGoal(it)) },
+                                        onEditGoal = { nav.navigate(Routes.jarGoal(it.slot)) },
+                                        onClaim = { goal, reset ->
+                                            viewModel.claimJarGoal(goal)
+                                            if (reset) viewModel.resetJarGoals()
+                                            confetti++
+                                            say(
+                                                if (reset) "Got the ${goal.name} · pick three new goals" else "Got the ${goal.name} · keep going",
+                                                if (reset) null else "Undo",
+                                            ) { viewModel.unclaimJarGoal(goal.id) }
+                                        },
+                                        onReset = {
+                                            viewModel.resetJarGoals()
+                                            say("Goals cleared · the Jar keeps its money")
+                                        },
+                                        onOpenShelf = { nav.navigate(Routes.JAR_SHELF) },
+                                    )
                                 },
                             )
                         }
@@ -467,7 +506,14 @@ fun AnchorApp(
                     onSave = { amount, income, category, account, toAccount, note, date ->
                         viewModel.addMoney(amount, income, category, account, toAccount, note, date)
                         nav.popBackStack()
-                        say(moneyLine(amount, income, account, toAccount))
+                        val target = jar.nextGoal
+                        say(
+                            if (!income && toAccount == null && category == com.mesbesn.anchor.money.FAST_FOOD && target != null) {
+                                "Fast food −${formatMoney(amount)} · that's ${com.mesbesn.anchor.money.shareOf(amount, target)}% of your ${target.name}"
+                            } else {
+                                moneyLine(amount, income, account, toAccount)
+                            },
+                        )
                     },
                     onCancel = { nav.popBackStack() },
                 )
@@ -521,6 +567,38 @@ fun AnchorApp(
                     },
                     onBack = { nav.popBackStack() },
                 )
+            }
+            composable(
+                Routes.JAR_GOAL,
+                arguments = listOf(navArgument("slot") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val slot = backStackEntry.arguments?.getInt("slot") ?: 1
+                val editing = jar.path.firstOrNull { it.goal.slot == slot && it.status != com.mesbesn.anchor.money.GoalStatus.CLAIMED }?.goal
+                val before = jar.path.filter { it.goal.slot < slot }.sumOf {
+                    if (it.status == com.mesbesn.anchor.money.GoalStatus.CLAIMED) it.margin else it.goal.price + it.margin
+                }
+                JarGoalScreen(
+                    slot = slot,
+                    editing = editing,
+                    stackedBefore = before,
+                    onSave = { name, price, link, photo ->
+                        viewModel.saveJarGoal(editing, slot, name, price, link, photo) {
+                            nav.popBackStack()
+                            say(if (editing == null) "Goal added · $name" else "Saved · $name")
+                        }
+                    },
+                    onRemove = editing?.let { goal ->
+                        {
+                            viewModel.deleteJarGoal(goal)
+                            nav.popBackStack()
+                            say("Removed ${goal.name}")
+                        }
+                    },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.JAR_SHELF) {
+                JarShelfScreen(shelf = jar.shelf, onBack = { nav.popBackStack() })
             }
             composable(Routes.WEEK_REPORT) {
                 WeekReportScreen(

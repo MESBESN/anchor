@@ -40,6 +40,19 @@ class AppSettings(private val context: Context) {
         val MONTHLY_BUDGET = longPreferencesKey("money_monthly_budget")
         val WEEKLY_BUDGET_AT = longPreferencesKey("money_weekly_budget_at")
         val WEEKLY_BUDGET_DIRTY = booleanPreferencesKey("money_weekly_budget_dirty")
+        val JAR_START = stringPreferencesKey("jar_start")
+    }
+
+    /**
+     * The day the Jar began (yyyy-mm-dd), or null before the first goal. It
+     * counts from the week holding that day, so starting mid-week still banks
+     * what is left of this one.
+     */
+    val jarStart: Flow<String?> = context.appDataStore.data.map { it[Keys.JAR_START] }
+
+    /** Sets the start once; later calls keep the first. */
+    suspend fun startJarIfNeeded(today: String) {
+        context.appDataStore.edit { if (it[Keys.JAR_START] == null) it[Keys.JAR_START] = today }
     }
 
     /** Off until asked for: a nudge you never chose is what this app avoids. Fires at [reminderHour]. */
