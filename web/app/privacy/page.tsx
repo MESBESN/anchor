@@ -36,8 +36,8 @@ export default function PrivacyPage() {
       <p>
         The Android app keeps its own copy of your data in the app&apos;s private storage, so it works offline. Photos you
         take or pick for scanning text are read on the phone (text recognition runs on the device) and are not uploaded.
-        Photos you add to goals in the Money tab&apos;s Jar stay on the phone. The camera is used only when you tap to
-        take a photo.
+        Photos you add to goals in the Money tab&apos;s Jar are uploaded with the goal when you are signed in, so the
+        website can show them. The camera is used only when you tap to take a photo.
       </p>
 
       <h2>On the server</h2>
@@ -48,6 +48,11 @@ export default function PrivacyPage() {
       <ul>
         <li>Vercel: hosting, and storage for uploaded pictures.</li>
         <li>Neon: the database.</li>
+        <li>
+          Anthropic: once a night, the server opens the shop link of each Jar goal to check its price. When a page does
+          not state its price in a machine-readable way, the page&apos;s text and the goal&apos;s name are sent to
+          Anthropic&apos;s Claude API to read the price. Nothing else about you is sent.
+        </li>
         <li>Resend: sending the sign-in code to your email.</li>
       </ul>
       <p>Data travels over encrypted connections (HTTPS).</p>

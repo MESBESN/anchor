@@ -68,7 +68,7 @@ transit, and none of it is shared with third parties or used for ads):
 | Personal info: Email address | Yes | Account management (sign-in code) | No |
 | Personal info: User IDs | Yes | Account management | No |
 | Financial info: Other financial info | Yes | App functionality (money entries, budgets, accounts) | Yes |
-| Photos and videos: Photos | Yes | App functionality (profile and people photos) | Yes |
+| Photos and videos: Photos | Yes | App functionality (profile, people and Jar goal photos) | Yes |
 | App activity: Other user-generated content | Yes | App functionality (lessons, habits, notes, goals) | No |
 
 - Is all user data encrypted in transit? Yes.
@@ -76,8 +76,11 @@ transit, and none of it is shared with third parties or used for ads):
   through the account-deletion page.
 - Not collected: location, contacts, messages, audio, health, device or
   advertising IDs, crash logs, analytics.
-- Photos taken to scan text, and the Jar's goal photos, stay on the phone and
-  are not collected.
+- Photos taken to scan text stay on the phone and are not collected. The
+  Jar's goal photos are uploaded with the goal (covered by "Photos" above).
+- The price watcher fetches each goal's shop link on the server; a page with
+  no machine-readable price has its text sent to Anthropic's Claude API to
+  read the price. That is the shop's page, not user data.
 
 ## Content rating questionnaire
 

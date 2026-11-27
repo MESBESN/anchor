@@ -20,8 +20,8 @@ android {
         applicationId = "com.mesbesn.anchor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.6"
+        versionCode = 7
+        versionName = "0.7"
 
         // Room writes a JSON snapshot of each schema version here, so future
         // migrations are checked against the shape that actually shipped

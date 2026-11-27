@@ -77,6 +77,11 @@ would otherwise start reviewing quotes you had explicitly not taken on.
    - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` — run `npm run generate-vapid`
      locally and paste the output in.
    - `VAPID_SUBJECT` — `mailto:` + an email address (required by the push spec).
+   - `CRON_SECRET` — a random string. Vercel sends it to the nightly price
+     watcher (`/api/cron/prices`), which refuses to run without it.
+   - `ANTHROPIC_API_KEY` — optional. The price watcher reads a shop page's own
+     price tags first; with a key, a page without them is read by Claude.
+   - `ANCHOR_CONTACT_EMAIL` — shown on the privacy and account-deletion pages.
 
 6. **Initialize the database schema** once, from your machine:
    ```sh

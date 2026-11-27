@@ -46,3 +46,19 @@ export async function notifyReviewReady(userId: number, writtenOn: string) {
   // went out from one that silently failed.
   await recordStatus(userId, "push", { subscriptions: subs.length, sent, lastError });
 }
+
+/** A Jar goal got cheaper. Sent to the browsers you allowed; the phone hears of it on its next sync. */
+export async function notifyPriceDrop(userId: number, title: string, body: string) {
+  configure();
+  const payload = JSON.stringify({ title, body, url: "/money#jar" });
+  const subs = await pushSubscriptionsForUser(userId);
+  await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload);
+      } catch (err: any) {
+        if (err?.statusCode === 404 || err?.statusCode === 410) await removePushSubscriptionById(sub.id);
+      }
+    }),
+  );
+}

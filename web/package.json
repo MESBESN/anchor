@@ -23,6 +23,7 @@
     "check-banks": "node scripts/check-idea-banks.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@neondatabase/serverless": "^0.10.4",
     "@vercel/blob": "^2.6.1",
     "next": "14.2.35",

@@ -75,3 +75,24 @@ assert.equal(readGoal({ ...ok, priceMinor: 0 }), null);
 assert.equal(readGoal({ ...ok, claimedAt: "2026-11-27T10:00:00Z" }).claimedPriceMinor, 280_000);
 
 console.log("check-jar: ok");
+
+// the price watcher's reading
+{
+  const { parsePrice, structuredPrice, isPrivateAddress } = await import("../lib/priceWatch.ts");
+  assert.equal(parsePrice("2.799,99 TL"), 279_999);
+  assert.equal(parsePrice("2,799.99"), 279_999);
+  assert.equal(parsePrice("2.799"), 279_900);
+  assert.equal(parsePrice("1,299"), 129_900);
+  assert.equal(parsePrice("₺ 449,90"), 44_990);
+  assert.equal(parsePrice(1299.5), 129_950);
+  assert.equal(parsePrice("free"), null);
+  const ld = `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"Jeans","offers":{"@type":"Offer","price":"2799.99","priceCurrency":"TRY"}}</script>`;
+  assert.deepEqual(structuredPrice(ld), { price: 279_999, currency: "TRY" });
+  const graph = `<script type="application/ld+json">{"@graph":[{"@type":"BreadcrumbList"},{"@type":["Product"],"offers":[{"@type":"AggregateOffer","lowPrice":1500}]}]}</script>`;
+  assert.deepEqual(structuredPrice(graph), { price: 150_000, currency: null });
+  assert.deepEqual(structuredPrice(`<meta property="product:price:amount" content="3200.00"><meta property="product:price:currency" content="TRY">`), { price: 320_000, currency: "TRY" });
+  assert.equal(structuredPrice("<p>no price</p>"), null);
+  for (const ip of ["127.0.0.1", "10.1.2.3", "192.168.1.1", "172.20.0.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "fd00::1"]) assert.ok(isPrivateAddress(ip), ip);
+  for (const ip of ["8.8.8.8", "151.101.1.1", "2606:4700::1"]) assert.ok(!isPrivateAddress(ip), ip);
+  console.log("check-jar prices: ok");
+}
