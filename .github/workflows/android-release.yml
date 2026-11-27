@@ -1,0 +1,141 @@
+# Push app code to main -> tested, signed, uploaded to Google Play's internal
+# testing track. Your phone updates from the Play Store like any app.
+#
+# One-time setup (secrets, service account, the first manual upload) is in
+# RELEASING.md. Until the five secrets exist this workflow stops at its first
+# step with a message saying which are missing; nothing is uploaded.
+
+name: Android release
+
+on:
+  push:
+    branches: [main]
+    # Only app changes make a release. A website-only push (web/) does not.
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/android-release.yml"
+  # The "Run workflow" button on the Actions tab, for a release without a push.
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Play track"
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+
+# One release at a time: two pushes in a row upload in order, never together.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Play needs every upload's version code to be higher than the last.
+      # 100 + the run number is always higher, and stays above the 0.7 (7)
+      # uploaded by hand the first time.
+      # (Set in the "Version" step: workflow expressions cannot add.)
+      ANCHOR_VERSION_NAME: 0.7.${{ github.run_number }}
+      ANCHOR_REQUIRE_UPLOAD_KEY: "1"
+    steps:
+      - name: Check the secrets are set
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE" ] || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing ANDROID_KEY_PASSWORD"
+          [ -n "$PLAY_JSON" ] || missing="$missing PLAY_SERVICE_ACCOUNT_JSON"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. See RELEASING.md, step 4."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Version
+        run: |
+          echo "ANCHOR_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "Building $ANCHOR_VERSION_NAME, version code $((100 + GITHUB_RUN_NUMBER))"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install the Android SDK parts the app builds against
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+
+      - name: Restore the upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Build the signed bundle
+        run: ./gradlew :app:bundleRelease
+
+      - name: Release notes from the commit title
+        # Read with git rather than interpolated into the script, so a commit
+        # message can never become a command. The title only: the body is for
+        # code review, not for the Play Store. Play allows 500 characters.
+        run: |
+          mkdir -p whatsnew
+          git log -1 --format=%s | head -c 480 > whatsnew/whatsnew-en-US
+          echo "Release notes:"; cat whatsnew/whatsnew-en-US
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5, pinned: it holds the Play key
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.mesbesn.anchor
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || 'internal' }}
+          # "draft" until the app has passed its first review in the Play
+          # Console (Play refuses anything else before that); then set the
+          # repository variable PLAY_RELEASE_STATUS to "completed" and
+          # releases reach testers with no extra tap. RELEASING.md, step 6.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          whatsNewDirectory: whatsnew
+
+      - name: Keep the bundle with this run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anchor-${{ env.ANCHOR_VERSION_NAME }}
+          path: app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Forget the key
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/upload.jks"

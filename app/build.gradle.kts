@@ -20,8 +20,11 @@ android {
         applicationId = "com.mesbesn.anchor"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7"
+        // The release workflow (.github/workflows/android-release.yml) sets
+        // both from its run number, so every upload is higher than the last
+        // without anyone editing this file. Local builds use the numbers here.
+        versionCode = System.getenv("ANCHOR_VERSION_CODE")?.toIntOrNull() ?: 7
+        versionName = System.getenv("ANCHOR_VERSION_NAME") ?: "0.7"
 
         // Room writes a JSON snapshot of each schema version here, so future
         // migrations are checked against the shape that actually shipped
@@ -57,6 +60,11 @@ android {
             // present (see keystore.properties.example; neither it nor the key
             // is ever committed). Without it the build falls back to the debug
             // key, which installs on your own phone but Play will refuse.
+            // In the release workflow a missing key is a failure, not a quiet
+            // fallback to the debug key that Play would reject after the build.
+            if (uploadKey == null && System.getenv("ANCHOR_REQUIRE_UPLOAD_KEY") == "1") {
+                throw GradleException("keystore.properties is missing: the release workflow could not restore the upload key.")
+            }
             signingConfig = if (uploadKey != null) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
         }
     }
