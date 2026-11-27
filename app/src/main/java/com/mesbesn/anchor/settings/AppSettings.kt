@@ -50,6 +50,11 @@ class AppSettings(private val context: Context) {
      */
     val jarStart: Flow<String?> = context.appDataStore.data.map { it[Keys.JAR_START] }
 
+    /** For a deleted account: the Jar starts again with the next first goal. */
+    suspend fun clearJarStart() {
+        context.appDataStore.edit { it.remove(Keys.JAR_START) }
+    }
+
     /** Sets the start once; later calls keep the first. */
     suspend fun startJarIfNeeded(today: String) {
         context.appDataStore.edit { if (it[Keys.JAR_START] == null) it[Keys.JAR_START] = today }

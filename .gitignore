@@ -13,3 +13,7 @@
 .impeccable/
 .claude/
 web/backups/
+# The Play upload key and its passwords: never committed.
+keystore.properties
+*.jks
+*.keystore

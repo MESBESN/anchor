@@ -28,6 +28,32 @@ export async function getUserById(id: number): Promise<UserRow | null> {
   return (rows[0] as UserRow) ?? null;
 }
 
+/**
+ * Deletes a user and everything they made, for good: every row in every table
+ * that carries their user_id, the login codes sent to their email, and the
+ * user row itself, in one transaction. Returns the uploaded files (profile
+ * picture, people's photos) for the caller to delete from blob storage.
+ *
+ * The tables are read from the schema rather than listed here, so a table
+ * added later is covered without anyone remembering to add it. Shared content
+ * (the ideas, books and videos everyone reads) has no user_id and is untouched.
+ */
+export async function deleteUserAndData(userId: number): Promise<string[]> {
+  const user = await getUserById(userId);
+  if (!user) return [];
+  const photos = await sql`SELECT photo_url FROM people WHERE user_id = ${userId} AND photo_url IS NOT NULL`;
+  const tables = await sql`
+    SELECT DISTINCT table_name FROM information_schema.columns
+    WHERE table_schema = current_schema() AND column_name = 'user_id' AND table_name <> 'users'
+  `;
+  await sql.transaction([
+    ...tables.map((t) => sql(`DELETE FROM "${String(t.table_name).replace(/"/g, '""')}" WHERE user_id = $1`, [userId])),
+    sql`DELETE FROM verification_codes WHERE email = ${user.email}`,
+    sql`DELETE FROM users WHERE id = ${userId}`,
+  ]);
+  return [user.profile_picture_url, ...photos.map((r) => r.photo_url as string)].filter((u): u is string => Boolean(u));
+}
+
 export async function getOrCreateUserByEmail(email: string): Promise<UserRow> {
   const normalized = email.trim().toLowerCase();
   const existing = await sql`SELECT * FROM users WHERE email = ${normalized}`;

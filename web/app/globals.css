@@ -1149,6 +1149,23 @@ label {
   padding: var(--space-4) var(--space-4);
 }
 
+.settings-row-wrap {
+  flex-wrap: wrap;
+}
+
+.settings-delete {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .settings-row + .settings-row {
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -1290,6 +1307,60 @@ label {
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-8) var(--space-6);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Privacy policy, account deletion: public reading pages                  */
+/* ---------------------------------------------------------------------- */
+
+.legal-page {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  padding: var(--space-8) 16px;
+}
+
+.legal-card {
+  max-width: 680px;
+  margin: 0 auto;
+  color: var(--color-text-primary);
+  line-height: 1.6;
+}
+
+.legal-card .text-page-title {
+  margin-bottom: var(--space-2);
+}
+
+.legal-card > .text-description {
+  margin-bottom: var(--space-6);
+}
+
+.legal-card a:not(.legal-brand) {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-card h2 {
+  font-size: 18px;
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.legal-card ul,
+.legal-card ol {
+  padding-left: 1.3em;
+}
+
+.legal-card li + li {
+  margin-top: var(--space-2);
+}
+
+.legal-brand {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin-bottom: var(--space-6);
+  color: var(--color-text-primary);
+  text-decoration: none;
 }
 
 /* ---------------------------------------------------------------------- */
