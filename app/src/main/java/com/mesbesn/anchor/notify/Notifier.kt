@@ -32,6 +32,7 @@ object Notifier {
     const val CHANNEL_HABITS = "habits"
     const val CHANNEL_MONEY = "money"
     const val CHANNEL_BOOKS = "books"
+    const val CHANNEL_JAR = "jar"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -44,6 +45,7 @@ object Notifier {
     private const val ID_HABIT = 9
     private const val ID_MONEY = 10
     private const val ID_EXAMS = 11
+    private const val ID_JAR_PRICE = 12
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -55,6 +57,7 @@ object Notifier {
     const val DESTINATION_HABITS = "habits"
     const val DESTINATION_MONEY = "money"
     const val DESTINATION_BOOKS = "books"
+    const val DESTINATION_JAR = "jar"
 
     // The widget's two buttons open the add screen already set to one side.
     const val DESTINATION_MONEY_INCOME = "money-income"
@@ -126,6 +129,22 @@ object Notifier {
                 "Money",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "A daily nudge to note cash in and cash out, only on a day you have noted nothing." },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_JAR,
+                "Price drops",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "When the shop lowers the price of one of your Jar goals." },
+        )
+    }
+
+    /** A Jar goal got cheaper at the shop. One per goal, so two drops on the same night both show. */
+    fun priceDrop(context: Context, goalSyncId: String, title: String, text: String) {
+        notify(
+            context,
+            ID_JAR_PRICE * 100_000 + (goalSyncId.hashCode() and 0xFFFF),
+            build(context, channel = CHANNEL_JAR, title = title, text = text, destination = DESTINATION_JAR),
         )
     }
 

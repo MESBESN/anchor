@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationSetting } from "@/components/NotificationSetting";
 import { LogoutButton } from "@/components/LogoutButton";
+import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
 import { ThemeSetting } from "@/components/ThemeSetting";
 import { getCurrentUserId } from "@/lib/currentUser";
@@ -75,6 +76,17 @@ export default async function SettingsPage() {
               <p className="text-description">End this browser session.</p>
             </div>
             <LogoutButton />
+          </div>
+          <div className="settings-row settings-row-wrap">
+            <div className="settings-row-text">
+              <div className="text-body" style={{ fontWeight: 600 }}>
+                Delete account
+              </div>
+              <p className="text-description">
+                Removes your account and all of its data from the server. The phone app can do the same from its Settings.
+              </p>
+            </div>
+            {user && <DeleteAccount email={user.email} />}
           </div>
         </div>
       </section>

@@ -28,6 +28,36 @@ export async function getUserById(id: number): Promise<UserRow | null> {
   return (rows[0] as UserRow) ?? null;
 }
 
+/**
+ * Deletes a user and everything they made, for good: every row in every table
+ * that carries their user_id, the login codes sent to their email, and the
+ * user row itself, in one transaction. Returns the uploaded files (profile
+ * picture, people's photos, the Jar's goal photos) for the caller to delete from blob storage.
+ *
+ * The tables are read from the schema rather than listed here, so a table
+ * added later is covered without anyone remembering to add it. Shared content
+ * (the ideas, books and videos everyone reads) has no user_id and is untouched.
+ */
+export async function deleteUserAndData(userId: number): Promise<string[]> {
+  const user = await getUserById(userId);
+  if (!user) return [];
+  const photos = await sql`SELECT photo_url FROM people WHERE user_id = ${userId} AND photo_url IS NOT NULL`;
+  // jar_goals exists only once init-db has run since the Jar shipped; until
+  // then there are no goal photos to find, and deletion must still work.
+  const [{ jar }] = await sql`SELECT to_regclass('jar_goals') IS NOT NULL AS jar`;
+  if (jar) photos.push(...(await sql`SELECT photo_url FROM jar_goals WHERE user_id = ${userId} AND photo_url IS NOT NULL`));
+  const tables = await sql`
+    SELECT DISTINCT table_name FROM information_schema.columns
+    WHERE table_schema = current_schema() AND column_name = 'user_id' AND table_name <> 'users'
+  `;
+  await sql.transaction([
+    ...tables.map((t) => sql(`DELETE FROM "${String(t.table_name).replace(/"/g, '""')}" WHERE user_id = $1`, [userId])),
+    sql`DELETE FROM verification_codes WHERE email = ${user.email}`,
+    sql`DELETE FROM users WHERE id = ${userId}`,
+  ]);
+  return [user.profile_picture_url, ...photos.map((r) => r.photo_url as string)].filter((u): u is string => Boolean(u));
+}
+
 export async function getOrCreateUserByEmail(email: string): Promise<UserRow> {
   const normalized = email.trim().toLowerCase();
   const existing = await sql`SELECT * FROM users WHERE email = ${normalized}`;
@@ -3400,4 +3430,225 @@ export async function recordBookExam(params: {
       ON CONFLICT (user_id, review_client_id, question_client_id) DO NOTHING
     `;
   }
+}
+
+// ---- the jar ---------------------------------------------------------------
+
+export type JarGoalRow = {
+  seq: number;
+  client_id: string;
+  slot: number;
+  name: string;
+  price_minor: number;
+  link: string | null;
+  photo_url: string | null;
+  current_price_minor: number | null;
+  price_checked_at: string | null;
+  price_error: string | null;
+  claimed_at: string | null;
+  claimed_price_minor: number | null;
+  retired_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+};
+
+const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
+
+const asJarGoal = (r: Record<string, unknown>): JarGoalRow => ({
+  seq: Number(r.seq),
+  client_id: r.client_id as string,
+  slot: Number(r.slot),
+  name: r.name as string,
+  price_minor: Number(r.price_minor),
+  link: (r.link as string | null) ?? null,
+  photo_url: (r.photo_url as string | null) ?? null,
+  current_price_minor: num(r.current_price_minor),
+  price_checked_at: (r.price_checked_at as string | null) ?? null,
+  price_error: (r.price_error as string | null) ?? null,
+  claimed_at: (r.claimed_at as string | null) ?? null,
+  claimed_price_minor: num(r.claimed_price_minor),
+  retired_at: (r.retired_at as string | null) ?? null,
+  created_at: r.created_at as string,
+  updated_at: r.updated_at as string,
+  deleted_at: (r.deleted_at as string | null) ?? null,
+});
+
+const JAR_COLUMNS = `seq, client_id, slot, name, price_minor, link, photo_url, current_price_minor, price_checked_at,
+  price_error, claimed_at, claimed_price_minor, retired_at, created_at, updated_at, deleted_at`;
+
+/**
+ * The newer edit wins. The watched price is the server's and survives an edit,
+ * unless the edit changed the typed price: then it was a price for something
+ * else, and the next check starts over.
+ */
+export async function upsertJarGoal(g: {
+  userId: number;
+  clientId: string;
+  slot: number;
+  name: string;
+  priceMinor: number;
+  link: string | null;
+  photoUrl: string | null;
+  createdAt: string | null;
+  claimedAt: string | null;
+  claimedPriceMinor: number | null;
+  retiredAt: string | null;
+  updatedAt: string;
+  deletedAt: string | null;
+}): Promise<void> {
+  await sql`
+    INSERT INTO jar_goals
+      (user_id, client_id, slot, name, price_minor, link, photo_url, claimed_at, claimed_price_minor,
+       retired_at, created_at, updated_at, deleted_at)
+    VALUES (
+      ${g.userId}, ${g.clientId}, ${g.slot}, ${g.name}, ${g.priceMinor}, ${g.link}, ${g.photoUrl},
+      ${g.claimedAt}, ${g.claimedPriceMinor}, ${g.retiredAt}, ${g.createdAt ?? g.updatedAt}, ${g.updatedAt}, ${g.deletedAt}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      slot = EXCLUDED.slot,
+      name = EXCLUDED.name,
+      link = EXCLUDED.link,
+      photo_url = COALESCE(EXCLUDED.photo_url, jar_goals.photo_url),
+      current_price_minor = CASE WHEN EXCLUDED.price_minor = jar_goals.price_minor AND EXCLUDED.link IS NOT DISTINCT FROM jar_goals.link
+        THEN jar_goals.current_price_minor END,
+      notified_price_minor = CASE WHEN EXCLUDED.price_minor = jar_goals.price_minor AND EXCLUDED.link IS NOT DISTINCT FROM jar_goals.link
+        THEN jar_goals.notified_price_minor END,
+      price_error = CASE WHEN EXCLUDED.link IS NOT DISTINCT FROM jar_goals.link THEN jar_goals.price_error END,
+      price_minor = EXCLUDED.price_minor,
+      claimed_at = EXCLUDED.claimed_at,
+      claimed_price_minor = EXCLUDED.claimed_price_minor,
+      retired_at = EXCLUDED.retired_at,
+      updated_at = EXCLUDED.updated_at,
+      deleted_at = EXCLUDED.deleted_at,
+      seq = nextval(pg_get_serial_sequence('jar_goals', 'seq'))
+    WHERE EXCLUDED.updated_at > jar_goals.updated_at
+  `;
+}
+
+export async function getJarGoal(userId: number, clientId: string): Promise<JarGoalRow | null> {
+  const rows = await sql(`SELECT ${JAR_COLUMNS} FROM jar_goals WHERE user_id = $1 AND client_id = $2`, [userId, clientId]);
+  return rows[0] ? asJarGoal(rows[0]) : null;
+}
+
+/** Every goal not deleted: the live path and the trophy shelf both come from these. */
+export async function listJarGoals(userId: number): Promise<JarGoalRow[]> {
+  const rows = await sql(`SELECT ${JAR_COLUMNS} FROM jar_goals WHERE user_id = $1 AND deleted_at IS NULL ORDER BY slot, created_at`, [userId]);
+  return rows.map(asJarGoal);
+}
+
+export async function jarGoalsAfterSeq(userId: number, seq: number): Promise<JarGoalRow[]> {
+  const rows = await sql(`SELECT ${JAR_COLUMNS} FROM jar_goals WHERE user_id = $1 AND seq > $2 ORDER BY seq ASC`, [userId, seq]);
+  return rows.map(asJarGoal);
+}
+
+/** Moves a goal on (claimed, unclaimed, retired, deleted) as an edit, so the phone hears of it. */
+export async function patchJarGoal(
+  userId: number,
+  clientId: string,
+  at: string,
+  patch: { claimedAt?: string | null; claimedPriceMinor?: number | null; retiredAt?: string | null; deletedAt?: string | null },
+): Promise<void> {
+  const has = (k: keyof typeof patch) => (k in patch ? 1 : 0);
+  await sql`
+    UPDATE jar_goals SET
+      claimed_at = CASE WHEN ${has("claimedAt")} = 1 THEN ${patch.claimedAt ?? null}::timestamptz ELSE claimed_at END,
+      claimed_price_minor = CASE WHEN ${has("claimedPriceMinor")} = 1 THEN ${patch.claimedPriceMinor ?? null}::bigint ELSE claimed_price_minor END,
+      retired_at = CASE WHEN ${has("retiredAt")} = 1 THEN ${patch.retiredAt ?? null}::timestamptz ELSE retired_at END,
+      deleted_at = CASE WHEN ${has("deletedAt")} = 1 THEN ${patch.deletedAt ?? null}::timestamptz ELSE deleted_at END,
+      updated_at = ${at},
+      seq = nextval(pg_get_serial_sequence('jar_goals', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+/** "New goals": every live goal leaves the path. Claimed ones stay on the shelf. */
+export async function retireJarGoals(userId: number, at: string): Promise<void> {
+  await sql`
+    UPDATE jar_goals SET retired_at = ${at}, updated_at = ${at}, seq = nextval(pg_get_serial_sequence('jar_goals', 'seq'))
+    WHERE user_id = ${userId} AND retired_at IS NULL AND deleted_at IS NULL
+  `;
+}
+
+export async function setJarPhoto(userId: number, clientId: string, url: string, at: string): Promise<void> {
+  await sql`
+    UPDATE jar_goals SET photo_url = ${url}, updated_at = GREATEST(updated_at, ${at}::timestamptz),
+      seq = nextval(pg_get_serial_sequence('jar_goals', 'seq'))
+    WHERE user_id = ${userId} AND client_id = ${clientId}
+  `;
+}
+
+export async function listJarWeeks(userId: number): Promise<Record<string, number>> {
+  const rows = await sql`SELECT week_start, limit_minor FROM jar_weeks WHERE user_id = ${userId}`;
+  return Object.fromEntries(rows.map((r) => [r.week_start as string, Number(r.limit_minor)]));
+}
+
+/** First write wins: a week's limit, once written, is what the Jar was paid on. */
+export async function insertJarWeeks(userId: number, weeks: { weekStart: string; limitMinor: number }[]): Promise<void> {
+  if (weeks.length === 0) return;
+  await sql.transaction(
+    weeks.map((w) => sql`
+      INSERT INTO jar_weeks (user_id, week_start, limit_minor) VALUES (${userId}, ${w.weekStart}, ${w.limitMinor})
+      ON CONFLICT (user_id, week_start) DO NOTHING
+    `),
+  );
+}
+
+export async function getJarStart(userId: number): Promise<string | null> {
+  const rows = await sql`SELECT start_date FROM jar_settings WHERE user_id = ${userId}`;
+  return (rows[0]?.start_date as string | undefined) ?? null;
+}
+
+/** The earlier day wins, so two devices that started apart agree on the first. */
+export async function startJar(userId: number, day: string): Promise<void> {
+  await sql`
+    INSERT INTO jar_settings (user_id, start_date) VALUES (${userId}, ${day})
+    ON CONFLICT (user_id) DO UPDATE SET start_date = LEAST(jar_settings.start_date, EXCLUDED.start_date)
+  `;
+}
+
+// ---- the price watcher -------------------------------------------------------
+
+export type WatchedGoal = JarGoalRow & { user_id: number; notified_price_minor: number | null };
+
+/** Live, unclaimed goals with a link, least recently checked first. */
+export async function goalsToWatch(limit: number): Promise<WatchedGoal[]> {
+  const rows = await sql(
+    `SELECT user_id, notified_price_minor, ${JAR_COLUMNS} FROM jar_goals
+     WHERE link IS NOT NULL AND claimed_at IS NULL AND retired_at IS NULL AND deleted_at IS NULL
+     ORDER BY price_checked_at ASC NULLS FIRST LIMIT $1`,
+    [limit],
+  );
+  return rows.map((r) => ({ ...asJarGoal(r), user_id: Number(r.user_id), notified_price_minor: num(r.notified_price_minor) }));
+}
+
+/**
+ * A check's result. Moves seq only when the price changed, so the phone pulls
+ * a new price and not every quiet check. The link is matched too: an edit that
+ * changed the link while the shop was being read wins over this.
+ */
+export async function recordPriceCheck(r: {
+  userId: number;
+  clientId: string;
+  link: string;
+  priceMinor: number | null;
+  error: string | null;
+  notifiedPriceMinor?: number;
+}): Promise<void> {
+  await sql`
+    UPDATE jar_goals SET
+      current_price_minor = COALESCE(${r.priceMinor}::bigint, current_price_minor),
+      notified_price_minor = COALESCE(${r.notifiedPriceMinor ?? null}::bigint, notified_price_minor),
+      price_error = ${r.error},
+      price_checked_at = now(),
+      seq = CASE WHEN ${r.priceMinor}::bigint IS DISTINCT FROM current_price_minor AND ${r.priceMinor}::bigint IS NOT NULL
+        THEN nextval(pg_get_serial_sequence('jar_goals', 'seq')) ELSE seq END
+    WHERE user_id = ${r.userId} AND client_id = ${r.clientId} AND link = ${r.link}
+  `;
+}
+
+/** Every goal, removed ones too: the phone has to hear about a removal to stop showing it. */
+export async function allJarGoals(userId: number): Promise<JarGoalRow[]> {
+  const rows = await sql(`SELECT ${JAR_COLUMNS} FROM jar_goals WHERE user_id = $1 ORDER BY slot, created_at`, [userId]);
+  return rows.map(asJarGoal);
 }

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mesbesn.anchor.data.AppState
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.habits.Bump
+import com.mesbesn.anchor.money.JarUi
 import com.mesbesn.anchor.habits.HabitRepository
 import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.review.ReviewEngine
@@ -297,6 +298,44 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
     fun restoreAccount(id: Long) = viewModelScope.launch { moneyRepository.restoreAccount(id) }
 
     fun setMoneyReminder(on: Boolean) = viewModelScope.launch { appSettings.setMoneyReminder(on) }
+
+    // ---- the jar -----------------------------------------------------
+
+    private val jarRepository = com.mesbesn.anchor.money.JarRepository.get(app)
+
+    /**
+     * Everything the Jar shows, read fresh from the entries, the weeks, the
+     * claims and the budget. Today is read at each change, so a week that
+     * closed while the app was open counts on the next one.
+     */
+    val jar: StateFlow<JarUi> = kotlinx.coroutines.flow.combine(
+        kotlinx.coroutines.flow.combine(moneyRepository.entries, jarRepository.goals, jarRepository.claimed, ::Triple),
+        kotlinx.coroutines.flow.combine(jarRepository.weekLimits, jarRepository.start, ::Pair),
+        kotlinx.coroutines.flow.combine(appSettings.weeklyBudget, appSettings.monthlyBudget, ::Pair),
+    ) { (entries, goals, claimed), (limits, start), (weekly, monthly) ->
+        JarUi.from(entries, goals, claimed, limits, start, weekly, monthly, java.time.LocalDate.now())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JarUi.EMPTY)
+
+    /** Writes down the limits of weeks that closed since the Jar was last looked at. */
+    fun settleJar() = viewModelScope.launch { jarRepository.settleWeeks() }
+
+    fun saveJarGoal(
+        existing: com.mesbesn.anchor.data.JarGoal?,
+        slot: Int,
+        name: String,
+        priceMinor: Long,
+        link: String?,
+        photo: android.net.Uri?,
+        done: () -> Unit,
+    ) = viewModelScope.launch {
+        jarRepository.saveGoal(existing, slot, name, priceMinor, link, photo)
+        done()
+    }
+
+    fun claimJarGoal(goal: com.mesbesn.anchor.data.JarGoal) = viewModelScope.launch { jarRepository.claim(goal) }
+    fun unclaimJarGoal(id: Long) = viewModelScope.launch { jarRepository.unclaim(id) }
+    fun resetJarGoals() = viewModelScope.launch { jarRepository.resetGoals() }
+    fun deleteJarGoal(goal: com.mesbesn.anchor.data.JarGoal) = viewModelScope.launch { jarRepository.deleteGoal(goal) }
 
     val habits: StateFlow<List<HabitView>> =
         habitRepository.habits()

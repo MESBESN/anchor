@@ -50,6 +50,11 @@ class SyncSettings(private val context: Context) {
         val RESTORED = booleanPreferencesKey("restored")
     }
 
+    /** Forgets every sync position, for an account that no longer exists: a new sign-in starts from nothing. */
+    suspend fun clear() {
+        context.syncDataStore.edit { it.clear() }
+    }
+
     suspend fun snapshot(): Config {
         val prefs = context.syncDataStore.data.first()
         return Config(

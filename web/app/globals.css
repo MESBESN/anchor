@@ -1149,6 +1149,23 @@ label {
   padding: var(--space-4) var(--space-4);
 }
 
+.settings-row-wrap {
+  flex-wrap: wrap;
+}
+
+.settings-delete {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .settings-row + .settings-row {
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -1290,6 +1307,60 @@ label {
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-8) var(--space-6);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Privacy policy, account deletion: public reading pages                  */
+/* ---------------------------------------------------------------------- */
+
+.legal-page {
+  min-height: 100vh;
+  background: var(--color-canvas);
+  padding: var(--space-8) 16px;
+}
+
+.legal-card {
+  max-width: 680px;
+  margin: 0 auto;
+  color: var(--color-text-primary);
+  line-height: 1.6;
+}
+
+.legal-card .text-page-title {
+  margin-bottom: var(--space-2);
+}
+
+.legal-card > .text-description {
+  margin-bottom: var(--space-6);
+}
+
+.legal-card a:not(.legal-brand) {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-card h2 {
+  font-size: 18px;
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.legal-card ul,
+.legal-card ol {
+  padding-left: 1.3em;
+}
+
+.legal-card li + li {
+  margin-top: var(--space-2);
+}
+
+.legal-brand {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin-bottom: var(--space-6);
+  color: var(--color-text-primary);
+  text-decoration: none;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -4739,4 +4810,531 @@ button.ladder-title:not(:disabled) {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
+}
+
+/* ---------------------------------------------------------------------- */
+/* The Jar                                                                */
+/* Gold is the Jar's colour, as on the phone: a shape colour (rings, the   */
+/* bar, dashed links). Gold that must be read uses --jar-gold-ink.         */
+/* ---------------------------------------------------------------------- */
+
+:root {
+  --jar-gold: #e8b931;
+  --jar-gold-lip: #c99a1a;
+  --jar-gold-ink: #8a5a0f;
+  --jar-ember: #d9622b;
+  --jar-ember-ink: #a8431a;
+  --jar-ember-wash: rgba(217, 98, 43, 0.12);
+}
+
+:root[data-theme="dark"] {
+  --jar-gold: #f0c443;
+  --jar-gold-lip: #b48c1c;
+  --jar-gold-ink: #f0c443;
+  --jar-ember: #f08a55;
+  --jar-ember-ink: #f5a479;
+  --jar-ember-wash: rgba(240, 138, 85, 0.14);
+}
+
+.money-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 720px;
+}
+
+.money-tabs > .segmented {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-width: 1.5px;
+  border-radius: var(--radius-md);
+  padding: 4px;
+}
+
+.money-tabs > .segmented .segmented-option {
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+}
+
+.money-tabs > .segmented .segmented-option[aria-pressed="true"] {
+  font-weight: 800;
+}
+
+.jar-card-head,
+.jar-week-head,
+.jar-path-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.jar-week-head {
+  margin-top: var(--space-2);
+}
+
+.jar-balance {
+  font-size: 48px;
+}
+
+.jar-bar-fill {
+  background: var(--jar-gold);
+}
+
+.jar-good {
+  color: var(--color-success);
+  font-size: 14px;
+}
+
+.jar-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--jar-ember-wash);
+  color: var(--jar-ember-ink);
+  font-weight: 700;
+  font-size: 13px;
+  animation: pop 400ms var(--ease-spring) both;
+}
+
+.jar-fastfood {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--jar-ember-wash);
+}
+
+.jar-fastfood-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--jar-ember-wash);
+  color: var(--jar-ember-ink);
+}
+
+.jar-fastfood-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--jar-ember-ink);
+}
+
+.jar-fastfood-amount {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.jar-path-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.jar-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The dashed link between two goals: grey until the one above unlocks, then gold. */
+.jar-step-linked::before {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 28px;
+  margin-left: 54px;
+  background: repeating-linear-gradient(to bottom, var(--color-border-strong) 0 7px, transparent 7px 14px);
+  border-radius: 2px;
+}
+
+.jar-step-reached::before {
+  background: repeating-linear-gradient(to bottom, var(--jar-gold-lip) 0 7px, transparent 7px 14px);
+}
+
+.jar-goal,
+.jar-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.jar-empty {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+}
+
+.jar-empty:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.jar-empty-node {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px dashed var(--jar-gold-lip);
+  color: var(--jar-gold-ink);
+  transition: transform 160ms var(--ease-spring), background 0.15s ease;
+}
+
+.jar-empty:hover:not(:disabled) .jar-empty-node {
+  transform: scale(1.04);
+  background: var(--color-surface-hover);
+}
+
+.jar-empty-title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--jar-gold-ink);
+}
+
+.jar-goal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.jar-goal-slot {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.jar-goal-name {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.jar-goal-progress {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.jar-price {
+  font-size: 13px;
+}
+
+.jar-watch {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.jar-get {
+  margin-top: 6px;
+  animation: pop 450ms var(--ease-spring) both;
+}
+
+.jar-node-button {
+  border: none;
+  background: none;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 160ms var(--ease-spring);
+}
+
+.jar-node-button:hover {
+  transform: scale(1.03);
+}
+
+.jar-node-button:active {
+  transform: scale(0.97);
+}
+
+.jar-node {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.jar-node svg {
+  position: absolute;
+  inset: 0;
+}
+
+.jar-ring-track {
+  stroke: var(--color-border-default);
+}
+
+.jar-ring {
+  stroke: var(--jar-gold);
+  transition: stroke-dashoffset 800ms var(--ease-spring);
+  animation: ring-in 900ms var(--ease-out) both;
+}
+
+.jar-node-claimed .jar-ring {
+  stroke: var(--color-success);
+}
+
+@keyframes ring-in {
+  from {
+    stroke-dashoffset: 999;
+  }
+}
+
+.jar-node-photo {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-surface-elevated);
+}
+
+.jar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.jar-photo-letter {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  color: var(--color-text-muted);
+  background: var(--color-surface-elevated);
+}
+
+/* Locked: drained of colour and dimmed. It comes back when the goal unlocks. */
+.jar-node-locked .jar-photo {
+  filter: saturate(0.15);
+  opacity: 0.75;
+}
+
+.jar-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--color-canvas);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+}
+
+.jar-node-unlocked .jar-badge {
+  background: var(--jar-gold);
+  color: #472f26;
+  animation: pop 450ms var(--ease-spring) both;
+}
+
+.jar-node-claimed .jar-badge {
+  background: var(--color-success);
+  color: var(--color-canvas);
+}
+
+.jar-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.jar-shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.jar-trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-default);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+}
+
+.jar-trophy .jar-photo {
+  width: 84px;
+  height: 84px;
+  box-shadow: 0 0 0 4px var(--color-success);
+  margin-bottom: 6px;
+}
+
+.jar-trophy-name {
+  font-weight: 700;
+}
+
+.jar-trophy-icon {
+  vertical-align: -3px;
+  color: var(--jar-gold-ink);
+}
+
+.jar-form-photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: 2px dashed var(--jar-gold-lip);
+  border-radius: var(--radius-lg);
+  color: var(--jar-gold-ink);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.jar-form-photo:focus-within {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.jar-form-photo img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.jar-form-photo-set {
+  border-style: solid;
+  border-color: var(--color-border-default);
+}
+
+.jar-form-sum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  font-size: 14px;
+}
+
+.jar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(22, 16, 13, 0.45);
+  animation: fade-in 160ms ease both;
+}
+
+.jar-dialog {
+  width: min(400px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-border-default);
+  border-bottom-width: 4px;
+  border-radius: 24px;
+  box-shadow: var(--shadow-elevated);
+  animation: pop 320ms var(--ease-spring) both;
+}
+
+.jar-dialog-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.jar-dialog-ask {
+  font-weight: 700;
+}
+
+.jar-dialog-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.jar-dialog-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.jar-rule {
+  width: 100%;
+  border: none;
+  border-top: 1.5px solid var(--color-border-default);
+  margin: var(--space-1) 0;
+}
+
+.jar-confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  overflow: hidden;
+}
+
+.jar-confetti span {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti 1400ms cubic-bezier(0.25, 0.6, 0.4, 1) both;
+}
+
+@keyframes confetti {
+  to {
+    transform: translate(var(--drift), 105vh) rotate(var(--spin));
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jar-confetti {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .jar-balance {
+    font-size: 40px;
+  }
+
 }

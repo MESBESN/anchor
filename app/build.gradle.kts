@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,22 +7,41 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+/** The Play upload key's details, from keystore.properties at the project root, or null without one. */
+val uploadKey: Properties? = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    Properties().apply { file.inputStream().use { load(it) } }
+}
+
 android {
     namespace = "com.mesbesn.anchor"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.mesbesn.anchor"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 5
-        versionName = "0.5"
+        targetSdk = 36
+        // The release workflow (.github/workflows/android-release.yml) sets
+        // both from its run number, so every upload is higher than the last
+        // without anyone editing this file. Local builds use the numbers here.
+        versionCode = System.getenv("ANCHOR_VERSION_CODE")?.toIntOrNull() ?: 7
+        versionName = System.getenv("ANCHOR_VERSION_NAME") ?: "0.7"
 
         // Room writes a JSON snapshot of each schema version here, so future
         // migrations are checked against the shape that actually shipped
         // rather than against what the version number claims.
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
+        }
+    }
+
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
         }
     }
 
@@ -35,9 +56,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Signed with the debug key so a release build can be installed
-            // directly without extra keystore setup. Personal-use app only.
-            signingConfig = signingConfigs.getByName("debug")
+            // Signed with the Play upload key when keystore.properties is
+            // present (see keystore.properties.example; neither it nor the key
+            // is ever committed). Without it the build falls back to the debug
+            // key, which installs on your own phone but Play will refuse.
+            // In the release workflow a missing key is a failure, not a quiet
+            // fallback to the debug key that Play would reject after the build.
+            if (uploadKey == null && System.getenv("ANCHOR_REQUIRE_UPLOAD_KEY") == "1") {
+                throw GradleException("keystore.properties is missing: the release workflow could not restore the upload key.")
+            }
+            signingConfig = if (uploadKey != null) signingConfigs.getByName("upload") else signingConfigs.getByName("debug")
         }
     }
 
@@ -61,7 +89,9 @@ android {
     // the target: app-arm64-v8a-release.apk is the one for the phone.
     splits {
         abi {
-            isEnable = true
+            // Off for an App Bundle: Play splits a bundle by processor itself,
+            // and AGP refuses to build a bundle with these splits on.
+            isEnable = gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = false

@@ -7,6 +7,8 @@ import { ChevronDownIcon } from "@/components/icons";
 import { AccountForm, BudgetForm, EntryForm, SubscriptionForm } from "./MoneyForms";
 import { AccountBars, BurnChart, CategoryDonut, MonthPairs, WeekBars, WorthLine } from "./MoneyCharts";
 import { WeekReport } from "./WeekReport";
+import { JarSection } from "./JarSection";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import type { MoneyAccountRow, MoneyEntryRow, MoneySubscriptionRow } from "@/lib/db";
 import {
   balances,
@@ -79,6 +81,7 @@ export function MoneySection() {
   const [subscriptionForm, setSubscriptionForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
+  const [tab, setTab] = useState<"spending" | "jar">("spending");
   const say = useBanner();
 
   const load = useCallback(async () => {
@@ -94,6 +97,7 @@ export function MoneySection() {
 
   useEffect(() => {
     void load();
+    if (location.hash === "#jar") setTab("jar");
   }, [load]);
 
   /** Sends one write and reloads. Returns the failure to show, or null. */
@@ -158,7 +162,7 @@ export function MoneySection() {
   const cards = cardSummaries(accounts, entries, month);
   const formOpen = entryForm !== null;
 
-  return (
+  const spending = (
     <div className="money">
       {error && <p className="field-error">{error}</p>}
 
@@ -441,6 +445,29 @@ export function MoneySection() {
             ))}
           </ul>
         </section>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="money-tabs">
+      <SegmentedControl
+        label="Money"
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          // Kept in the address, so a reload or a shared link opens the same face.
+          history.replaceState(null, "", next === "jar" ? "#jar" : location.pathname + location.search);
+        }}
+        options={[
+          { value: "spending", label: "Spending" },
+          { value: "jar", label: "The Jar" },
+        ]}
+      />
+      {tab === "jar" ? (
+        <JarSection entries={entries} weeklyBudget={weeklyBudget} monthlyBudget={monthlyBudget} today={today} />
+      ) : (
+        spending
       )}
     </div>
   );

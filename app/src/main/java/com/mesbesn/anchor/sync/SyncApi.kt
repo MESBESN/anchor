@@ -1,9 +1,11 @@
 package com.mesbesn.anchor.sync
 
+import java.io.File
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -294,6 +296,61 @@ class SyncApi(private val baseUrl: String, private val token: String) {
     suspend fun finishBook(slug: String, closingNote: String): JSONObject =
         request("$baseUrl/api/books/$slug/finish", "POST", JSONObject().put("closingNote", closingNote))
             ?: throw SyncApiException("Server returned an empty response.")
+
+    // ---- the jar ---------------------------------------------------------------
+
+    /** What this phone changed goes up; the whole Jar, with the watched prices, comes back. */
+    suspend fun jarSync(body: JSONObject): JSONObject =
+        request("$baseUrl/api/jar/sync", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
+
+    /** Uploads a goal's photo and answers with its address. @throws SyncApiException on any failure. */
+    suspend fun uploadJarPhoto(file: File): String = withContext(Dispatchers.IO) {
+        val boundary = "anchor-${UUID.randomUUID()}"
+        val connection = (URL("$baseUrl/api/jar/photo").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+            connectTimeout = 10_000
+            readTimeout = 30_000
+            doOutput = true
+        }
+        try {
+            connection.outputStream.use { out ->
+                out.write("--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"goal.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".toByteArray())
+                file.inputStream().use { it.copyTo(out) }
+                out.write("\r\n--$boundary--\r\n".toByteArray())
+            }
+            val code = connection.responseCode
+            val text = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }
+            if (code !in 200..299) throw SyncApiException("Photo upload failed ($code).")
+            JSONObject(text ?: "{}").optString("url").takeIf { it.startsWith("https://") }
+                ?: throw SyncApiException("Photo upload returned no address.")
+        } catch (e: SyncApiException) {
+            throw e
+        } catch (e: Exception) {
+            throw SyncApiException("Couldn't upload the photo.")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** A photo from blob storage, at most 8 MB. Public, so no token: it would only leak to the blob host. */
+    suspend fun download(url: String, into: File): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 30_000
+            }
+            try {
+                if (connection.responseCode !in 200..299 || connection.contentLengthLong > 8L * 1024 * 1024) return@runCatching false
+                val tmp = File(into.parentFile, into.name + ".part")
+                connection.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                tmp.renameTo(into)
+            } finally {
+                connection.disconnect()
+            }
+        }.getOrDefault(false)
+    }
 
     private suspend fun request(url: String, method: String, body: JSONObject?): JSONObject? =
         withContext(Dispatchers.IO) {

@@ -22,7 +22,7 @@ export const TRANSFER = "Transfer";
 export type AccountKind = "CASH" | "BANK" | "CARD";
 export const ACCOUNT_KINDS: AccountKind[] = ["CASH", "BANK", "CARD"];
 
-export const SPEND_CATEGORIES = ["Food", "Transport", "Bills", "Shopping", "Other"];
+export const SPEND_CATEGORIES = ["Food", "Fast food", "Transport", "Bills", "Shopping", "Other"];
 export const INCOME_CATEGORIES = ["Salary", "Cashback", "Bonus", "Gift", "Other"];
 
 export type Cadence = "WEEKLY" | "MONTHLY" | "YEARLY";
