@@ -41,10 +41,11 @@ export async function getUserById(id: number): Promise<UserRow | null> {
 export async function deleteUserAndData(userId: number): Promise<string[]> {
   const user = await getUserById(userId);
   if (!user) return [];
-  const photos = await sql`
-    SELECT photo_url FROM people WHERE user_id = ${userId} AND photo_url IS NOT NULL
-    UNION ALL SELECT photo_url FROM jar_goals WHERE user_id = ${userId} AND photo_url IS NOT NULL
-  `;
+  const photos = await sql`SELECT photo_url FROM people WHERE user_id = ${userId} AND photo_url IS NOT NULL`;
+  // jar_goals exists only once init-db has run since the Jar shipped; until
+  // then there are no goal photos to find, and deletion must still work.
+  const [{ jar }] = await sql`SELECT to_regclass('jar_goals') IS NOT NULL AS jar`;
+  if (jar) photos.push(...(await sql`SELECT photo_url FROM jar_goals WHERE user_id = ${userId} AND photo_url IS NOT NULL`));
   const tables = await sql`
     SELECT DISTINCT table_name FROM information_schema.columns
     WHERE table_schema = current_schema() AND column_name = 'user_id' AND table_name <> 'users'
