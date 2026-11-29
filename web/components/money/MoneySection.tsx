@@ -19,6 +19,7 @@ import {
   formatMoney,
   monthTotals,
   nextPayment,
+  paymentsIn,
   shiftMonth,
   spendByDay,
   summarize,
@@ -390,6 +391,7 @@ export function MoneySection() {
             <SubscriptionForm accounts={accounts} save={save} onDone={() => setSubscriptionForm(false)} />
           </div>
         )}
+        {subscriptions.length > 0 && <SubscriptionMonth subscriptions={subscriptions} month={month} today={today} />}
         {subscriptions.length === 0 && !subscriptionForm && <p className="text-meta">No subscriptions.</p>}
         <ul className="money-list">
           {subscriptions.map((s) => {
@@ -478,6 +480,54 @@ function Figure({ label, value, tone }: { label: string; value: string; tone?: "
     <div className="money-figure">
       <dt className="text-meta">{label}</dt>
       <dd className={tone === "good" ? "money-in" : tone === "over" ? "money-over" : undefined}>{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * The month's subscription payments, as on the phone: a Monday-first grid with
+ * the payment days filled in, then those payments in date order. Follows the
+ * page's month arrows.
+ */
+function SubscriptionMonth({ subscriptions, month, today }: { subscriptions: MoneySubscriptionRow[]; month: string; today: string }) {
+  const payments = subscriptions
+    .flatMap((s) => paymentsIn(s, month).map((date) => ({ date, sub: s })))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const paid = new Set(payments.map((p) => p.date));
+  const lead = (new Date(`${month}-01T00:00:00`).getDay() + 6) % 7;
+  const days = Array.from({ length: daysIn(month) }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
+
+  return (
+    <div className="money-card sub-month">
+      <div className="sub-grid" role="grid" aria-label={`Payments in ${monthLabel(month)}`}>
+        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+          <span key={i} className="sub-weekday" aria-hidden="true">{d}</span>
+        ))}
+        {Array.from({ length: lead }, (_, i) => <span key={`lead-${i}`} />)}
+        {days.map((day) => (
+          <span
+            key={day}
+            className={`sub-day${paid.has(day) ? " is-paid" : ""}${day === today ? " is-today" : ""}`}
+            aria-label={paid.has(day) ? `${day}: payment` : undefined}
+          >
+            {Number(day.slice(8))}
+          </span>
+        ))}
+      </div>
+      {payments.length === 0 ? (
+        <p className="text-meta">No payments in {monthLabel(month)}.</p>
+      ) : (
+        <ul className="sub-payments">
+          {payments.map(({ date, sub }) => (
+            <li key={`${sub.client_id}-${date}`}>
+              <span className="sub-payment-day">{date.slice(8)}</span>
+              <span className="sub-payment-name">{sub.name}</span>
+              <span className="money-amount">{formatMoney(sub.amount_minor)}</span>
+            </li>
+          ))}
+          <li className="text-meta">Total {formatMoney(payments.reduce((t, p) => t + p.sub.amount_minor, 0))}</li>
+        </ul>
+      )}
     </div>
   );
 }

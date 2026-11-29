@@ -249,12 +249,12 @@ class ReviewEngine private constructor(private val context: Context) {
                 pendingEntryId = if (wasPending) null else state.pendingEntryId,
                 pendingShownAt = if (wasPending) null else state.pendingShownAt,
                 lastRatedAt = if (wasPending) ratedAt else state.lastRatedAt,
-                pendingRetirementId = if (retiring) entry.id else state.pendingRetirementId,
+                // A final appearance rated on the website had its ritual there.
+                pendingRetirementId = state.pendingRetirementId,
             ),
         )
         if (wasPending) {
             Notifier.cancelReview(context)
-            if (retiring) Notifier.retirement(context, updated)
             ReviewAlarm.scheduleAt(
                 context,
                 Schedule.nextAllowedAfter(ratedAt, state.lastNotifiedAt) ?: ratedAt,

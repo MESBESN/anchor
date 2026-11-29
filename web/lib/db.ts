@@ -262,6 +262,26 @@ export async function markEntryRetired(params: {
 }
 
 /**
+ * The retirement ritual finished on the website: retired, with its last word.
+ * Unlike the phone's push this starts here, so the row is re-issued a seq
+ * (as commitEntry does) for the phone to hear about the note.
+ */
+export async function retireFromWeb(params: {
+  userId: number;
+  clientId: string;
+  note: string | null;
+}): Promise<void> {
+  await sql`
+    UPDATE entries
+    SET retired = TRUE,
+        retired_at = COALESCE(retired_at, now()),
+        retirement_note = COALESCE(retirement_note, ${params.note}),
+        seq = nextval(pg_get_serial_sequence('entries', 'seq'))
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+  `;
+}
+
+/**
  * First-write-wins: (user_id, entry_client_id, appearance_index) is unique, so
  * whichever surface rated an appearance first stands and any later attempt is
  * dropped. Returns null when the rating lost the race, which the caller treats

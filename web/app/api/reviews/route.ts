@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { clearPendingReview, getPendingReview, insertReview } from "@/lib/db";
+import { clearPendingReview, getPendingReview, insertReview, listReviews, retireFromWeb } from "@/lib/db";
 import { deriveQueue } from "@/lib/queue";
+import { MAX_APPEARANCES } from "@/lib/schedule";
 
 // Rating from the website. The server records the rating and forgets that
 // anything was pending; it does not work out what comes next. The phone pulls
@@ -66,5 +67,30 @@ export async function POST(request: NextRequest) {
   // success, not a conflict to show the reader.
   await clearPendingReview(userId);
 
-  return NextResponse.json({ ok: true, recorded: review !== null });
+  // The final appearance rated here gets its ritual here. If the phone got
+  // there first, the ritual is the phone's.
+  const retiring = review !== null && (appearanceIndex ?? 1) >= MAX_APPEARANCES;
+  return NextResponse.json({ ok: true, recorded: review !== null, retiring });
+}
+
+// The ritual's "Let it rest": retires the entry with its last word. Only for a
+// lesson whose final appearance has actually been rated.
+export async function PATCH(request: NextRequest) {
+  const userId = await resolveUserId(request);
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const body = await request.json().catch(() => null);
+  const entryClientId = typeof body?.entryClientId === "string" ? body.entryClientId : "";
+  const note = typeof body?.note === "string" ? body.note.trim().slice(0, 4000) : "";
+
+  const reviews = await listReviews(userId);
+  const finished = reviews.some(
+    (r) => r.entry_client_id === entryClientId && r.appearance_index >= MAX_APPEARANCES,
+  );
+  if (!finished) {
+    return NextResponse.json({ error: "That lesson has not had its last appearance." }, { status: 409 });
+  }
+  await retireFromWeb({ userId, clientId: entryClientId, note: note || null });
+  return NextResponse.json({ ok: true });
 }
