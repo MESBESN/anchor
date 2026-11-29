@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./Button";
 import { formatDate } from "./formatDate";
+import { Confetti } from "./money/JarSection";
+import { MAX_APPEARANCES } from "@/lib/schedule";
 
 type Props = {
   entryClientId: string;
@@ -64,6 +66,7 @@ export function ReviewFlow(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [retiring, setRetiring] = useState(false);
   const router = useRouter();
 
   const borrowed = props.source !== "lived";
@@ -87,6 +90,11 @@ export function ReviewFlow(props: Props) {
         const body = await res.json().catch(() => null);
         throw new Error(body?.error ?? "Couldn't record that rating.");
       }
+      const body = await res.json().catch(() => null);
+      if (body?.retiring) {
+        setRetiring(true);
+        return;
+      }
       setDone(true);
       router.refresh();
     } catch (e) {
@@ -94,6 +102,19 @@ export function ReviewFlow(props: Props) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (retiring) {
+    return (
+      <Retirement
+        {...props}
+        onDone={() => {
+          setRetiring(false);
+          setDone(true);
+          router.refresh();
+        }}
+      />
+    );
   }
 
   if (done) {
@@ -206,6 +227,72 @@ export function ReviewFlow(props: Props) {
           {error && <p className="field-error">{error}</p>}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * The closing ritual after a lesson's final appearance, as on the phone: the
+ * badge springs in, its ring keeps breathing, paper falls once, and there is
+ * room for one last word.
+ */
+function Retirement(props: Props & { onDone: () => void }) {
+  const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function rest() {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryClientId: props.entryClientId, note }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? "Couldn't save that.");
+      }
+      props.onDone();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save that.");
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="retire">
+      <Confetti />
+      <div className="retire-badge" aria-hidden="true">
+        <span className="retire-ring" />
+        <span className="retire-face">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 2l1.8 5.2L17 9l-5.2 1.8L10 16l-1.8-5.2L3 9l5.2-1.8zM18 13l.9 2.1L21 16l-2.1.9L18 19l-.9-2.1L15 16l2.1-.9z" />
+          </svg>
+        </span>
+      </div>
+      <h2 className="retire-title">This one is part of you now</h2>
+      <p className="text-description">
+        You carried it {MAX_APPEARANCES} times, from {props.writtenOn ?? formatDate(props.createdAt)} to today.
+      </p>
+
+      <div className="review-card retire-card">
+        <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
+        {props.author && <p className="entry-card-author">— {props.author}</p>}
+        <p className="text-description">{props.lesson}</p>
+      </div>
+
+      <label className="retire-note">
+        <span className="field-label">One last word</span>
+        <span className="text-description">What did this one change in you?</span>
+        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+      </label>
+
+      {error && <p className="field-error">{error}</p>}
+      <Button variant="primary" block disabled={saving} onClick={rest}>
+        Let it rest
+      </Button>
     </div>
   );
 }

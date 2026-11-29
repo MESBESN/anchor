@@ -53,6 +53,8 @@ export default function AddPage() {
   const [response, setResponse] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [leftovers, setLeftovers] = useState("");
 
   const borrowed = source !== "lived";
   const canSave = Boolean(lesson.trim() && quote.trim());
@@ -89,6 +91,34 @@ export default function AddPage() {
     }
   }
 
+  /**
+   * A photo of a labelled page, read into the fields to be corrected before
+   * saving -- as the phone's scan does. Shrunk first so it uploads quickly.
+   */
+  async function scan(file: File) {
+    setScanning(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.append("file", await shrink(file));
+      const res = await fetch("/api/entries/scan", { method: "POST", body: form });
+      const page = await res.json().catch(() => null);
+      if (!res.ok || !page) throw new Error(page?.error ?? "Could not read that page.");
+      if (page.quote) setQuote(page.quote);
+      if (page.author) setAuthor(page.author);
+      if (page.lesson) setLesson(page.lesson);
+      if (page.happened) setHappened(page.happened);
+      if (page.felt) setFelt(page.felt);
+      setLeftovers(page.leftovers ?? "");
+      const found = ["quote", "author", "lesson", "happened", "felt"].filter((f) => page[f]);
+      say(found.length ? `Read the ${found.join(", ")}. Check it before saving` : "No labels found; the text is below");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not read that page.");
+    } finally {
+      setScanning(false);
+    }
+  }
+
   const active = SOURCES.find((s) => s.value === source)!;
 
   return (
@@ -104,6 +134,33 @@ export default function AddPage() {
       />
 
       <form onSubmit={submit} style={{ maxWidth: 520 }}>
+        <div className="field">
+          <label className="btn btn-secondary scan-button" aria-disabled={scanning}>
+            {scanning ? "Reading the page…" : "Scan a page"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              hidden
+              disabled={scanning}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) scan(file);
+              }}
+            />
+          </label>
+          <p className="field-hint">
+            Label a written page QUOTE, AUTHOR, LESSON, HAPPENED, FELT and each part lands in its field.
+          </p>
+          {leftovers && (
+            <div className="scan-leftovers">
+              <div className="field-label">Read but under no label</div>
+              <p className="text-description">{leftovers}</p>
+            </div>
+          )}
+        </div>
+
         <div className="field">
           <label htmlFor="source">Where it came from</label>
           <div className="source-choice" role="group" id="source">
@@ -246,4 +303,20 @@ export default function AddPage() {
       </form>
     </>
   );
+}
+
+/** Fits a photo inside 1600px as JPEG: a phone photo is too big to upload as is. */
+async function shrink(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85));
+    return blob ? new File([blob], "page.jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
 }

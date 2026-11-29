@@ -587,7 +587,7 @@ function Dialog({ label, onClose, children }: { label: string; onClose: () => vo
 }
 
 /** A short burst from the top of the page. Off under reduced motion (globals.css). */
-function Confetti() {
+export function Confetti() {
   const bits = useMemo(
     () =>
       Array.from({ length: 36 }, (_, i) => ({

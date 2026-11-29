@@ -337,14 +337,18 @@ class SyncManager private constructor(private val context: Context) {
                 }
                 // Retirement is the one thing about an entry that can change
                 // after it is written, and only ever in one direction.
-                if (obj.optBoolean("retired", false) && !existing.retired) {
+                // The note can arrive after the retirement itself: the website's
+                // ritual saves it once the rating has already been folded in.
+                val remoteNote = obj.stringOrNull("retirement_note")
+                if (obj.optBoolean("retired", false) &&
+                    (!existing.retired || (existing.retirementNote == null && remoteNote != null))
+                ) {
                     dao.update(
                         existing.copy(
                             retired = true,
                             retiredAt = obj.stringOrNull("retired_at")?.let { parseInstant(it) }
                                 ?: existing.retiredAt,
-                            retirementNote = obj.stringOrNull("retirement_note")
-                                ?: existing.retirementNote,
+                            retirementNote = remoteNote ?: existing.retirementNote,
                         ),
                     )
                 }
