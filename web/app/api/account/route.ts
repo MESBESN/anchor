@@ -3,6 +3,8 @@ import { del } from "@vercel/blob";
 import { SESSION_COOKIE_NAME } from "@/lib/auth";
 import { resolveUserId } from "@/lib/currentUser";
 import { deleteUserAndData, getUserById } from "@/lib/db";
+import { deleteWardrobeAssets } from "@/lib/wardrobeBlob";
+import { listAllWardrobeBlobPaths } from "@/lib/wardrobeDb";
 
 /**
  * Deletes the signed-in account and all of its data. The browser (session
@@ -21,9 +23,11 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Type your email exactly to confirm." }, { status: 400 });
   }
 
+  const wardrobePaths = await listAllWardrobeBlobPaths(userId).catch(() => []);
   const files = await deleteUserAndData(userId);
   // The account is already gone; a file that will not delete is not a reason to say otherwise.
   if (files.length > 0) await del(files).catch(() => undefined);
+  if (wardrobePaths.length > 0) await deleteWardrobeAssets(wardrobePaths).catch(() => undefined);
 
   const response = NextResponse.json({ ok: true });
   response.cookies.set(SESSION_COOKIE_NAME, "", { maxAge: 0, path: "/" });

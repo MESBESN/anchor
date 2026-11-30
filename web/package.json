@@ -16,6 +16,7 @@
     "check-money": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-money.mjs",
     "check-jar": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-jar.mjs",
     "check-calendar": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-calendar.mjs",
+    "check-wardrobe": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-wardrobe.mjs",
     "seed-ideas": "node --env-file=.env.local scripts/seed-ideas.mjs",
     "seed-goals": "node --env-file=.env.local scripts/seed-goals.mjs",
     "seed-books": "node --env-file=.env.local scripts/seed-books.mjs",
@@ -25,17 +26,20 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@neondatabase/serverless": "^0.10.4",
+    "@sparkjsdev/spark": "^2.4.0",
     "@vercel/blob": "^2.6.1",
     "next": "14.2.35",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "resend": "^6.18.1",
+    "three": "^0.187.0",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.187.0",
     "@types/web-push": "^3.6.3",
     "typescript": "^5.5.0"
   }

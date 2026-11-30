@@ -13,6 +13,7 @@
 .impeccable/
 .claude/
 web/backups/
+web/.wardrobe-local/
 # The Play upload key and its passwords: never committed.
 keystore.properties
 *.jks

@@ -5505,3 +5505,362 @@ button.ladder-title:not(:disabled) {
   margin-top: var(--space-2);
   white-space: pre-wrap;
 }
+
+/* ---------------------------------------------------------------------- */
+/* Wardrobe (3D Twin & Closet)                                             */
+/* ---------------------------------------------------------------------- */
+
+.shell-main-inner:has(.wardrobe-page) {
+  max-width: 1120px;
+}
+
+.wardrobe-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.wardrobe-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.wardrobe-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .wardrobe-studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wardrobe-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.wardrobe-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wardrobe-viewport-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wardrobe-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 540px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface);
+}
+
+@media (max-width: 640px) {
+  .wardrobe-canvas-wrap {
+    height: 400px;
+  }
+}
+
+.wardrobe-canvas-mount {
+  width: 100%;
+  height: 100%;
+}
+
+.wardrobe-canvas-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-6);
+  gap: var(--space-3);
+  background: var(--color-surface);
+}
+
+.wardrobe-scale-badge {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.wardrobe-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wardrobe-preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wardrobe-preset-btn {
+  border: 1px solid var(--color-border-default);
+  background: var(--color-canvas);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wardrobe-preset-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.wardrobe-preset-btn[aria-pressed="true"] {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent-border);
+  color: var(--color-accent-ink);
+}
+
+.wardrobe-checklist {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.wardrobe-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.wardrobe-progress-fill {
+  height: 100%;
+  background: var(--color-accent-ink);
+  transition: width 0.25s var(--ease-out);
+}
+
+.wardrobe-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 540px) {
+  .wardrobe-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wardrobe-select {
+  width: 100%;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: inherit;
+}
+
+.wardrobe-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wardrobe-avatar-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-canvas);
+}
+
+.wardrobe-avatar-item.is-active {
+  border-color: var(--color-accent-border);
+  background: var(--color-surface-elevated);
+}
+
+.wardrobe-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-accent-muted);
+  color: var(--color-accent-ink);
+}
+
+.wardrobe-status-pill.is-ready {
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+
+.wardrobe-status-pill.is-failed {
+  background: var(--color-surface-elevated);
+  color: var(--color-error);
+  border: 1px solid var(--color-border-default);
+}
+
+.wardrobe-closet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+}
+
+.wardrobe-garment-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wardrobe-garment-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: var(--color-surface-elevated);
+  border-bottom: 1px solid var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.wardrobe-garment-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wardrobe-back-badge {
+  position: absolute;
+  right: var(--space-2);
+  top: var(--space-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-default);
+}
+
+.wardrobe-garment-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.wardrobe-jar-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wardrobe-jar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-canvas);
+}
+
+.wardrobe-jar-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+.wardrobe-token-box {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.wardrobe-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.wardrobe-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.wardrobe-notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.wardrobe-error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-default);
+  font-size: 13px;
+  color: var(--color-error);
+}

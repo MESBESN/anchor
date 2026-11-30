@@ -299,3 +299,13 @@ export function CalendarIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/** A hanger: the 3D Twin and the garments kept beside it. */
+export function WardrobeIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M12 7a2 2 0 1 0-2-2c0 .8.5 1.5 2 2Z" />
+      <path d="M12 7v2.2l8.5 5.4a1.2 1.2 0 0 1-.6 2.2H4.1a1.2 1.2 0 0 1-.6-2.2L12 9.2" />
+    </svg>
+  );
+}

@@ -12,6 +12,7 @@ import {
   SettingsIcon,
   TargetIcon,
   WalletIcon,
+  WardrobeIcon,
   WorkIcon,
 } from "./icons";
 
@@ -48,6 +49,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // Money is the phone's third tab, shown here too: the same records, edited
   // from either side.
   { href: "/money", label: "Money", icon: (p) => <WalletIcon {...p} /> },
+  // Wardrobe sits last: your private 3D Twin and real garments, connected to
+  // the Jar when you want to test something before buying.
+  { href: "/wardrobe", label: "Wardrobe", icon: (p) => <WardrobeIcon {...p} /> },
 ];
 
 export const ACCOUNT_NAV: NavEntry[] = [

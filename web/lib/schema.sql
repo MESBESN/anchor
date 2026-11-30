@@ -1391,3 +1391,103 @@ CREATE TABLE IF NOT EXISTS jar_settings (
     user_id INTEGER PRIMARY KEY REFERENCES users(id),
     start_date TEXT NOT NULL
 );
+
+-- ---- wardrobe ---------------------------------------------------------------
+-- Personal 3D Twin, Closet, Outfits, and Async GPU Worker Queue.
+-- All user-owned tables carry user_id so deleteUserAndData() removes rows
+-- automatically, while private blob paths are collected via wardrobeDb.ts.
+
+CREATE TABLE IF NOT EXISTS wardrobe_profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    height_cm NUMERIC(5,1),
+    chest_cm NUMERIC(5,1),
+    waist_cm NUMERIC(5,1),
+    hips_cm NUMERIC(5,1),
+    shoulder_cm NUMERIC(5,1),
+    inseam_cm NUMERIC(5,1),
+    preferred_fit TEXT NOT NULL DEFAULT 'regular',
+    active_avatar_id INTEGER,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wardrobe_avatars (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    label TEXT NOT NULL DEFAULT 'My 3D Twin',
+    status TEXT NOT NULL DEFAULT 'uploading',
+    raw_video_path TEXT,
+    splat_path TEXT,
+    cameras_path TEXT,
+    thumbnail_path TEXT,
+    canonical_renders_json JSONB NOT NULL DEFAULT '{}',
+    height_scale_factor NUMERIC(8,4),
+    error_message TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wardrobe_garments (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    front_path TEXT NOT NULL,
+    back_path TEXT,
+    cutout_front_path TEXT,
+    size_label TEXT,
+    fit_type TEXT NOT NULL DEFAULT 'regular',
+    color_note TEXT,
+    fabric_note TEXT,
+    source_url TEXT,
+    jar_goal_client_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wardrobe_outfits (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    name TEXT NOT NULL,
+    avatar_id INTEGER,
+    garment_ids_json JSONB NOT NULL DEFAULT '[]',
+    fit_overrides_json JSONB NOT NULL DEFAULT '{}',
+    preview_renders_json JSONB NOT NULL DEFAULT '{}',
+    baked_splat_path TEXT,
+    status TEXT NOT NULL DEFAULT 'draft',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wardrobe_jobs (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    job_type TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'queued',
+    progress_pct SMALLINT NOT NULL DEFAULT 0,
+    stage_label TEXT NOT NULL DEFAULT 'Queued',
+    payload_json JSONB NOT NULL DEFAULT '{}',
+    result_json JSONB NOT NULL DEFAULT '{}',
+    error_message TEXT,
+    heartbeat_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wardrobe_worker_tokens (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    label TEXT NOT NULL DEFAULT 'Colab GPU Worker',
+    token_hash TEXT NOT NULL,
+    token_prefix TEXT NOT NULL,
+    last_used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS wardrobe_avatars_user_idx ON wardrobe_avatars (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS wardrobe_garments_user_idx ON wardrobe_garments (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS wardrobe_outfits_user_idx ON wardrobe_outfits (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS wardrobe_jobs_user_status_idx ON wardrobe_jobs (user_id, status, created_at ASC);
+CREATE UNIQUE INDEX IF NOT EXISTS wardrobe_worker_tokens_hash_idx ON wardrobe_worker_tokens (token_hash);
