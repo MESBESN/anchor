@@ -48,6 +48,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mesbesn.anchor.habits.GoalInput
+import com.mesbesn.anchor.habits.GoalMath
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.width
 import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.ui.LipButton
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,6 +91,8 @@ fun HabitsScreen(
     val finished = habits.flatMap { it.finishedGoals }.sortedByDescending { it.goalDoneOn }
     var amountFor by remember { mutableStateOf<String?>(null) }
     var finishing by remember { mutableStateOf<String?>(null) }
+    // One habit open at a time, so the list stays one line per habit.
+    var expanded by remember { mutableStateOf<String?>(null) }
     habits.firstOrNull { it.syncId == amountFor }?.let { habit ->
         AmountDialog(habit, onDismiss = { amountFor = null }) { amount ->
             onAmount(habit.syncId, amount)
@@ -127,6 +132,8 @@ fun HabitsScreen(
                 onOpen = { onOpen(habit.syncId) },
                 onAmount = { amountFor = habit.syncId },
                 onFinish = { finishing = habit.syncId },
+                expanded = expanded == habit.syncId,
+                onExpand = { expanded = if (expanded == habit.syncId) null else habit.syncId },
                 // Arrows rather than dragging: a drag needs a real device under
                 // a thumb to get right, and an order you cannot change at all is
                 // worse than one you change a step at a time.
@@ -169,6 +176,8 @@ fun HabitsScreen(
                     onToggle = {},
                     onOpen = { onOpen(habit.syncId) },
                     dimmed = true,
+                    expanded = expanded == habit.syncId,
+                    onExpand = { expanded = if (expanded == habit.syncId) null else habit.syncId },
                     modifier = Modifier.animateItem(),
                 )
             }
@@ -176,6 +185,11 @@ fun HabitsScreen(
     }
 }
 
+/**
+ * One habit, one clean line: the tick, the title, and on the right either the
+ * goal's bar and count or the streak. Tapping the line opens the rest (time,
+ * version, the plan, logging, the finish line, moving it) underneath.
+ */
 @Composable
 private fun HabitRow(
     habit: HabitView,
@@ -183,6 +197,8 @@ private fun HabitRow(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     dimmed: Boolean = false,
+    expanded: Boolean = false,
+    onExpand: (() -> Unit)? = null,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     onAmount: (() -> Unit)? = null,
@@ -197,75 +213,96 @@ private fun HabitRow(
         else -> (habit.streak - 1).coerceAtLeast(0)
     }
     val buzz = rememberBuzz()
+    val goal = habit.goal
+    val status = habit.goalStatus
 
-    AnchorCard(modifier, onClick = onOpen, padding = 14.dp) {
+    AnchorCard(modifier.animateContentSize(Motion.settle()), onClick = onExpand ?: onOpen, padding = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Check(
                 done = done,
                 enabled = !dimmed,
-                onLongClick = onAmount?.takeIf { habit.goal != null },
+                onLongClick = onAmount?.takeIf { goal != null },
                 onClick = {
                     done = !done
                     buzz(if (done) Buzz.Confirm else Buzz.Tap)
                     onToggle(done)
                 },
             )
-
-            Spacer(Modifier.size(14.dp))
-
-            Column(Modifier.weight(1f)) {
+            Spacer(Modifier.size(12.dp))
+            Text(
+                habit.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.size(10.dp))
+            if (goal != null && status != null) {
+                goal.total?.let { total ->
+                    GoalBar(status.progress, total, reached = status.reached, dimmed = dimmed, modifier = Modifier.width(64.dp))
+                    Spacer(Modifier.size(8.dp))
+                }
                 Text(
-                    habit.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (dimmed) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    goal.total?.let { "${status.progress}/$it" } ?: "${status.progress} ${goal.unit}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (status.reached) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
                 )
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    habit.atTime?.let { time ->
-                        Text(
-                            "$time  ",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Gold,
-                        )
-                    }
-                    Text(
-                        "v${habit.version}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (streak > 0 && !dimmed) {
-                        Text(
-                            "  ·  ",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        RollingText(
-                            "$streak day${if (streak == 1) "" else "s"} running",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (done) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                GoalLines(habit, dimmed)
-            }
-
-            if (onMoveUp != null || onMoveDown != null) {
-                Column {
-                    MoveButton(Icons.Rounded.KeyboardArrowUp, "Move up", onMoveUp)
-                    Spacer(Modifier.height(4.dp))
-                    MoveButton(Icons.Rounded.KeyboardArrowDown, "Move down", onMoveDown)
-                }
+            } else if (streak > 0 && !dimmed) {
+                RollingText(
+                    "$streak \uD83D\uDD25",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (done) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        if (habit.goalStatus?.reached == true && onFinish != null && !dimmed) {
-            Spacer(Modifier.height(12.dp))
-            LipButton("Finish line reached \uD83C\uDF89", onClick = onFinish, buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
+
+        if (expanded) {
+            Column(Modifier.padding(start = 58.dp, top = 8.dp)) {
+                Text(
+                    buildString {
+                        habit.atTime?.let { append("$it  ·  ") }
+                        append("v${habit.version}")
+                        if (streak > 0 && !dimmed) append("  ·  $streak day${if (streak == 1) "" else "s"} running")
+                        if (goal != null) append("  ·  ${goal.daily} ${goal.unit} a day")
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (goal != null && status != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        GoalMath.progressLine(goal, status),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (status.reached) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    GoalMath.nudge(goal, status)?.takeIf { !dimmed }?.let { line ->
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            line,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (status.catchUp != null || status.offPlan) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (goal != null && status != null && !dimmed) {
+                        if (status.reached && onFinish != null) {
+                            LipButton("Finish line \uD83C\uDF89", onClick = onFinish, buzz = Buzz.Confirm)
+                        } else if (onAmount != null) {
+                            LipButton("Log ${goal.unit}", onClick = onAmount, secondary = true, buzz = Buzz.Tap)
+                        }
+                    }
+                    LipButton("Open", onClick = onOpen, secondary = true)
+                    Spacer(Modifier.weight(1f))
+                    if (onMoveUp != null || onMoveDown != null) {
+                        MoveButton(Icons.Rounded.KeyboardArrowUp, "Move up", onMoveUp)
+                        MoveButton(Icons.Rounded.KeyboardArrowDown, "Move down", onMoveDown)
+                    }
+                }
+            }
         }
     }
 }

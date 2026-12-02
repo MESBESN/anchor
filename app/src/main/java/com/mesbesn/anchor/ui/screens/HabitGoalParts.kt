@@ -1,6 +1,27 @@
 package com.mesbesn.anchor.ui.screens
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.mesbesn.anchor.ui.reducedMotion
+import com.mesbesn.anchor.ui.theme.GoldLip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,24 +77,8 @@ internal fun GoalLines(habit: HabitView, dimmed: Boolean) {
         color = if (status.reached) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
     )
     goal.total?.let { total ->
-        val target = (status.progress.toFloat() / total).coerceIn(0f, 1f)
-        val fraction by animateFloatAsState(target, Motion.settle(), label = "goal-bar")
         Spacer(Modifier.height(6.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(if (dimmed) MaterialTheme.colorScheme.outline else GoldFace),
-            )
-        }
+        GoalBar(status.progress, total, reached = status.reached, dimmed = dimmed, modifier = Modifier.fillMaxWidth())
     }
     if (!dimmed) {
         GoalMath.nudge(goal, status)?.let { line ->
@@ -83,6 +88,63 @@ internal fun GoalLines(habit: HabitView, dimmed: Boolean) {
                 style = MaterialTheme.typography.labelMedium,
                 color = if (status.catchUp != null || status.offPlan) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+/**
+ * The bar to a goal's finish line, in the app's golds. It fills from empty
+ * when it first appears and glides when a day is logged; a slow shine runs
+ * along it, and at the finish line it glows. Reduced motion keeps the fill.
+ */
+@Composable
+internal fun GoalBar(progress: Int, total: Int, reached: Boolean, dimmed: Boolean, modifier: Modifier = Modifier) {
+    val target = if (total > 0) (progress.toFloat() / total).coerceIn(0f, 1f) else 0f
+    var started by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { started = true }
+    val still = reducedMotion()
+    val fraction by animateFloatAsState(
+        if (started || still) target else 0f,
+        if (still) snap() else tween(900, easing = FastOutSlowInEasing),
+        label = "goal-bar",
+    )
+    val shine = if (still || dimmed) null else rememberInfiniteTransition(label = "goal-shine").animateFloat(
+        initialValue = -0.4f,
+        targetValue = 1.4f,
+        animationSpec = infiniteRepeatable(tween(2800, delayMillis = 800, easing = LinearEasing)),
+        label = "goal-shine-x",
+    )
+    val glow = if (still || !reached) null else rememberInfiniteTransition(label = "goal-glow").animateFloat(
+        initialValue = 0.25f,
+        targetValue = 0.6f,
+        animationSpec = infiniteRepeatable(tween(1200), RepeatMode.Reverse),
+        label = "goal-glow-a",
+    )
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val muted = MaterialTheme.colorScheme.outline
+    Canvas(
+        modifier
+            .height(8.dp)
+            .semantics { contentDescription = "$progress of $total" },
+    ) {
+        val r = CornerRadius(size.height / 2, size.height / 2)
+        glow?.let { a ->
+            drawRoundRect(GoldFace.copy(alpha = a.value), topLeft = Offset(-3f, -3f), size = Size(size.width + 6f, size.height + 6f), cornerRadius = CornerRadius(size.height, size.height))
+        }
+        drawRoundRect(track, cornerRadius = r)
+        val w = size.width * fraction
+        if (w <= 0f) return@Canvas
+        val fill = if (dimmed) SolidColor(muted) else Brush.horizontalGradient(listOf(GoldFace.copy(alpha = 0.75f), GoldLip), endX = size.width)
+        drawRoundRect(fill, size = Size(w, size.height), cornerRadius = r)
+        shine?.let { x ->
+            val cx = size.width * x.value
+            clipRect(right = w) {
+                drawRoundRect(
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent), startX = cx - 40f, endX = cx + 40f),
+                    size = Size(w, size.height),
+                    cornerRadius = r,
+                )
+            }
         }
     }
 }

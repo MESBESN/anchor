@@ -10,9 +10,9 @@ import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { SearchField } from "./SearchField";
 import { SegmentedControl } from "./SegmentedControl";
-import { CheckIcon, GripIcon } from "./icons";
-import { doneDays, goalStatus, type GoalLogs } from "@/lib/habitGoal";
-import { AmountEditor, EMPTY_GOAL, FinishedShelf, FinishPanel, GoalFields, GoalSummary, goalFromDraft, type GoalDraft } from "./HabitGoal";
+import { CheckIcon } from "./icons";
+import { doneDays, goalStatus, nudge as goalNudge, progressLine, type GoalLogs } from "@/lib/habitGoal";
+import { AmountEditor, EMPTY_GOAL, FinishedShelf, FinishPanel, GoalBar, GoalFields, goalFromDraft, type GoalDraft } from "./HabitGoal";
 
 type Filter = "active" | "stopped";
 
@@ -54,6 +54,8 @@ export function HabitsBrowser({
   const [optimisticAmount, setOptimisticAmount] = useState<Record<string, number>>({});
   const [editingAmount, setEditingAmount] = useState<string | null>(null);
   const [finishing, setFinishing] = useState<string | null>(null);
+  // One habit open at a time: the list stays one clean line per habit.
+  const [open, setOpen] = useState<string | null>(null);
 
   /** A goal habit's days with today's optimistic figure folded in. */
   function logsFor(clientId: string): GoalLogs {
@@ -242,17 +244,19 @@ export function HabitsBrowser({
         <EmptyState icon={<CheckIcon size={20} />} title="Nothing matches" body="Try a different search." />
       ) : (
         <div className="habit-list">
-          {filtered.map((habit) => {
+          {filtered.map((habit, index) => {
             const logs = habit.goal ? logsFor(habit.clientId) : null;
             const status = habit.goal && logs && today ? goalStatus(habit.goal, logs, today) : null;
             const done = status ? status.doneToday : doneToday.has(habit.clientId);
             const days = habit.goal && logs ? doneDays(logs, habit.goal.daily) : completionDates[habit.clientId] ?? [];
             const streak = today ? streakLength(days, today) : 0;
+            const isOpen = open === habit.clientId;
+            const line = habit.goal && status ? goalNudge(habit.goal, status) : null;
             return (
-              <div key={habit.clientId} className="habit-item">
               <div
-                className={`habit-row${dragging === habit.clientId ? " habit-row-dragging" : ""}`}
-                draggable={reorderable}
+                key={habit.clientId}
+                className={`habit-row habit-card${isOpen ? " habit-card-open" : ""}${dragging === habit.clientId ? " habit-row-dragging" : ""}`}
+                draggable={reorderable && !isOpen}
                 onDragStart={() => setDragging(habit.clientId)}
                 onDragEnd={() => {
                   setDragging(null);
@@ -264,102 +268,128 @@ export function HabitsBrowser({
                   if (dragging !== habit.clientId) moveTo(dragging, habit.clientId);
                 }}
               >
-                {reorderable && (
-                  <span
-                    className="habit-grip"
-                    aria-hidden="true"
-                    title="Drag to reorder"
+                <div className="habit-line">
+                  <button
+                    type="button"
+                    className={`habit-check${done ? " habit-check-done" : ""}`}
+                    aria-pressed={done}
+                    aria-label={done ? `Undo ${habit.title}` : `Mark ${habit.title} done`}
+                    disabled={habit.archived || busy === habit.clientId || !today}
+                    onClick={() => toggle(habit)}
                   >
-                    <GripIcon size={14} />
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className={`habit-check${done ? " habit-check-done" : ""}`}
-                  aria-pressed={done}
-                  aria-label={done ? `Undo ${habit.title}` : `Mark ${habit.title} done`}
-                  disabled={habit.archived || busy === habit.clientId || !today}
-                  onClick={() => toggle(habit)}
-                >
-                  {done && <CheckIcon size={14} />}
-                </button>
+                    {done && <CheckIcon size={14} />}
+                  </button>
 
-                <Link href={`/habits/${habit.clientId}`} className="habit-body">
-                  <span className="habit-title">{habit.title}</span>
-                  <span className="habit-meta">
+                  <button
+                    type="button"
+                    className="habit-head"
+                    aria-expanded={isOpen}
+                    aria-controls={`habit-details-${habit.clientId}`}
+                    onClick={() => {
+                      setOpen(isOpen ? null : habit.clientId);
+                      setEditingAmount(null);
+                      setFinishing(null);
+                    }}
+                  >
+                    <span className="habit-title">{habit.title}</span>
+                    {habit.goal && status ? (
+                      <span className="habit-head-goal">
+                        {habit.goal.total !== null && (
+                          <GoalBar progress={status.progress} total={habit.goal.total} reached={status.reached} dimmed={habit.archived} />
+                        )}
+                        <span className={`habit-head-count${status.reached ? " habit-head-reached" : ""}`}>
+                          {habit.goal.total !== null ? `${status.progress}/${habit.goal.total}` : `${status.progress} ${habit.goal.unit}`}
+                        </span>
+                      </span>
+                    ) : (
+                      streak > 0 && !habit.archived && (
+                        <span className="habit-head-streak" aria-label={`${streak} day streak`}>
+                          {streak} <span aria-hidden="true">🔥</span>
+                        </span>
+                      )
+                    )}
+                  </button>
+                </div>
+
+                <div className="habit-details" id={`habit-details-${habit.clientId}`} hidden={!isOpen}>
+                  <p className="habit-meta">
                     {habit.atTime && <span className="habit-time">{habit.atTime}</span>}
                     v{habit.version}
-                    {streak > 0 && !habit.archived && (
-                      <> · {streak} day{streak === 1 ? "" : "s"} running</>
-                    )}
+                    {streak > 0 && !habit.archived && <> · {streak} day{streak === 1 ? "" : "s"} running</>}
                     {habit.archived && <> · stopped</>}
                     {habit.entryClientId && <> · from a lesson</>}
-                  </span>
-                  {habit.goal && status && <GoalSummary goal={habit.goal} status={status} dimmed={habit.archived} />}
-                </Link>
+                    {habit.goal && <> · {habit.goal.daily} {habit.goal.unit} a day</>}
+                  </p>
+                  {habit.goal && status && (
+                    <p className={`habit-goal-line${status.reached ? " habit-goal-reached" : ""}`}>{progressLine(habit.goal, status)}</p>
+                  )}
+                  {line && status && (
+                    <p className={`habit-goal-nudge${status.catchUp !== null || status.offPlan ? " habit-goal-urgent" : ""}`}>{line}</p>
+                  )}
 
-                {habit.goal && status && !habit.archived && <span className="habit-break" aria-hidden="true" />}
-                {habit.goal && status && !habit.archived && (
-                  status.reached ? (
-                    <button type="button" className="habit-goal-action habit-goal-finish" onClick={() => setFinishing(habit.clientId)}>
-                      Finish line 🎉
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="habit-goal-action"
-                      aria-label={`Log ${habit.goal.unit} for ${habit.title}`}
-                      disabled={busy === habit.clientId}
-                      onClick={() => setEditingAmount(editingAmount === habit.clientId ? null : habit.clientId)}
-                    >
-                      ± {habit.goal.unit}
-                    </button>
-                  )
-                )}
+                  <div className="habit-detail-actions">
+                    {habit.goal && status && !habit.archived && (
+                      status.reached ? (
+                        <Button variant="primary" onClick={() => setFinishing(habit.clientId)}>
+                          Finish line 🎉
+                        </Button>
+                      ) : (
+                        <Button variant="secondary" disabled={busy === habit.clientId} onClick={() => setEditingAmount(editingAmount === habit.clientId ? null : habit.clientId)}>
+                          Log {habit.goal.unit}
+                        </Button>
+                      )
+                    )}
+                    <Link href={`/habits/${habit.clientId}`} className="btn btn-ghost">
+                      Open
+                    </Link>
+                    {reorderable && (
+                      <span className="habit-move">
+                        <button
+                          type="button"
+                          className="habit-move-btn"
+                          aria-label={`Move ${habit.title} up`}
+                          disabled={index === 0}
+                          onClick={() => nudge(habit.clientId, -1)}
+                        >
+                          &uarr;
+                        </button>
+                        <button
+                          type="button"
+                          className="habit-move-btn"
+                          aria-label={`Move ${habit.title} down`}
+                          disabled={index === filtered.length - 1}
+                          onClick={() => nudge(habit.clientId, 1)}
+                        >
+                          &darr;
+                        </button>
+                      </span>
+                    )}
+                  </div>
 
-                {reorderable && (
-                  <span className="habit-move">
-                    <button
-                      type="button"
-                      className="habit-move-btn"
-                      aria-label={`Move ${habit.title} up`}
-                      onClick={() => nudge(habit.clientId, -1)}
-                    >
-                      &uarr;
-                    </button>
-                    <button
-                      type="button"
-                      className="habit-move-btn"
-                      aria-label={`Move ${habit.title} down`}
-                      onClick={() => nudge(habit.clientId, 1)}
-                    >
-                      &darr;
-                    </button>
-                  </span>
-                )}
-              </div>
-              {habit.goal && status && editingAmount === habit.clientId && (
-                <AmountEditor
-                  goal={habit.goal}
-                  logged={status.loggedToday}
-                  onCancel={() => setEditingAmount(null)}
-                  onSave={(amount) => {
-                    setEditingAmount(null);
-                    void logAmount(habit, amount);
-                  }}
-                />
-              )}
-              {habit.goal && finishing === habit.clientId && (
-                <FinishPanel
-                  habit={habit}
-                  goal={habit.goal}
-                  onCancel={() => setFinishing(null)}
-                  onDone={() => {
-                    setFinishing(null);
-                    router.refresh();
-                  }}
-                />
-              )}
+                  {habit.goal && status && editingAmount === habit.clientId && (
+                    <AmountEditor
+                      goal={habit.goal}
+                      logged={status.loggedToday}
+                      onCancel={() => setEditingAmount(null)}
+                      onSave={(amount) => {
+                        setEditingAmount(null);
+                        void logAmount(habit, amount);
+                      }}
+                    />
+                  )}
+                  {habit.goal && finishing === habit.clientId && (
+                    <FinishPanel
+                      habit={habit}
+                      goal={habit.goal}
+                      onCancel={() => setFinishing(null)}
+                      onDone={() => {
+                        setFinishing(null);
+                        setOpen(null);
+                        router.refresh();
+                      }}
+                    />
+                  )}
+                </div>
               </div>
             );
           })}

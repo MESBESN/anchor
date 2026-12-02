@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { HabitView } from "@/lib/habits";
 import { dayLabel, nudge, progressLine, type GoalStatus, type HabitGoal } from "@/lib/habitGoal";
 import { Button } from "./Button";
@@ -8,26 +8,40 @@ import { Button } from "./Button";
 // The pieces a habit with a goal adds to the list and the detail page. The
 // arithmetic is lib/habitGoal.ts, the phone's GoalMath.kt in TypeScript.
 
+/**
+ * The bar to the finish line, in the site's blues. It fills from empty when it
+ * first appears and glides when a day is logged; a slow shine runs along it,
+ * and at the finish line it glows. Reduced motion keeps only the fill.
+ */
+export function GoalBar({ progress, total, reached = false, dimmed = false }: { progress: number; total: number; reached?: boolean; dimmed?: boolean }) {
+  const target = total > 0 ? Math.min(1, progress / total) : 0;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setShown(target));
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return (
+    <span
+      className={`goal-bar${reached ? " goal-bar-reached" : ""}${dimmed ? " goal-bar-dim" : ""}`}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={Math.min(progress, total)}
+      aria-label={`${Math.min(progress, total)} of ${total}`}
+    >
+      <span className="goal-bar-fill" style={{ width: `${shown * 100}%` }} />
+    </span>
+  );
+}
+
 /** Where a goal stands: the line, a bar to the finish, and what today needs. */
 export function GoalSummary({ goal, status, dimmed = false }: { goal: HabitGoal; status: GoalStatus; dimmed?: boolean }) {
   const line = dimmed ? null : nudge(goal, status);
   const urgent = status.catchUp !== null || status.offPlan;
-  const fraction = goal.total ? Math.min(1, status.progress / goal.total) : 0;
   return (
     <span className="habit-goal">
       <span className={`habit-goal-line${status.reached ? " habit-goal-reached" : ""}`}>{progressLine(goal, status)}</span>
-      {goal.total !== null && (
-        <span
-          className="habit-goal-bar"
-          role="progressbar"
-          aria-label={`${goal.unit} toward ${goal.total}`}
-          aria-valuemin={0}
-          aria-valuemax={goal.total}
-          aria-valuenow={Math.min(status.progress, goal.total)}
-        >
-          <span className={`habit-goal-fill${dimmed ? " habit-goal-fill-dim" : ""}`} style={{ width: `${fraction * 100}%` }} />
-        </span>
-      )}
+      {goal.total !== null && <GoalBar progress={status.progress} total={goal.total} reached={status.reached} dimmed={dimmed} />}
       {line && <span className={`habit-goal-nudge${urgent ? " habit-goal-urgent" : ""}`}>{line}</span>}
     </span>
   );
