@@ -1,4 +1,5 @@
 import type { HabitCompletionRow, HabitRow, HabitVersionRow } from "@/lib/db";
+import { goalOfVersion, type HabitGoal } from "@/lib/habitGoal";
 
 // A habit's text is never overwritten. Every edit appends a version, and the
 // author says what kind of edit it was — a typo fix, a refinement, or a
@@ -50,6 +51,10 @@ export type HabitView = {
   atTime: string | null;
   versionClientId: string | null;
   done: boolean;
+  /** Set for a habit with a goal. */
+  goal: HabitGoal | null;
+  /** Goals this habit carried to the finish line, newest first. */
+  finishedGoals: { clientId: string; title: string; total: number | null; unit: string; startedOn: string; doneOn: string }[];
   history: {
     version: string;
     title: string;
@@ -73,13 +78,26 @@ export function buildHabitViews(params: {
     versionsByHabit.set(v.habit_client_id, list);
   }
 
-  const doneHabitIds = new Set(
-    params.completions.filter((c) => c.deleted_at === null).map((c) => c.habit_client_id),
-  );
+  const amountToday = new Map<string, number | null>();
+  for (const c of params.completions) {
+    if (c.deleted_at === null) amountToday.set(c.habit_client_id, c.amount ?? null);
+  }
 
   return params.habits.map((habit) => {
     const versions = sortVersionsDescending(versionsByHabit.get(habit.client_id) ?? []);
     const current = versions[0] ?? null;
+    const goal = goalOfVersion(current, toIsoDay);
+    const finished = new Map<string, HabitView["finishedGoals"][number]>();
+    for (const v of versions) {
+      const g = goalOfVersion(v, toIsoDay);
+      if (!g?.doneOn) continue;
+      const key = `${g.startedOn}|${v.title}`;
+      if (!finished.has(key)) {
+        finished.set(key, { clientId: v.client_id, title: v.title, total: g.total, unit: g.unit, startedOn: g.startedOn, doneOn: g.doneOn });
+      }
+    }
+    const logged = amountToday.has(habit.client_id);
+    const today = amountToday.get(habit.client_id) ?? null;
     return {
       clientId: habit.client_id,
       entryClientId: habit.entry_client_id,
@@ -91,7 +109,9 @@ export function buildHabitViews(params: {
       note: current?.note ?? null,
       atTime: current?.at_time ?? null,
       versionClientId: current?.client_id ?? null,
-      done: doneHabitIds.has(habit.client_id),
+      done: logged && (goal === null || (today ?? goal.daily) >= goal.daily),
+      goal,
+      finishedGoals: [...finished.values()].sort((a, b) => b.doneOn.localeCompare(a.doneOn)),
       history: versions.map((v) => ({
         version: formatVersion(v),
         title: v.title,

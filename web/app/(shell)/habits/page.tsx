@@ -31,11 +31,16 @@ export default async function HabitsPage() {
   // Every date each habit was done, so streaks can be computed against the
   // browser's own idea of today without another round trip.
   const completionDates: Record<string, string[]> = {};
+  // And how much, for habits with a goal; null is a plain tick.
+  const completionLogs: Record<string, Record<string, number | null>> = {};
   for (const completion of completions) {
     if (completion.deleted_at !== null) continue;
+    const day = toIsoDay(completion.local_date);
     const list = completionDates[completion.habit_client_id] ?? [];
-    list.push(toIsoDay(completion.local_date));
+    list.push(day);
     completionDates[completion.habit_client_id] = list;
+    (completionLogs[completion.habit_client_id] ??= {})[day] =
+      completion.amount === null || completion.amount === undefined ? null : Number(completion.amount);
   }
 
   return (
@@ -47,6 +52,7 @@ export default async function HabitsPage() {
       <HabitsBrowser
         habits={views}
         completionDates={completionDates}
+        completionLogs={completionLogs}
         entries={entries.map((e) => ({ clientId: e.client_id, lesson: e.lesson }))}
       />
     </>

@@ -47,7 +47,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mesbesn.anchor.habits.GoalInput
 import com.mesbesn.anchor.habits.HabitView
+import com.mesbesn.anchor.ui.LipButton
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.mesbesn.anchor.ui.AnchorCard
 import com.mesbesn.anchor.ui.Buzz
 import com.mesbesn.anchor.ui.EmptyState
@@ -77,9 +80,26 @@ fun HabitsScreen(
     onToggle: (String, Boolean) -> Unit,
     onOpen: (String) -> Unit,
     onReorder: (List<String>) -> Unit = {},
+    onAmount: (String, Int) -> Unit = { _, _ -> },
+    onFinish: (HabitView, GoalInput?, String?) -> Unit = { _, _, _ -> },
 ) {
     val active = habits.filter { !it.archived }
     val archived = habits.filter { it.archived }
+    val finished = habits.flatMap { it.finishedGoals }.sortedByDescending { it.goalDoneOn }
+    var amountFor by remember { mutableStateOf<String?>(null) }
+    var finishing by remember { mutableStateOf<String?>(null) }
+    habits.firstOrNull { it.syncId == amountFor }?.let { habit ->
+        AmountDialog(habit, onDismiss = { amountFor = null }) { amount ->
+            onAmount(habit.syncId, amount)
+            amountFor = null
+        }
+    }
+    habits.firstOrNull { it.syncId == finishing }?.let { habit ->
+        FinishDialog(habit, onDismiss = { finishing = null }) { next, title ->
+            onFinish(habit, next, title)
+            finishing = null
+        }
+    }
 
     if (active.isEmpty() && archived.isEmpty()) {
         EmptyState(
@@ -105,6 +125,8 @@ fun HabitsScreen(
                 habit = habit,
                 onToggle = { done -> onToggle(habit.syncId, done) },
                 onOpen = { onOpen(habit.syncId) },
+                onAmount = { amountFor = habit.syncId },
+                onFinish = { finishing = habit.syncId },
                 // Arrows rather than dragging: a drag needs a real device under
                 // a thumb to get right, and an order you cannot change at all is
                 // worse than one you change a step at a time.
@@ -120,6 +142,18 @@ fun HabitsScreen(
                 },
                 modifier = Modifier.animateItem(),
             )
+        }
+
+        if (finished.isNotEmpty()) {
+            item(key = "finished") {
+                Column(Modifier.animateItem()) {
+                    Spacer(Modifier.height(18.dp))
+                    SectionLabel("Finished")
+                }
+            }
+            items(finished, key = { "finished-" + it.syncId }) { version ->
+                Box(Modifier.animateItem()) { FinishedGoalCard(version) }
+            }
         }
 
         if (archived.isNotEmpty()) {
@@ -151,6 +185,8 @@ private fun HabitRow(
     dimmed: Boolean = false,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
+    onAmount: (() -> Unit)? = null,
+    onFinish: (() -> Unit)? = null,
 ) {
     // Ticked here at once, not when the database answers: the moment of
     // doing it is the whole point of the screen.
@@ -167,6 +203,7 @@ private fun HabitRow(
             Check(
                 done = done,
                 enabled = !dimmed,
+                onLongClick = onAmount?.takeIf { habit.goal != null },
                 onClick = {
                     done = !done
                     buzz(if (done) Buzz.Confirm else Buzz.Tap)
@@ -215,6 +252,7 @@ private fun HabitRow(
                         )
                     }
                 }
+                GoalLines(habit, dimmed)
             }
 
             if (onMoveUp != null || onMoveDown != null) {
@@ -224,6 +262,10 @@ private fun HabitRow(
                     MoveButton(Icons.Rounded.KeyboardArrowDown, "Move down", onMoveDown)
                 }
             }
+        }
+        if (habit.goalStatus?.reached == true && onFinish != null && !dimmed) {
+            Spacer(Modifier.height(12.dp))
+            LipButton("Finish line reached \uD83C\uDF89", onClick = onFinish, buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -238,6 +280,7 @@ internal fun Check(
     enabled: Boolean,
     onClick: () -> Unit,
     description: String = if (done) "Done today" else "Not done today",
+    onLongClick: (() -> Unit)? = null,
 ) {
     val scale = remember { Animatable(1f) }
     val draw = remember { Animatable(if (done) 1f else 0f) }
@@ -268,6 +311,7 @@ internal fun Check(
         onClick = onClick,
         enabled = enabled,
         contentAlignment = Alignment.Center,
+        onLongClick = onLongClick,
     ) {
         Canvas(Modifier.size(22.dp).semantics { contentDescription = description }) {
             if (draw.value <= 0f) return@Canvas

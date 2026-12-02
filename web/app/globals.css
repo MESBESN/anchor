@@ -1796,6 +1796,168 @@ label {
   border-color: var(--color-accent-border);
 }
 
+/* Habits with a goal: progress under the title, a bar, and the one line today needs. */
+.habit-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.habit-item .habit-body {
+  flex: 1;
+}
+
+.habit-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.habit-goal-line {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.habit-goal-reached,
+.habit-goal-urgent {
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.habit-goal-nudge {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.habit-goal-bar {
+  display: block;
+  height: 6px;
+  max-width: 360px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-muted);
+  overflow: hidden;
+}
+
+.habit-goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent-ink);
+  transition: width 400ms var(--ease-out);
+}
+
+.habit-goal-fill-dim {
+  background: var(--color-border-strong);
+}
+
+.habit-goal-action {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-elevated);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.habit-goal-action:hover:not(:disabled) {
+  color: var(--color-text-primary);
+  border-color: var(--color-accent-border);
+}
+
+.habit-goal-finish {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.habit-amount,
+.habit-finish {
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.habit-amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.habit-amount-row input {
+  width: 110px;
+}
+
+.habit-finish-trophy,
+.habit-finished-trophy {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.habit-finished-trophy {
+  font-size: 20px;
+}
+
+.habit-finish-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.habit-goal-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0 var(--space-3);
+}
+
+.habit-goal-plan {
+  color: var(--color-accent-ink);
+  margin-bottom: var(--space-4);
+}
+
+/* On a phone the goal's button gets its own line under the text, so the
+   title and the progress keep the width. */
+.habit-break {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .habit-row:has(.habit-goal-action) {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .habit-row:has(.habit-goal-action) .habit-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+    order: 9;
+  }
+
+  .habit-row .habit-goal-action {
+    order: 10;
+    margin-left: calc(14px + 34px + 2 * var(--space-4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .habit-goal-fill {
+    transition: none;
+  }
+}
+
 /* ---------------------------------------------------------------------- */
 /* Work                                                                   */
 /*                                                                        */

@@ -21,6 +21,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -142,6 +143,7 @@ fun reducedMotion(): Boolean {
  * A surface standing on a darker edge. Pressed, it sinks onto the edge, the
  * way a real key does -- no ripple, the movement is the feedback.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun Lip(
     modifier: Modifier = Modifier,
@@ -155,6 +157,7 @@ fun Lip(
     buzz: Buzz? = null,
     contentAlignment: Alignment = Alignment.TopStart,
     source: MutableInteractionSource = remember { MutableInteractionSource() },
+    onLongClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val pressed by source.collectIsPressedAsState()
@@ -169,6 +172,20 @@ fun Lip(
             .then(
                 if (onClick == null) {
                     Modifier
+                } else if (onLongClick != null) {
+                    Modifier.combinedClickable(
+                        interactionSource = source,
+                        indication = null,
+                        enabled = enabled,
+                        role = Role.Button,
+                        onLongClick = {
+                            haptic(Buzz.Tap)
+                            onLongClick()
+                        },
+                    ) {
+                        buzz?.let(haptic)
+                        onClick()
+                    }
                 } else {
                     Modifier.clickable(source, indication = null, enabled = enabled, role = Role.Button) {
                         buzz?.let(haptic)

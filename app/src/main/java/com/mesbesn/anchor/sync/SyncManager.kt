@@ -598,6 +598,13 @@ class SyncManager private constructor(private val context: Context) {
                     atTime = obj.stringOrNull("at_time"),
                     createdAt = parseInstant(obj.optString("created_at")),
                     remote = true,
+                    goalDaily = obj.intOrNull("goal_daily"),
+                    goalUnit = obj.stringOrNull("goal_unit"),
+                    goalTotal = obj.intOrNull("goal_total"),
+                    goalBase = obj.intOrNull("goal_base") ?: 0,
+                    goalStartedOn = obj.stringOrNull("goal_started_on")?.take(10),
+                    goalPlanFrom = obj.stringOrNull("goal_plan_from")?.take(10),
+                    goalDoneOn = obj.stringOrNull("goal_done_on")?.take(10),
                 ),
             )
         }
@@ -609,6 +616,7 @@ class SyncManager private constructor(private val context: Context) {
             val habitSyncId = obj.stringOrNull("habit_client_id") ?: continue
             val localDate = obj.stringOrNull("local_date")?.take(10) ?: continue
             val deletedAt = obj.stringOrNull("deleted_at")?.let { parseInstant(it) }
+            val amount = obj.intOrNull("amount")
 
             // Keyed on (habit, day) rather than on the record's own id: two
             // devices checking the same day produce two client ids for what is
@@ -624,12 +632,13 @@ class SyncManager private constructor(private val context: Context) {
                         createdAt = parseInstant(obj.optString("created_at")),
                         deletedAt = deletedAt,
                         dirty = false,
+                        amount = amount,
                     ),
                 )
-            } else if (!existing.dirty && existing.deletedAt != deletedAt) {
+            } else if (!existing.dirty && (existing.deletedAt != deletedAt || existing.amount != amount)) {
                 // A local change not yet pushed wins here; it will be sent up
                 // on the next push and the server will settle it.
-                dao.update(existing.copy(deletedAt = deletedAt))
+                dao.update(existing.copy(deletedAt = deletedAt, amount = amount))
             }
         }
     }
@@ -1062,6 +1071,15 @@ class SyncManager private constructor(private val context: Context) {
         put("note", note)
         put("atTime", atTime)
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
+        if (goalDaily != null) {
+            put("goalDaily", goalDaily)
+            put("goalUnit", goalUnit)
+            put("goalTotal", goalTotal ?: JSONObject.NULL)
+            put("goalBase", goalBase)
+            put("goalStartedOn", goalStartedOn)
+            put("goalPlanFrom", goalPlanFrom)
+            put("goalDoneOn", goalDoneOn ?: JSONObject.NULL)
+        }
     }
 
     private fun MoneyEntry.toJson() = JSONObject().apply {
@@ -1117,6 +1135,7 @@ class SyncManager private constructor(private val context: Context) {
         put("localDate", localDate)
         put("createdAt", Instant.ofEpochMilli(createdAt).toString())
         put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
+        put("amount", amount ?: JSONObject.NULL)
     }
 
     private suspend fun entrySyncId(entryId: Long): String? = dao.entry(entryId)?.syncId
@@ -1132,6 +1151,10 @@ class SyncManager private constructor(private val context: Context) {
 
     private fun JSONObject.stringOrNull(key: String): String? =
         if (!has(key) || isNull(key)) null else optString(key).takeIf { it.isNotBlank() }
+
+    /** Integers arrive as numbers or, from bigint columns, strings. */
+    private fun JSONObject.intOrNull(key: String): Int? =
+        if (!has(key) || isNull(key)) null else optString(key).toIntOrNull()
 
     private fun JSONObject.array(key: String): JSONArray = optJSONArray(key) ?: JSONArray()
 

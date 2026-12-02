@@ -1,12 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
+  completionFor,
   completionsForDate,
   habitExists,
   listHabitVersions,
   upsertHabitCompletion,
 } from "@/lib/db";
-import { currentVersion, isValidLocalDate, localDateString } from "@/lib/habits";
+import { currentVersion, isValidLocalDate, localDateString, toIsoDay } from "@/lib/habits";
+import { goalOfVersion, readAmount } from "@/lib/habitGoal";
 
 type Params = { params: { clientId: string } };
 
@@ -31,6 +33,23 @@ export async function POST(request: NextRequest, { params }: Params) {
   const versions = (await listHabitVersions(userId)).filter((v) => v.habit_client_id === clientId);
   const version = currentVersion(versions);
 
+  // A habit with a goal records how much. A tick is the daily amount (a bigger
+  // day already logged stays); an amount is the day's whole figure, and zero
+  // takes the day back.
+  const goal = goalOfVersion(version, toIsoDay);
+  let amount: number | null = null;
+  let isDone = done;
+  if (goal) {
+    const existing = await completionFor(userId, clientId, localDate);
+    const logged = existing && existing.deleted_at === null ? (existing.amount ?? goal.daily) : 0;
+    if (body?.amount !== undefined) {
+      amount = readAmount(body.amount, 999_999);
+      isDone = amount !== null;
+    } else {
+      amount = done ? Math.max(logged, goal.daily) : null;
+    }
+  }
+
   const completion = await upsertHabitCompletion({
     userId,
     clientId: body?.clientId ?? crypto.randomUUID(),
@@ -39,10 +58,11 @@ export async function POST(request: NextRequest, { params }: Params) {
     // on this day you did the habit *as it was worded then*.
     versionClientId: version?.client_id ?? null,
     localDate,
-    deletedAt: done ? null : new Date().toISOString(),
+    deletedAt: isDone ? null : new Date().toISOString(),
+    amount,
   });
 
-  return NextResponse.json({ completion, done });
+  return NextResponse.json({ completion, done: isDone });
 }
 
 export async function GET(request: NextRequest, { params }: Params) {

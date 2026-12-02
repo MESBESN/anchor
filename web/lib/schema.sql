@@ -1289,6 +1289,23 @@ CREATE UNIQUE INDEX IF NOT EXISTS books_one_reading_idx ON books (user_id) WHERE
 CREATE UNIQUE INDEX IF NOT EXISTS book_commits_session_idx ON book_commits (user_id, session_client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS book_completions_book_idx ON book_completions (user_id, book_client_id);
 
+-- ---- habits with a goal (2026-12) -------------------------------------------
+-- A daily amount in a unit you name ("10 pages") and, optionally, a finish
+-- line ("320"). It lives on the version, so a changed goal leaves a trace like
+-- changed wording. goal_started_on is the first day this run counts (a "next
+-- one" starts a new run on the same habit); goal_base is what was done before
+-- it; goal_plan_from is when the current plan was drawn; goal_done_on is set
+-- once the finish line is celebrated. The day's amount lives on the
+-- completion; NULL there is a plain tick, which counts as the daily amount.
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_daily INTEGER;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_unit TEXT;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_total INTEGER;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_base INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_started_on DATE;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_plan_from DATE;
+ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_done_on DATE;
+ALTER TABLE habit_completions ADD COLUMN IF NOT EXISTS amount INTEGER;
+
 -- ---- book exams ------------------------------------------------------------
 -- A finished book gets an exam that comes back on the same widening ladder as
 -- an idea's test (lib/ideas.ts): ten questions, eight to pass, 3 to 41 days.

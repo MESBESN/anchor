@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { HabitView } from "@/lib/habits";
 import { Button } from "./Button";
 import { PageHeader } from "./PageHeader";
 import { formatDate } from "./formatDate";
+import { goalStatus, type GoalLogs } from "@/lib/habitGoal";
+import { GoalFields, GoalSummary, goalFromDraft, type GoalDraft } from "./HabitGoal";
 
 type Bump = "patch" | "minor" | "major";
 
@@ -27,10 +29,12 @@ const BUMPS: { value: Bump; label: string; hint: string }[] = [
 export function HabitDetail({
   habit,
   days,
+  logs,
   linkedEntry,
 }: {
   habit: HabitView;
   days: string[];
+  logs: GoalLogs;
   linkedEntry: { quote: string; author: string | null; lesson: string } | null;
 }) {
   const [editing, setEditing] = useState(false);
@@ -42,6 +46,19 @@ export function HabitDetail({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const initialDraft: GoalDraft = {
+    daily: String(habit.goal?.daily ?? ""),
+    unit: habit.goal?.unit ?? "",
+    total: habit.goal?.total ? String(habit.goal.total) : "",
+    base: String(habit.goal?.base ?? 0),
+  };
+  const [draft, setDraft] = useState<GoalDraft>(initialDraft);
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    const d = new Date();
+    setToday(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+  }, []);
+  const status = habit.goal && today ? goalStatus(habit.goal, logs, today) : null;
 
   async function save() {
     if (!title.trim()) return;
@@ -51,7 +68,13 @@ export function HabitDetail({
       const res = await fetch(`/api/habits/${habit.clientId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, note, bump, atTime: atTime || null }),
+        body: JSON.stringify({
+          title,
+          note,
+          bump,
+          atTime: atTime || null,
+          ...(habit.goal ? { goal: goalFromDraft(draft), localDate: today ?? undefined } : {}),
+        }),
       });
       if (!res.ok) throw new Error("Couldn't save that change.");
       setEditing(false);
@@ -108,6 +131,15 @@ export function HabitDetail({
         } recorded`}
       />
 
+      {habit.goal && !editing && (
+        <div className="habit-source">
+          <div className="entry-card-disclosure-field-label">
+            {habit.goal.daily} {habit.goal.unit} a day
+          </div>
+          {status && <GoalSummary goal={habit.goal} status={status} dimmed={habit.archived} />}
+        </div>
+      )}
+
       {habit.note && !editing && <p className="text-body">{habit.note}</p>}
 
       {linkedEntry && (
@@ -133,10 +165,16 @@ export function HabitDetail({
             <span className="field-label">Time of day</span>
             <input type="time" value={atTime} onChange={(e) => setAtTime(e.target.value)} />
             <span className="field-hint">
-              Never sends a notification. Changing it counts as a change to the promise, so it
-              is recorded in the version history like anything else.
+              The phone reminds you then if it is not done. Changing it counts as a change to the
+              promise, so it is recorded in the version history like anything else.
             </span>
           </label>
+          {habit.goal && (
+            <>
+              <GoalFields draft={draft} onChange={setDraft} showBase={false} />
+              <p className="field-hint">Changing the numbers draws the plan again from today.</p>
+            </>
+          )}
 
           <div className="field-label" style={{ marginTop: "var(--space-4)" }}>
             What kind of change is this
@@ -171,6 +209,7 @@ export function HabitDetail({
               onClick={() => {
                 setTitle(habit.title);
                 setNote(habit.note ?? "");
+                setDraft(initialDraft);
                 setEditing(false);
               }}
             >

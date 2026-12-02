@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.habits.Bump
+import com.mesbesn.anchor.habits.GoalInput
+import androidx.compose.ui.text.input.KeyboardType
 import com.mesbesn.anchor.habits.HabitView
 import com.mesbesn.anchor.habits.isValidTime
 import com.mesbesn.anchor.ui.SectionLabel
@@ -61,7 +63,7 @@ import com.mesbesn.anchor.ui.theme.Gold
 @Composable
 fun HabitDetailScreen(
     habit: HabitView?,
-    onSave: (String, String?, Bump, String?) -> Unit,
+    onSave: (String, String?, Bump, String?, GoalInput?) -> Unit,
     onArchive: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -77,6 +79,14 @@ fun HabitDetailScreen(
     var note by remember(habit.syncId, habit.version) { mutableStateOf(habit.note.orEmpty()) }
     var bump by remember(habit.syncId) { mutableStateOf(Bump.PATCH) }
     var atTime by remember(habit.syncId, habit.version) { mutableStateOf(habit.atTime.orEmpty()) }
+    var daily by remember(habit.syncId, habit.version) { mutableStateOf(habit.goal?.daily?.toString().orEmpty()) }
+    var unit by remember(habit.syncId, habit.version) { mutableStateOf(habit.goal?.unit.orEmpty()) }
+    var total by remember(habit.syncId, habit.version) { mutableStateOf(habit.goal?.total?.toString().orEmpty()) }
+    val goalEdit = habit.goal?.let { g ->
+        daily.toIntOrNull()?.takeIf { it > 0 }?.let { d ->
+            GoalInput(d, unit.trim().ifEmpty { g.unit }, total.toIntOrNull()?.takeIf { it > 0 }, g.base)
+        }
+    }
 
     Column(
         Modifier
@@ -111,6 +121,20 @@ fun HabitDetailScreen(
             Spacer(Modifier.height(8.dp))
             AnchorField(atTime, { atTime = it })
 
+            if (habit.goal != null) {
+                Spacer(Modifier.height(14.dp))
+                SectionLabel("Every day")
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AnchorField(daily, { daily = it.filter(Char::isDigit).take(6) }, Modifier.weight(1f), keyboard = KeyboardType.Number)
+                    AnchorField(unit, { unit = it.take(20) }, Modifier.weight(1.4f))
+                }
+                Spacer(Modifier.height(14.dp))
+                SectionLabel("The finish line")
+                Spacer(Modifier.height(8.dp))
+                AnchorField(total, { total = it.filter(Char::isDigit).take(7) }, placeholder = "none", keyboard = KeyboardType.Number)
+            }
+
             Spacer(Modifier.height(20.dp))
             SectionLabel("What kind of change is this")
             Spacer(Modifier.height(4.dp))
@@ -143,6 +167,7 @@ fun HabitDetailScreen(
                             note.takeIf { it.isNotBlank() },
                             bump,
                             atTime.takeIf { isValidTime(it) },
+                            goalEdit,
                         )
                         editing = false
                     }
@@ -179,6 +204,15 @@ fun HabitDetailScreen(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (habit.goal != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "${habit.goal.daily} ${habit.goal.unit} a day",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Gold,
+                )
+                GoalLines(habit, dimmed = habit.archived)
+            }
 
             Spacer(Modifier.height(22.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

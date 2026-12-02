@@ -1,3 +1,5 @@
+import { goalOfVersion, readVersionGoal } from "@/lib/habitGoal";
+import { isValidLocalDate, localDateString, toIsoDay } from "@/lib/habits";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
@@ -52,6 +54,19 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const current = currentVersion(versions) ?? INITIAL_VERSION;
   const next = nextVersion(current, body.bump);
 
+  // The goal is carried forward. Changed numbers redraw the plan from today,
+  // so a new daily amount does not declare you suddenly behind or ahead.
+  const today = isValidLocalDate(body?.localDate) ? body.localDate : localDateString();
+  const was = goalOfVersion(currentVersion(versions), toIsoDay);
+  let goal = was;
+  if (was && body?.goal) {
+    const asked = readVersionGoal({ ...was, ...body.goal }, today);
+    if (asked) {
+      const changed = asked.daily !== was.daily || asked.total !== was.total || asked.base !== was.base;
+      goal = { ...asked, startedOn: was.startedOn, doneOn: was.doneOn, planFrom: changed ? today : was.planFrom };
+    }
+  }
+
   const version = await insertHabitVersion({
     userId,
     clientId: crypto.randomUUID(),
@@ -66,6 +81,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       : body?.atTime === null
         ? null
         : ((current as { at_time?: string | null }).at_time ?? null),
+    goal,
   });
 
   return NextResponse.json({ version });
