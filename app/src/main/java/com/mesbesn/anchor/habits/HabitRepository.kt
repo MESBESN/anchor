@@ -35,7 +35,15 @@ data class HabitView(
     val doneToday: Boolean,
     val history: List<HabitVersion>,
     val streak: Int,
+    /** Set for a habit with a goal, with where it stands today. */
+    val goal: HabitGoal? = null,
+    val goalStatus: GoalStatus? = null,
+    /** Goals this habit has carried to the finish line, newest first. */
+    val finishedGoals: List<HabitVersion> = emptyList(),
 )
+
+/** What the form asks for a habit with a goal. */
+data class GoalInput(val daily: Int, val unit: String, val total: Int?, val base: Int = 0)
 
 /**
  * Habits, and the log of doing them.
@@ -63,7 +71,8 @@ class HabitRepository private constructor(private val context: Context) {
         ) { habits, versions, doneToday, allCompletions ->
             val versionsByHabit = versions.groupBy { it.habitSyncId }
             val doneIds = doneToday.map { it.habitSyncId }.toSet()
-            val datesByHabit = allCompletions.groupBy({ it.habitSyncId }, { it.localDate })
+            val logsByHabit = allCompletions.groupBy { it.habitSyncId }
+                .mapValues { (_, list) -> list.associate { it.localDate to it.amount } }
 
             habits.map { habit ->
                 val history = (versionsByHabit[habit.syncId] ?: emptyList())
@@ -71,6 +80,10 @@ class HabitRepository private constructor(private val context: Context) {
                         .thenByDescending { it.minor }
                         .thenByDescending { it.patch })
                 val current = history.firstOrNull()
+                val logs = logsByHabit[habit.syncId].orEmpty()
+                val goal = current?.goal
+                val status = goal?.let { GoalMath.status(it, logs, today) }
+                val doneDates = if (goal != null) GoalMath.doneDays(logs, goal.daily) else logs.keys
                 HabitView(
                     id = habit.id,
                     syncId = habit.syncId,
@@ -82,9 +95,13 @@ class HabitRepository private constructor(private val context: Context) {
                     entrySyncId = habit.entrySyncId,
                     archived = habit.archivedAt != null,
                     position = habit.position,
-                    doneToday = habit.syncId in doneIds,
+                    doneToday = status?.doneToday ?: (habit.syncId in doneIds),
                     history = history,
-                    streak = streakLength(datesByHabit[habit.syncId].orEmpty().toSet(), today),
+                    streak = streakLength(doneDates, today),
+                    goal = goal,
+                    goalStatus = status,
+                    finishedGoals = history.filter { it.goalDoneOn != null }
+                        .distinctBy { it.goalStartedOn to it.title },
                 )
             }
                 // An order set by hand beats anything worked out for you — you
@@ -103,9 +120,11 @@ class HabitRepository private constructor(private val context: Context) {
         note: String? = null,
         entrySyncId: String? = null,
         atTime: String? = null,
+        goal: GoalInput? = null,
     ): String {
         val now = System.currentTimeMillis()
         val habitSyncId = UUID.randomUUID().toString()
+        val today = todayLocal()
         dao.insert(
             Habit(
                 syncId = habitSyncId,
@@ -121,6 +140,12 @@ class HabitRepository private constructor(private val context: Context) {
                 note = note?.trim()?.takeIf { it.isNotEmpty() },
                 atTime = atTime,
                 createdAt = now,
+                goalDaily = goal?.daily,
+                goalUnit = goal?.unit?.trim(),
+                goalTotal = goal?.total,
+                goalBase = goal?.base ?: 0,
+                goalStartedOn = goal?.let { today },
+                goalPlanFrom = goal?.let { today },
             ),
         )
         HabitAlarm.rescheduleAsync(context)
@@ -139,8 +164,12 @@ class HabitRepository private constructor(private val context: Context) {
         note: String?,
         bump: Bump,
         atTime: String? = null,
+        goal: GoalInput? = null,
     ) {
         val current = dao.versionsFor(habitSyncId).firstOrNull()
+        // A goal is carried forward; changing its numbers redraws the plan from today.
+        val goalChanged = goal != null && current != null &&
+            (goal.daily != current.goalDaily || goal.total != current.goalTotal || goal.base != current.goalBase)
         val next = when (bump) {
             Bump.MAJOR -> Triple((current?.major ?: 0) + 1, 0, 0)
             Bump.MINOR -> Triple(current?.major ?: 0, (current?.minor ?: 0) + 1, 0)
@@ -157,8 +186,85 @@ class HabitRepository private constructor(private val context: Context) {
                 note = note?.trim()?.takeIf { it.isNotEmpty() },
                 atTime = atTime,
                 createdAt = System.currentTimeMillis(),
+                goalDaily = goal?.daily ?: current?.goalDaily,
+                goalUnit = goal?.unit?.trim() ?: current?.goalUnit,
+                goalTotal = if (goal != null) goal.total else current?.goalTotal,
+                goalBase = goal?.base ?: current?.goalBase ?: 0,
+                goalStartedOn = current?.goalStartedOn ?: if (goal != null) todayLocal() else null,
+                goalPlanFrom = if (goalChanged) todayLocal() else current?.goalPlanFrom ?: if (goal != null) todayLocal() else null,
+                goalDoneOn = current?.goalDoneOn,
             ),
         )
+        HabitAlarm.rescheduleAsync(context)
+        SyncManager.get(context).syncNowAsync()
+    }
+
+    /**
+     * The finish line, celebrated. The run is closed with a version marking the
+     * day; [next] then starts a new one on the same habit (the next book), and
+     * without it the habit is stopped and keeps its record.
+     */
+    suspend fun finishGoal(habitSyncId: String, next: GoalInput? = null, nextTitle: String? = null) {
+        val current = dao.versionsFor(habitSyncId).firstOrNull() ?: return
+        if (current.goalDaily == null) return
+        val today = todayLocal()
+        val now = System.currentTimeMillis()
+        if (current.goalDoneOn == null) {
+            dao.insert(current.copy(id = 0, syncId = UUID.randomUUID().toString(), patch = current.patch + 1, goalDoneOn = today, createdAt = now, remote = false))
+        }
+        if (next == null) {
+            setArchived(habitSyncId, true)
+            return
+        }
+        val loggedToday = dao.completionFor(habitSyncId, today)?.let { it.deletedAt == null } == true
+        val start = GoalMath.nextRunStart(loggedToday, today)
+        dao.insert(
+            current.copy(
+                id = 0,
+                syncId = UUID.randomUUID().toString(),
+                major = current.major + 1,
+                minor = 0,
+                patch = 0,
+                title = nextTitle?.trim()?.takeIf { it.isNotEmpty() } ?: current.title,
+                goalDaily = next.daily,
+                goalUnit = next.unit.trim(),
+                goalTotal = next.total,
+                goalBase = next.base,
+                goalStartedOn = start,
+                goalPlanFrom = start,
+                goalDoneOn = null,
+                createdAt = now + 1,
+                remote = false,
+            ),
+        )
+        HabitAlarm.rescheduleAsync(context)
+        SyncManager.get(context).syncNowAsync()
+    }
+
+    /**
+     * How much of a goal was done on a day ("14 pages"). The amount is the
+     * day's whole figure, not an addition to it; zero takes the day back.
+     */
+    suspend fun setAmount(habitSyncId: String, amount: Int, date: String = todayLocal()) {
+        val now = System.currentTimeMillis()
+        val existing = dao.completionFor(habitSyncId, date)
+        if (amount <= 0) {
+            if (existing != null && existing.deletedAt == null) dao.update(existing.copy(deletedAt = now, dirty = true))
+        } else if (existing == null) {
+            dao.insert(
+                HabitCompletion(
+                    syncId = UUID.randomUUID().toString(),
+                    habitSyncId = habitSyncId,
+                    versionSyncId = dao.versionsFor(habitSyncId).firstOrNull()?.syncId,
+                    localDate = date,
+                    createdAt = now,
+                    dirty = true,
+                    amount = amount,
+                ),
+            )
+        } else {
+            dao.update(existing.copy(deletedAt = null, amount = amount, dirty = true))
+        }
         HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
     }
@@ -187,6 +293,13 @@ class HabitRepository private constructor(private val context: Context) {
      * (habit, day) stays a single record.
      */
     suspend fun setDone(habitSyncId: String, done: Boolean, date: String = todayLocal()) {
+        val goal = dao.versionsFor(habitSyncId).firstOrNull()?.goal
+        if (goal != null) {
+            // A tick on a goal is the daily amount; a bigger day already logged stays.
+            val logged = dao.completionFor(habitSyncId, date)?.takeIf { it.deletedAt == null }?.amount ?: 0
+            setAmount(habitSyncId, if (done) maxOf(logged, goal.daily) else 0, date)
+            return
+        }
         val now = System.currentTimeMillis()
         val existing = dao.completionFor(habitSyncId, date)
         if (existing == null) {

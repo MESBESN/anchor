@@ -370,6 +370,12 @@ fun AnchorApp(
                                 },
                                 onOpen = { nav.navigate(Routes.habitDetail(it)) },
                                 onReorder = { viewModel.reorderHabits(it) },
+                                onAmount = { syncId, amount -> viewModel.setHabitAmount(syncId, amount) },
+                                onFinish = { habit, next, nextTitle ->
+                                    viewModel.finishHabitGoal(habit.syncId, next, nextTitle)
+                                    confetti++
+                                    say(if (next == null) "Finished · ${habit.title}" else "On to the next one")
+                                },
                             )
                             BOOKS_PAGE -> BooksScreen(
                                 state = books,
@@ -631,8 +637,8 @@ fun AnchorApp(
             composable(Routes.ADD_HABIT) {
                 AddHabitScreen(
                     entries = ui.entries,
-                    onSave = { title, note, entrySyncId, atTime ->
-                        viewModel.addHabit(title, note, entrySyncId, atTime)
+                    onSave = { title, note, entrySyncId, atTime, goal ->
+                        viewModel.addHabit(title, note, entrySyncId, atTime, goal)
                         nav.popBackStack()
                         say("Habit added · $title")
                     },
@@ -643,9 +649,9 @@ fun AnchorApp(
                 val syncId = backStackEntry.arguments?.getString("syncId")
                 HabitDetailScreen(
                     habit = habits.firstOrNull { it.syncId == syncId },
-                    onSave = { title, note, bump, atTime ->
+                    onSave = { title, note, bump, atTime, goal ->
                         if (syncId != null) {
-                            viewModel.editHabit(syncId, title, note, bump, atTime)
+                            viewModel.editHabit(syncId, title, note, bump, atTime, goal)
                             say("Saved · $title")
                         }
                     },

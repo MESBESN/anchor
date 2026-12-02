@@ -67,7 +67,13 @@ object HabitAlarm {
         fun due(at: String) = if (time <= now) at in time..now else at >= time || at <= now
         HabitRepository.get(context).habits().first()
             .filter { !it.archived && !it.doneToday && it.atTime?.let(::due) == true }
-            .forEach { Notifier.habit(context, it.syncId, it.title, it.note) }
+            // A goal already at its finish line has nothing left to ask for.
+            .filter { it.goal?.doneOn == null && it.goalStatus?.reached != true }
+            .forEach { habit ->
+                // A goal says what today asks for and where you stand.
+                val text = habit.goal?.let { GoalMath.reminder(it, habit.goalStatus!!) } ?: habit.note
+                Notifier.habit(context, habit.syncId, habit.title, text)
+            }
     }
 
     private fun pendingIntent(context: Context, time: String?): PendingIntent = PendingIntent.getBroadcast(

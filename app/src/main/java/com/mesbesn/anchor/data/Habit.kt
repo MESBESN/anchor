@@ -84,8 +84,38 @@ data class HabitVersion(
 
     /** See [Entry.remote]: arrived from the website, so it is already there. */
     @ColumnInfo(defaultValue = "0") val remote: Boolean = false,
+
+    /**
+     * A habit with a goal ("10 pages a day, 320 in all"). Null [goalDaily]
+     * means a plain habit. See [com.mesbesn.anchor.habits.HabitGoal] for what
+     * each field means; they live here, on the version, so a changed goal
+     * leaves a trace like changed wording.
+     */
+    @ColumnInfo(defaultValue = "NULL") val goalDaily: Int? = null,
+    @ColumnInfo(defaultValue = "NULL") val goalUnit: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val goalTotal: Int? = null,
+    @ColumnInfo(defaultValue = "0") val goalBase: Int = 0,
+    @ColumnInfo(defaultValue = "NULL") val goalStartedOn: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val goalPlanFrom: String? = null,
+    @ColumnInfo(defaultValue = "NULL") val goalDoneOn: String? = null,
 ) {
     val version: String get() = "$major.$minor.$patch"
+
+    val goal: com.mesbesn.anchor.habits.HabitGoal?
+        get() {
+            val daily = goalDaily ?: return null
+            val started = goalStartedOn ?: java.time.Instant.ofEpochMilli(createdAt)
+                .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+            return com.mesbesn.anchor.habits.HabitGoal(
+                daily = daily,
+                unit = goalUnit ?: "",
+                total = goalTotal,
+                base = goalBase,
+                startedOn = started,
+                planFrom = goalPlanFrom ?: started,
+                doneOn = goalDoneOn,
+            )
+        }
 }
 
 /**
@@ -133,4 +163,10 @@ data class HabitCompletion(
      * an undo made on the website moments earlier.
      */
     @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
+
+    /**
+     * How much was done that day, for a habit with a goal ("14" pages). Null
+     * for a plain tick, which a goal counts as its daily amount.
+     */
+    @ColumnInfo(defaultValue = "NULL") val amount: Int? = null,
 )

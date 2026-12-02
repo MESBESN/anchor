@@ -341,15 +341,23 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         habitRepository.habits()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun addHabit(title: String, note: String?, entrySyncId: String?, atTime: String?) =
+    fun addHabit(title: String, note: String?, entrySyncId: String?, atTime: String?, goal: com.mesbesn.anchor.habits.GoalInput? = null) =
         viewModelScope.launch {
-            habitRepository.create(title, note, entrySyncId, atTime)
+            habitRepository.create(title, note, entrySyncId, atTime, goal)
         }
 
-    fun editHabit(habitSyncId: String, title: String, note: String?, bump: Bump, atTime: String?) =
+    fun editHabit(habitSyncId: String, title: String, note: String?, bump: Bump, atTime: String?, goal: com.mesbesn.anchor.habits.GoalInput? = null) =
         viewModelScope.launch {
-            habitRepository.edit(habitSyncId, title, note, bump, atTime)
+            habitRepository.edit(habitSyncId, title, note, bump, atTime, goal)
         }
+
+    fun setHabitAmount(habitSyncId: String, amount: Int) = viewModelScope.launch {
+        habitRepository.setAmount(habitSyncId, amount)
+    }
+
+    fun finishHabitGoal(habitSyncId: String, next: com.mesbesn.anchor.habits.GoalInput?, nextTitle: String?) = viewModelScope.launch {
+        habitRepository.finishGoal(habitSyncId, next, nextTitle)
+    }
 
     fun setHabitArchived(habitSyncId: String, archived: Boolean) = viewModelScope.launch {
         habitRepository.setArchived(habitSyncId, archived)

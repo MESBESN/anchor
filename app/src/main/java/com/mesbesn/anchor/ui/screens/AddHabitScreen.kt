@@ -2,7 +2,6 @@ package com.mesbesn.anchor.ui.screens
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import com.mesbesn.anchor.ui.AnchorField
 import com.mesbesn.anchor.ui.Buzz
 import com.mesbesn.anchor.ui.HeaderAction
 import com.mesbesn.anchor.ui.Lip
@@ -40,7 +39,14 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Entry
+import com.mesbesn.anchor.habits.GoalInput
+import com.mesbesn.anchor.habits.GoalMath
 import com.mesbesn.anchor.habits.isValidTime
+import com.mesbesn.anchor.ui.AnchorField
+import com.mesbesn.anchor.ui.SelectChip
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import com.mesbesn.anchor.ui.SectionLabel
 import com.mesbesn.anchor.ui.theme.Gold
 
@@ -55,9 +61,14 @@ import com.mesbesn.anchor.ui.theme.Gold
 @Composable
 fun AddHabitScreen(
     entries: List<Entry>,
-    onSave: (title: String, note: String?, entrySyncId: String?, atTime: String?) -> Unit,
+    onSave: (title: String, note: String?, entrySyncId: String?, atTime: String?, goal: GoalInput?) -> Unit,
     onCancel: () -> Unit,
 ) {
+    var withGoal by rememberSaveable { mutableStateOf(false) }
+    var daily by rememberSaveable { mutableStateOf("") }
+    var unit by rememberSaveable { mutableStateOf("") }
+    var total by rememberSaveable { mutableStateOf("") }
+    var already by rememberSaveable { mutableStateOf("") }
     var title by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var linkedEntryId by remember { mutableStateOf<String?>(null) }
@@ -74,13 +85,16 @@ fun AddHabitScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
+        val goal = if (withGoal) goalInput(daily, unit, total, already) else null
+        val ready = title.isNotBlank() && (!withGoal || goal != null)
         val save = {
-            if (title.isNotBlank()) {
+            if (ready) {
                 onSave(
                     title.trim(),
                     note.trim().takeIf { it.isNotEmpty() },
                     linkedEntryId,
                     atTime.takeIf { isValidTime(it) },
+                    goal,
                 )
             }
         }
@@ -91,13 +105,56 @@ fun AddHabitScreen(
             backIcon = Icons.Rounded.Close,
             backLabel = "Cancel",
         ) {
-            HeaderAction("Save", onClick = save, enabled = title.isNotBlank())
+            HeaderAction("Save", onClick = save, enabled = ready)
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectChip("A habit", selected = !withGoal, onClick = { withGoal = false })
+            SelectChip("A habit with a goal", selected = withGoal, onClick = { withGoal = true })
+        }
+
+        Spacer(Modifier.height(20.dp))
         SectionLabel("What you will do")
         Spacer(Modifier.height(8.dp))
-        Field(value = title, onValueChange = { title = it })
+        AnchorField(title, { title = it }, placeholder = if (withGoal) "Read Atomic Habits" else null)
+
+        if (withGoal) {
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("Every day")
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AnchorField(daily, { daily = it.filter(Char::isDigit).take(6) }, Modifier.weight(1f), placeholder = "10", keyboard = KeyboardType.Number)
+                AnchorField(unit, { unit = it.take(20) }, Modifier.weight(1.4f), placeholder = "pages", capitalization = KeyboardCapitalization.None)
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("The finish line (optional)")
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "How much in all, like the book's 320 pages. Leave it empty for a goal that never ends.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            AnchorField(total, { total = it.filter(Char::isDigit).take(7) }, placeholder = "320", keyboard = KeyboardType.Number)
+
+            if (total.isNotEmpty()) {
+                Spacer(Modifier.height(18.dp))
+                SectionLabel("Already done (optional)")
+                Spacer(Modifier.height(8.dp))
+                AnchorField(already, { already = it.filter(Char::isDigit).take(7) }, placeholder = "0", keyboard = KeyboardType.Number)
+                goal?.total?.let { t ->
+                    val days = (t - goal.base + goal.daily - 1).coerceAtLeast(0) / goal.daily
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (days <= 0) "Already there." else "At ${goal.daily} a day, that is $days day${if (days == 1) "" else "s"}: done ~${GoalMath.day(java.time.LocalDate.now().plusDays(days - 1L))}.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Gold,
+                    )
+                }
+            }
+        }
 
         Spacer(Modifier.height(18.dp))
         SectionLabel("Why, if it needs saying")
@@ -108,10 +165,11 @@ fun AddHabitScreen(
         SectionLabel("Time of day")
         Spacer(Modifier.height(4.dp))
         Text(
-            // Habits send no notifications at all, by design: the review queue
-            // pushes exactly one thing at you and a daily nag would be the
-            // pile-up this app exists to avoid.
-            "Optional, 24-hour like 07:30. Nothing fires at it \u2014 it orders your list.",
+            if (withGoal) {
+                "Optional, 24-hour like 21:00. A reminder comes then with today's amount, unless it is already done."
+            } else {
+                "Optional, 24-hour like 07:30. It orders your list, and a reminder comes then if it is not done."
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -145,9 +203,17 @@ fun AddHabitScreen(
         }
 
         Spacer(Modifier.height(28.dp))
-        LipButton("Add habit", onClick = save, enabled = title.isNotBlank(), buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
+        LipButton("Add habit", onClick = save, enabled = ready, buzz = Buzz.Confirm, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(40.dp))
     }
+}
+
+/** The goal the form describes, or null while the daily amount or unit is missing. */
+private fun goalInput(daily: String, unit: String, total: String, already: String): GoalInput? {
+    val perDay = daily.toIntOrNull()?.takeIf { it > 0 } ?: return null
+    val what = unit.trim().takeIf { it.isNotEmpty() } ?: return null
+    val all = total.toIntOrNull()?.takeIf { it > 0 }
+    return GoalInput(perDay, what, all, if (all == null) 0 else already.toIntOrNull()?.coerceIn(0, all) ?: 0)
 }
 
 @Composable

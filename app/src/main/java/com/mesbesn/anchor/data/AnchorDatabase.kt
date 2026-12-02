@@ -37,7 +37,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         JarGoal::class,
         JarWeekLimit::class,
     ],
-    version = 20,
+    version = 21,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -716,6 +716,20 @@ abstract class AnchorDatabase : RoomDatabase() {
 
         /** The Jar: the goals it saves toward and the limit each closed week ran on. */
         /** Jar goals learn the address of their photo on the server, so the website can show it and a new phone can fetch it. */
+        // Habits with a goal: the goal lives on the version, the amount on the day.
+        private val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalDaily INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalUnit TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalTotal INTEGER DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalBase INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalStartedOn TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalPlanFrom TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_versions ADD COLUMN goalDoneOn TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE habit_completions ADD COLUMN amount INTEGER DEFAULT NULL")
+            }
+        }
+
         private val MIGRATION_19_20 = object : Migration(19, 20) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE jar_goals ADD COLUMN photoUrl TEXT")
@@ -778,7 +792,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21).build().also { instance = it }
             }
     }
 }
