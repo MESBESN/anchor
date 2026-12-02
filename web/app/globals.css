@@ -1796,15 +1796,103 @@ label {
   border-color: var(--color-accent-border);
 }
 
-/* Habits with a goal: progress under the title, a bar, and the one line today needs. */
-.habit-item {
-  display: flex;
+/* Habits: one clean line each (tick, title, and a bar or a streak on the
+   right). Tapping the line opens the details underneath, one habit at a time. */
+.habit-card {
   flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: var(--space-3) var(--space-4);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.habit-card-open {
+  border-color: var(--color-accent-border);
+}
+
+.habit-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.habit-head {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.habit-head .habit-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit-head-goal {
+  flex: none;
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
-.habit-item .habit-body {
-  flex: 1;
+.habit-head-goal .goal-bar {
+  width: clamp(56px, 18vw, 140px);
+}
+
+.habit-head-count,
+.habit-head-streak {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.habit-head-reached {
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.habit-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-1) calc(34px + var(--space-3));
+  animation: habit-open 220ms var(--ease-out);
+}
+
+.habit-details[hidden] {
+  display: none;
+}
+
+.habit-details p {
+  margin: 0;
+}
+
+@keyframes habit-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.habit-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .habit-goal {
@@ -1816,7 +1904,7 @@ label {
 
 .habit-goal-line {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1828,58 +1916,83 @@ label {
 
 .habit-goal-nudge {
   color: var(--color-text-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
-.habit-goal-bar {
+/* The bar: the site's pale azure deepening to its ink, filling from empty,
+   with a slow shine. At the finish line it glows. */
+.goal-bar {
+  position: relative;
   display: block;
-  height: 6px;
+  height: 8px;
   max-width: 360px;
   border-radius: var(--radius-full);
   background: var(--color-accent-muted);
   overflow: hidden;
 }
 
-.habit-goal-fill {
+.goal-bar-fill {
+  position: relative;
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--color-accent-ink);
-  transition: width 400ms var(--ease-out);
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-ink));
+  transition: width 900ms var(--ease-out);
+  overflow: hidden;
 }
 
-.habit-goal-fill-dim {
+.goal-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: goal-shine 2.8s ease-in-out 1s infinite;
+}
+
+.goal-bar-reached {
+  box-shadow: 0 0 0 1px var(--color-accent-border), 0 0 10px var(--color-accent);
+  animation: goal-glow 2.4s ease-in-out infinite;
+}
+
+.goal-bar-dim .goal-bar-fill {
   background: var(--color-border-strong);
 }
 
-.habit-goal-action {
-  flex: none;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-default);
-  background: var(--color-surface-elevated);
-  color: var(--color-text-secondary);
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
+.goal-bar-dim .goal-bar-fill::after {
+  display: none;
 }
 
-.habit-goal-action:hover:not(:disabled) {
-  color: var(--color-text-primary);
-  border-color: var(--color-accent-border);
+@keyframes goal-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-.habit-goal-finish {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font-weight: 600;
+@keyframes goal-glow {
+  50% {
+    box-shadow: 0 0 0 1px var(--color-accent-border), 0 0 16px var(--color-accent-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-bar-fill {
+    transition: none;
+  }
+  .goal-bar-fill::after,
+  .goal-bar-reached,
+  .habit-details {
+    animation: none;
+  }
 }
 
 .habit-amount,
 .habit-finish {
-  background: var(--color-surface);
+  background: var(--color-surface-elevated);
   border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-md);
   padding: var(--space-4);
@@ -1927,34 +2040,9 @@ label {
   margin-bottom: var(--space-4);
 }
 
-/* On a phone the goal's button gets its own line under the text, so the
-   title and the progress keep the width. */
-.habit-break {
-  display: none;
-}
-
 @media (max-width: 600px) {
-  .habit-row:has(.habit-goal-action) {
-    flex-wrap: wrap;
-    row-gap: var(--space-2);
-  }
-
-  .habit-row:has(.habit-goal-action) .habit-break {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
-    order: 9;
-  }
-
-  .habit-row .habit-goal-action {
-    order: 10;
-    margin-left: calc(14px + 34px + 2 * var(--space-4));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .habit-goal-fill {
-    transition: none;
+  .habit-details {
+    padding-left: 0;
   }
 }
 
