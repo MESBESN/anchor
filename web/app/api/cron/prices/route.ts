@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { goalsToWatch, recordPriceCheck } from "@/lib/db";
+import { ensureJarTables, goalsToWatch, recordPriceCheck } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { readPrice } from "@/lib/priceWatch";
 import { notifyPriceDrop } from "@/lib/push";
@@ -24,6 +24,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  await ensureJarTables();
   const goals = await goalsToWatch(60);
   const results: { goal: string; outcome: string }[] = [];
   // Three at a time: polite to the shops, and well inside the time limit.

@@ -83,7 +83,9 @@ export function buildHabitViews(params: {
     if (c.deleted_at === null) amountToday.set(c.habit_client_id, c.amount ?? null);
   }
 
-  return params.habits.map((habit) => {
+  // A habit with no version has no text: what a save that failed half-way
+  // leaves behind. It is nothing to show.
+  return params.habits.filter((habit) => versionsByHabit.has(habit.client_id)).map((habit) => {
     const versions = sortVersionsDescending(versionsByHabit.get(habit.client_id) ?? []);
     const current = versions[0] ?? null;
     const goal = goalOfVersion(current, toIsoDay);

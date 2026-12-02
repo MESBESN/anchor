@@ -499,6 +499,31 @@ export type HabitCompletionRow = {
   amount: number | null;
 };
 
+/**
+ * The goal columns (2026-12) added on first use, so habits keep saving on a
+ * database init-db has not been re-run on since. Once per server instance;
+ * each ALTER is a no-op when the column is already there. A failure is not
+ * remembered, so the next write tries again.
+ */
+let habitGoalColumns: Promise<void> | null = null;
+
+export function ensureHabitGoalColumns(): Promise<void> {
+  habitGoalColumns ??= (async () => {
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_daily INTEGER`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_unit TEXT`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_total INTEGER`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_base INTEGER NOT NULL DEFAULT 0`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_started_on DATE`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_plan_from DATE`;
+    await sql`ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS goal_done_on DATE`;
+    await sql`ALTER TABLE habit_completions ADD COLUMN IF NOT EXISTS amount INTEGER`;
+  })().catch((e) => {
+    habitGoalColumns = null;
+    throw e;
+  });
+  return habitGoalColumns;
+}
+
 export async function insertHabit(habit: {
   userId: number;
   clientId: string;
@@ -553,6 +578,7 @@ export async function insertHabitVersion(version: {
   createdAt?: string;
   goal?: HabitVersionGoal | null;
 }): Promise<HabitVersionRow> {
+  await ensureHabitGoalColumns();
   const g = version.goal ?? null;
   const rows = await sql`
     INSERT INTO habit_versions
@@ -672,6 +698,7 @@ export async function upsertHabitCompletion(completion: {
   createdAt?: string;
   amount?: number | null;
 }): Promise<HabitCompletionRow> {
+  await ensureHabitGoalColumns();
   // A changed day gets a new seq, so the phone pulls an undo or a new amount
   // made here; without it the change never left the server.
   const rows = await sql`
@@ -3560,6 +3587,57 @@ const JAR_COLUMNS = `seq, client_id, slot, name, price_minor, link, photo_url, c
  * unless the edit changed the typed price: then it was a price for something
  * else, and the next check starts over.
  */
+/**
+ * The Jar's tables, created on first use so the Jar works on a database
+ * init-db has not been re-run on since it shipped. Once per server instance.
+ */
+let jarTables: Promise<void> | null = null;
+
+export function ensureJarTables(): Promise<void> {
+  jarTables ??= (async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS jar_goals (
+        id SERIAL PRIMARY KEY,
+        seq BIGSERIAL,
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        client_id TEXT NOT NULL,
+        slot SMALLINT NOT NULL,
+        name TEXT NOT NULL,
+        price_minor BIGINT NOT NULL,
+        link TEXT,
+        photo_url TEXT,
+        current_price_minor BIGINT,
+        notified_price_minor BIGINT,
+        price_checked_at TIMESTAMPTZ,
+        price_error TEXT,
+        claimed_at TIMESTAMPTZ,
+        claimed_price_minor BIGINT,
+        retired_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        deleted_at TIMESTAMPTZ
+      )`;
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS jar_goals_user_client_idx ON jar_goals (user_id, client_id)`;
+    await sql`CREATE INDEX IF NOT EXISTS jar_goals_seq_idx ON jar_goals (user_id, seq)`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS jar_weeks (
+        user_id INTEGER NOT NULL REFERENCES users(id),
+        week_start TEXT NOT NULL,
+        limit_minor BIGINT NOT NULL,
+        PRIMARY KEY (user_id, week_start)
+      )`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS jar_settings (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id),
+        start_date TEXT NOT NULL
+      )`;
+  })().catch((e) => {
+    jarTables = null;
+    throw e;
+  });
+  return jarTables;
+}
+
 export async function upsertJarGoal(g: {
   userId: number;
   clientId: string;

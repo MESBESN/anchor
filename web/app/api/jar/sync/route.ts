@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { allJarGoals, getJarStart, insertJarWeeks, listJarWeeks, startJar, upsertJarGoal } from "@/lib/db";
+import { allJarGoals, ensureJarTables, getJarStart, insertJarWeeks, listJarWeeks, startJar, upsertJarGoal } from "@/lib/db";
 import { readGoal } from "@/lib/jar";
 
 // The phone's Jar sync: what it changed goes up, and the whole Jar comes back.
@@ -10,6 +10,7 @@ import { readGoal } from "@/lib/jar";
 export async function POST(request: NextRequest) {
   const userId = await resolveUserId(request);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  await ensureJarTables();
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Bad request" }, { status: 400 });
 
