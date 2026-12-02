@@ -11,6 +11,8 @@ import { EmptyState } from "./EmptyState";
 import { SearchField } from "./SearchField";
 import { SegmentedControl } from "./SegmentedControl";
 import { CheckIcon, GripIcon } from "./icons";
+import { doneDays, goalStatus, type GoalLogs } from "@/lib/habitGoal";
+import { AmountEditor, EMPTY_GOAL, FinishedShelf, FinishPanel, GoalFields, GoalSummary, goalFromDraft, type GoalDraft } from "./HabitGoal";
 
 type Filter = "active" | "stopped";
 
@@ -24,10 +26,13 @@ export type LinkableEntry = { clientId: string; lesson: string };
 export function HabitsBrowser({
   habits,
   completionDates,
+  completionLogs,
   entries,
 }: {
   habits: HabitView[];
   completionDates: Record<string, string[]>;
+  /** Each habit's amount per day; null is a plain tick. */
+  completionLogs: Record<string, GoalLogs>;
   entries: LinkableEntry[];
 }) {
   const [today, setToday] = useState<string | null>(null);
@@ -45,6 +50,20 @@ export function HabitsBrowser({
   // server re-render left the checkmark looking like it had not registered,
   // so the click is reflected locally at once and the server confirms after.
   const [optimistic, setOptimistic] = useState<Record<string, boolean>>({});
+  // The same for a goal's amount today: 0 means taken back.
+  const [optimisticAmount, setOptimisticAmount] = useState<Record<string, number>>({});
+  const [editingAmount, setEditingAmount] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState<string | null>(null);
+
+  /** A goal habit's days with today's optimistic figure folded in. */
+  function logsFor(clientId: string): GoalLogs {
+    const logs = { ...(completionLogs[clientId] ?? {}) };
+    if (today && clientId in optimisticAmount) {
+      if (optimisticAmount[clientId] > 0) logs[today] = optimisticAmount[clientId];
+      else delete logs[today];
+    }
+    return logs;
+  }
 
   const doneToday = useMemo(() => {
     if (!today) return new Set<string>();
@@ -125,8 +144,39 @@ export function HabitsBrowser({
     void persistOrder(next);
   }
 
+  /** A goal's day, saved: a tick is the daily amount, a typed figure the day's whole amount. */
+  async function logAmount(habit: HabitView, amount: number) {
+    if (!today || !habit.goal) return;
+    const before = optimisticAmount[habit.clientId];
+    setOptimisticAmount((current) => ({ ...current, [habit.clientId]: amount }));
+    setBusy(habit.clientId);
+    try {
+      const res = await fetch(`/api/habits/${habit.clientId}/completion`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ localDate: today, amount }),
+      });
+      if (!res.ok) throw new Error("failed");
+      router.refresh();
+    } catch {
+      setOptimisticAmount((current) => {
+        const next = { ...current };
+        if (before === undefined) delete next[habit.clientId];
+        else next[habit.clientId] = before;
+        return next;
+      });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function toggle(habit: HabitView) {
     if (!today) return;
+    if (habit.goal) {
+      const status = goalStatus(habit.goal, logsFor(habit.clientId), today);
+      await logAmount(habit, status.doneToday ? 0 : Math.max(status.loggedToday, habit.goal.daily));
+      return;
+    }
     const next = !doneToday.has(habit.clientId);
     setOptimistic((current) => ({ ...current, [habit.clientId]: next }));
     setBusy(habit.clientId);
@@ -150,7 +200,7 @@ export function HabitsBrowser({
     return (
       <>
         {adding ? (
-          <NewHabit entries={entries} onDone={() => { setAdding(false); router.refresh(); }} onCancel={() => setAdding(false)} />
+          <NewHabit entries={entries} today={today} onDone={() => { setAdding(false); router.refresh(); }} onCancel={() => setAdding(false)} />
         ) : (
           <EmptyState
             icon={<CheckIcon size={20} />}
@@ -179,7 +229,7 @@ export function HabitsBrowser({
       </div>
 
       {adding ? (
-        <NewHabit entries={entries} onDone={() => { setAdding(false); router.refresh(); }} onCancel={() => setAdding(false)} />
+        <NewHabit entries={entries} today={today} onDone={() => { setAdding(false); router.refresh(); }} onCancel={() => setAdding(false)} />
       ) : (
         <div style={{ marginBottom: "var(--space-4)" }}>
           <Button variant="secondary" onClick={() => setAdding(true)}>
@@ -193,11 +243,14 @@ export function HabitsBrowser({
       ) : (
         <div className="habit-list">
           {filtered.map((habit) => {
-            const done = doneToday.has(habit.clientId);
-            const streak = today ? streakLength(completionDates[habit.clientId] ?? [], today) : 0;
+            const logs = habit.goal ? logsFor(habit.clientId) : null;
+            const status = habit.goal && logs && today ? goalStatus(habit.goal, logs, today) : null;
+            const done = status ? status.doneToday : doneToday.has(habit.clientId);
+            const days = habit.goal && logs ? doneDays(logs, habit.goal.daily) : completionDates[habit.clientId] ?? [];
+            const streak = today ? streakLength(days, today) : 0;
             return (
+              <div key={habit.clientId} className="habit-item">
               <div
-                key={habit.clientId}
                 className={`habit-row${dragging === habit.clientId ? " habit-row-dragging" : ""}`}
                 draggable={reorderable}
                 onDragStart={() => setDragging(habit.clientId)}
@@ -242,7 +295,27 @@ export function HabitsBrowser({
                     {habit.archived && <> · stopped</>}
                     {habit.entryClientId && <> · from a lesson</>}
                   </span>
+                  {habit.goal && status && <GoalSummary goal={habit.goal} status={status} dimmed={habit.archived} />}
                 </Link>
+
+                {habit.goal && status && !habit.archived && <span className="habit-break" aria-hidden="true" />}
+                {habit.goal && status && !habit.archived && (
+                  status.reached ? (
+                    <button type="button" className="habit-goal-action habit-goal-finish" onClick={() => setFinishing(habit.clientId)}>
+                      Finish line 🎉
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="habit-goal-action"
+                      aria-label={`Log ${habit.goal.unit} for ${habit.title}`}
+                      disabled={busy === habit.clientId}
+                      onClick={() => setEditingAmount(editingAmount === habit.clientId ? null : habit.clientId)}
+                    >
+                      ± {habit.goal.unit}
+                    </button>
+                  )
+                )}
 
                 {reorderable && (
                   <span className="habit-move">
@@ -265,23 +338,53 @@ export function HabitsBrowser({
                   </span>
                 )}
               </div>
+              {habit.goal && status && editingAmount === habit.clientId && (
+                <AmountEditor
+                  goal={habit.goal}
+                  logged={status.loggedToday}
+                  onCancel={() => setEditingAmount(null)}
+                  onSave={(amount) => {
+                    setEditingAmount(null);
+                    void logAmount(habit, amount);
+                  }}
+                />
+              )}
+              {habit.goal && finishing === habit.clientId && (
+                <FinishPanel
+                  habit={habit}
+                  goal={habit.goal}
+                  onCancel={() => setFinishing(null)}
+                  onDone={() => {
+                    setFinishing(null);
+                    router.refresh();
+                  }}
+                />
+              )}
+              </div>
             );
           })}
         </div>
       )}
+
+      {filter === "active" && !query.trim() && <FinishedShelf habits={habits} />}
     </>
   );
 }
 
 function NewHabit({
   entries,
+  today,
   onDone,
   onCancel,
 }: {
   entries: LinkableEntry[];
+  today: string | null;
   onDone: () => void;
   onCancel: () => void;
 }) {
+  const [kind, setKind] = useState<"plain" | "goal">("plain");
+  const [draft, setDraft] = useState<GoalDraft>(EMPTY_GOAL);
+  const goal = kind === "goal" ? goalFromDraft(draft) : null;
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
   const [atTime, setAtTime] = useState("");
@@ -291,14 +394,14 @@ function NewHabit({
   const say = useBanner();
 
   async function save() {
-    if (!title.trim()) return;
+    if (!title.trim() || (kind === "goal" && !goal)) return;
     setSaving(true);
     setError(null);
     try {
       const res = await fetch("/api/habits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, note, atTime: atTime || null, entryClientId }),
+        body: JSON.stringify({ title, note, atTime: atTime || null, entryClientId, goal, localDate: today ?? undefined }),
       });
       if (!res.ok) throw new Error("Couldn't save that habit.");
       say(`Habit added · ${title.trim()}`);
@@ -312,10 +415,26 @@ function NewHabit({
 
   return (
     <div className="habit-editor">
+      <div style={{ marginBottom: "var(--space-4)" }}>
+        <SegmentedControl
+          label="Kind of habit"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: "plain", label: "A habit" },
+            { value: "goal", label: "A habit with a goal" },
+          ]}
+        />
+      </div>
       <label className="field">
         <span className="field-label">What you will do</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Walk thirty minutes" />
+        <input
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={kind === "goal" ? "Read Atomic Habits" : "Walk thirty minutes"}
+        />
       </label>
+      {kind === "goal" && <GoalFields draft={draft} onChange={setDraft} />}
       <label className="field">
         <span className="field-label">Why, if it needs saying</span>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Optional" />
@@ -323,10 +442,11 @@ function NewHabit({
       <label className="field">
         <span className="field-label">Time of day</span>
         <input type="time" value={atTime} onChange={(e) => setAtTime(e.target.value)} />
-        {/* No reminder fires at it. The app pushes one thing at you at a time
-            and a daily nag would be exactly the pile-up it avoids — this is
-            for your own ordering. */}
-        <span className="field-hint">Optional, and it never sends a notification. It orders the list.</span>
+        <span className="field-hint">
+          {kind === "goal"
+            ? "Optional. The phone reminds you then with today's amount, unless it is already done."
+            : "Optional. It orders the list, and the phone reminds you then if it is not done."}
+        </span>
       </label>
 
       {entries.length > 0 && (
@@ -356,7 +476,7 @@ function NewHabit({
       <p className="field-hint">Starts at v0.0.0. You can improve the wording later without losing this one.</p>
       {error && <p className="field-error">{error}</p>}
       <div className="habit-editor-actions">
-        <Button variant="primary" onClick={save} disabled={saving || !title.trim()}>
+        <Button variant="primary" onClick={save} disabled={saving || !title.trim() || (kind === "goal" && !goal)}>
           Save
         </Button>
         <Button variant="ghost" onClick={onCancel}>

@@ -1,3 +1,5 @@
+import { readAmount, readVersionGoal } from "@/lib/habitGoal";
+import { localDateString } from "@/lib/habits";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
 import {
@@ -145,6 +147,7 @@ export async function POST(request: NextRequest) {
       note: v.note ?? null,
       atTime: v.atTime ?? null,
       createdAt: v.createdAt,
+      goal: readVersionGoal(v, typeof v.createdAt === "string" ? v.createdAt.slice(0, 10) : localDateString()),
     });
   }
 
@@ -159,6 +162,7 @@ export async function POST(request: NextRequest) {
       localDate: c.localDate,
       deletedAt: c.deletedAt ?? null,
       createdAt: c.createdAt,
+      amount: readAmount(c.amount, 999_999),
     });
   }
 

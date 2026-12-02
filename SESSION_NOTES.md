@@ -30,5 +30,13 @@ Branch: `claude/nice-brahmagupta-omk29v` (all pushed). Not yet merged to `main`.
 - `/api/cron/promote` accepts any request carrying an `x-vercel-cron` header when `CRON_SECRET` is unset; once `CRON_SECRET` is set, consider requiring it there too, as `/api/cron/prices` does.
 - When the domain is bought: update `DEFAULT_SERVER_URL` in the app and the URLs in `play/LISTING.md`.
 
+## Habits with a goal (2026-12-02), merged to main
+- Phone (Room 21) and web. Goal lives on the habit version; the day's amount on the completion.
+- Needs `npm run init-db` again on the live site (new columns on habit_versions and habit_completions).
+- Not verified: phone screens on a device, the real database, a phone↔web sync round trip.
+- Fixed on the way: web undo/amount changes and web stop/restart now bump `seq`, so the phone pulls them.
+- Known small thing: a partly logged day (4 of 10 pages) still counts as "touched" in the web
+  calendar/goals views, which only ask whether a completion exists.
+
 ## Next task the user mentioned
 Updating another screen (not named yet).

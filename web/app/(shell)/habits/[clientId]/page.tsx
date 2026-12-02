@@ -34,9 +34,10 @@ export default async function HabitDetailPage({ params }: { params: { clientId: 
     );
   }
 
-  const days = completions
-    .filter((c) => c.habit_client_id === habit.clientId && c.deleted_at === null)
-    .map((c) => toIsoDay(c.local_date));
+  const mine = completions.filter((c) => c.habit_client_id === habit.clientId && c.deleted_at === null);
+  const days = mine.map((c) => toIsoDay(c.local_date));
+  const logs: Record<string, number | null> = {};
+  for (const c of mine) logs[toIsoDay(c.local_date)] = c.amount === null || c.amount === undefined ? null : Number(c.amount);
 
   const source = habit.entryClientId
     ? entries.find((e) => e.client_id === habit.entryClientId)
@@ -46,6 +47,7 @@ export default async function HabitDetailPage({ params }: { params: { clientId: 
     <HabitDetail
       habit={habit}
       days={days}
+      logs={logs}
       linkedEntry={source ? { quote: source.quote, author: source.author, lesson: source.lesson } : null}
     />
   );

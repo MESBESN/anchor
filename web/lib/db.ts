@@ -466,6 +466,24 @@ export type HabitVersionRow = {
   note: string | null;
   at_time: string | null;
   created_at: string;
+  goal_daily: number | null;
+  goal_unit: string | null;
+  goal_total: number | null;
+  goal_base: number;
+  goal_started_on: string | null;
+  goal_plan_from: string | null;
+  goal_done_on: string | null;
+};
+
+/** A version's goal, as the routes and the phone send it. */
+export type HabitVersionGoal = {
+  daily: number;
+  unit: string;
+  total: number | null;
+  base: number;
+  startedOn: string;
+  planFrom: string;
+  doneOn: string | null;
 };
 
 export type HabitCompletionRow = {
@@ -478,6 +496,7 @@ export type HabitCompletionRow = {
   local_date: string;
   deleted_at: string | null;
   created_at: string;
+  amount: number | null;
 };
 
 export async function insertHabit(habit: {
@@ -513,7 +532,10 @@ export async function setHabitArchived(params: {
   archivedAt: string | null;
 }): Promise<void> {
   await sql`
-    UPDATE habits SET archived_at = ${params.archivedAt}
+    UPDATE habits SET archived_at = ${params.archivedAt},
+      -- A new seq, so the phone pulls a stop or restart made here.
+      seq = CASE WHEN archived_at IS DISTINCT FROM ${params.archivedAt}::timestamptz
+        THEN nextval(pg_get_serial_sequence('habits', 'seq')) ELSE seq END
     WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
   `;
 }
@@ -529,15 +551,20 @@ export async function insertHabitVersion(version: {
   note?: string | null;
   atTime?: string | null;
   createdAt?: string;
+  goal?: HabitVersionGoal | null;
 }): Promise<HabitVersionRow> {
+  const g = version.goal ?? null;
   const rows = await sql`
     INSERT INTO habit_versions
-      (user_id, client_id, habit_client_id, major, minor, patch, title, note, at_time, created_at)
+      (user_id, client_id, habit_client_id, major, minor, patch, title, note, at_time, created_at,
+       goal_daily, goal_unit, goal_total, goal_base, goal_started_on, goal_plan_from, goal_done_on)
     VALUES (
       ${version.userId}, ${version.clientId}, ${version.habitClientId},
       ${version.major}, ${version.minor}, ${version.patch},
       ${version.title}, ${version.note ?? null}, ${version.atTime ?? null},
-      ${version.createdAt ?? new Date().toISOString()}
+      ${version.createdAt ?? new Date().toISOString()},
+      ${g?.daily ?? null}, ${g?.unit ?? null}, ${g?.total ?? null}, ${g?.base ?? 0},
+      ${g?.startedOn ?? null}, ${g?.planFrom ?? null}, ${g?.doneOn ?? null}
     )
     ON CONFLICT (user_id, client_id) DO NOTHING
     RETURNING *
@@ -643,21 +670,52 @@ export async function upsertHabitCompletion(completion: {
   localDate: string;
   deletedAt?: string | null;
   createdAt?: string;
+  amount?: number | null;
 }): Promise<HabitCompletionRow> {
+  // A changed day gets a new seq, so the phone pulls an undo or a new amount
+  // made here; without it the change never left the server.
   const rows = await sql`
     INSERT INTO habit_completions
-      (user_id, client_id, habit_client_id, version_client_id, local_date, deleted_at, created_at)
+      (user_id, client_id, habit_client_id, version_client_id, local_date, deleted_at, created_at, amount)
     VALUES (
       ${completion.userId}, ${completion.clientId}, ${completion.habitClientId},
       ${completion.versionClientId ?? null}, ${completion.localDate},
-      ${completion.deletedAt ?? null}, ${completion.createdAt ?? new Date().toISOString()}
+      ${completion.deletedAt ?? null}, ${completion.createdAt ?? new Date().toISOString()},
+      ${completion.amount ?? null}
     )
     ON CONFLICT (user_id, habit_client_id, local_date) DO UPDATE SET
       deleted_at = EXCLUDED.deleted_at,
-      version_client_id = COALESCE(EXCLUDED.version_client_id, habit_completions.version_client_id)
+      amount = EXCLUDED.amount,
+      version_client_id = COALESCE(EXCLUDED.version_client_id, habit_completions.version_client_id),
+      seq = CASE
+        WHEN habit_completions.deleted_at IS DISTINCT FROM EXCLUDED.deleted_at
+          OR habit_completions.amount IS DISTINCT FROM EXCLUDED.amount
+        THEN nextval(pg_get_serial_sequence('habit_completions', 'seq'))
+        ELSE habit_completions.seq
+      END
     RETURNING *
   `;
   return rows[0] as HabitCompletionRow;
+}
+
+export async function completionFor(
+  userId: number,
+  habitClientId: string,
+  localDate: string,
+): Promise<HabitCompletionRow | null> {
+  const rows = await sql`
+    SELECT * FROM habit_completions
+    WHERE user_id = ${userId} AND habit_client_id = ${habitClientId} AND local_date = ${localDate}
+  `;
+  return (rows[0] as HabitCompletionRow) ?? null;
+}
+
+export async function completionsForHabit(userId: number, habitClientId: string): Promise<HabitCompletionRow[]> {
+  const rows = await sql`
+    SELECT * FROM habit_completions
+    WHERE user_id = ${userId} AND habit_client_id = ${habitClientId} AND deleted_at IS NULL
+  `;
+  return rows as HabitCompletionRow[];
 }
 
 export async function completionsForDate(userId: number, localDate: string): Promise<HabitCompletionRow[]> {
