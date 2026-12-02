@@ -74,7 +74,9 @@ class HabitRepository private constructor(private val context: Context) {
             val logsByHabit = allCompletions.groupBy { it.habitSyncId }
                 .mapValues { (_, list) -> list.associate { it.localDate to it.amount } }
 
-            habits.map { habit ->
+            // A habit with no version has no text: what a save that failed
+            // half-way on the website leaves behind. Nothing to show.
+            habits.filter { it.syncId in versionsByHabit }.map { habit ->
                 val history = (versionsByHabit[habit.syncId] ?: emptyList())
                     .sortedWith(compareByDescending<HabitVersion> { it.major }
                         .thenByDescending { it.minor }

@@ -11,6 +11,7 @@ import {
   retireJarGoals,
   startJar,
   upsertJarGoal,
+  ensureJarTables,
 } from "@/lib/db";
 import { priceOf, readGoal } from "@/lib/jar";
 
@@ -20,6 +21,7 @@ import { priceOf, readGoal } from "@/lib/jar";
 export async function GET(request: NextRequest) {
   const userId = await resolveUserId(request);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  await ensureJarTables();
   const [goals, weeks, start] = await Promise.all([listJarGoals(userId), listJarWeeks(userId), getJarStart(userId)]);
   return NextResponse.json({ goals, weeks, start });
 }
@@ -29,6 +31,7 @@ const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2
 export async function POST(request: NextRequest) {
   const userId = await resolveUserId(request);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  await ensureJarTables();
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Bad request" }, { status: 400 });
   const now = new Date().toISOString();
