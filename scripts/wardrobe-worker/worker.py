@@ -21,14 +21,14 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
 
-def run_cmd(cmd: list[str], cwd: Path | None = None) -> None:
+def run_cmd(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("+", " ".join(cmd), flush=True)
-    subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=True)
+    subprocess.run(cmd, cwd=str(cwd) if cwd else None, env=env, check=True)
 
 
 class AnchorWorkerClient:
@@ -147,7 +147,11 @@ def extract_sharp_frames(video_path: Path, raw_dir: Path, target_count: int = 84
     return kept
 
 
-def isolate_subject_frames(frames: list[Path], clean_dir: Path) -> list[Path]:
+def isolate_subject_frames(
+    frames: list[Path],
+    clean_dir: Path,
+    on_progress: Callable[[int, int], None] | None = None,
+) -> list[Path]:
     """Remove background with rembg (BiRefNet human/general) onto clean neutral light paper."""
     from PIL import Image
     from rembg import new_session, remove
@@ -159,7 +163,8 @@ def isolate_subject_frames(frames: list[Path], clean_dir: Path) -> list[Path]:
         session = new_session("u2net_human_seg")
 
     outputs: list[Path] = []
-    for frame in frames:
+    total = len(frames)
+    for idx, frame in enumerate(frames, start=1):
         out_path = clean_dir / f"{frame.stem}.png"
         with Image.open(frame) as im:
             rgba = remove(im.convert("RGB"), session=session)
@@ -167,6 +172,10 @@ def isolate_subject_frames(frames: list[Path], clean_dir: Path) -> list[Path]:
             composited = Image.alpha_composite(bg, rgba.convert("RGBA")).convert("RGB")
             composited.save(out_path, format="PNG")
         outputs.append(out_path)
+        if idx == 1 or idx % 5 == 0 or idx == total:
+            print(f"Isolating body {idx}/{total}...", flush=True)
+            if on_progress is not None:
+                on_progress(idx, total)
     return outputs
 
 
@@ -233,7 +242,64 @@ def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
     return colmap_dir
 
 
-def train_gaussian_splat(colmap_dir: Path, out_dir: Path, steps: int = 12000) -> Path:
+def ensure_fused_ssim_shim(work_dir: Path) -> Path | None:
+    """Provide a pure-PyTorch CUDA fused_ssim shim when the C++ fused-ssim wheel fails to build."""
+    try:
+        __import__("fused_ssim")
+        return None
+    except ImportError:
+        pass
+
+    shim_root = work_dir / "_shims"
+    pkg_dir = shim_root / "fused_ssim"
+    pkg_dir.mkdir(parents=True, exist_ok=True)
+    (pkg_dir / "__init__.py").write_text(
+        '''import torch
+import torch.nn.functional as F
+
+
+def _gaussian_window(window_size: int, channels: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+    coords = torch.arange(window_size, device=device, dtype=dtype) - window_size // 2
+    g = torch.exp(-(coords ** 2) / (2.0 * 1.5 ** 2))
+    g = g / g.sum()
+    kernel = (g[:, None] * g[None, :]).unsqueeze(0).unsqueeze(0)
+    return kernel.expand(channels, 1, window_size, window_size).contiguous()
+
+
+def fused_ssim(img1: torch.Tensor, img2: torch.Tensor, padding: str = "same", train: bool = True) -> torch.Tensor:
+    channels = img1.shape[1]
+    window_size = 11
+    pad = window_size // 2 if padding == "same" else 0
+    window = _gaussian_window(window_size, channels, img1.device, img1.dtype)
+
+    mu1 = F.conv2d(img1, window, padding=pad, groups=channels)
+    mu2 = F.conv2d(img2, window, padding=pad, groups=channels)
+    mu1_sq = mu1 * mu1
+    mu2_sq = mu2 * mu2
+    mu1_mu2 = mu1 * mu2
+
+    sigma1_sq = F.conv2d(img1 * img1, window, padding=pad, groups=channels) - mu1_sq
+    sigma2_sq = F.conv2d(img2 * img2, window, padding=pad, groups=channels) - mu2_sq
+    sigma12 = F.conv2d(img1 * img2, window, padding=pad, groups=channels) - mu1_mu2
+
+    c1 = 0.01 ** 2
+    c2 = 0.03 ** 2
+    ssim_map = ((2.0 * mu1_mu2 + c1) * (2.0 * sigma12 + c2)) / (
+        (mu1_sq + mu2_sq + c1) * (sigma1_sq + sigma2_sq + c2)
+    )
+    return ssim_map.mean()
+'''
+    )
+    print("Using pure-PyTorch CUDA fused_ssim shim.", flush=True)
+    return shim_root
+
+
+def train_gaussian_splat(
+    colmap_dir: Path,
+    out_dir: Path,
+    steps: int = 12000,
+    shim_dir: Path | None = None,
+) -> Path:
     """Train 3D Gaussian Splat on CUDA using brush CLI or gsplat trainer."""
     out_dir.mkdir(parents=True, exist_ok=True)
     ply_path = out_dir / "avatar.ply"
@@ -259,6 +325,14 @@ def train_gaussian_splat(colmap_dir: Path, out_dir: Path, steps: int = 12000) ->
     # Fallback: gsplat simple_trainer (installed via pip/git in Colab setup cell)
     trainer = os.environ.get("GSPLAT_TRAINER_PATH", "/content/gsplat/examples/simple_trainer.py")
     if Path(trainer).exists():
+        env = os.environ.copy()
+        extra_paths = [str(Path(trainer).parent)]
+        if shim_dir is not None:
+            extra_paths.insert(0, str(shim_dir))
+        if env.get("PYTHONPATH"):
+            extra_paths.append(env["PYTHONPATH"])
+        env["PYTHONPATH"] = os.pathsep.join(extra_paths)
+
         run_cmd(
             [
                 sys.executable,
@@ -272,10 +346,14 @@ def train_gaussian_splat(colmap_dir: Path, out_dir: Path, steps: int = 12000) ->
                 str(out_dir),
                 "--max_steps",
                 str(steps),
+                "--disable_viewer",
                 "--save_ply",
-            ]
+            ],
+            env=env,
         )
         plys = sorted((out_dir / "ply").glob("*.ply")) if (out_dir / "ply").exists() else []
+        if not plys:
+            plys = sorted(out_dir.rglob("*.ply"))
         if plys:
             shutil.copy2(plys[-1], ply_path)
             return ply_path
@@ -343,13 +421,23 @@ def process_build_avatar(client: AnchorWorkerClient, payload: dict[str, Any]) ->
 
         client.update_job(job_id, progress_pct=38, stage_label="Isolating body from background")
         clean_dir = work / "colmap" / "images"
-        clean_frames = isolate_subject_frames(raw_frames, clean_dir)
+
+        def on_mask_progress(done: int, total: int) -> None:
+            pct = 38 + round((done / max(1, total)) * 16)
+            client.update_job(
+                job_id,
+                progress_pct=min(54, pct),
+                stage_label=f"Isolating body ({done}/{total})",
+            )
+
+        clean_frames = isolate_subject_frames(raw_frames, clean_dir, on_progress=on_mask_progress)
 
         client.update_job(job_id, progress_pct=55, stage_label="Estimating 360° camera poses (COLMAP)")
         colmap_dir = run_colmap_sfm(clean_dir, work / "colmap")
 
         client.update_job(job_id, progress_pct=78, stage_label="Training 3D Gaussian Splat on CUDA")
-        ply_path = train_gaussian_splat(colmap_dir, work / "splat_out")
+        shim_dir = ensure_fused_ssim_shim(work)
+        ply_path = train_gaussian_splat(colmap_dir, work / "splat_out", shim_dir=shim_dir)
 
         client.update_job(job_id, progress_pct=90, stage_label="Compressing .spz & preparing canonical views")
         final_splat = compress_ply_to_spz(ply_path)

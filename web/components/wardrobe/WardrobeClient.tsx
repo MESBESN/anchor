@@ -138,11 +138,13 @@ export function WardrobeClient({
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadPct, setUploadPct] = useState(0);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [retryingAvatarId, setRetryingAvatarId] = useState<number | null>(null);
 
   // Worker tokens
   const [tokenLabel, setTokenLabel] = useState("Colab T4 Worker");
   const [newPlainToken, setNewPlainToken] = useState<string | null>(null);
   const [creatingToken, setCreatingToken] = useState(false);
+  const [copiedToken, setCopiedToken] = useState(false);
 
   // Closet filter & add form
   const [categoryFilter, setCategoryFilter] = useState<"all" | GarmentCategory>("all");
@@ -331,6 +333,40 @@ export function WardrobeClient({
         setProfile((prev) => (prev ? { ...prev, active_avatar_id: null } : prev));
       }
       say("3D Twin and its private files deleted.");
+    }
+  }
+
+  async function retryAvatarBuild(id: number) {
+    setRetryingAvatarId(id);
+    try {
+      const res = await fetch(`/api/wardrobe/avatars/${id}/retry`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not retry build.");
+      if (data.avatar) {
+        setAvatars((prev) => prev.map((a) => (a.id === id ? data.avatar : a)));
+      }
+      if (Array.isArray(data.jobs)) {
+        setJobs(data.jobs);
+      } else if (data.job) {
+        setJobs((prev) => [data.job, ...prev]);
+      }
+      say("3D Twin build re-queued for Colab/Kaggle GPU worker.");
+    } catch (err) {
+      say(err instanceof Error ? err.message : "Could not retry build.");
+    } finally {
+      setRetryingAvatarId(null);
+    }
+  }
+
+  async function copyPlainToken() {
+    if (!newPlainToken) return;
+    try {
+      await navigator.clipboard.writeText(newPlainToken);
+      setCopiedToken(true);
+      say("Token copied!");
+      setTimeout(() => setCopiedToken(false), 2000);
+    } catch {
+      say("Copy failed — select and copy the token manually.");
     }
   }
 
@@ -552,23 +588,25 @@ export function WardrobeClient({
               }}
             />
 
-            <div className="wardrobe-row-between">
-              <div className="wardrobe-inline-actions">
-                <Button variant="secondary" onClick={() => localPreviewInputRef.current?.click()}>
-                  Preview local .spz / .ply
-                </Button>
-                {localPreviewFile && (
-                  <Button variant="ghost" onClick={() => setLocalPreviewFile(null)}>
-                    Clear local preview
+            {(activeAvatar || localPreviewFile) && (
+              <div className="wardrobe-row-between">
+                <div className="wardrobe-inline-actions">
+                  <Button variant="secondary" onClick={() => localPreviewInputRef.current?.click()}>
+                    Preview local .spz / .ply
                   </Button>
+                  {localPreviewFile && (
+                    <Button variant="ghost" onClick={() => setLocalPreviewFile(null)}>
+                      Clear local preview
+                    </Button>
+                  )}
+                </div>
+                {activeAvatar && (
+                  <span className="text-meta">
+                    Active: <strong>{activeAvatar.label}</strong>
+                  </span>
                 )}
               </div>
-              {activeAvatar && (
-                <span className="text-meta">
-                  Active: <strong>{activeAvatar.label}</strong>
-                </span>
-              )}
-            </div>
+            )}
 
             {avatars.length > 0 && (
               <section className="wardrobe-card">
@@ -608,6 +646,15 @@ export function WardrobeClient({
                         {av.status === "ready" && !isActive && (
                           <Button variant="secondary" onClick={() => selectActiveAvatar(av.id)}>
                             View
+                          </Button>
+                        )}
+                        {av.status !== "ready" && av.raw_video_path && (
+                          <Button
+                            variant="secondary"
+                            onClick={() => retryAvatarBuild(av.id)}
+                            disabled={retryingAvatarId === av.id}
+                          >
+                            {retryingAvatarId === av.id ? "Re-queuing…" : "Retry Build"}
                           </Button>
                         )}
                         <Button variant="danger-ghost" onClick={() => removeAvatar(av.id)}>
@@ -735,7 +782,12 @@ export function WardrobeClient({
 
               {newPlainToken && (
                 <div className="wardrobe-token-box">
-                  <div>Copy now (shown once):</div>
+                  <div className="wardrobe-row-between">
+                    <span>Copy now (shown once):</span>
+                    <Button type="button" variant="secondary" onClick={copyPlainToken}>
+                      {copiedToken ? "Copied!" : "Copy"}
+                    </Button>
+                  </div>
                   <strong>{newPlainToken}</strong>
                 </div>
               )}

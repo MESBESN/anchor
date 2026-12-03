@@ -398,6 +398,21 @@ export async function cancelWardrobeJob(userId: number, id: number): Promise<War
   return rows[0] ? mapJob(rows[0] as Record<string, unknown>) : null;
 }
 
+export async function cancelActiveJobsForTarget(
+  userId: number,
+  jobType: JobType,
+  targetId: number,
+): Promise<void> {
+  await sql`
+    UPDATE wardrobe_jobs
+    SET status = 'cancelled', stage_label = 'Superseded by retry', updated_at = now()
+    WHERE user_id = ${userId}
+      AND job_type = ${jobType}
+      AND target_id = ${targetId}
+      AND status IN ('queued', 'claimed', 'running')
+  `;
+}
+
 export async function claimNextWardrobeJob(userId: number): Promise<WardrobeJob | null> {
   const rows = await sql`
     UPDATE wardrobe_jobs
