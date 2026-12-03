@@ -3,10 +3,12 @@
 Anchor Wardrobe Free Cloud CUDA GPU Worker (Milestone 1: build_avatar).
 
 Runs on Google Colab (T4 GPU) or Kaggle (2xT4 GPU) with zero local Mac load.
-Polls Anchor's /api/wardrobe/worker/* endpoints using a revocable worker token,
-processes queued 360-degree capture videos into compressed 3D Gaussian Splats,
-renders 8 canonical viewpoints, uploads outputs privately, and lets Anchor
-auto-purge the raw capture video.
+Pipeline:
+  1. Extract sharpest 360° frames (ffmpeg + Laplacian filter).
+  2. Run COLMAP SfM on original unmasked frames for rock-solid camera poses.
+  3. Segment human subject cleanly (u2net_human_seg on CPU or BiRefNet on CUDA).
+  4. Train a self-contained CUDA 3D Gaussian Splat directly via `gsplat` (no example scripts).
+  5. Compress to .spz, upload artifacts privately, and let Anchor purge the raw video.
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ import json
 import math
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -24,6 +27,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 import requests
+
+
+BG_RGB_UINT8 = (254, 250, 234)
+BG_RGB_FLOAT = (254.0 / 255.0, 250.0 / 255.0, 234.0 / 255.0)
 
 
 def run_cmd(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -131,7 +138,6 @@ def extract_sharp_frames(video_path: Path, raw_dir: Path, target_count: int = 84
         sharpness = float(cv2.Laplacian(img, cv2.CV_64F).var())
         scored.append((sharpness, idx, frame_path))
 
-    # Divide timeline into buckets so we keep full 360 coverage while picking sharpest per bucket.
     buckets = min(target_count, len(scored))
     bucket_size = len(scored) / buckets
     kept: list[Path] = []
@@ -147,31 +153,74 @@ def extract_sharp_frames(video_path: Path, raw_dir: Path, target_count: int = 84
     return kept
 
 
+def _onnx_cuda_works() -> bool:
+    """Detect cleanly whether onnxruntime-gpu can actually load CUDA libraries."""
+    try:
+        import onnxruntime as ort
+
+        if "CUDAExecutionProvider" not in ort.get_available_providers():
+            return False
+        # Verify CUDA runtime shared libs can actually be loaded by checking preload_dlls / libcudart.
+        if hasattr(ort, "preload_dlls"):
+            try:
+                ort.preload_dlls(cuda=True, cudnn=True)
+            except Exception:
+                pass
+        import ctypes
+
+        for lib in ("libcublasLt.so.12", "libcublasLt.so.13"):
+            try:
+                ctypes.CDLL(lib)
+                if lib == "libcublasLt.so.13":
+                    return True
+            except OSError:
+                continue
+        return False
+    except Exception:
+        return False
+
+
 def isolate_subject_frames(
     frames: list[Path],
-    clean_dir: Path,
+    masked_dir: Path,
+    masks_dir: Path,
     on_progress: Callable[[int, int], None] | None = None,
 ) -> list[Path]:
-    """Remove background with rembg (BiRefNet human/general) onto clean neutral light paper."""
+    """Segment the person from background onto warm paper RGB while preserving exact .jpg filenames."""
     from PIL import Image
     from rembg import new_session, remove
 
-    clean_dir.mkdir(parents=True, exist_ok=True)
+    masked_dir.mkdir(parents=True, exist_ok=True)
+    masks_dir.mkdir(parents=True, exist_ok=True)
+
+    use_cuda = _onnx_cuda_works()
+    if use_cuda:
+        model_name = "birefnet-general-lite"
+        providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+    else:
+        model_name = "u2net_human_seg"
+        providers = ["CPUExecutionProvider"]
+
+    print(f"Masking {len(frames)} frames with {model_name} ({providers[0]})...", flush=True)
     try:
-        session = new_session("birefnet-general-lite")
+        session = new_session(model_name, providers=providers)
     except Exception:
-        session = new_session("u2net_human_seg")
+        session = new_session("u2net_human_seg", providers=["CPUExecutionProvider"])
 
     outputs: list[Path] = []
     total = len(frames)
     for idx, frame in enumerate(frames, start=1):
-        out_path = clean_dir / f"{frame.stem}.png"
+        out_img_path = masked_dir / frame.name
+        out_mask_path = masks_dir / f"{frame.stem}.png"
         with Image.open(frame) as im:
-            rgba = remove(im.convert("RGB"), session=session)
-            bg = Image.new("RGBA", rgba.size, (254, 250, 234, 255))
-            composited = Image.alpha_composite(bg, rgba.convert("RGBA")).convert("RGB")
-            composited.save(out_path, format="PNG")
-        outputs.append(out_path)
+            rgb = im.convert("RGB")
+            rgba = remove(rgb, session=session).convert("RGBA")
+            alpha = rgba.getchannel("A")
+            alpha.save(out_mask_path, format="PNG")
+            bg = Image.new("RGBA", rgba.size, (*BG_RGB_UINT8, 255))
+            composited = Image.alpha_composite(bg, rgba).convert("RGB")
+            composited.save(out_img_path, format="JPEG", quality=95)
+        outputs.append(out_img_path)
         if idx == 1 or idx % 5 == 0 or idx == total:
             print(f"Isolating body {idx}/{total}...", flush=True)
             if on_progress is not None:
@@ -179,12 +228,14 @@ def isolate_subject_frames(
     return outputs
 
 
-def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
-    """Estimate 360 camera poses using COLMAP (or GLOMAP when available)."""
+def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
+    """Estimate 360° camera poses on original unmasked frames, then export TXT model."""
     db_path = colmap_dir / "database.db"
     sparse_dir = colmap_dir / "sparse"
+    sparse_txt = colmap_dir / "sparse_txt"
     colmap_dir.mkdir(parents=True, exist_ok=True)
     sparse_dir.mkdir(parents=True, exist_ok=True)
+    sparse_txt.mkdir(parents=True, exist_ok=True)
 
     run_cmd(
         [
@@ -193,7 +244,7 @@ def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
             "--database_path",
             str(db_path),
             "--image_path",
-            str(images_dir),
+            str(raw_images_dir),
             "--ImageReader.single_camera",
             "1",
             "--ImageReader.camera_model",
@@ -217,7 +268,7 @@ def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
                 "--database_path",
                 str(db_path),
                 "--image_path",
-                str(images_dir),
+                str(raw_images_dir),
                 "--output_path",
                 str(sparse_dir),
             ]
@@ -230,7 +281,7 @@ def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
                 "--database_path",
                 str(db_path),
                 "--image_path",
-                str(images_dir),
+                str(raw_images_dir),
                 "--output_path",
                 str(sparse_dir),
             ]
@@ -239,130 +290,405 @@ def run_colmap_sfm(images_dir: Path, colmap_dir: Path) -> Path:
     model_dir = sparse_dir / "0"
     if not model_dir.exists():
         raise RuntimeError("COLMAP could not reconstruct camera poses. Film slower in even light.")
-    return colmap_dir
+
+    run_cmd(
+        [
+            "colmap",
+            "model_converter",
+            "--input_path",
+            str(model_dir),
+            "--output_path",
+            str(sparse_txt),
+            "--output_type",
+            "TXT",
+        ]
+    )
+    return sparse_txt
 
 
-def ensure_fused_ssim_shim(work_dir: Path) -> Path | None:
-    """Provide a pure-PyTorch CUDA fused_ssim shim when the C++ fused-ssim wheel fails to build."""
-    try:
-        __import__("fused_ssim")
-        return None
-    except ImportError:
-        pass
+def _qvec_to_rotmat(qvec: list[float]) -> Any:
+    import numpy as np
 
-    shim_root = work_dir / "_shims"
-    pkg_dir = shim_root / "fused_ssim"
-    pkg_dir.mkdir(parents=True, exist_ok=True)
-    (pkg_dir / "__init__.py").write_text(
-        '''import torch
-import torch.nn.functional as F
+    w, x, y, z = qvec
+    return np.array(
+        [
+            [1 - 2 * y * y - 2 * z * z, 2 * x * y - 2 * w * z, 2 * x * z + 2 * w * y],
+            [2 * x * y + 2 * w * z, 1 - 2 * x * x - 2 * z * z, 2 * y * z - 2 * w * x],
+            [2 * x * z - 2 * w * y, 2 * y * z + 2 * w * x, 1 - 2 * x * x - 2 * y * y],
+        ],
+        dtype=np.float32,
+    )
 
 
-def _gaussian_window(window_size: int, channels: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
-    coords = torch.arange(window_size, device=device, dtype=dtype) - window_size // 2
-    g = torch.exp(-(coords ** 2) / (2.0 * 1.5 ** 2))
-    g = g / g.sum()
-    kernel = (g[:, None] * g[None, :]).unsqueeze(0).unsqueeze(0)
-    return kernel.expand(channels, 1, window_size, window_size).contiguous()
+def load_colmap_txt(
+    sparse_txt: Path,
+    masked_images_dir: Path,
+    masks_dir: Path,
+    max_side: int = 960,
+) -> tuple[list[dict[str, Any]], Any, Any, float]:
+    """Load COLMAP TXT cameras, poses, masked images, and foreground-filtered 3D points."""
+    import numpy as np
+    from PIL import Image
+
+    cameras: dict[int, tuple[int, int, float, float, float, float]] = {}
+    for line in (sparse_txt / "cameras.txt").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        cam_id = int(parts[0])
+        model = parts[1]
+        w, h = int(parts[2]), int(parts[3])
+        params = [float(p) for p in parts[4:]]
+        if model in ("SIMPLE_PINHOLE", "SIMPLE_RADIAL", "RADIAL"):
+            fx = fy = params[0]
+            cx, cy = params[1], params[2]
+        elif model in ("PINHOLE", "OPENCV", "OPENCV_FISHEYE"):
+            fx, fy, cx, cy = params[0], params[1], params[2], params[3]
+        else:
+            fx = fy = params[0]
+            cx, cy = w / 2.0, h / 2.0
+        cameras[cam_id] = (w, h, fx, fy, cx, cy)
+
+    views: list[dict[str, Any]] = []
+    cam_centers: list[Any] = []
+    image_lines = [
+        l.strip()
+        for l in (sparse_txt / "images.txt").read_text().splitlines()
+        if l.strip() and not l.strip().startswith("#")
+    ]
+    for i in range(0, len(image_lines), 2):
+        parts = image_lines[i].split()
+        qvec = [float(parts[1]), float(parts[2]), float(parts[3]), float(parts[4])]
+        tvec = np.array([float(parts[5]), float(parts[6]), float(parts[7])], dtype=np.float32)
+        cam_id = int(parts[8])
+        name = " ".join(parts[9:])
+        img_path = masked_images_dir / Path(name).name
+        if not img_path.exists() or cam_id not in cameras:
+            continue
+
+        R = _qvec_to_rotmat(qvec)
+        viewmat = np.eye(4, dtype=np.float32)
+        viewmat[:3, :3] = R
+        viewmat[:3, 3] = tvec
+        cam_centers.append(-R.T @ tvec)
+
+        orig_w, orig_h, fx, fy, cx, cy = cameras[cam_id]
+        with Image.open(img_path) as im:
+            im_rgb = im.convert("RGB")
+            cur_w, cur_h = im_rgb.size
+            scale = min(1.0, max_side / max(cur_w, cur_h))
+            new_w = max(16, int(round(cur_w * scale)))
+            new_h = max(16, int(round(cur_h * scale)))
+            if (new_w, new_h) != (cur_w, cur_h):
+                im_rgb = im_rgb.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            arr = np.asarray(im_rgb, dtype=np.float32) / 255.0
+
+        sx = new_w / orig_w
+        sy = new_h / orig_h
+        K = np.array(
+            [[fx * sx, 0.0, cx * sx], [0.0, fy * sy, cy * sy], [0.0, 0.0, 1.0]],
+            dtype=np.float32,
+        )
+
+        mask_arr = None
+        mask_path = masks_dir / f"{img_path.stem}.png"
+        if mask_path.exists():
+            with Image.open(mask_path) as m_im:
+                m_resized = m_im.convert("L").resize((new_w, new_h), Image.Resampling.BILINEAR)
+                mask_arr = np.asarray(m_resized, dtype=np.float32) / 255.0
+
+        views.append(
+            {
+                "name": img_path.name,
+                "width": new_w,
+                "height": new_h,
+                "K": K,
+                "viewmat": viewmat,
+                "image": arr,
+                "mask": mask_arr,
+            }
+        )
+
+    if len(views) < 6:
+        raise RuntimeError(f"Only {len(views)} camera views matched COLMAP poses; need at least 6.")
+
+    pts_xyz: list[list[float]] = []
+    pts_rgb: list[list[float]] = []
+    for line in (sparse_txt / "points3D.txt").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        pts_xyz.append([float(parts[1]), float(parts[2]), float(parts[3])])
+        pts_rgb.append([float(parts[4]) / 255.0, float(parts[5]) / 255.0, float(parts[6]) / 255.0])
+
+    xyz = np.array(pts_xyz, dtype=np.float32)
+    rgb = np.array(pts_rgb, dtype=np.float32)
+    if len(xyz) == 0:
+        raise RuntimeError("COLMAP reconstructed 0 3D points.")
+
+    # Focus initial 3D points on the subject when at least 500 points fall inside >= 2 masks.
+    if all(v["mask"] is not None for v in views):
+        fg_hits = np.zeros(len(xyz), dtype=np.int32)
+        ones = np.ones((len(xyz), 1), dtype=np.float32)
+        pts_h = np.concatenate([xyz, ones], axis=1)
+        for v in views[: min(24, len(views))]:
+            cam_pts = (v["viewmat"] @ pts_h.T)[:3]
+            z = cam_pts[2]
+            valid = z > 0.05
+            proj = v["K"] @ cam_pts
+            u = np.round(proj[0] / np.where(valid, z, 1.0)).astype(np.int32)
+            vv = np.round(proj[1] / np.where(valid, z, 1.0)).astype(np.int32)
+            in_bounds = valid & (u >= 0) & (u < v["width"]) & (vv >= 0) & (vv < v["height"])
+            idx_in = np.where(in_bounds)[0]
+            if len(idx_in) > 0:
+                m_vals = v["mask"][vv[idx_in], u[idx_in]]
+                fg_hits[idx_in[m_vals > 0.35]] += 1
+        fg_mask = fg_hits >= 2
+        if int(fg_mask.sum()) >= 500:
+            xyz = xyz[fg_mask]
+            rgb = rgb[fg_mask]
+            print(f"Focused initial point cloud on subject: {len(xyz)} points.", flush=True)
+
+    centers = np.stack(cam_centers, axis=0)
+    center_mean = centers.mean(axis=0)
+    dists = np.linalg.norm(centers - center_mean, axis=1)
+    scene_scale = max(0.5, float(np.max(dists) * 1.1))
+    return views, xyz, rgb, scene_scale
 
 
-def fused_ssim(img1: torch.Tensor, img2: torch.Tensor, padding: str = "same", train: bool = True) -> torch.Tensor:
+def _ssim(img1: Any, img2: Any) -> Any:
+    import torch
+    import torch.nn.functional as F
+
     channels = img1.shape[1]
     window_size = 11
-    pad = window_size // 2 if padding == "same" else 0
-    window = _gaussian_window(window_size, channels, img1.device, img1.dtype)
+    coords = torch.arange(window_size, device=img1.device, dtype=img1.dtype) - window_size // 2
+    g = torch.exp(-(coords ** 2) / (2.0 * 1.5 ** 2))
+    g = g / g.sum()
+    window = (g[:, None] * g[None, :]).unsqueeze(0).unsqueeze(0).expand(channels, 1, window_size, window_size).contiguous()
+    pad = window_size // 2
 
     mu1 = F.conv2d(img1, window, padding=pad, groups=channels)
     mu2 = F.conv2d(img2, window, padding=pad, groups=channels)
-    mu1_sq = mu1 * mu1
-    mu2_sq = mu2 * mu2
-    mu1_mu2 = mu1 * mu2
-
+    mu1_sq, mu2_sq, mu1_mu2 = mu1 * mu1, mu2 * mu2, mu1 * mu2
     sigma1_sq = F.conv2d(img1 * img1, window, padding=pad, groups=channels) - mu1_sq
     sigma2_sq = F.conv2d(img2 * img2, window, padding=pad, groups=channels) - mu2_sq
     sigma12 = F.conv2d(img1 * img2, window, padding=pad, groups=channels) - mu1_mu2
 
-    c1 = 0.01 ** 2
-    c2 = 0.03 ** 2
+    c1, c2 = 0.01 ** 2, 0.03 ** 2
     ssim_map = ((2.0 * mu1_mu2 + c1) * (2.0 * sigma12 + c2)) / (
         (mu1_sq + mu2_sq + c1) * (sigma1_sq + sigma2_sq + c2)
     )
     return ssim_map.mean()
-'''
-    )
-    print("Using pure-PyTorch CUDA fused_ssim shim.", flush=True)
-    return shim_root
+
+
+def save_gaussian_ply(
+    ply_path: Path,
+    means: Any,
+    scales: Any,
+    quats: Any,
+    opacities: Any,
+    sh0: Any,
+    shN: Any,
+) -> None:
+    """Export standard binary little-endian 3DGS .ply compatible with spz & Spark."""
+    import numpy as np
+
+    xyz = means.detach().cpu().numpy().astype(np.float32)
+    normals = np.zeros_like(xyz, dtype=np.float32)
+    f_dc = sh0.detach().cpu().numpy().reshape(len(xyz), 3).astype(np.float32)
+    f_rest = shN.detach().cpu().numpy().transpose(0, 2, 1).reshape(len(xyz), -1).astype(np.float32)
+    op = opacities.detach().cpu().numpy().reshape(len(xyz), 1).astype(np.float32)
+    sc = scales.detach().cpu().numpy().astype(np.float32)
+    q = quats.detach().cpu().numpy().astype(np.float32)
+    norms = np.linalg.norm(q, axis=1, keepdims=True)
+    q = q / np.maximum(norms, 1e-8)
+
+    n_rest = f_rest.shape[1]
+    props = [
+        "x", "y", "z", "nx", "ny", "nz",
+        "f_dc_0", "f_dc_1", "f_dc_2",
+        *[f"f_rest_{i}" for i in range(n_rest)],
+        "opacity",
+        "scale_0", "scale_1", "scale_2",
+        "rot_0", "rot_1", "rot_2", "rot_3",
+    ]
+    header = [
+        "ply",
+        "format binary_little_endian 1.0",
+        f"element vertex {len(xyz)}",
+        *[f"property float {p}" for p in props],
+        "end_header",
+    ]
+    merged = np.concatenate([xyz, normals, f_dc, f_rest, op, sc, q], axis=1).astype("<f4")
+    with open(ply_path, "wb") as f:
+        f.write(("\n".join(header) + "\n").encode("ascii"))
+        f.write(merged.tobytes())
+
+
+def _compute_knn_log_scales(xyz_t: Any, k: int = 3) -> Any:
+    import torch
+
+    n = xyz_t.shape[0]
+    dists_min = []
+    chunk = 2048
+    for start in range(0, n, chunk):
+        end = min(n, start + chunk)
+        d = torch.cdist(xyz_t[start:end], xyz_t)
+        vals, _ = torch.topk(d, k=min(k + 1, n), largest=False, dim=1)
+        avg_sq = (vals[:, 1:] ** 2).mean(dim=1).clamp_min(1e-7)
+        dists_min.append(torch.sqrt(avg_sq))
+    base = torch.cat(dists_min, dim=0)
+    return torch.log(base)[:, None].repeat(1, 3)
 
 
 def train_gaussian_splat(
-    colmap_dir: Path,
+    colmap_txt_dir: Path,
+    masked_images_dir: Path,
+    masks_dir: Path,
     out_dir: Path,
-    steps: int = 12000,
-    shim_dir: Path | None = None,
+    steps: int = 7000,
+    on_progress: Callable[[int, int, int], None] | None = None,
 ) -> Path:
-    """Train 3D Gaussian Splat on CUDA using brush CLI or gsplat trainer."""
+    """Train 3D Gaussian Splat on CUDA using gsplat directly (no example scripts)."""
+    import numpy as np
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from gsplat import DefaultStrategy, rasterization
+
     out_dir.mkdir(parents=True, exist_ok=True)
     ply_path = out_dir / "avatar.ply"
 
-    brush_bin = shutil.which("brush_app") or shutil.which("brush")
-    if brush_bin:
-        run_cmd(
-            [
-                brush_bin,
-                str(colmap_dir),
-                "--with-viewer=false",
-                "--total-steps",
-                str(steps),
-                "--export-path",
-                str(out_dir),
-                "--export-name",
-                "avatar.ply",
-            ]
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU is required for 3D Gaussian Splat training.")
+    device = torch.device("cuda:0")
+
+    views, xyz_np, rgb_np, scene_scale = load_colmap_txt(colmap_txt_dir, masked_images_dir, masks_dir)
+    n_pts = len(xyz_np)
+    print(f"Training CUDA 3DGS on {len(views)} views, {n_pts} initial points (scale={scene_scale:.2f})...", flush=True)
+
+    xyz_t = torch.tensor(xyz_np, device=device, dtype=torch.float32)
+    rgb_t = torch.tensor(rgb_np, device=device, dtype=torch.float32).clamp(0.0, 1.0)
+    sh_c0 = 0.28209479177387814
+    sh0_init = ((rgb_t - 0.5) / sh_c0).unsqueeze(1)  # (N, 1, 3)
+    shN_init = torch.zeros((n_pts, 8, 3), device=device, dtype=torch.float32)  # SH degree 2
+    scales_init = _compute_knn_log_scales(xyz_t)
+    quats_init = torch.zeros((n_pts, 4), device=device, dtype=torch.float32)
+    quats_init[:, 0] = 1.0
+    opacities_init = torch.logit(torch.full((n_pts,), 0.1, device=device, dtype=torch.float32))
+
+    params = nn.ParameterDict(
+        {
+            "means": nn.Parameter(xyz_t),
+            "scales": nn.Parameter(scales_init),
+            "quats": nn.Parameter(quats_init),
+            "opacities": nn.Parameter(opacities_init),
+            "sh0": nn.Parameter(sh0_init),
+            "shN": nn.Parameter(shN_init),
+        }
+    )
+
+    optimizers = {
+        "means": torch.optim.Adam([params["means"]], lr=1.6e-4 * scene_scale, eps=1e-15),
+        "scales": torch.optim.Adam([params["scales"]], lr=5e-3, eps=1e-15),
+        "quats": torch.optim.Adam([params["quats"]], lr=1e-3, eps=1e-15),
+        "opacities": torch.optim.Adam([params["opacities"]], lr=5e-2, eps=1e-15),
+        "sh0": torch.optim.Adam([params["sh0"]], lr=2.5e-3, eps=1e-15),
+        "shN": torch.optim.Adam([params["shN"]], lr=2.5e-3 / 20.0, eps=1e-15),
+    }
+
+    strategy = DefaultStrategy(
+        verbose=False,
+        refine_start_iter=500,
+        refine_stop_iter=min(4500, int(steps * 0.7)),
+        refine_every=100,
+        reset_every=2000,
+    )
+    strategy.check_sanity(params, optimizers)
+    strategy_state = strategy.initialize_state(scene_scale=scene_scale)
+
+    pre_step = getattr(strategy, "step_pre_backward", None) or getattr(strategy, "step_pre_backprop")
+    post_step = getattr(strategy, "step_post_backward", None) or getattr(strategy, "step_post_backprop")
+
+    # Pre-stage views on GPU (84 x 480x864 float32 is ~400 MB, well inside T4 15 GB VRAM).
+    gpu_views = [
+        {
+            "width": v["width"],
+            "height": v["height"],
+            "K": torch.tensor(v["K"], device=device, dtype=torch.float32).unsqueeze(0),
+            "viewmat": torch.tensor(v["viewmat"], device=device, dtype=torch.float32).unsqueeze(0),
+            "image": torch.tensor(v["image"], device=device, dtype=torch.float32),
+        }
+        for v in views
+    ]
+    bg_color = torch.tensor(BG_RGB_FLOAT, device=device, dtype=torch.float32).unsqueeze(0)
+
+    rng = np.random.default_rng(42)
+    order: list[int] = []
+
+    for step in range(steps):
+        if not order:
+            order = rng.permutation(len(gpu_views)).tolist()
+        view = gpu_views[order.pop()]
+
+        for opt in optimizers.values():
+            opt.zero_grad(set_to_none=True)
+
+        sh_degree = min(2, step // 1000)
+        colors = torch.cat([params["sh0"], params["shN"]], dim=1)
+
+        renders, _, info = rasterization(
+            means=params["means"],
+            quats=params["quats"],
+            scales=torch.exp(params["scales"]),
+            opacities=torch.sigmoid(params["opacities"]),
+            colors=colors,
+            viewmats=view["viewmat"],
+            Ks=view["K"],
+            width=view["width"],
+            height=view["height"],
+            sh_degree=sh_degree,
+            backgrounds=bg_color,
+            packed=False,
         )
-        if ply_path.exists():
-            return ply_path
 
-    # Fallback: gsplat simple_trainer (installed via pip/git in Colab setup cell)
-    trainer = os.environ.get("GSPLAT_TRAINER_PATH", "/content/gsplat/examples/simple_trainer.py")
-    if Path(trainer).exists():
-        env = os.environ.copy()
-        extra_paths = [str(Path(trainer).parent)]
-        if shim_dir is not None:
-            extra_paths.insert(0, str(shim_dir))
-        if env.get("PYTHONPATH"):
-            extra_paths.append(env["PYTHONPATH"])
-        env["PYTHONPATH"] = os.pathsep.join(extra_paths)
+        pred = renders[0].clamp(0.0, 1.0)
+        gt = view["image"]
+        l1 = F.l1_loss(pred, gt)
+        ssim_val = _ssim(pred.permute(2, 0, 1).unsqueeze(0), gt.permute(2, 0, 1).unsqueeze(0))
+        loss = 0.8 * l1 + 0.2 * (1.0 - ssim_val)
 
-        run_cmd(
-            [
-                sys.executable,
-                trainer,
-                "default",
-                "--data_dir",
-                str(colmap_dir),
-                "--data_factor",
-                "1",
-                "--result_dir",
-                str(out_dir),
-                "--max_steps",
-                str(steps),
-                "--disable_viewer",
-                "--save_ply",
-            ],
-            env=env,
-        )
-        plys = sorted((out_dir / "ply").glob("*.ply")) if (out_dir / "ply").exists() else []
-        if not plys:
-            plys = sorted(out_dir.rglob("*.ply"))
-        if plys:
-            shutil.copy2(plys[-1], ply_path)
-            return ply_path
+        pre_step(params=params, optimizers=optimizers, state=strategy_state, step=step, info=info)
+        loss.backward()
 
-    raise RuntimeError("Neither brush CLI nor gsplat trainer found on PATH.")
+        for opt in optimizers.values():
+            opt.step()
+
+        post_step(params=params, optimizers=optimizers, state=strategy_state, step=step, info=info, packed=False)
+
+        if (step + 1) % 500 == 0 or step == 0:
+            n_cur = int(params["means"].shape[0])
+            print(f"Step {step + 1}/{steps} | loss={loss.item():.4f} | splats={n_cur}", flush=True)
+            if on_progress is not None:
+                on_progress(step + 1, steps, n_cur)
+
+    save_gaussian_ply(
+        ply_path,
+        params["means"],
+        params["scales"],
+        params["quats"],
+        params["opacities"],
+        params["sh0"],
+        params["shN"],
+    )
+    return ply_path
 
 
 def compress_ply_to_spz(ply_path: Path) -> Path:
-    """Compress raw .ply (~80-150 MB) into ~3-8 MB .spz when spz package is available."""
+    """Compress raw .ply (~40-100 MB) into ~3-8 MB .spz when spz package is available."""
     spz_path = ply_path.with_suffix(".spz")
     try:
         import spz  # type: ignore
@@ -377,7 +703,7 @@ def compress_ply_to_spz(ply_path: Path) -> Path:
 
 
 def select_canonical_views(frames: list[Path], out_dir: Path) -> dict[str, Path]:
-    """Pick 8 evenly spaced 360 viewpoints from the clean subject frames as canonical renders."""
+    """Pick 8 evenly spaced 360° viewpoints from the masked subject frames as canonical renders."""
     out_dir.mkdir(parents=True, exist_ok=True)
     labels = [
         "front",
@@ -394,7 +720,7 @@ def select_canonical_views(frames: list[Path], out_dir: Path) -> dict[str, Path]
         return selected
     for i, label in enumerate(labels):
         idx = min(len(frames) - 1, round(i * (len(frames) - 1) / len(labels)))
-        dest = out_dir / f"canonical_{label}.png"
+        dest = out_dir / f"canonical_{label}.jpg"
         shutil.copy2(frames[idx], dest)
         selected[label] = dest
     return selected
@@ -412,42 +738,59 @@ def process_build_avatar(client: AnchorWorkerClient, payload: dict[str, Any]) ->
     with tempfile.TemporaryDirectory(prefix=f"anchor-job-{job_id}-") as tmp:
         work = Path(tmp)
         video_file = work / "capture.mp4"
+        raw_dir = work / "raw_frames"
+        masked_dir = work / "masked_frames"
+        masks_dir = work / "masks"
 
         client.update_job(job_id, status="running", progress_pct=10, stage_label="Downloading 360° video")
         client.download_asset(raw_video_path, video_file)
 
-        client.update_job(job_id, progress_pct=22, stage_label="Extracting sharpest 360° frames")
-        raw_frames = extract_sharp_frames(video_file, work / "raw_frames")
+        client.update_job(job_id, progress_pct=20, stage_label="Extracting sharpest 360° frames")
+        raw_frames = extract_sharp_frames(video_file, raw_dir)
 
-        client.update_job(job_id, progress_pct=38, stage_label="Isolating body from background")
-        clean_dir = work / "colmap" / "images"
+        client.update_job(job_id, progress_pct=30, stage_label="Estimating 360° camera poses (COLMAP)")
+        colmap_txt_dir = run_colmap_sfm(raw_dir, work / "colmap")
+
+        client.update_job(job_id, progress_pct=45, stage_label="Isolating body from background")
 
         def on_mask_progress(done: int, total: int) -> None:
-            pct = 38 + round((done / max(1, total)) * 16)
+            pct = 45 + round((done / max(1, total)) * 15)
             client.update_job(
                 job_id,
-                progress_pct=min(54, pct),
+                progress_pct=min(60, pct),
                 stage_label=f"Isolating body ({done}/{total})",
             )
 
-        clean_frames = isolate_subject_frames(raw_frames, clean_dir, on_progress=on_mask_progress)
+        masked_frames = isolate_subject_frames(raw_frames, masked_dir, masks_dir, on_progress=on_mask_progress)
 
-        client.update_job(job_id, progress_pct=55, stage_label="Estimating 360° camera poses (COLMAP)")
-        colmap_dir = run_colmap_sfm(clean_dir, work / "colmap")
+        client.update_job(job_id, progress_pct=62, stage_label="Training 3D Gaussian Splat on CUDA")
 
-        client.update_job(job_id, progress_pct=78, stage_label="Training 3D Gaussian Splat on CUDA")
-        shim_dir = ensure_fused_ssim_shim(work)
-        ply_path = train_gaussian_splat(colmap_dir, work / "splat_out", shim_dir=shim_dir)
+        def on_train_progress(step: int, total_steps: int, splats: int) -> None:
+            pct = 62 + round((step / max(1, total_steps)) * 27)
+            client.update_job(
+                job_id,
+                progress_pct=min(89, pct),
+                stage_label=f"Training 3D Twin ({step}/{total_steps} · {splats:,} splats)",
+            )
 
-        client.update_job(job_id, progress_pct=90, stage_label="Compressing .spz & preparing canonical views")
+        ply_path = train_gaussian_splat(
+            colmap_txt_dir,
+            masked_dir,
+            masks_dir,
+            work / "splat_out",
+            steps=7000,
+            on_progress=on_train_progress,
+        )
+
+        client.update_job(job_id, progress_pct=91, stage_label="Compressing .spz & preparing canonical views")
         final_splat = compress_ply_to_spz(ply_path)
-        canonical_files = select_canonical_views(clean_frames, work / "canonical")
+        canonical_files = select_canonical_views(masked_frames, work / "canonical")
 
         cameras_meta = work / "cameras.json"
         cameras_meta.write_text(
             json.dumps(
                 {
-                    "frame_count": len(clean_frames),
+                    "frame_count": len(masked_frames),
                     "height_cm": profile.get("height_cm"),
                     "angles": list(canonical_files.keys()),
                 },
