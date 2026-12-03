@@ -16,6 +16,73 @@ const PRESETS: { id: CameraPreset; label: string }[] = [
   { id: "right", label: "Right" },
 ];
 
+const RANGE_CHUNK_BYTES = 3 * 1024 * 1024;
+
+function formatRenderError(err: unknown): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (typeof err === "string" && err.trim()) return err;
+  if (err && typeof err === "object") {
+    const maybeMsg = (err as { message?: unknown }).message;
+    if (typeof maybeMsg === "string" && maybeMsg.trim()) return maybeMsg;
+    try {
+      const json = JSON.stringify(err);
+      if (json && json !== "{}") return json;
+    } catch {
+      // ignore JSON serialization error
+    }
+  }
+  return "Failed to render 3D splat.";
+}
+
+async function fetchSplatBytes(
+  url: string,
+  signal: AbortSignal,
+  onProgress: (pct: number) => void,
+): Promise<Uint8Array> {
+  const headRes = await fetch(url, { method: "HEAD", credentials: "include", signal }).catch(
+    () => null,
+  );
+  const totalSize = Number(headRes?.headers.get("content-length") || 0);
+  const supportsRanges = headRes?.headers.get("accept-ranges") === "bytes";
+
+  if (headRes?.ok && totalSize > RANGE_CHUNK_BYTES && supportsRanges) {
+    const out = new Uint8Array(totalSize);
+    let offset = 0;
+    while (offset < totalSize) {
+      const end = Math.min(offset + RANGE_CHUNK_BYTES - 1, totalSize - 1);
+      const chunkRes = await fetch(url, {
+        credentials: "include",
+        headers: { Range: `bytes=${offset}-${end}` },
+        signal,
+      });
+      if (!chunkRes.ok) {
+        throw new Error(`Could not load 3D model chunk (${chunkRes.status}).`);
+      }
+      const buf = new Uint8Array(await chunkRes.arrayBuffer());
+      if (chunkRes.status === 200 && offset === 0 && buf.byteLength >= totalSize) {
+        return buf;
+      }
+      if (buf.byteLength === 0) {
+        throw new Error("3D model download stalled.");
+      }
+      const copyLen = Math.min(buf.byteLength, totalSize - offset);
+      out.set(buf.subarray(0, copyLen), offset);
+      offset += buf.byteLength;
+      onProgress(Math.min(99, Math.round((offset / totalSize) * 100)));
+    }
+    return out;
+  }
+
+  const res = await fetch(url, {
+    credentials: "include",
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(`Could not load 3D model (${res.status}).`);
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 function inferSplatFileType(hint?: string | null): SplatFileType {
   const clean = (hint || "").split("?")[0].toLowerCase();
   if (clean.endsWith(".ply")) return SplatFileType.PLY;
@@ -55,12 +122,15 @@ export default function SplatViewport({
   });
 
   const [loading, setLoading] = useState(false);
+  const [loadProgress, setLoadProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<CameraPreset>("full");
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
   const [showFloor, setShowFloor] = useState(true);
   const floorRef = useRef<THREE.Group | null>(null);
+  const [flipped, setFlipped] = useState(false);
+  const pivotRef = useRef<THREE.Group | null>(null);
 
   useEffect(() => {
     turntableRef.current = turntable;
@@ -74,6 +144,12 @@ export default function SplatViewport({
       floorRef.current.visible = showFloor;
     }
   }, [showFloor]);
+
+  useEffect(() => {
+    if (pivotRef.current) {
+      pivotRef.current.rotation.x = flipped ? Math.PI : 0;
+    }
+  }, [flipped]);
 
   function applyCameraPreset(preset: CameraPreset) {
     const cam = cameraRef.current;
@@ -113,12 +189,14 @@ export default function SplatViewport({
     const hasSource = Boolean(localFile || assetUrl);
     if (!hasSource) {
       setLoading(false);
+      setLoadProgress(null);
       setError(null);
       return;
     }
 
     let cancelled = false;
     setLoading(true);
+    setLoadProgress(null);
     setError(null);
 
     const width = Math.max(1, container.clientWidth);
@@ -197,27 +275,26 @@ export default function SplatViewport({
 
     async function loadSplat() {
       try {
-        let bytes: ArrayBuffer;
+        let bytes: Uint8Array;
         let fileType: SplatFileType;
         let fileName: string;
 
         if (localFile) {
-          bytes = await localFile.arrayBuffer();
+          bytes = new Uint8Array(await localFile.arrayBuffer());
           fileType = inferSplatFileType(localFile.name);
           fileName = localFile.name;
         } else if (assetUrl) {
-          const res = await fetch(assetUrl, {
-            credentials: "include",
-            signal: abortController.signal,
+          bytes = await fetchSplatBytes(assetUrl, abortController.signal, (pct) => {
+            if (!cancelled) setLoadProgress(pct);
           });
-          if (!res.ok) {
-            throw new Error(`Could not load 3D model (${res.status}).`);
-          }
-          bytes = await res.arrayBuffer();
           fileType = inferSplatFileType(assetHint || assetUrl);
           fileName = assetHint || "avatar.spz";
         } else {
           return;
+        }
+
+        if (bytes.byteLength === 0) {
+          throw new Error("3D model file is empty (0 bytes).");
         }
 
         if (cancelled) return;
@@ -239,37 +316,45 @@ export default function SplatViewport({
         box.getSize(size);
         box.getCenter(center);
 
-        const rawHeight = Math.max(0.001, size.y);
+        const finiteBox =
+          Number.isFinite(size.x) &&
+          Number.isFinite(size.y) &&
+          Number.isFinite(size.z) &&
+          size.y > 0.001;
         const targetHeight = heightCm ? heightCm / 100 : 1.75;
-        const scale = targetHeight / rawHeight;
+        const scale = finiteBox ? targetHeight / size.y : 1;
+
+        const pivot = new THREE.Group();
+        const defaultFlipped = fileType === SplatFileType.PLY;
+        setFlipped(defaultFlipped);
+        pivot.rotation.x = defaultFlipped ? Math.PI : 0;
+
         splat.scale.setScalar(scale);
-
-        // Place feet on y = 0 and center horizontally on x = 0, z = 0.
-        splat.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-        scene.add(splat);
+        if (finiteBox) {
+          splat.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+        }
+        pivot.position.set(0, targetHeight * 0.5, 0);
+        pivot.add(splat);
+        scene.add(pivot);
+        pivotRef.current = pivot;
         activeSplat = splat;
-
-        const scaledBox = new THREE.Box3(
-          new THREE.Vector3(box.min.x * scale + splat.position.x, 0, box.min.z * scale + splat.position.z),
-          new THREE.Vector3(
-            box.max.x * scale + splat.position.x,
-            targetHeight,
-            box.max.z * scale + splat.position.z,
-          ),
-        );
-        const sphere = new THREE.Sphere();
-        scaledBox.getBoundingSphere(sphere);
 
         boundsRef.current = {
           height: targetHeight,
           centerY: targetHeight * 0.5,
-          radius: Math.max(0.6, sphere.radius),
+          radius: Math.max(
+            0.6,
+            finiteBox ? Math.max(size.x, size.y, size.z) * scale * 0.55 : 1.0,
+          ),
         };
         applyCameraPreset("full");
+        setLoadProgress(null);
         setLoading(false);
       } catch (err) {
         if (cancelled || abortController.signal.aborted) return;
-        setError(err instanceof Error ? err.message : "Failed to render 3D splat.");
+        console.error("[SplatViewport] render error:", err);
+        setError(formatRenderError(err));
+        setLoadProgress(null);
         setLoading(false);
       }
     }
@@ -290,6 +375,7 @@ export default function SplatViewport({
       controls.dispose();
       ringGeo.dispose();
       ringMat.dispose();
+      pivotRef.current = null;
       if (activeSplat) activeSplat.dispose();
       renderer.dispose();
       container.innerHTML = "";
@@ -320,7 +406,11 @@ export default function SplatViewport({
 
         {loading && (
           <div className="wardrobe-canvas-overlay">
-            <p className="text-body">Loading 3D Gaussian Splat…</p>
+            <p className="text-body">
+              {loadProgress !== null
+                ? `Loading 3D Gaussian Splat… ${loadProgress}%`
+                : "Loading 3D Gaussian Splat…"}
+            </p>
           </div>
         )}
 
@@ -354,6 +444,15 @@ export default function SplatViewport({
         </div>
 
         <div className="wardrobe-inline-actions">
+          <button
+            type="button"
+            className="wardrobe-preset-btn"
+            aria-pressed={flipped}
+            onClick={() => setFlipped((v) => !v)}
+            disabled={empty}
+          >
+            Flip
+          </button>
           <button
             type="button"
             className="wardrobe-preset-btn"

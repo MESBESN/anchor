@@ -1,4 +1,4 @@
-import { del, get, put } from "@vercel/blob";
+import { del, get, head, put } from "@vercel/blob";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { inferContentType, type WardrobeStorageMode } from "@/lib/wardrobeCore";
@@ -90,19 +90,64 @@ export type LoadedWardrobeAsset = {
   stream: ReadableStream<Uint8Array> | Buffer;
   contentType: string;
   size?: number;
+  contentRange?: string;
+  isPartial?: boolean;
 };
 
-export async function getWardrobeAsset(pathname: string): Promise<LoadedWardrobeAsset | null> {
+export type WardrobeAssetRange = {
+  start: number;
+  end: number;
+};
+
+export async function headWardrobeAsset(
+  pathname: string,
+): Promise<{ size: number; contentType: string } | null> {
   const mode = assertStorageConfigured();
 
   if (mode === "vercel-private") {
     const token = privateToken()!;
-    const res = await get(pathname, { access: "private", token }).catch(() => null);
+    const info = await head(pathname, { token }).catch(() => null);
+    if (!info) return null;
+    return {
+      size: info.size,
+      contentType: info.contentType || inferContentType(pathname),
+    };
+  }
+
+  const abs = resolveLocalFile(pathname);
+  try {
+    const info = await stat(abs);
+    if (!info.isFile()) return null;
+    return {
+      size: info.size,
+      contentType: inferContentType(pathname),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getWardrobeAsset(
+  pathname: string,
+  range?: WardrobeAssetRange,
+): Promise<LoadedWardrobeAsset | null> {
+  const mode = assertStorageConfigured();
+
+  if (mode === "vercel-private") {
+    const token = privateToken()!;
+    const res = await get(pathname, {
+      access: "private",
+      token,
+      ...(range ? { headers: { Range: `bytes=${range.start}-${range.end}` } } : {}),
+    }).catch(() => null);
     if (!res || res.statusCode !== 200 || !res.stream) return null;
+    const contentRange = res.headers.get("content-range") || undefined;
     return {
       stream: res.stream,
       contentType: res.blob.contentType || inferContentType(pathname),
       size: res.blob.size,
+      contentRange,
+      isPartial: Boolean(range && contentRange),
     };
   }
 
@@ -111,6 +156,19 @@ export async function getWardrobeAsset(pathname: string): Promise<LoadedWardrobe
     const info = await stat(abs);
     if (!info.isFile()) return null;
     const data = await readFile(abs);
+    if (range) {
+      const total = data.byteLength;
+      const start = Math.max(0, Math.min(range.start, Math.max(0, total - 1)));
+      const end = Math.max(start, Math.min(range.end, Math.max(0, total - 1)));
+      const slice = data.subarray(start, end + 1);
+      return {
+        stream: slice,
+        contentType: inferContentType(pathname),
+        size: slice.byteLength,
+        contentRange: `bytes ${start}-${end}/${total}`,
+        isPartial: true,
+      };
+    }
     return {
       stream: data,
       contentType: inferContentType(pathname),
