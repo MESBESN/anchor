@@ -228,6 +228,22 @@ def isolate_subject_frames(
     return outputs
 
 
+def _colmap_help_flag(subcommand: str, candidates: tuple[str, ...], env: dict[str, str]) -> list[str]:
+    """Pick the supported COLMAP CLI flag across 3.8-3.11+ releases."""
+    res = subprocess.run(
+        ["colmap", subcommand, "--help"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    help_text = (res.stdout or "") + "\n" + (res.stderr or "")
+    for flag in candidates:
+        if flag in help_text:
+            return [f"--{flag}", "0"]
+    return []
+
+
 def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
     """Estimate 360° camera poses on original unmasked frames, then export TXT model."""
     db_path = colmap_dir / "database.db"
@@ -236,6 +252,23 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
     colmap_dir.mkdir(parents=True, exist_ok=True)
     sparse_dir.mkdir(parents=True, exist_ok=True)
     sparse_txt.mkdir(parents=True, exist_ok=True)
+
+    # OpenCV sets QT_QPA_PLATFORM_PLUGIN_PATH to cv2/qt/plugins which aborts headless COLMAP.
+    colmap_env = os.environ.copy()
+    colmap_env.pop("QT_QPA_PLATFORM_PLUGIN_PATH", None)
+    colmap_env.pop("QT_PLUGIN_PATH", None)
+    colmap_env["QT_QPA_PLATFORM"] = "offscreen"
+
+    extract_gpu_flags = _colmap_help_flag(
+        "feature_extractor",
+        ("FeatureExtraction.use_gpu", "SiftExtraction.use_gpu"),
+        colmap_env,
+    )
+    match_gpu_flags = _colmap_help_flag(
+        "exhaustive_matcher",
+        ("FeatureMatching.use_gpu", "SiftMatching.use_gpu"),
+        colmap_env,
+    )
 
     run_cmd(
         [
@@ -249,7 +282,9 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
             "1",
             "--ImageReader.camera_model",
             "SIMPLE_RADIAL",
-        ]
+            *extract_gpu_flags,
+        ],
+        env=colmap_env,
     )
     run_cmd(
         [
@@ -257,7 +292,9 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
             "exhaustive_matcher",
             "--database_path",
             str(db_path),
-        ]
+            *match_gpu_flags,
+        ],
+        env=colmap_env,
     )
 
     if shutil.which("glomap"):
@@ -271,7 +308,8 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
                 str(raw_images_dir),
                 "--output_path",
                 str(sparse_dir),
-            ]
+            ],
+            env=colmap_env,
         )
     else:
         run_cmd(
@@ -284,7 +322,8 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
                 str(raw_images_dir),
                 "--output_path",
                 str(sparse_dir),
-            ]
+            ],
+            env=colmap_env,
         )
 
     model_dir = sparse_dir / "0"
@@ -301,7 +340,8 @@ def run_colmap_sfm(raw_images_dir: Path, colmap_dir: Path) -> Path:
             str(sparse_txt),
             "--output_type",
             "TXT",
-        ]
+        ],
+        env=colmap_env,
     )
     return sparse_txt
 
