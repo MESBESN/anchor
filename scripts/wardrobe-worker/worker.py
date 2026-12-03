@@ -38,6 +38,19 @@ def run_cmd(cmd: list[str], cwd: Path | None = None, env: dict[str, str] | None 
     subprocess.run(cmd, cwd=str(cwd) if cwd else None, env=env, check=True)
 
 
+def _infer_content_type(name: str) -> str:
+    ext = Path(name).suffix.lower()
+    if ext == ".json":
+        return "application/json"
+    if ext in {".jpg", ".jpeg"}:
+        return "image/jpeg"
+    if ext == ".png":
+        return "image/png"
+    if ext == ".webp":
+        return "image/webp"
+    return "application/octet-stream"
+
+
 class AnchorWorkerClient:
     def __init__(self, base_url: str, token: str) -> None:
         self.base_url = base_url.rstrip("/")
@@ -93,11 +106,47 @@ class AnchorWorkerClient:
 
     def upload_artifact(self, job_id: int, local_path: Path, name: str | None = None) -> str:
         artifact_name = name or local_path.name
+        size_bytes = local_path.stat().st_size
+        content_type = _infer_content_type(artifact_name)
+
+        if size_bytes >= 1_000_000:
+            init_res = self.session.post(
+                f"{self.base_url}/api/wardrobe/worker/upload",
+                json={
+                    "jobId": job_id,
+                    "name": artifact_name,
+                    "contentType": content_type,
+                    "sizeBytes": size_bytes,
+                },
+                timeout=30,
+            )
+            init_res.raise_for_status()
+            ticket = init_res.json()
+            if ticket.get("mode") == "direct" and ticket.get("uploadUrl"):
+                headers = dict(ticket.get("headers") or {})
+                headers["x-content-length"] = str(size_bytes)
+                with open(local_path, "rb") as f:
+                    put_res = requests.put(
+                        ticket["uploadUrl"],
+                        data=f,
+                        headers=headers,
+                        timeout=600,
+                    )
+                if not put_res.ok:
+                    raise RuntimeError(
+                        f"Direct blob upload failed ({put_res.status_code}): {put_res.text[:300]}"
+                    )
+                print(
+                    f"Uploaded {artifact_name} ({size_bytes / (1024 * 1024):.1f} MB) directly -> {ticket['path']}",
+                    flush=True,
+                )
+                return str(ticket["path"])
+
         with open(local_path, "rb") as f:
             res = self.session.post(
                 f"{self.base_url}/api/wardrobe/worker/upload",
                 data={"jobId": str(job_id), "name": artifact_name},
-                files={"file": (artifact_name, f)},
+                files={"file": (artifact_name, f, content_type)},
                 timeout=300,
             )
         res.raise_for_status()
@@ -730,15 +779,33 @@ def train_gaussian_splat(
 def compress_ply_to_spz(ply_path: Path) -> Path:
     """Compress raw .ply (~40-100 MB) into ~3-8 MB .spz when spz package is available."""
     spz_path = ply_path.with_suffix(".spz")
+    ply_mb = ply_path.stat().st_size / (1024 * 1024)
     try:
         import spz  # type: ignore
 
-        cloud = spz.load_ply(str(ply_path))
-        spz.save_spz(cloud, spz.PackOptions(), str(spz_path))
+        loader = getattr(spz, "load_splat_from_ply", None) or getattr(spz, "load_ply", None)
+        if loader is None:
+            raise RuntimeError("spz package exposes neither load_splat_from_ply nor load_ply")
+
+        if hasattr(spz, "UnpackOptions"):
+            try:
+                cloud = loader(str(ply_path), spz.UnpackOptions())
+            except TypeError:
+                cloud = loader(str(ply_path))
+        else:
+            cloud = loader(str(ply_path))
+
+        pack_opts = spz.PackOptions()
+        if hasattr(pack_opts, "version"):
+            pack_opts.version = 3
+
+        spz.save_spz(cloud, pack_opts, str(spz_path))
         if spz_path.exists() and spz_path.stat().st_size > 0:
+            spz_mb = spz_path.stat().st_size / (1024 * 1024)
+            print(f"Compressed {ply_path.name} ({ply_mb:.1f} MB) -> {spz_path.name} ({spz_mb:.1f} MB)", flush=True)
             return spz_path
     except Exception as exc:
-        print(f"SPZ compression skipped ({exc}); uploading .ply instead.", flush=True)
+        print(f"SPZ compression skipped ({exc}); uploading .ply ({ply_mb:.1f} MB) instead.", flush=True)
     return ply_path
 
 
@@ -824,6 +891,13 @@ def process_build_avatar(client: AnchorWorkerClient, payload: dict[str, Any]) ->
 
         client.update_job(job_id, progress_pct=91, stage_label="Compressing .spz & preparing canonical views")
         final_splat = compress_ply_to_spz(ply_path)
+        if Path("/content").is_dir():
+            try:
+                backup_path = Path("/content") / f"last_avatar{final_splat.suffix}"
+                shutil.copy2(final_splat, backup_path)
+                print(f"Saved Colab backup copy -> {backup_path}", flush=True)
+            except Exception as backup_exc:
+                print(f"Colab backup copy skipped ({backup_exc})", flush=True)
         canonical_files = select_canonical_views(masked_frames, work / "canonical")
 
         cameras_meta = work / "cameras.json"
