@@ -325,7 +325,7 @@ export default function SplatViewport({
         const scale = finiteBox ? targetHeight / size.y : 1;
 
         const pivot = new THREE.Group();
-        const defaultFlipped = fileType === SplatFileType.PLY;
+        const defaultFlipped = true;
         setFlipped(defaultFlipped);
         pivot.rotation.x = defaultFlipped ? Math.PI : 0;
 

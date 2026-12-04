@@ -14,6 +14,7 @@ Pipeline:
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import math
 import os
@@ -23,10 +24,9 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
-
-import requests
 
 
 BG_RGB_UINT8 = (254, 250, 234)
@@ -53,6 +53,9 @@ def _infer_content_type(name: str) -> str:
 
 class AnchorWorkerClient:
     def __init__(self, base_url: str, token: str) -> None:
+        import requests
+
+        self._requests = requests
         self.base_url = base_url.rstrip("/")
         self.session = requests.Session()
         self.session.headers.update({"Authorization": f"Bearer {token}"})
@@ -109,7 +112,7 @@ class AnchorWorkerClient:
         size_bytes = local_path.stat().st_size
         content_type = _infer_content_type(artifact_name)
 
-        if size_bytes >= 1_000_000:
+        if size_bytes >= 3_500_000:
             init_res = self.session.post(
                 f"{self.base_url}/api/wardrobe/worker/upload",
                 json={
@@ -123,19 +126,90 @@ class AnchorWorkerClient:
             init_res.raise_for_status()
             ticket = init_res.json()
             if ticket.get("mode") == "direct" and ticket.get("uploadUrl"):
-                headers = dict(ticket.get("headers") or {})
-                headers["x-content-length"] = str(size_bytes)
-                with open(local_path, "rb") as f:
-                    put_res = requests.put(
-                        ticket["uploadUrl"],
-                        data=f,
-                        headers=headers,
+                raw_bytes = local_path.read_bytes()
+                base_headers = dict(ticket.get("headers") or {})
+
+                if ticket.get("mpuUrl") and size_bytes > 5 * 1024 * 1024:
+                    mpu_url = str(ticket["mpuUrl"])
+                    create_res = self._requests.post(
+                        mpu_url,
+                        headers={**base_headers, "x-mpu-action": "create"},
+                        timeout=60,
+                    )
+                    if not create_res.ok:
+                        raise RuntimeError(
+                            f"Direct MPU create failed ({create_res.status_code}): {create_res.text[:300]}"
+                        )
+                    mpu_info = create_res.json()
+                    upload_id = str(mpu_info["uploadId"])
+                    encoded_key = urllib.parse.quote(str(mpu_info["key"]), safe="")
+
+                    part_size = 5 * 1024 * 1024
+                    parts: list[dict[str, Any]] = []
+                    total_parts = math.ceil(size_bytes / part_size)
+                    for idx in range(total_parts):
+                        start = idx * part_size
+                        end = min(size_bytes, start + part_size)
+                        part_num = idx + 1
+                        part_res = self._requests.post(
+                            mpu_url,
+                            data=raw_bytes[start:end],
+                            headers={
+                                **base_headers,
+                                "x-mpu-action": "upload",
+                                "x-mpu-key": encoded_key,
+                                "x-mpu-upload-id": upload_id,
+                                "x-mpu-part-number": str(part_num),
+                                "x-content-length": str(end - start),
+                            },
+                            timeout=300,
+                        )
+                        if not part_res.ok:
+                            raise RuntimeError(
+                                f"Direct MPU part {part_num}/{total_parts} failed ({part_res.status_code}): {part_res.text[:300]}"
+                            )
+                        parts.append({"partNumber": part_num, "etag": part_res.json()["etag"]})
+
+                    complete_res = self._requests.post(
+                        mpu_url,
+                        json=parts,
+                        headers={
+                            **base_headers,
+                            "content-type": "application/json",
+                            "x-mpu-action": "complete",
+                            "x-mpu-key": encoded_key,
+                            "x-mpu-upload-id": upload_id,
+                        },
+                        timeout=120,
+                    )
+                    if not complete_res.ok:
+                        raise RuntimeError(
+                            f"Direct MPU complete failed ({complete_res.status_code}): {complete_res.text[:300]}"
+                        )
+                else:
+                    put_res = self._requests.put(
+                        str(ticket["uploadUrl"]),
+                        data=raw_bytes,
+                        headers={**base_headers, "x-content-length": str(size_bytes)},
                         timeout=600,
                     )
-                if not put_res.ok:
-                    raise RuntimeError(
-                        f"Direct blob upload failed ({put_res.status_code}): {put_res.text[:300]}"
-                    )
+                    if not put_res.ok:
+                        raise RuntimeError(
+                            f"Direct blob upload failed ({put_res.status_code}): {put_res.text[:300]}"
+                        )
+
+                head_res = self.session.head(
+                    f"{self.base_url}/api/wardrobe/worker/download",
+                    params={"path": ticket["path"]},
+                    timeout=30,
+                )
+                if head_res.ok:
+                    remote_len = int(head_res.headers.get("content-length") or 0)
+                    if remote_len != size_bytes:
+                        raise RuntimeError(
+                            f"Upload verification failed: local {size_bytes} bytes != remote {remote_len} bytes"
+                        )
+
                 print(
                     f"Uploaded {artifact_name} ({size_bytes / (1024 * 1024):.1f} MB) directly -> {ticket['path']}",
                     flush=True,
@@ -776,33 +850,151 @@ def train_gaussian_splat(
     return ply_path
 
 
+def _read_gaussian_ply(ply_path: Path) -> tuple[Any, Any, Any, Any, Any, Any, int]:
+    """Read a binary little-endian 3DGS .ply file into NumPy arrays."""
+    import numpy as np
+
+    props: list[str] = []
+    n_verts = 0
+    is_binary_le = False
+
+    with open(ply_path, "rb") as f:
+        while True:
+            raw_line = f.readline()
+            if not raw_line:
+                raise RuntimeError("Unexpected EOF reading PLY header.")
+            line = raw_line.decode("ascii", errors="strict").strip()
+            if line == "end_header":
+                break
+            if line.startswith("format "):
+                is_binary_le = line == "format binary_little_endian 1.0"
+            elif line.startswith("element vertex "):
+                n_verts = int(line.split()[-1])
+            elif line.startswith("property "):
+                parts = line.split()
+                if len(parts) >= 3 and parts[1] in {"float", "float32"}:
+                    props.append(parts[2])
+                else:
+                    raise RuntimeError(f"Unsupported PLY property: {line}")
+
+        if not is_binary_le or n_verts <= 0 or not props:
+            raise RuntimeError("Invalid or non-binary-little-endian Gaussian PLY file.")
+
+        data = np.fromfile(f, dtype="<f4", count=n_verts * len(props))
+        if data.size != n_verts * len(props):
+            raise RuntimeError("Truncated PLY vertex data.")
+        data = data.reshape(n_verts, len(props))
+
+    idx = {name: i for i, name in enumerate(props)}
+    xyz = np.stack([data[:, idx["x"]], data[:, idx["y"]], data[:, idx["z"]]], axis=1).astype(np.float32)
+    f_dc = np.stack(
+        [data[:, idx["f_dc_0"]], data[:, idx["f_dc_1"]], data[:, idx["f_dc_2"]]],
+        axis=1,
+    ).astype(np.float32)
+    opacities = data[:, idx["opacity"]].astype(np.float32)
+    scales = np.stack(
+        [data[:, idx["scale_0"]], data[:, idx["scale_1"]], data[:, idx["scale_2"]]],
+        axis=1,
+    ).astype(np.float32)
+    quats = np.stack(
+        [data[:, idx["rot_0"]], data[:, idx["rot_1"]], data[:, idx["rot_2"]], data[:, idx["rot_3"]]],
+        axis=1,
+    ).astype(np.float32)
+
+    rest_cols: list[int] = []
+    i = 0
+    while f"f_rest_{i}" in idx:
+        rest_cols.append(idx[f"f_rest_{i}"])
+        i += 1
+
+    sh_dim_to_degree = {0: 0, 3: 1, 8: 2, 15: 3}
+    if len(rest_cols) % 3 != 0 or (len(rest_cols) // 3) not in sh_dim_to_degree:
+        raise RuntimeError(f"Unsupported f_rest coefficient count: {len(rest_cols)}")
+
+    sh_dim = len(rest_cols) // 3
+    sh_degree = sh_dim_to_degree[sh_dim]
+    if sh_dim > 0:
+        f_rest_raw = data[:, rest_cols].astype(np.float32)
+        f_rest = f_rest_raw.reshape(n_verts, 3, sh_dim).transpose(0, 2, 1)
+    else:
+        f_rest = np.zeros((n_verts, 0, 3), dtype=np.float32)
+
+    return xyz, opacities, f_dc, f_rest, scales, quats, sh_degree
+
+
+def _encode_spz_v2(
+    xyz: Any,
+    opacities: Any,
+    f_dc: Any,
+    f_rest_interleaved: Any,
+    scales: Any,
+    quats: Any,
+    sh_degree: int,
+) -> bytes:
+    """Encode Gaussian cloud into Niantic SPZ v2 format (gzip-compressed, ~10x smaller)."""
+    import numpy as np
+
+    n = int(len(xyz))
+    fractional_bits = 12
+    scale_factor = float(1 << fractional_bits)
+
+    header = struct.pack("<IIIBBBB", 0x5053474E, 2, n, sh_degree, fractional_bits, 0, 0)
+
+    fixed = np.clip(np.round(xyz * scale_factor), -(1 << 23), (1 << 23) - 1).astype(np.int32)
+    u24 = fixed & 0xFFFFFF
+    pos_bytes = np.stack(
+        [u24 & 0xFF, (u24 >> 8) & 0xFF, (u24 >> 16) & 0xFF],
+        axis=-1,
+    ).astype(np.uint8)
+
+    sig = 1.0 / (1.0 + np.exp(-np.clip(opacities, -30.0, 30.0)))
+    alphas = np.clip(np.round(sig * 255.0), 0, 255).astype(np.uint8)
+
+    colors = np.clip(np.round((f_dc * 0.15 + 0.5) * 255.0), 0, 255).astype(np.uint8)
+    q_scales = np.clip(np.round((scales + 10.0) * 16.0), 0, 255).astype(np.uint8)
+
+    norms = np.linalg.norm(quats, axis=1, keepdims=True)
+    q_norm = quats / np.maximum(norms, 1e-8)
+    flip_sign = np.where(q_norm[:, :1] < 0.0, -1.0, 1.0).astype(np.float32)
+    q_norm = q_norm * flip_sign
+    q_rots = np.clip(np.round(q_norm[:, 1:4] * 127.5 + 127.5), 0, 255).astype(np.uint8)
+
+    chunks = [
+        header,
+        pos_bytes.tobytes(),
+        alphas.tobytes(),
+        colors.tobytes(),
+        q_scales.tobytes(),
+        q_rots.tobytes(),
+    ]
+
+    if sh_degree > 0 and f_rest_interleaved.shape[1] > 0:
+        sh_flat = f_rest_interleaved.reshape(n, -1)
+        q_sh = np.clip(np.round(sh_flat * 128.0 + 128.0), 0, 255).astype(np.int32)
+        if q_sh.shape[1] >= 9:
+            q_sh[:, :9] = np.clip(((q_sh[:, :9] + 4) // 8) * 8, 0, 255)
+        if q_sh.shape[1] > 9:
+            q_sh[:, 9:] = np.clip(((q_sh[:, 9:] + 8) // 16) * 16, 0, 255)
+        chunks.append(q_sh.astype(np.uint8).tobytes())
+
+    raw = b"".join(chunks)
+    return gzip.compress(raw, compresslevel=6)
+
+
 def compress_ply_to_spz(ply_path: Path) -> Path:
-    """Compress raw .ply (~40-100 MB) into ~3-8 MB .spz when spz package is available."""
+    """Compress raw .ply (~25-100 MB) into ~2-8 MB .spz using pure-Python SPZ v2 encoder."""
     spz_path = ply_path.with_suffix(".spz")
     ply_mb = ply_path.stat().st_size / (1024 * 1024)
     try:
-        import spz  # type: ignore
-
-        loader = getattr(spz, "load_splat_from_ply", None) or getattr(spz, "load_ply", None)
-        if loader is None:
-            raise RuntimeError("spz package exposes neither load_splat_from_ply nor load_ply")
-
-        if hasattr(spz, "UnpackOptions"):
-            try:
-                cloud = loader(str(ply_path), spz.UnpackOptions())
-            except TypeError:
-                cloud = loader(str(ply_path))
-        else:
-            cloud = loader(str(ply_path))
-
-        pack_opts = spz.PackOptions()
-        if hasattr(pack_opts, "version"):
-            pack_opts.version = 3
-
-        spz.save_spz(cloud, pack_opts, str(spz_path))
+        xyz, opacities, f_dc, f_rest, scales, quats, sh_degree = _read_gaussian_ply(ply_path)
+        spz_bytes = _encode_spz_v2(xyz, opacities, f_dc, f_rest, scales, quats, sh_degree)
+        spz_path.write_bytes(spz_bytes)
         if spz_path.exists() and spz_path.stat().st_size > 0:
             spz_mb = spz_path.stat().st_size / (1024 * 1024)
-            print(f"Compressed {ply_path.name} ({ply_mb:.1f} MB) -> {spz_path.name} ({spz_mb:.1f} MB)", flush=True)
+            print(
+                f"Compressed {ply_path.name} ({ply_mb:.1f} MB) -> {spz_path.name} ({spz_mb:.1f} MB) [{len(xyz):,} splats]",
+                flush=True,
+            )
             return spz_path
     except Exception as exc:
         print(f"SPZ compression skipped ({exc}); uploading .ply ({ply_mb:.1f} MB) instead.", flush=True)
@@ -949,7 +1141,20 @@ def main() -> int:
     )
     parser.add_argument("--once", action="store_true", help="Process at most one queued job and exit")
     parser.add_argument("--poll-seconds", type=int, default=8, help="Polling interval when idle")
+    parser.add_argument(
+        "--convert-ply",
+        default="",
+        help="Compress a local Gaussian Splat .ply file into .spz and exit",
+    )
     args = parser.parse_args()
+
+    if args.convert_ply:
+        src = Path(args.convert_ply)
+        if not src.exists():
+            print(f"File not found: {src}", file=sys.stderr)
+            return 1
+        out = compress_ply_to_spz(src)
+        return 0 if out.suffix == ".spz" else 1
 
     if not args.url or not args.token:
         print("Set ANCHOR_URL and WARDROBE_WORKER_TOKEN (or pass --url and --token).", file=sys.stderr)

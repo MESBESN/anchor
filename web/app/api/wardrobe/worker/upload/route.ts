@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
         path: pathname,
         contentType: resolvedType,
         uploadUrl: `https://vercel.com/api/blob/?pathname=${encodeURIComponent(pathname)}`,
+        mpuUrl: `https://vercel.com/api/blob/mpu?pathname=${encodeURIComponent(pathname)}`,
         headers: {
           authorization: `Bearer ${clientToken}`,
           "x-api-version": "12",
