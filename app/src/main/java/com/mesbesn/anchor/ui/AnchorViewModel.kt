@@ -389,6 +389,39 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         engine.completeRetirement(entryId, note)
     }
 
+    // ---- thought notes ------------------------------------------------
+
+    private val notesRepository = com.mesbesn.anchor.notes.NotesRepository.get(app)
+
+    val notes: StateFlow<List<com.mesbesn.anchor.data.ThoughtNote>> =
+        notesRepository.notes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun saveNote(
+        syncId: String?,
+        field: String,
+        title: String,
+        body: String,
+        done: (String) -> Unit = {},
+    ) = viewModelScope.launch {
+        val id = notesRepository.save(syncId, field, title, body)
+        done(id)
+    }
+
+    fun deleteNote(syncId: String) = viewModelScope.launch {
+        notesRepository.delete(syncId)
+    }
+
+    fun analyzeNote(
+        syncId: String?,
+        field: String,
+        title: String,
+        body: String,
+        done: (String?, String?) -> Unit,
+    ) = viewModelScope.launch {
+        val result = notesRepository.analyze(syncId, field, title, body)
+        done(result.getOrNull(), result.exceptionOrNull()?.message)
+    }
+
     /** Called when the app comes to the foreground, in case an alarm was missed. */
     fun refresh() = viewModelScope.launch {
         engine.advance()

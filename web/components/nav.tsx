@@ -6,6 +6,7 @@ import {
   GoalIcon,
   IdeaIcon,
   LibraryIcon,
+  NoteIcon,
   PeopleIcon,
   ProfileIcon,
   RepeatIcon,
@@ -32,6 +33,9 @@ export const PRIMARY_NAV: NavEntry[] = [
   // those are surfaces Anchor brings back to you, and these two are where
   // material comes in.
   { href: "/books", label: "Books", icon: (p) => <LibraryIcon {...p} /> },
+  // Notes is where your own thoughts on any field live, checked against
+  // three AI perspectives and linked out to YouTube topics.
+  { href: "/notes", label: "Notes", icon: (p) => <NoteIcon {...p} /> },
   { href: "/work", label: "Work", icon: (p) => <WorkIcon {...p} /> },
   // The calendar sits beside Work: Work says what the week is for, the
   // calendar says which hour each piece of it goes in.

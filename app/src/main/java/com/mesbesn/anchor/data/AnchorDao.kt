@@ -643,6 +643,29 @@ interface AnchorDao {
     @Query("SELECT weekStart FROM jar_weeks")
     suspend fun jarWeekStarts(): List<String>
 
+    // ---- thought notes -------------------------------------------------
+
+    @Query("SELECT * FROM thought_notes WHERE deletedAt IS NULL ORDER BY updatedAt DESC")
+    fun liveThoughtNotes(): Flow<List<ThoughtNote>>
+
+    @Query("SELECT * FROM thought_notes WHERE syncId = :syncId LIMIT 1")
+    suspend fun thoughtNoteBySyncId(syncId: String): ThoughtNote?
+
+    @Query("SELECT * FROM thought_notes WHERE dirty = 1")
+    suspend fun dirtyThoughtNotes(): List<ThoughtNote>
+
+    @androidx.room.Upsert
+    suspend fun upsert(note: ThoughtNote)
+
+    @Query("UPDATE thought_notes SET dirty = 0 WHERE id = :id AND updatedAt = :updatedAt")
+    suspend fun markThoughtNoteSynced(id: Long, updatedAt: Long)
+
+    @Query("UPDATE thought_notes SET deletedAt = :at, updatedAt = :at, dirty = 1 WHERE syncId = :syncId")
+    suspend fun softDeleteThoughtNote(syncId: String, at: Long)
+
+    @Query("UPDATE thought_notes SET analysisJson = :analysisJson, analyzedBodyHash = :analyzedBodyHash, updatedAt = :updatedAt, dirty = 0 WHERE syncId = :syncId")
+    suspend fun setThoughtNoteAnalysis(syncId: String, analysisJson: String, analyzedBodyHash: String, updatedAt: Long)
+
     // ---- app state -----------------------------------------------------
 
     @Query("SELECT * FROM app_state WHERE id = ${AppState.SINGLETON_ID}")

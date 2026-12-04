@@ -1508,3 +1508,22 @@ CREATE INDEX IF NOT EXISTS wardrobe_garments_user_idx ON wardrobe_garments (user
 CREATE INDEX IF NOT EXISTS wardrobe_outfits_user_idx ON wardrobe_outfits (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS wardrobe_jobs_user_status_idx ON wardrobe_jobs (user_id, status, created_at ASC);
 CREATE UNIQUE INDEX IF NOT EXISTS wardrobe_worker_tokens_hash_idx ON wardrobe_worker_tokens (token_hash);
+
+-- ---- thought notes ---------------------------------------------------------
+-- Personal field notes and their AI-generated 3-perspective topic breakdowns.
+
+CREATE TABLE IF NOT EXISTS thought_notes (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    field TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL DEFAULT '',
+    analysis_json JSONB,
+    analyzed_body_hash TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS thought_notes_user_client_idx ON thought_notes (user_id, client_id);
+CREATE INDEX IF NOT EXISTS thought_notes_user_updated_idx ON thought_notes (user_id, updated_at DESC);

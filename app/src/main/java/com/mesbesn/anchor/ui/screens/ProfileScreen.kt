@@ -95,6 +95,8 @@ fun ProfileScreen(
     onOpenPeople: () -> Unit,
     goals: com.mesbesn.anchor.goals.GoalsView,
     onOpenGoals: () -> Unit,
+    notes: List<com.mesbesn.anchor.data.ThoughtNote>,
+    onOpenNotes: () -> Unit,
     onOpenSettings: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -141,6 +143,8 @@ fun ProfileScreen(
             PeopleCard(people, onOpenPeople)
             Spacer(Modifier.height(12.dp))
             GoalsCard(goals, onOpenGoals)
+            Spacer(Modifier.height(12.dp))
+            NotesCard(notes, onOpenNotes)
             Spacer(Modifier.height(28.dp))
         }
 
@@ -416,6 +420,34 @@ private fun ScoreRow(entry: Entry) {
  * problems are still standing. The second is the one that should make you
  * uncomfortable, which is why it is not hidden behind a tap.
  */
+@Composable
+private fun NotesCard(
+    notes: List<com.mesbesn.anchor.data.ThoughtNote>,
+    onOpen: () -> Unit,
+) {
+    AnchorCard(onClick = onOpen, padding = 16.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Notes", Modifier.weight(1f))
+            Text(
+                "${notes.size}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        val analyzed = notes.count { !it.analysisJson.isNullOrBlank() }
+        Text(
+            when {
+                notes.isEmpty() -> "Nothing written yet."
+                analyzed == 0 -> "${notes.size} written · none analyzed yet."
+                else -> "${notes.size} written · $analyzed with AI perspectives."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun GoalsCard(
     goals: com.mesbesn.anchor.goals.GoalsView,

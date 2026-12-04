@@ -303,6 +303,33 @@ class SyncApi(private val baseUrl: String, private val token: String) {
     suspend fun jarSync(body: JSONObject): JSONObject =
         request("$baseUrl/api/jar/sync", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
 
+    // ---- thought notes -----------------------------------------------------
+
+    /** Dirty notes go up; all notes (including server-generated AI analyses) come back. */
+    suspend fun notesSync(body: JSONObject): JSONObject =
+        request("$baseUrl/api/notes/sync", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
+
+    /** Sends a note to the server AI for 3-perspective analysis and YouTube topic extraction. */
+    suspend fun analyzeNote(
+        clientId: String,
+        field: String,
+        title: String,
+        body: String,
+        createdAt: String,
+        updatedAt: String,
+    ): JSONObject {
+        val payload = JSONObject().apply {
+            put("clientId", clientId)
+            put("field", field)
+            put("title", title)
+            put("body", body)
+            put("createdAt", createdAt)
+            put("updatedAt", updatedAt)
+        }
+        return request("$baseUrl/api/notes/analyze", "POST", payload, readTimeoutMs = 45_000)
+            ?: throw SyncApiException("Server returned an empty response.")
+    }
+
     /** Uploads a goal's photo and answers with its address. @throws SyncApiException on any failure. */
     suspend fun uploadJarPhoto(file: File): String = withContext(Dispatchers.IO) {
         val boundary = "anchor-${UUID.randomUUID()}"
@@ -352,14 +379,14 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         }.getOrDefault(false)
     }
 
-    private suspend fun request(url: String, method: String, body: JSONObject?): JSONObject? =
+    private suspend fun request(url: String, method: String, body: JSONObject?, readTimeoutMs: Int = 10_000): JSONObject? =
         withContext(Dispatchers.IO) {
             val connection = try {
                 (URL(url).openConnection() as HttpURLConnection).apply {
                     requestMethod = method
                     setRequestProperty("Authorization", "Bearer $token")
                     connectTimeout = 10_000
-                    readTimeout = 10_000
+                    readTimeout = readTimeoutMs
                     if (body != null) {
                         doOutput = true
                         setRequestProperty("Content-Type", "application/json")

@@ -156,6 +156,8 @@ class SyncManager private constructor(private val context: Context) {
             // there must not fail the sync of everything else.
             runCatching { com.mesbesn.anchor.money.JarSync(context, api).run() }
                 .onFailure { Log.w(TAG, "jar sync failed", it) }
+            runCatching { com.mesbesn.anchor.notes.NotesSync(context, api).run() }
+                .onFailure { Log.w(TAG, "notes sync failed", it) }
             runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(context) }
             // Best effort: the admin page reads this, but a failed report must
             // never fail the sync it rides on. After the habit re-arm, so the

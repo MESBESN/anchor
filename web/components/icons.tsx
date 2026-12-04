@@ -309,3 +309,15 @@ export function WardrobeIcon({ size = 18, className }: IconProps) {
     </svg>
   );
 }
+
+/** A lined page of personal notes. */
+export function NoteIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...base} className={className} aria-hidden="true">
+      <path d="M6 3.5h9l4.5 4.5V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z" />
+      <path d="M15 3.5V8h4.5" />
+      <path d="M8.5 12h7" />
+      <path d="M8.5 15.8h4.5" />
+    </svg>
+  );
+}

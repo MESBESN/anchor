@@ -96,6 +96,8 @@ import com.mesbesn.anchor.ui.screens.IdeaDetailScreen
 import com.mesbesn.anchor.ui.screens.IdeaTestFlow
 import com.mesbesn.anchor.ui.screens.IdeasScreen
 import com.mesbesn.anchor.ui.screens.LessonsScreen
+import com.mesbesn.anchor.ui.screens.NoteEditorScreen
+import com.mesbesn.anchor.ui.screens.NotesScreen
 import com.mesbesn.anchor.ui.screens.GoalsScreen
 import com.mesbesn.anchor.ui.screens.PeopleScreen
 import com.mesbesn.anchor.ui.screens.SettingsScreen
@@ -160,6 +162,9 @@ object Routes {
     const val WORK = "work"
     const val PEOPLE = "people"
     const val GOALS = "goals"
+    const val NOTES = "notes"
+    const val NOTE_NEW = "note-new"
+    const val NOTE_DETAIL = "note/{syncId}"
     const val SETTINGS = "settings"
     const val IDEAS = "ideas"
     const val ROADMAP = "roadmap"
@@ -167,6 +172,7 @@ object Routes {
     const val IDEA_TEST = "idea/{clientId}/test"
     fun detail(id: Long) = "detail/$id"
     fun habitDetail(syncId: String) = "habit/$syncId"
+    fun noteDetail(syncId: String) = "note/$syncId"
     fun idea(clientId: String) = "idea/$clientId"
     fun ideaTest(clientId: String) = "idea/$clientId/test"
 }
@@ -198,6 +204,7 @@ fun AnchorApp(
     val work by viewModel.work.collectAsStateWithLifecycle()
     val people by viewModel.people.collectAsStateWithLifecycle()
     val goals by viewModel.goals.collectAsStateWithLifecycle()
+    val notes by viewModel.notes.collectAsStateWithLifecycle()
     val ideas by viewModel.ideas.collectAsStateWithLifecycle()
     val roadmaps by viewModel.roadmaps.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
@@ -684,6 +691,8 @@ fun AnchorApp(
                     onOpenPeople = { nav.navigate(Routes.PEOPLE) },
                     goals = goals,
                     onOpenGoals = { nav.navigate(Routes.GOALS) },
+                    notes = notes,
+                    onOpenNotes = { nav.navigate(Routes.NOTES) },
                     onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                     ideas = ideas,
                     now = now,
@@ -718,6 +727,74 @@ fun AnchorApp(
                     view = people,
                     onBack = { nav.popBackStack() },
                 )
+            }
+            composable(Routes.NOTES) {
+                NotesScreen(
+                    notes = notes,
+                    onNew = { nav.navigate(Routes.NOTE_NEW) },
+                    onOpen = { nav.navigate(Routes.noteDetail(it)) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.NOTE_NEW) {
+                val allFields = remember(notes) { com.mesbesn.anchor.notes.extractFields(notes) }
+                var createdSyncId by rememberSaveable { mutableStateOf<String?>(null) }
+                val createdNote = createdSyncId?.let { id -> notes.firstOrNull { it.syncId == id } }
+                NoteEditorScreen(
+                    existing = createdNote,
+                    allFields = allFields,
+                    onSave = { id, field, title, body, done ->
+                        viewModel.saveNote(id, field, title, body) { savedId ->
+                            say("Note saved")
+                            done(savedId)
+                        }
+                    },
+                    onAnalyze = { id, field, title, body, done ->
+                        viewModel.analyzeNote(id, field, title, body) { savedId, err ->
+                            if (err == null) say("Perspectives ready")
+                            done(savedId, err)
+                        }
+                    },
+                    onDelete = {
+                        viewModel.deleteNote(it)
+                        say("Note deleted")
+                    },
+                    onOpenSaved = { savedId -> createdSyncId = savedId },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(Routes.NOTE_DETAIL) { backStackEntry ->
+                val syncId = backStackEntry.arguments?.getString("syncId")
+                val note = notes.firstOrNull { it.syncId == syncId }
+                val allFields = remember(notes) { com.mesbesn.anchor.notes.extractFields(notes) }
+                if (note == null) {
+                    if (notes.isNotEmpty()) {
+                        LaunchedEffect(Unit) { nav.popBackStack() }
+                    }
+                } else {
+                    NoteEditorScreen(
+                        existing = note,
+                        allFields = allFields,
+                        onSave = { id, field, title, body, done ->
+                            viewModel.saveNote(id, field, title, body) { savedId ->
+                                say("Note saved")
+                                done(savedId)
+                            }
+                        },
+                        onAnalyze = { id, field, title, body, done ->
+                            viewModel.analyzeNote(id, field, title, body) { savedId, err ->
+                                if (err == null) say("Perspectives ready")
+                                done(savedId, err)
+                            }
+                        },
+                        onDelete = {
+                            viewModel.deleteNote(it)
+                            say("Note deleted")
+                        },
+                        onOpenSaved = {},
+                        onBack = { nav.popBackStack() },
+                    )
+                }
             }
             composable(Routes.WORK) {
                 WorkScreen(
