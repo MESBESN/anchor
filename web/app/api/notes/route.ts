@@ -7,8 +7,13 @@ export async function GET(request: NextRequest) {
   const userId = await resolveUserId(request);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const notes = await listActiveNotes(userId);
-  return NextResponse.json({ notes });
+  try {
+    const notes = await listActiveNotes(userId);
+    return NextResponse.json({ notes });
+  } catch (err) {
+    console.error("[api/notes] GET error:", err);
+    return NextResponse.json({ error: "Could not load notes." }, { status: 500 });
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -29,6 +34,11 @@ export async function POST(request: NextRequest) {
   const payload = readNotePayload({ ...(raw as Record<string, unknown>), clientId });
   if (!payload) return NextResponse.json({ error: "Invalid note payload" }, { status: 400 });
 
-  const note = await upsertThoughtNote({ userId, ...payload });
-  return NextResponse.json({ note });
+  try {
+    const note = await upsertThoughtNote({ userId, ...payload, forceOverwrite: true });
+    return NextResponse.json({ note });
+  } catch (err) {
+    console.error("[api/notes] POST error:", err);
+    return NextResponse.json({ error: "Could not save your note." }, { status: 500 });
+  }
 }

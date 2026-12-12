@@ -131,10 +131,12 @@ export async function upsertThoughtNote(params: {
   createdAt: string | null;
   updatedAt: string;
   deletedAt: string | null;
+  forceOverwrite?: boolean;
 }): Promise<ThoughtNote> {
   await ensureThoughtNotesTable();
   const sql = getSql();
   const created = params.createdAt ?? params.updatedAt;
+  const force = Boolean(params.forceOverwrite);
   const rows = await sql`
     INSERT INTO thought_notes (user_id, client_id, field, title, body, created_at, updated_at, deleted_at)
     VALUES (
@@ -148,11 +150,11 @@ export async function upsertThoughtNote(params: {
       ${params.deletedAt}::timestamptz
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
-      field = CASE WHEN EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.field ELSE thought_notes.field END,
-      title = CASE WHEN EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.title ELSE thought_notes.title END,
-      body = CASE WHEN EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.body ELSE thought_notes.body END,
-      updated_at = GREATEST(thought_notes.updated_at, EXCLUDED.updated_at),
-      deleted_at = CASE WHEN EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.deleted_at ELSE thought_notes.deleted_at END
+      field = CASE WHEN ${force}::boolean OR EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.field ELSE thought_notes.field END,
+      title = CASE WHEN ${force}::boolean OR EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.title ELSE thought_notes.title END,
+      body = CASE WHEN ${force}::boolean OR EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.body ELSE thought_notes.body END,
+      updated_at = CASE WHEN ${force}::boolean THEN GREATEST(thought_notes.updated_at, EXCLUDED.updated_at, now()) ELSE GREATEST(thought_notes.updated_at, EXCLUDED.updated_at) END,
+      deleted_at = CASE WHEN ${force}::boolean OR EXCLUDED.updated_at >= thought_notes.updated_at THEN EXCLUDED.deleted_at ELSE thought_notes.deleted_at END
     RETURNING client_id, field, title, body, analysis_json, analyzed_body_hash, created_at, updated_at, deleted_at
   `;
   return mapRow(rows[0] as Record<string, unknown>);

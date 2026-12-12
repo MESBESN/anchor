@@ -178,7 +178,7 @@ export function NotesWorkspace({ initialNotes }: Props) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.note) {
-        setErrorMessage(data?.error || "Could not analyze this note right now.");
+        setErrorMessage(data?.error || `Could not analyze this note right now (HTTP ${res.status}).`);
         return;
       }
       upsertLocalNote(data.note as ThoughtNote);

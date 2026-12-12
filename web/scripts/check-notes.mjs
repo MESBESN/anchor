@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import {
+  buildModelList,
+  extractGeminiText,
+  supportsGeminiThinkingLevel,
+} from "../lib/noteAi.ts";
+import {
   extractFields,
   isAnalysisStale,
   noteContentHash,
@@ -112,5 +117,38 @@ const validPayload = readNotePayload({ clientId: "n1", field: " Art ", title: " 
 assert.ok(validPayload);
 assert.equal(validPayload.field, "Art");
 assert.equal(validPayload.title, "Line");
+
+// noteAi helper checks
+assert.equal(supportsGeminiThinkingLevel("gemini-4-hydrogen"), true);
+assert.equal(supportsGeminiThinkingLevel("gemini-3.8-flash"), true);
+assert.equal(supportsGeminiThinkingLevel("gemini-3-flash-preview"), true);
+assert.equal(supportsGeminiThinkingLevel("gemini-2.5-flash"), false);
+assert.equal(supportsGeminiThinkingLevel("gemini-2.5-flash-lite"), false);
+assert.equal(supportsGeminiThinkingLevel("gemma-4-31b-it"), false);
+
+assert.equal(
+  extractGeminiText({
+    candidates: [
+      {
+        content: {
+          parts: [
+            { thought: true, text: "Internal reasoning {not json}" },
+            { text: '{"topics":[' },
+            { thought: true, text: "more thinking" },
+            { text: "]}" },
+          ],
+        },
+      },
+    ],
+  }),
+  '{"topics":[]}',
+);
+assert.equal(extractGeminiText(null), "");
+
+assert.deepEqual(
+  buildModelList(" gemini-3.8-flash ", ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"]),
+  ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.6-flash"],
+);
+assert.deepEqual(buildModelList(undefined, ["a", "a", "b"]), ["a", "b"]);
 
 console.log("check-notes: ok");
