@@ -13,6 +13,7 @@ export function rowsOf(docs, progress = {}) {
       weekly_hours: String(d.weeklyHours),
       speed_factor: String(d.speedFactor),
       layout: d.layout ?? "list",
+      levels: d.levels ?? null,
     })),
     categories: docs.flatMap((d) =>
       d.categories.map((c) => ({
@@ -24,6 +25,7 @@ export function rowsOf(docs, progress = {}) {
         position: c.position,
         deadline: c.deadline,
         original_deadline: c.deadline,
+        level_id: c.level ?? null,
       })),
     ),
     nodes: docs.flatMap((d) =>

@@ -1138,6 +1138,14 @@ ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS layout TEXT DEFAULT 'list';
 ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS detail TEXT;
 ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS done_when TEXT;
 
+-- A roadmap can be walked in levels, one stretch of time after another. They
+-- are only ever read whole, with the roadmap, so they are a list on its row
+-- (see RoadmapLevel in lib/roadmapLevels.ts) and a category names its own by
+-- id. Null in either place is a roadmap without levels. Like a deadline, a
+-- level's dates are written once by the seed and moved only by the shift.
+ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS levels JSONB;
+ALTER TABLE roadmap_categories ADD COLUMN IF NOT EXISTS level_id TEXT;
+
 CREATE UNIQUE INDEX IF NOT EXISTS roadmaps_user_client_idx ON roadmaps (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_categories_user_client_idx ON roadmap_categories (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_nodes_user_client_idx ON roadmap_nodes (user_id, client_id);

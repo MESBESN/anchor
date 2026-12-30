@@ -7,9 +7,11 @@
 // never appear on the page.
 
 const ROADMAP_KEYS = [
-  "id", "title", "note", "startDate", "weeklyHours", "speedFactor", "layout", "sample", "categories", "nodes",
+  "id", "title", "note", "startDate", "weeklyHours", "speedFactor", "layout", "sample", "levels", "categories",
+  "nodes",
 ];
-const CATEGORY_KEYS = ["id", "title", "sourceUrl", "deadline", "position"];
+const LEVEL_KEYS = ["id", "title", "theme", "direction", "startDate", "endDate", "weeklyHours"];
+const CATEGORY_KEYS = ["id", "level", "title", "sourceUrl", "deadline", "position"];
 const NODE_KEYS = [
   "id", "category", "alsoCategories", "title", "detail", "doneWhen", "sourceUrl", "videoCount", "baseHours",
   "hardship", "estimated", "prereqs", "position",
@@ -39,6 +41,33 @@ function checkLink(where, url) {
   if (url != null && !/^https?:\/\//.test(url)) throw new Error(`${where}: sourceUrl must start with http:// or https://`);
 }
 
+/** Levels follow one another; only the last may be left without an end. */
+function checkLevels(doc) {
+  const levels = new Map();
+  if (doc.levels == null) return levels;
+  if (!Array.isArray(doc.levels) || doc.levels.length === 0) throw new Error("roadmap: levels must be a list, or left out");
+  let before = null;
+  for (const l of doc.levels) {
+    const where = `level ${l.id}`;
+    checkKeys(where, l, LEVEL_KEYS);
+    if (!isText(l.id) || !isText(l.title) || !isDate(l.startDate)) throw new Error(`${where}: id, title and startDate are required`);
+    if (levels.has(l.id)) throw new Error(`${where}: duplicate id`);
+    checkOptionalText(where, l, "theme");
+    checkOptionalText(where, l, "direction");
+    if (l.endDate != null && !isDate(l.endDate)) throw new Error(`${where}: endDate must be a date, or left out`);
+    if (l.endDate != null && l.endDate < l.startDate) throw new Error(`${where}: ends before it starts`);
+    if (l.endDate != null || l.weeklyHours != null) {
+      if (!(l.weeklyHours > 0)) throw new Error(`${where}: weeklyHours must be positive`);
+    }
+    if (!before && l.startDate < doc.startDate) throw new Error(`${where}: starts before the roadmap does`);
+    if (before && before.endDate == null) throw new Error(`level ${before.id}: only the last level may have no endDate`);
+    if (before && l.startDate <= before.endDate) throw new Error(`${where}: starts before level ${before.id} is over`);
+    levels.set(l.id, l);
+    before = l;
+  }
+  return levels;
+}
+
 /** Throws on the first thing wrong with a roadmap file, naming where it is. */
 export function checkRoadmapDoc(doc) {
   checkKeys("roadmap", doc, ROADMAP_KEYS);
@@ -52,6 +81,7 @@ export function checkRoadmapDoc(doc) {
   checkOptionalText("roadmap", doc, "note");
   if (!Array.isArray(doc.categories) || !Array.isArray(doc.nodes)) throw new Error("roadmap: categories and nodes must be lists");
 
+  const levels = checkLevels(doc);
   const categories = new Set();
   for (const c of doc.categories) {
     checkKeys(`category ${c.id}`, c, CATEGORY_KEYS);
@@ -61,6 +91,14 @@ export function checkRoadmapDoc(doc) {
     if (categories.has(c.id)) throw new Error(`category ${c.id}: duplicate id`);
     if (c.deadline <= doc.startDate) throw new Error(`category ${c.id}: the deadline must come after startDate`);
     if (!Number.isInteger(c.position)) throw new Error(`category ${c.id}: position must be a whole number`);
+    if (c.level != null) {
+      const level = levels.get(c.level);
+      if (!level) throw new Error(`category ${c.id}: unknown level ${c.level}`);
+      if (level.endDate == null) throw new Error(`category ${c.id}: level ${c.level} is a direction without an endDate, so it holds no steps`);
+      if (c.deadline < level.startDate || c.deadline > level.endDate) {
+        throw new Error(`category ${c.id}: the deadline falls outside level ${c.level}`);
+      }
+    }
     checkLink(`category ${c.id}`, c.sourceUrl);
     categories.add(c.id);
   }
@@ -120,21 +158,52 @@ export function stepHours(doc, node) {
 }
 
 /**
- * The hours a week the deadlines ask for if every category is worked from the
- * start date, side by side. A step two categories share is done once, so it
- * counts only where it belongs.
+ * The hours a week the deadlines ask for if these categories are all worked
+ * from the same start, side by side. A step two categories share is done once,
+ * so it counts only where it belongs.
  */
-export function weeklyLoad(doc) {
-  return doc.categories.reduce((sum, c) => {
+export function weeklyLoad(doc, categories = doc.categories, startDate = doc.startDate) {
+  return categories.reduce((sum, c) => {
     const hours = doc.nodes.filter((n) => n.category === c.id).reduce((s, n) => s + stepHours(doc, n), 0);
-    const weeks = (Date.parse(c.deadline) - Date.parse(doc.startDate)) / (7 * 86_400_000);
-    return sum + hours / weeks;
+    const days = Math.max(1, (Date.parse(c.deadline) - Date.parse(startDate)) / 86_400_000);
+    return sum + hours / (days / 7);
   }, 0);
 }
 
-/** A sentence when the deadlines ask for more than weeklyHours, else null. */
-export function overloadWarning(doc) {
-  const load = weeklyLoad(doc);
-  if (load <= doc.weeklyHours + 1e-9) return null;
-  return `the deadlines ask for ${load.toFixed(1)} h a week with every category worked side by side, and the plan has ${doc.weeklyHours}.`;
+/**
+ * What is allowed but worth a second look, as sentences: deadlines that ask for
+ * more hours than the week has (each level against its own), a level with no
+ * steps yet, and a step that waits on a later level.
+ */
+export function planWarnings(doc) {
+  const levels = doc.levels ?? [];
+  const warnings = [];
+  const weigh = (name, categories, startDate, weeklyHours) => {
+    const load = weeklyLoad(doc, categories, startDate);
+    if (load <= weeklyHours + 1e-9) return;
+    warnings.push(
+      `${name}the deadlines ask for ${load.toFixed(1)} h a week with every category worked side by side, and the plan has ${weeklyHours}.`,
+    );
+  };
+
+  weigh("", doc.categories.filter((c) => c.level == null), doc.startDate, doc.weeklyHours);
+  for (const level of levels.filter((l) => l.endDate != null)) {
+    const own = doc.categories.filter((c) => c.level === level.id);
+    weigh(`${level.title}: `, own, level.startDate, level.weeklyHours);
+    if (!doc.nodes.some((n) => own.some((c) => c.id === n.category))) {
+      warnings.push(`${level.title}: no steps yet, so it cannot be completed.`);
+    }
+  }
+
+  const levelOf = new Map(doc.categories.map((c) => [c.id, levels.findIndex((l) => l.id === c.level)]));
+  const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
+  for (const n of doc.nodes) {
+    const own = levelOf.get(n.category);
+    for (const p of n.prereqs ?? []) {
+      if (own >= 0 && levelOf.get(nodes.get(p).category) > own) {
+        warnings.push(`node ${n.id}: waits on ${p}, which is in a later level.`);
+      }
+    }
+  }
+  return warnings;
 }

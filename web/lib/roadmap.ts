@@ -5,6 +5,7 @@ import type {
   RoadmapRow,
   RoadmapTimerSessionRow,
 } from "@/lib/db";
+import { buildLevels, type LevelView } from "@/lib/roadmapLevels";
 import { isoDay } from "@/lib/work";
 
 // A roadmap is a big goal written out in full beforehand. Steps sit in
@@ -60,6 +61,12 @@ export type CategoryView = {
   title: string;
   sourceUrl: string | null;
   position: number;
+  /** Null for a category that belongs to the whole roadmap. */
+  levelId: string | null;
+  /** The day pace counts from: its level's first, or the roadmap's. */
+  startDate: string;
+  /** In a level that has not begun, so it cannot be behind. */
+  upcoming: boolean;
   deadline: string;
   originalDeadline: string;
   nodeCount: number;
@@ -89,6 +96,8 @@ export type RoadmapView = {
   youHours: number;
   doneYouHours: number;
   activeCount: number;
+  /** Empty for a roadmap without levels. */
+  levels: LevelView[];
   categories: CategoryView[];
   nodes: NodeView[];
 };
@@ -248,6 +257,7 @@ export function buildRoadmapView(params: {
     })
     .sort((a, b) => a.position - b.position);
 
+  const levels = roadmap.levels ?? [];
   const categories: CategoryView[] = params.categories
     .filter((c) => c.roadmap_client_id === roadmap.client_id && c.deleted_at === null)
     .map((c) => {
@@ -257,14 +267,19 @@ export function buildRoadmapView(params: {
       const deadline = day(c.deadline)!;
       const youHours = members.reduce((s, n) => s + n.youHours, 0);
       const doneYouHours = members.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0);
-      const span = Math.max(1, daysBetween(startDate, deadline));
-      const elapsed = Math.min(span, Math.max(0, daysBetween(startDate, today)));
+      const level = levels.find((l) => l.id === c.level_id);
+      const from = level ? day(level.startDate)! : startDate;
+      const span = Math.max(1, daysBetween(from, deadline));
+      const elapsed = Math.min(span, Math.max(0, daysBetween(from, today)));
       const expectedYouHours = youHours * (elapsed / span);
       return {
         clientId: c.client_id,
         title: c.title,
         sourceUrl: c.source_url,
         position: c.position,
+        levelId: level?.id ?? null,
+        startDate: from,
+        upcoming: level !== undefined && today < from,
         deadline,
         originalDeadline: day(c.original_deadline)!,
         nodeCount: members.length,
@@ -296,6 +311,7 @@ export function buildRoadmapView(params: {
     youHours: nodes.reduce((s, n) => s + n.youHours, 0),
     doneYouHours: nodes.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0),
     activeCount: nodes.filter((n) => n.state === "active").length,
+    levels: buildLevels({ levels, categories, nodes, today }),
     categories,
     nodes,
   };

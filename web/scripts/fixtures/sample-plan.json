@@ -7,33 +7,71 @@
   "weeklyHours": 5,
   "speedFactor": 1,
   "note": "Invented for the tests. The seed refuses to write it.",
+  "levels": [
+    {
+      "id": "crumbs",
+      "title": "Level 1: Crumbs",
+      "theme": "Learning to feed a dragon",
+      "startDate": "2030-01-01",
+      "endDate": "2030-03-10",
+      "weeklyHours": 3
+    },
+    {
+      "id": "envelopes",
+      "title": "Level 2: Envelopes",
+      "theme": "Post, and what the post loses",
+      "startDate": "2030-03-11",
+      "endDate": "2030-08-31",
+      "weeklyHours": 4
+    },
+    {
+      "id": "hedges",
+      "title": "Level 3: Hedges",
+      "theme": "Weather and foreign policy",
+      "startDate": "2030-09-01",
+      "endDate": "2030-12-31",
+      "weeklyHours": 5
+    },
+    {
+      "id": "horizon",
+      "title": "After that",
+      "theme": "Whatever the gnomes suggest",
+      "startDate": "2031-01-01",
+      "direction": "Somewhere with fewer socks. Nothing here is decided, or real."
+    }
+  ],
   "categories": [
     {
       "id": "sample-biscuit",
+      "level": "crumbs",
       "title": "Dragon biscuits",
       "deadline": "2030-03-01",
       "position": 0
     },
     {
       "id": "sample-moon",
+      "level": "envelopes",
       "title": "Moon postal service",
       "deadline": "2030-05-01",
       "position": 1
     },
     {
       "id": "sample-sock",
+      "level": "envelopes",
       "title": "Lost sock museum",
       "deadline": "2030-08-01",
       "position": 2
     },
     {
       "id": "sample-cloud",
+      "level": "hedges",
       "title": "Cloud ironing",
       "deadline": "2030-10-01",
       "position": 3
     },
     {
       "id": "sample-gnome",
+      "level": "hedges",
       "title": "Gnome diplomacy",
       "deadline": "2030-12-01",
       "position": 4

@@ -12,7 +12,9 @@
 //
 //   Progress is never written: started_at, done_at, the log line, timer
 //   sessions. Neither is a category's deadline once it exists, because the
-//   shift button moves it and a re-seed must not quietly move it back.
+//   shift button moves it and a re-seed must not quietly move it back. A
+//   level's dates follow the same rule, except that one written without an
+//   end date takes the first it is given.
 //
 // A step missing from the file is tombstoned rather than deleted, so the phone
 // hears that it is gone.
@@ -31,7 +33,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { neon } from "@neondatabase/serverless";
-import { checkRoadmapDoc, overloadWarning, stepHours } from "./roadmap-doc.mjs";
+import { checkRoadmapDoc, planWarnings, stepHours } from "./roadmap-doc.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -56,8 +58,7 @@ console.log(
   `${doc.title}: ${doc.categories.length} categories, ${doc.nodes.length} steps, ` +
     `${hours.toFixed(1)} h at x${doc.speedFactor} (${(hours / doc.weeklyHours).toFixed(1)} weeks at ${doc.weeklyHours} h/week).`,
 );
-const overload = overloadWarning(doc);
-if (overload) console.warn(`Warning: ${overload}`);
+for (const warning of planWarnings(doc)) console.warn(`Warning: ${warning}`);
 if (dry) process.exit(0);
 if (doc.sample) {
   console.error("This file is a made-up sample for the tests. It is never written to a database.");
@@ -81,11 +82,17 @@ if (users.length === 0) {
 }
 const userId = users[0].id;
 
+const levels = doc.levels
+  ? JSON.stringify(
+      doc.levels.map((l) => ({ ...l, originalStartDate: l.startDate, originalEndDate: l.endDate ?? null })),
+    )
+  : null;
+
 const queries = [
   sql`
-    INSERT INTO roadmaps (user_id, client_id, title, note, start_date, weekly_hours, speed_factor, layout)
+    INSERT INTO roadmaps (user_id, client_id, title, note, start_date, weekly_hours, speed_factor, layout, levels)
     VALUES (${userId}, ${doc.id}, ${doc.title}, ${doc.note ?? null}, ${doc.startDate},
-            ${doc.weeklyHours}, ${doc.speedFactor}, ${doc.layout ?? "list"})
+            ${doc.weeklyHours}, ${doc.speedFactor}, ${doc.layout ?? "list"}, ${levels}::jsonb)
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       title = EXCLUDED.title,
       note = EXCLUDED.note,
@@ -93,6 +100,22 @@ const queries = [
       weekly_hours = EXCLUDED.weekly_hours,
       speed_factor = EXCLUDED.speed_factor,
       layout = EXCLUDED.layout,
+      levels = (
+        SELECT jsonb_agg(
+          file.level || COALESCE((
+            SELECT jsonb_strip_nulls(jsonb_build_object(
+              'startDate', kept -> 'startDate',
+              'endDate', kept -> 'endDate',
+              'originalStartDate', kept -> 'originalStartDate',
+              'originalEndDate', kept -> 'originalEndDate'
+            ))
+            FROM jsonb_array_elements(roadmaps.levels) AS kept
+            WHERE kept ->> 'id' = file.level ->> 'id'
+          ), '{}'::jsonb)
+          ORDER BY file.n
+        )
+        FROM jsonb_array_elements(EXCLUDED.levels) WITH ORDINALITY AS file(level, n)
+      ),
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmaps', 'seq'))
@@ -102,13 +125,14 @@ const queries = [
 for (const c of doc.categories) {
   queries.push(sql`
     INSERT INTO roadmap_categories
-      (user_id, client_id, roadmap_client_id, title, source_url, position, deadline, original_deadline)
+      (user_id, client_id, roadmap_client_id, title, source_url, position, deadline, original_deadline, level_id)
     VALUES (${userId}, ${c.id}, ${doc.id}, ${c.title}, ${c.sourceUrl ?? null}, ${c.position},
-            ${c.deadline}, ${c.deadline})
+            ${c.deadline}, ${c.deadline}, ${c.level ?? null})
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       title = EXCLUDED.title,
       source_url = EXCLUDED.source_url,
       position = EXCLUDED.position,
+      level_id = EXCLUDED.level_id,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmap_categories', 'seq'))
