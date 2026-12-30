@@ -9,6 +9,7 @@ import com.mesbesn.anchor.ui.LipButton
 import com.mesbesn.anchor.ui.RollingText
 import com.mesbesn.anchor.ui.ScreenHeader
 import com.mesbesn.anchor.ui.theme.GoldFace
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +48,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -66,6 +68,7 @@ import com.mesbesn.anchor.auth.AuthApiException
 import com.mesbesn.anchor.auth.AuthSettings
 import com.mesbesn.anchor.data.Entry
 import com.mesbesn.anchor.notify.NotificationStatus
+import com.mesbesn.anchor.roadmap.MottoAlarm
 import com.mesbesn.anchor.work.WorkRepository
 import com.mesbesn.anchor.work.WorkView
 import com.mesbesn.anchor.review.Schedule
@@ -106,10 +109,13 @@ fun ProfileScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var exactAlarmsBlocked by remember { mutableStateOf(NotificationStatus.exactAlarmsBlocked(context)) }
+    var canCover by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    val hasMotto by produceState(false, roadmaps) { value = MottoAlarm.current(context) != null }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 exactAlarmsBlocked = NotificationStatus.exactAlarmsBlocked(context)
+                canCover = Settings.canDrawOverlays(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -127,6 +133,26 @@ fun ProfileScreen(
         item {
             ScreenHeader(title = "Where things stand", onBack = onBack)
             Spacer(Modifier.height(20.dp))
+        }
+
+        if (hasMotto && !canCover) {
+            item {
+                AnchorCard(onClick = { NotificationStatus.openOverlaySettings(context) }, padding = 16.dp) {
+                    Text(
+                        "Show your motto on the whole screen",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Tap, choose Anchor and allow Display over other apps. It also shows on the " +
+                            "lock screen, where others can read it. Until then it is a notification.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+            }
         }
 
         item {

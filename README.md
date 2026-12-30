@@ -446,7 +446,13 @@ hours a week; its must steps still have to be done.
 Pace inside a level counts from the level's first day, and one that is closed is
 never behind. A last level without an end date is a **direction**: some words,
 and nothing to complete. A level can carry a **motto** and a paragraph under it.
-They are shown on that level and nowhere else, and are not sent to the phone.
+On the website they are shown on that level and nowhere else. The phone shows the
+first level's motto over the whole screen while that level lasts, from nine in
+the morning to nine at night: every two hours in its first week, every three in its second,
+every four after that. It needs Android's **Display over other apps** (Profile
+has a card that opens it) and is a notification without it, or during a call or
+Do Not Disturb. Turning off the **Motto** notifications does not stop the full
+screen; taking the permission back does.
 
 Shifting moves the end of the level you are in and everything after it, along with
 the deadlines and due dates. A level that has begun keeps its first day, and one

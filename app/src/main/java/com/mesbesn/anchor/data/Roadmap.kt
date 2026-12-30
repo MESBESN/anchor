@@ -24,6 +24,8 @@ data class Roadmap(
     val startDate: String,
     val weeklyHours: Double,
     val speedFactor: Double,
+    /** Its levels as the website's JSON, "[]" without any. Null is a copy pulled before they were kept. */
+    val levels: String? = null,
 )
 
 /** Deadlines live here, not on steps, because steps are taken in any order. */

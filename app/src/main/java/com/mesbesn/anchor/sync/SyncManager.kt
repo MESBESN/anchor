@@ -23,6 +23,7 @@ import com.mesbesn.anchor.data.RoadmapCategory
 import com.mesbesn.anchor.data.RoadmapNode
 import com.mesbesn.anchor.data.RoadmapNodeAction
 import com.mesbesn.anchor.data.RoadmapTimerSession
+import com.mesbesn.anchor.roadmap.MottoAlarm
 import com.mesbesn.anchor.data.Subscription
 import com.mesbesn.anchor.money.MoneyWidget
 import com.mesbesn.anchor.money.remoteWins
@@ -319,7 +320,13 @@ class SyncManager private constructor(private val context: Context) {
     // ---- pull --------------------------------------------------------------
 
     private suspend fun pull(api: SyncApi, config: SyncSettings.Config): Pair<Int, Int> {
-        val response = api.pull(config.cursors)
+        // A roadmap kept before its levels were is asked for once more, whole.
+        val cursors = if (dao.roadmapsNow().any { it.levels == null }) {
+            config.cursors.copy(roadmaps = 0)
+        } else {
+            config.cursors
+        }
+        val response = api.pull(cursors)
         val engine = ReviewEngine.get(context)
 
         val remoteEntries = response.array("entries")
@@ -906,9 +913,12 @@ class SyncManager private constructor(private val context: Context) {
                     startDate = obj.stringOrNull("start_date")?.take(10) ?: continue,
                     weeklyHours = obj.optString("weekly_hours").toDoubleOrNull() ?: 0.0,
                     speedFactor = obj.optString("speed_factor").toDoubleOrNull() ?: 1.0,
+                    levels = obj.optJSONArray("levels")?.toString() ?: "[]",
                 ),
             )
         }
+        // A new motto, moved dates or a removed plan all change when it next shows.
+        if (roadmaps.length() > 0) runCatching { MottoAlarm.scheduleNext(context) }
 
         val categories = response.array("roadmapCategories")
         for (i in 0 until categories.length()) {

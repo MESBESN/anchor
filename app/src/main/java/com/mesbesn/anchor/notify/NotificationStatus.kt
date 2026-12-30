@@ -48,6 +48,14 @@ object NotificationStatus {
         context.startActivity(intent)
     }
 
+    /** Android's "Display over other apps" page for Anchor, which lets the motto take the whole screen. */
+    fun openOverlaySettings(context: Context) {
+        val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+            .setData(Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+    }
+
     private const val PREFS = "anchor_status"
 
     /** Remembers a moment (epoch millis) for the next status report. */

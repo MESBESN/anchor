@@ -33,6 +33,7 @@ object Notifier {
     const val CHANNEL_MONEY = "money"
     const val CHANNEL_BOOKS = "books"
     const val CHANNEL_JAR = "jar"
+    const val CHANNEL_MOTTO = "motto"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -46,6 +47,7 @@ object Notifier {
     private const val ID_MONEY = 10
     private const val ID_EXAMS = 11
     private const val ID_JAR_PRICE = 12
+    private const val ID_MOTTO = 13
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -137,6 +139,34 @@ object Notifier {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply { description = "When the shop lowers the price of one of your Jar goals." },
         )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_MOTTO,
+                "Motto",
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply { description = "Your level's motto through the day, when it cannot take the whole screen." },
+        )
+    }
+
+    /** The level's motto, where [com.mesbesn.anchor.roadmap.MottoActivity] may not open. Each replaces the last. */
+    fun motto(context: Context, sentence: String, text: String?) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_MOTTO)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(sentence)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text ?: sentence))
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    ID_MOTTO,
+                    Intent(context, com.mesbesn.anchor.roadmap.MottoActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            .setAutoCancel(true)
+            .build()
+        notify(context, ID_MOTTO, notification)
     }
 
     /** A Jar goal got cheaper at the shop. One per goal, so two drops on the same night both show. */

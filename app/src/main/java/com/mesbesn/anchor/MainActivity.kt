@@ -44,6 +44,7 @@ class AnchorApplication : Application() {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             runCatching { PersonReminderAlarm.scheduleNext(this@AnchorApplication) }
             runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(this@AnchorApplication) }
+            runCatching { com.mesbesn.anchor.roadmap.MottoAlarm.scheduleNext(this@AnchorApplication) }
         }
     }
 }

@@ -105,3 +105,6 @@ user-to-user communication. No in-app purchases.
   reminder.
 - Exact alarms (SCHEDULE_EXACT_ALARM): habit and review reminders at a time
   you set. The app falls back to inexact alarms when it is not granted.
+- Display over other apps (SYSTEM_ALERT_WINDOW): showing the motto of your own
+  plan on the whole screen, only after you allow it. It is a notification
+  otherwise.

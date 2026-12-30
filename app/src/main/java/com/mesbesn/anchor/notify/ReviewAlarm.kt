@@ -74,6 +74,7 @@ class BootReceiver : BroadcastReceiver() {
                 // never re-armed is a feature that quietly stops.
                 runCatching { PersonReminderAlarm.scheduleNext(app) }
                 runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(app) }
+                runCatching { com.mesbesn.anchor.roadmap.MottoAlarm.scheduleNext(app) }
             } finally {
                 pending.finish()
             }

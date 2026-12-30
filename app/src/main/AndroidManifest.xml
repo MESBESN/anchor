@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Lets the level's motto open over the whole screen. Off until it is
+         allowed in Android's settings, and an ordinary notification without it. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <!-- Only used for the optional website sync (Profile screen); the app
@@ -30,6 +34,17 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".roadmap.MottoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Anchor"
+            android:turnScreenOn="true"
+            tools:targetApi="27" />
+
         <receiver
             android:name=".notify.ReviewAlarmReceiver"
             android:exported="false" />
@@ -44,6 +59,10 @@
 
         <receiver
             android:name=".habits.HabitAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".roadmap.MottoAlarmReceiver"
             android:exported="false" />
 
         <receiver
