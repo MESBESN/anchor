@@ -396,6 +396,101 @@ The phone shows what is underway and what is starred, and fires the weekly
 reminder. The ladder itself stays on the website — it is a desk activity,
 worked through with the books open.
 
+### Roadmaps
+
+The fifty-step ladders above are at `/ladders`. What `/goals` opens on is a
+**roadmap**: one big goal with an end, written out in full beforehand. Steps sit
+in categories, unlock through prerequisites, and up to five can be in progress
+at once. Deadlines belong to the categories, and pace compares what is done with
+a straight line from the start date to the deadline.
+
+With more than one roadmap a picker chooses which to look at, and each can be
+read as a **list** or a **map**. Both choices are remembered in that browser;
+until you make one, a roadmap opens the way its file asks.
+
+The map puts the plan in the centre, its categories around it as branches and
+the steps beyond them; on a narrow screen it becomes an indented tree. It opens
+on the branches you are working in, or on the unfinished one with the nearest
+deadline, because a plan seen all at once is a wall. Picking a step holds its
+why, what finishes it, what it comes after and its buttons at the bottom of the
+window, with the map still in view. `lib/roadmapMap.ts` decides where everything
+goes and knows nothing about the browser except the heights it is handed, which
+is what lets a check assert that no two boxes overlap.
+
+The phone does not draw the tree. It shows what is in progress and what is ready,
+and it has the timer. Its sync passes over `layout`, `detail` and `doneWhen`.
+
+#### Writing one
+
+A roadmap is a JSON file in `content/roadmaps/`:
+
+```json
+{
+  "id": "example",
+  "title": "An example, not a plan",
+  "startDate": "2030-01-01",
+  "weeklyHours": 5,
+  "speedFactor": 1,
+  "layout": "map",
+  "categories": [
+    { "id": "example-a", "title": "First branch", "deadline": "2030-03-01", "position": 0 }
+  ],
+  "nodes": [
+    {
+      "id": "example-a1",
+      "category": "example-a",
+      "title": "First step",
+      "detail": "Why this step matters.",
+      "doneWhen": "What is true once it is finished.",
+      "sourceUrl": "https://example.com",
+      "baseHours": 4,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 0
+    }
+  ]
+}
+```
+
+| Where | Required | Optional |
+| --- | --- | --- |
+| roadmap | `id`, `title`, `startDate`, `weeklyHours`, `speedFactor`, `categories`, `nodes` | `layout` (`"list"` or `"map"`, `"list"` if left out), `note` |
+| category | `id`, `title`, `deadline`, `position` | `sourceUrl` |
+| node | `id`, `category`, `title`, `baseHours`, `hardship`, `position` | `detail`, `doneWhen`, `sourceUrl`, `prereqs`, `alsoCategories`, `videoCount`, `estimated` |
+
+- **Ids are permanent and unique across every file.** Progress hangs off them,
+  so renaming one loses it. Start each with the roadmap's own id.
+- **A step's estimate is `baseHours` × `hardship` ÷ `speedFactor`.** The factor
+  is for video courses, watched faster than they play. For anything else make it
+  1, and the page gives one number instead of comparing two.
+- **`alsoCategories`** shows a step in a second branch without counting its hours
+  twice in the plan.
+- **Unknown keys are refused**, so a misspelt `doneWhen` is an error rather than
+  a line that never appears.
+
+Then, from `web/`:
+
+```sh
+npm run check-roadmaps     # every file, and the map's layout; no database
+npm run init-db            # once, for the layout, detail and done_when columns
+npm run seed-roadmap -- --user <email> --file <name>.json --dry
+npm run seed-roadmap -- --user <email> --file <name>.json
+```
+
+`check-roadmaps` also warns when the deadlines ask for more hours a week than the
+plan has, adding up each category's hours over the weeks from the start date to
+its deadline. That is a warning and not an error: it assumes the categories run
+side by side, and you may mean to take them in turn.
+
+Seeding again corrects the plan and never touches progress. It leaves a deadline
+that already exists alone too, since the shift button may have moved it, so a new
+deadline in the file reaches only a new category. A step taken out of the file
+goes from the page; a category taken out stays, empty.
+
+The site can be deployed before `init-db` has run: until then every roadmap is a
+list without notes. `web/scripts/fixtures/sample-plan.json` is an invented plan
+for the tests, and the seed refuses to write it.
+
 ## People
 
 Entries look backward and Habits and Work look forward. People looks sideways,
