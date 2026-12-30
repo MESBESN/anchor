@@ -7,7 +7,8 @@
 // Re-seeding is safe and corrects the plan without touching progress:
 //
 //   The roadmap, its categories and its steps are upserted. Titles, links,
-//   hours, hardship and prerequisites follow the file.
+//   hours, hardship, prerequisites, the why, the done-when and the layout
+//   follow the file.
 //
 //   Progress is never written: started_at, done_at, the log line, timer
 //   sessions. Neither is a category's deadline once it exists, because the
@@ -21,12 +22,16 @@
 //
 // A roadmap is one person's plan, so there is no seeding every account.
 //
+// Run init-db first when the schema has new columns, or the write is refused
+// (whole, not half: see the transaction above).
+//
 // Usage: npm run seed-roadmap -- --user <email> [--file math-2026.json] [--dry]
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { neon } from "@neondatabase/serverless";
+import { checkRoadmapDoc, overloadWarning, stepHours } from "./roadmap-doc.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -45,53 +50,19 @@ if (!email) {
 
 const doc = JSON.parse(readFileSync(join(here, "..", "..", "content", "roadmaps", file), "utf8"));
 
-// ---- validation ------------------------------------------------------------
-
-function check(doc) {
-  const date = /^\d{4}-\d{2}-\d{2}$/;
-  if (!doc.id || !doc.title || !date.test(doc.startDate)) throw new Error("roadmap: id, title and startDate are required");
-  if (!(doc.weeklyHours > 0) || !(doc.speedFactor > 0)) throw new Error("roadmap: weeklyHours and speedFactor must be positive");
-
-  const categories = new Set();
-  for (const c of doc.categories) {
-    if (!c.id || !c.title || !date.test(c.deadline)) throw new Error(`category ${c.id}: id, title and deadline are required`);
-    if (categories.has(c.id)) throw new Error(`category ${c.id}: duplicate id`);
-    categories.add(c.id);
-  }
-
-  const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
-  if (nodes.size !== doc.nodes.length) throw new Error("nodes: duplicate id");
-  for (const n of doc.nodes) {
-    if (!n.title) throw new Error(`node ${n.id}: missing title`);
-    if (!categories.has(n.category)) throw new Error(`node ${n.id}: unknown category ${n.category}`);
-    for (const c of n.alsoCategories ?? []) {
-      if (!categories.has(c)) throw new Error(`node ${n.id}: unknown also-category ${c}`);
-    }
-    if (!(n.baseHours >= 0) || !(n.hardship > 0)) throw new Error(`node ${n.id}: bad hours or hardship`);
-    for (const p of n.prereqs ?? []) {
-      if (!nodes.has(p)) throw new Error(`node ${n.id}: unknown prerequisite ${p}`);
-    }
-  }
-
-  // A cycle would leave every step on it locked forever.
-  const state = new Map();
-  const visit = (id, path) => {
-    if (state.get(id) === "done") return;
-    if (state.get(id) === "open") throw new Error(`prerequisite cycle: ${[...path, id].join(" -> ")}`);
-    state.set(id, "open");
-    for (const p of nodes.get(id).prereqs ?? []) visit(p, [...path, id]);
-    state.set(id, "done");
-  };
-  for (const id of nodes.keys()) visit(id, []);
-}
-
-check(doc);
-const hours = doc.nodes.reduce((sum, n) => sum + (n.baseHours * n.hardship) / doc.speedFactor, 0);
+checkRoadmapDoc(doc);
+const hours = doc.nodes.reduce((sum, n) => sum + stepHours(doc, n), 0);
 console.log(
   `${doc.title}: ${doc.categories.length} categories, ${doc.nodes.length} steps, ` +
     `${hours.toFixed(1)} h at x${doc.speedFactor} (${(hours / doc.weeklyHours).toFixed(1)} weeks at ${doc.weeklyHours} h/week).`,
 );
+const overload = overloadWarning(doc);
+if (overload) console.warn(`Warning: ${overload}`);
 if (dry) process.exit(0);
+if (doc.sample) {
+  console.error("This file is a made-up sample for the tests. It is never written to a database.");
+  process.exit(1);
+}
 
 // ---- write -----------------------------------------------------------------
 
@@ -112,15 +83,16 @@ const userId = users[0].id;
 
 const queries = [
   sql`
-    INSERT INTO roadmaps (user_id, client_id, title, note, start_date, weekly_hours, speed_factor)
+    INSERT INTO roadmaps (user_id, client_id, title, note, start_date, weekly_hours, speed_factor, layout)
     VALUES (${userId}, ${doc.id}, ${doc.title}, ${doc.note ?? null}, ${doc.startDate},
-            ${doc.weeklyHours}, ${doc.speedFactor})
+            ${doc.weeklyHours}, ${doc.speedFactor}, ${doc.layout ?? "list"})
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       title = EXCLUDED.title,
       note = EXCLUDED.note,
       start_date = EXCLUDED.start_date,
       weekly_hours = EXCLUDED.weekly_hours,
       speed_factor = EXCLUDED.speed_factor,
+      layout = EXCLUDED.layout,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmaps', 'seq'))
@@ -147,12 +119,14 @@ for (const n of doc.nodes) {
   queries.push(sql`
     INSERT INTO roadmap_nodes (
       user_id, client_id, roadmap_client_id, category_client_id, also_category_client_ids,
-      title, source_url, video_count, base_hours, hardship, estimated, prereq_client_ids, position
+      title, source_url, video_count, base_hours, hardship, estimated, prereq_client_ids, position,
+      detail, done_when
     )
     VALUES (
       ${userId}, ${n.id}, ${doc.id}, ${n.category}, ${n.alsoCategories ?? []},
       ${n.title}, ${n.sourceUrl ?? null}, ${n.videoCount ?? 0}, ${n.baseHours}, ${n.hardship},
-      ${Boolean(n.estimated)}, ${n.prereqs ?? []}, ${n.position}
+      ${Boolean(n.estimated)}, ${n.prereqs ?? []}, ${n.position},
+      ${n.detail ?? null}, ${n.doneWhen ?? null}
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       category_client_id = EXCLUDED.category_client_id,
@@ -165,6 +139,8 @@ for (const n of doc.nodes) {
       estimated = EXCLUDED.estimated,
       prereq_client_ids = EXCLUDED.prereq_client_ids,
       position = EXCLUDED.position,
+      detail = EXCLUDED.detail,
+      done_when = EXCLUDED.done_when,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
