@@ -6,3 +6,7 @@ node_modules/
 next-env.d.ts
 .vercel
 .env*
+
+# Private roadmaps. This repository is public, and a personal plan is not:
+# seed-roadmap and check-roadmaps read from here, and git must never.
+/content/roadmaps/private/
