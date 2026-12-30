@@ -308,6 +308,15 @@ assert.deepEqual(
   dueNext(fresh.nodes).map((n) => n.clientId),
   ["sample-biscuit-1", "sample-biscuit-exam", "sample-moon-1"],
 );
+{
+  const doc = structuredClone(sample);
+  doc.nodes.find((n) => n.id === "sample-icing").due = "2030-01-02";
+  assert.deepEqual(
+    dueNext(buildRoadmapViews(rowsOf([doc]), today)[0].nodes).map((n) => n.clientId),
+    ["sample-biscuit-1", "sample-biscuit-exam", "sample-moon-1", "sample-icing"],
+    "a bonus step never goes before one that has to be done",
+  );
+}
 assert.equal(dueNext(viewOf({ "sample-biscuit-1": { done: at } }).nodes)[0].clientId, "sample-biscuit-exam");
 
 // a step shared by two of a level's branches is one step

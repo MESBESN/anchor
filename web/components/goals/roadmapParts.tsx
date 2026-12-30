@@ -23,6 +23,8 @@ export function Pace({ category }: { category: CategoryView }) {
   if (category.doneCount === category.nodeCount) return <span className="roadmap-pace roadmap-pace-ok">Finished</span>;
   if (category.closed) return <span className="roadmap-pace">Not open yet</span>;
   if (category.upcoming) return <span className="roadmap-pace">Begins {formatDate(category.startDate)}</span>;
+  // Steps left in a level can be done whenever, so there it is only a fact.
+  if (category.passed && category.levelId) return <span className="roadmap-pace">Still open</span>;
   if (category.passed) return <span className="roadmap-pace roadmap-pace-late">Deadline passed</span>;
   if (category.behindHours > 0.25) {
     return <span className="roadmap-pace roadmap-pace-late">Behind by {formatHours(category.behindHours)}</span>;
