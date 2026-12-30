@@ -195,11 +195,11 @@ export function progressOf(steps: Pick<NodeView, "state" | "youHours">[]): numbe
   return steps.filter((s) => s.state === "done").reduce((sum, s) => sum + weight(s), 0) / total;
 }
 
-/** Open steps with a due date, the nearest first. */
+/** Open steps with a due date, the nearest first, and bonus steps after the rest. */
 export function dueNext(nodes: NodeView[]): NodeView[] {
   return nodes
     .filter((n) => n.due !== null && n.state !== "done")
-    .sort((a, b) => a.due!.localeCompare(b.due!) || a.position - b.position);
+    .sort((a, b) => Number(a.bonus) - Number(b.bonus) || a.due!.localeCompare(b.due!) || a.position - b.position);
 }
 
 /** The steps shown under a category, counting the ones it shares with another. */
