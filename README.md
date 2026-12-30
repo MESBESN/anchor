@@ -420,7 +420,9 @@ is what lets a check assert that no two boxes overlap.
 The phone does not draw the tree. It shows what is in progress and what is ready,
 and it has the timer. Its sync passes over `layout`, `detail`, `doneWhen` and
 levels, so it still counts pace from the roadmap's start and can call a level
-behind that has not begun.
+behind that has not begun. It passes over bonus, extra time, due dates and
+further links as well, and shows a closed level's steps as ready. What you do to
+one there is kept rather than refused.
 
 #### Levels
 
@@ -428,21 +430,27 @@ A roadmap can be walked in **levels**: stretches of time one after another, each
 with a theme, its own hours a week and its own categories. They stand on the page
 as a path, and the one today falls in is the one you see first.
 
-A level is finished twice, in content and in time. With every step done early the
-page says so quietly, and when the level will be complete. Once its last day is
-over as well it is **complete**, which plays a short finish the first time each
-browser sees it and again whenever you ask. If the day passes with steps left the
-level is **still open**, and completes whenever they are done. None of this is
-stored: it is read from the steps and your own date, so undoing a step takes a
-finish back.
+A level is **complete** when its last day is over and every must step in it is
+done. That plays a short finish the first time each browser sees it, and again
+whenever you ask. Until then the next level is **closed**: its steps are locked,
+and it names the steps that still hold it. With everything done early the page
+says when the level will complete; with the last day gone by and steps left it
+stays **open**, and doing them, however late, opens the next one at once. None of
+this is stored. It is read from the steps and your own date, so undoing a step
+takes a finish back.
 
-Pace inside a level counts from the level's first day, and one that has not begun
-is never behind, though its unlocked steps can be started early. A last level
-without an end date is a **direction**: some words, and nothing to complete.
+A **bonus** step is optional. It is marked, counted beside the must steps, and
+holds nothing up. A category marked as **extra time** sits outside the level's
+hours a week; its must steps still have to be done.
+
+Pace inside a level counts from the level's first day, and one that is closed is
+never behind. A last level without an end date is a **direction**: some words,
+and nothing to complete. A level can carry a **motto** and a paragraph under it.
+They are shown on that level and nowhere else, and are not sent to the phone.
 
 Shifting moves the end of the level you are in and everything after it, along with
-the deadlines. A level that has begun keeps its first day, and one that is over
-keeps both.
+the deadlines and due dates. A level that has begun keeps its first day, and one
+that is over keeps both.
 
 #### Writing one
 
@@ -505,10 +513,30 @@ To walk it in levels, add a list of them and name one in each category:
 ```
 
 A level needs `id`, `title` and `startDate`, and with an `endDate` also
-`weeklyHours`; `theme` and `direction` are optional. Levels may not overlap, only
+`weeklyHours`; `theme`, `direction`, `motto` and `mottoText` are optional. Levels may not overlap, only
 the last may go without an end, and a category's deadline must fall inside its
 level. A category that names none belongs to the whole plan and shows in every
-level. The roadmap's own `weeklyHours` is still required.
+level. The roadmap's own `weeklyHours` is still required. A category can say
+`"extraTime": true`.
+
+A step can also have:
+
+```json
+"bonus": true,
+"due": "2030-02-15",
+"links": [
+  { "label": "Part one", "url": "https://example.com/1" },
+  { "label": "Part two", "url": "https://example.com/2" }
+]
+```
+
+`due` has to fall inside its category's time. `baseHours` may be 0, for something
+like sitting an exam. A must step cannot wait on a bonus step, and no step can
+wait on a later level, because that one would never open.
+
+**A personal plan goes in `content/roadmaps/private/`, never beside the others.**
+This repository is public and git ignores that folder, so a plan there cannot be
+committed by accident. Keep a copy of it somewhere else too, since git will not.
 
 Then, from `web/`:
 
@@ -524,11 +552,14 @@ plan has, adding up each category's hours over the weeks from the start date to
 its deadline. That is a warning and not an error: it assumes the categories run
 side by side, and you may mean to take them in turn. With levels each one is
 weighed by itself, from its own first day against its own hours, and the check
-also points out a level with no steps and a step that waits on a later level.
+also points out a level with no must steps. Bonus steps and extra time are left
+out. `--file` takes a path, or a name in `content/roadmaps` or its `private`
+folder, and `check-roadmaps` reads that folder as well when it is there.
 
 Seeding again corrects the plan and never touches progress. It leaves a deadline
 that already exists alone too, since the shift button may have moved it, so a new
-deadline in the file reaches only a new category. A level's dates follow the same
+deadline in the file reaches only a new category. A step's `due` does follow the
+file, plus whatever delay the shift button had already given it. A level's dates follow the same
 rule, except that a direction takes the first end date it is given. A step taken out of the file
 goes from the page; a category taken out stays, empty.
 
