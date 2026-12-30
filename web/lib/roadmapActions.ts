@@ -23,7 +23,9 @@ export type NodeActionResult =
  *
  * The active limit is enforced for the website, where the click happens live.
  * A phone that picked something up offline is not refused later: the step was
- * already being worked on, and turning that away would lose real time.
+ * already being worked on, and turning that away would lose real time. A closed
+ * level is the same: the phone does not know of levels, a refusal would not
+ * reach it, and the step would only be lost.
  */
 export async function applyNodeAction(params: {
   userId: number;
@@ -51,11 +53,16 @@ export async function applyNodeAction(params: {
   });
   const node = view.nodes.find((n) => n.clientId === params.nodeClientId)!;
 
+  const refusal =
+    node.waitingOn.length > 0
+      ? `Waiting on ${node.waitingOn.join(", ")}.`
+      : node.opensWith && params.enforceLimit
+        ? `This opens with ${node.opensWith}.`
+        : null;
+
   switch (params.action) {
     case "start": {
-      if (node.state === "locked") {
-        return { ok: false, status: 409, error: `Waiting on ${node.waitingOn.join(", ")}.` };
-      }
+      if (node.state === "locked" && refusal) return { ok: false, status: 409, error: refusal };
       if (node.state === "active" || node.state === "done") return { ok: true, node: row };
       if (params.enforceLimit && view.activeCount >= ACTIVE_LIMIT) {
         return {
@@ -75,9 +82,7 @@ export async function applyNodeAction(params: {
         node: await setRoadmapNodeStarted({ userId: params.userId, clientId: row.client_id, started: false, actedAt }),
       };
     case "done": {
-      if (node.state === "locked") {
-        return { ok: false, status: 409, error: `Waiting on ${node.waitingOn.join(", ")}.` };
-      }
+      if (node.state === "locked" && refusal) return { ok: false, status: 409, error: refusal };
       if (node.state === "done") return { ok: true, node: row };
       const category = view.categories.find((c) => c.clientId === node.categoryClientId);
       const logLine = doneLogLine({

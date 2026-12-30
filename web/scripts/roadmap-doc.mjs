@@ -1,3 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, isAbsolute, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
 // The shape of a file in content/roadmaps, shared by the seed that writes one
 // to the database and the check that reads them all. The format is described in
 // the README under Goals.
@@ -7,13 +11,49 @@
 // never appear on the page.
 
 const ROADMAP_KEYS = [
-  "id", "title", "note", "startDate", "weeklyHours", "speedFactor", "layout", "sample", "categories", "nodes",
+  "id", "title", "note", "startDate", "weeklyHours", "speedFactor", "layout", "sample", "levels", "categories",
+  "nodes",
 ];
-const CATEGORY_KEYS = ["id", "title", "sourceUrl", "deadline", "position"];
+const LEVEL_KEYS = [
+  "id", "title", "theme", "motto", "mottoText", "direction", "startDate", "endDate", "weeklyHours",
+];
+const CATEGORY_KEYS = ["id", "level", "title", "sourceUrl", "deadline", "extraTime", "position"];
 const NODE_KEYS = [
-  "id", "category", "alsoCategories", "title", "detail", "doneWhen", "sourceUrl", "videoCount", "baseHours",
-  "hardship", "estimated", "prereqs", "position",
+  "id", "category", "alsoCategories", "title", "detail", "doneWhen", "bonus", "due", "sourceUrl", "links", "videoCount",
+  "baseHours", "hardship", "estimated", "prereqs", "position",
 ];
+
+const ROADMAPS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "content", "roadmaps");
+/** Ignored by git: the repository is public, and a personal plan is not. */
+const PRIVATE = join(ROADMAPS, "private");
+
+/** Every roadmap file there is, the private ones too when there are any. */
+export function roadmapFiles() {
+  const jsonIn = (dir) => readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => join(dir, f));
+  return [...jsonIn(ROADMAPS), ...(existsSync(PRIVATE) ? jsonIn(PRIVATE) : [])];
+}
+
+/**
+ * Where a file named on the command line is: a path from where the command was
+ * typed (npm runs it from web/ and keeps the place in INIT_CWD), or a name in
+ * content/roadmaps or its private folder.
+ */
+export function findRoadmapFile(name) {
+  const tried = isAbsolute(name)
+    ? [name]
+    : [resolve(process.env.INIT_CWD ?? process.cwd(), name), join(ROADMAPS, name), join(PRIVATE, name)];
+  const found = tried.find((path) => existsSync(path));
+  if (!found) throw new Error(`No roadmap file "${name}". Looked for:\n${tried.map((p) => `  ${p}`).join("\n")}`);
+  return found;
+}
+
+export function readRoadmapFile(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`${path} could not be read as JSON: ${error.message}`);
+  }
+}
 
 /** A real calendar day, not only something shaped like one. */
 function isDate(value) {
@@ -35,8 +75,43 @@ function checkOptionalText(where, object, key) {
   if (object[key] != null && !isText(object[key])) throw new Error(`${where}: ${key} must be text, or left out`);
 }
 
+/** true or false, or left out. "yes" would otherwise count as true. */
+function checkOptionalFlag(where, object, key) {
+  if (object[key] != null && typeof object[key] !== "boolean") throw new Error(`${where}: ${key} must be true or false`);
+}
+
 function checkLink(where, url) {
   if (url != null && !/^https?:\/\//.test(url)) throw new Error(`${where}: sourceUrl must start with http:// or https://`);
+}
+
+/** Levels follow one another; only the last may be left without an end. */
+function checkLevels(doc) {
+  const levels = new Map();
+  if (doc.levels == null) return levels;
+  if (!Array.isArray(doc.levels) || doc.levels.length === 0) throw new Error("roadmap: levels must be a list, or left out");
+  let before = null;
+  for (const l of doc.levels) {
+    const where = `level ${l.id}`;
+    checkKeys(where, l, LEVEL_KEYS);
+    if (!isText(l.id) || !isText(l.title) || !isDate(l.startDate)) throw new Error(`${where}: id, title and startDate are required`);
+    if (levels.has(l.id)) throw new Error(`${where}: duplicate id`);
+    checkOptionalText(where, l, "theme");
+    checkOptionalText(where, l, "direction");
+    checkOptionalText(where, l, "motto");
+    checkOptionalText(where, l, "mottoText");
+    if (l.mottoText != null && l.motto == null) throw new Error(`${where}: mottoText needs a motto`);
+    if (l.endDate != null && !isDate(l.endDate)) throw new Error(`${where}: endDate must be a date, or left out`);
+    if (l.endDate != null && l.endDate < l.startDate) throw new Error(`${where}: ends before it starts`);
+    if (l.endDate != null || l.weeklyHours != null) {
+      if (!(l.weeklyHours > 0)) throw new Error(`${where}: weeklyHours must be positive`);
+    }
+    if (!before && l.startDate < doc.startDate) throw new Error(`${where}: starts before the roadmap does`);
+    if (before && before.endDate == null) throw new Error(`level ${before.id}: only the last level may have no endDate`);
+    if (before && l.startDate <= before.endDate) throw new Error(`${where}: starts before level ${before.id} is over`);
+    levels.set(l.id, l);
+    before = l;
+  }
+  return levels;
 }
 
 /** Throws on the first thing wrong with a roadmap file, naming where it is. */
@@ -52,7 +127,8 @@ export function checkRoadmapDoc(doc) {
   checkOptionalText("roadmap", doc, "note");
   if (!Array.isArray(doc.categories) || !Array.isArray(doc.nodes)) throw new Error("roadmap: categories and nodes must be lists");
 
-  const categories = new Set();
+  const levels = checkLevels(doc);
+  const categories = new Map();
   for (const c of doc.categories) {
     checkKeys(`category ${c.id}`, c, CATEGORY_KEYS);
     if (!isText(c.id) || !isText(c.title) || !isDate(c.deadline)) {
@@ -61,8 +137,17 @@ export function checkRoadmapDoc(doc) {
     if (categories.has(c.id)) throw new Error(`category ${c.id}: duplicate id`);
     if (c.deadline <= doc.startDate) throw new Error(`category ${c.id}: the deadline must come after startDate`);
     if (!Number.isInteger(c.position)) throw new Error(`category ${c.id}: position must be a whole number`);
+    if (c.level != null) {
+      const level = levels.get(c.level);
+      if (!level) throw new Error(`category ${c.id}: unknown level ${c.level}`);
+      if (level.endDate == null) throw new Error(`category ${c.id}: level ${c.level} is a direction without an endDate, so it holds no steps`);
+      if (c.deadline < level.startDate || c.deadline > level.endDate) {
+        throw new Error(`category ${c.id}: the deadline falls outside level ${c.level}`);
+      }
+    }
     checkLink(`category ${c.id}`, c.sourceUrl);
-    categories.add(c.id);
+    checkOptionalFlag(`category ${c.id}`, c, "extraTime");
+    categories.set(c.id, c);
   }
 
   const nodes = new Map(doc.nodes.map((n) => [n.id, n]));
@@ -81,8 +166,26 @@ export function checkRoadmapDoc(doc) {
     checkOptionalText(where, n, "detail");
     checkOptionalText(where, n, "doneWhen");
     checkLink(where, n.sourceUrl);
+    if (n.links != null && !Array.isArray(n.links)) throw new Error(`${where}: links must be a list, or left out`);
+    for (const link of n.links ?? []) {
+      checkKeys(`${where}: link`, link, ["label", "url"]);
+      if (!isText(link.label) || !isText(link.url)) throw new Error(`${where}: every link needs a label and a url`);
+      checkLink(`${where}: link "${link.label}"`, link.url);
+    }
+    checkOptionalFlag(where, n, "bonus");
+    if (n.due != null) {
+      const home = categories.get(n.category);
+      const from = levels.get(home.level)?.startDate ?? doc.startDate;
+      if (!isDate(n.due)) throw new Error(`${where}: due must be a date, or left out`);
+      if (n.due < from || n.due > home.deadline) {
+        throw new Error(`${where}: due ${n.due} falls outside ${from} to ${home.deadline}, the time its category has`);
+      }
+    }
     for (const p of n.prereqs ?? []) {
       if (!nodes.has(p)) throw new Error(`${where}: unknown prerequisite ${p}`);
+      if (!n.bonus && nodes.get(p).bonus) {
+        throw new Error(`${where}: waits on ${p}, which is a bonus step, so it would not be optional`);
+      }
     }
   }
 
@@ -96,6 +199,32 @@ export function checkRoadmapDoc(doc) {
     state.set(id, "done");
   };
   for (const id of nodes.keys()) visit(id, []);
+  checkLevelOrder(doc, categories, nodes);
+}
+
+/**
+ * A level opens once the one before it is complete, so a step that waits on a
+ * later level, directly or through others, could never be done, and neither
+ * could its level.
+ */
+function checkLevelOrder(doc, categories, nodes) {
+  const place = new Map((doc.levels ?? []).map((l, i) => [l.id, i]));
+  const own = (n) => [n.category, ...(n.alsoCategories ?? [])].map((c) => place.get(categories.get(c).level) ?? -1);
+  const opens = new Map();
+  /** The level a step can first be done in, and the step that decides it. */
+  const opensAt = (id) => {
+    if (opens.has(id)) return opens.get(id);
+    const n = nodes.get(id);
+    let latest = { level: Math.min(...own(n)), id };
+    for (const p of n.prereqs ?? []) if (opensAt(p).level > latest.level) latest = opensAt(p);
+    opens.set(id, latest);
+    return latest;
+  };
+  for (const n of doc.nodes) {
+    const first = Math.min(...own(n).filter((l) => l >= 0));
+    const at = opensAt(n.id);
+    if (at.level > first) throw new Error(`node ${n.id}: waits on ${at.id}, which is in a later level`);
+  }
 }
 
 /**
@@ -120,21 +249,103 @@ export function stepHours(doc, node) {
 }
 
 /**
- * The hours a week the deadlines ask for if every category is worked from the
- * start date, side by side. A step two categories share is done once, so it
- * counts only where it belongs.
+ * The hours a week the deadlines ask for if these categories are all worked
+ * from the same start, side by side. A step two categories share is done once,
+ * so it counts only where it belongs. Bonus steps and extra-time categories are
+ * outside the week by definition.
  */
-export function weeklyLoad(doc) {
-  return doc.categories.reduce((sum, c) => {
-    const hours = doc.nodes.filter((n) => n.category === c.id).reduce((s, n) => s + stepHours(doc, n), 0);
-    const weeks = (Date.parse(c.deadline) - Date.parse(doc.startDate)) / (7 * 86_400_000);
-    return sum + hours / weeks;
+export function weeklyLoad(doc, categories = doc.categories, startDate = doc.startDate) {
+  return categories.filter((c) => !c.extraTime).reduce((sum, c) => {
+    const hours = doc.nodes.filter((n) => n.category === c.id && !n.bonus).reduce((s, n) => s + stepHours(doc, n), 0);
+    const days = Math.max(1, (Date.parse(c.deadline) - Date.parse(startDate)) / 86_400_000);
+    return sum + hours / (days / 7);
   }, 0);
 }
 
-/** A sentence when the deadlines ask for more than weeklyHours, else null. */
-export function overloadWarning(doc) {
-  const load = weeklyLoad(doc);
-  if (load <= doc.weeklyHours + 1e-9) return null;
-  return `the deadlines ask for ${load.toFixed(1)} h a week with every category worked side by side, and the plan has ${doc.weeklyHours}.`;
+/**
+ * What is allowed but worth a second look, as sentences: deadlines that ask for
+ * more hours than the week has (each level against its own), and a level with
+ * no must step, which its last day alone would complete.
+ */
+export function planWarnings(doc) {
+  const levels = doc.levels ?? [];
+  const warnings = [];
+  const weigh = (name, categories, startDate, weeklyHours) => {
+    const load = weeklyLoad(doc, categories, startDate);
+    if (load <= weeklyHours + 1e-9) return;
+    warnings.push(
+      `${name}the deadlines ask for ${load.toFixed(1)} h a week with every category worked side by side, and the plan has ${weeklyHours}.`,
+    );
+  };
+
+  weigh("", doc.categories.filter((c) => c.level == null), doc.startDate, doc.weeklyHours);
+  for (const level of levels.filter((l) => l.endDate != null)) {
+    const own = doc.categories.filter((c) => c.level === level.id);
+    weigh(`${level.title}: `, own, level.startDate, level.weeklyHours);
+    const inLevel = (n) => own.some((c) => c.id === n.category || (n.alsoCategories ?? []).includes(c.id));
+    if (!doc.nodes.some((n) => !n.bonus && inLevel(n))) {
+      warnings.push(`${level.title}: no must steps, so only its last day ends it.`);
+    }
+  }
+  return warnings;
+}
+
+const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+export const plusDays = (iso, days) => new Date((dayNumber(iso) + days) * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * The levels to write, given the ones already there. A plan can be seeded in
+ * stages, a level at a time, while the ones before it are being walked:
+ *
+ *   A level with an end keeps the dates it has, so a shift stands.
+ *   A direction was never dated, so it follows the file, which may have put a
+ *   level in front of it since, or given it an end.
+ *   A new level takes the file's dates.
+ *
+ * The last two are moved by the delay the plan has picked up by then, or they
+ * would begin inside a level that was shifted. delays says how much that is for
+ * each level, for the deadlines that come with it. Throws rather than write
+ * two levels that overlap.
+ */
+export function placeLevels(fileLevels, keptLevels) {
+  const kept = new Map((keptLevels ?? []).map((l) => [l.id, l]));
+  const delays = new Map();
+  const levels = [];
+  let delay = 0;
+  for (const level of fileLevels ?? []) {
+    const before = levels.at(-1);
+    const old = kept.get(level.id);
+    const original = { originalStartDate: level.startDate, originalEndDate: level.endDate ?? null };
+    let placed;
+    if (old?.endDate) {
+      delay = dayNumber(old.endDate) - dayNumber(old.originalEndDate ?? old.endDate);
+      placed = {
+        ...level,
+        startDate: old.startDate,
+        endDate: old.endDate,
+        originalStartDate: old.originalStartDate ?? old.startDate,
+        originalEndDate: old.originalEndDate ?? old.endDate,
+      };
+    } else {
+      if (old) delay = dayNumber(old.startDate) - dayNumber(old.originalStartDate ?? old.startDate);
+      // Never into the level before, whatever each of them was shifted by.
+      const start = plusDays(level.startDate, delay);
+      if (before && start <= before.endDate) delay += dayNumber(before.endDate) + 1 - dayNumber(start);
+      placed = {
+        ...level,
+        ...original,
+        startDate: plusDays(level.startDate, delay),
+        endDate: level.endDate ? plusDays(level.endDate, delay) : null,
+      };
+    }
+    if (before && placed.startDate <= before.endDate) {
+      throw new Error(
+        `level ${level.id}: it already runs from ${placed.startDate}, and level ${before.id} would only end on ` +
+          `${before.endDate}. A level that is already there keeps its dates.`,
+      );
+    }
+    delays.set(level.id, delay);
+    levels.push(placed);
+  }
+  return { levels: levels.length > 0 ? levels : null, delays };
 }

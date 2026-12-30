@@ -7,36 +7,84 @@
   "weeklyHours": 5,
   "speedFactor": 1,
   "note": "Invented for the tests. The seed refuses to write it.",
+  "levels": [
+    {
+      "id": "crumbs",
+      "title": "Level 1: Crumbs",
+      "theme": "Learning to feed a dragon",
+      "motto": "A crumb is a loaf that has decided to travel.",
+      "mottoText": "This paragraph is invented, like the dragon. It is here because a level can carry a longer thought under its motto, and a longer thought has to stay readable on a narrow screen and in the dark. Somebody once swept a kitchen for nine years and found, under the last tile, the first biscuit. It was still warm. Nobody has explained this, and the sweeper has stopped asking. The broom hangs by the door. On quiet evenings it leans a little towards the oven, as if it had heard something, and then it is only a broom again.",
+      "startDate": "2030-01-01",
+      "endDate": "2030-03-10",
+      "weeklyHours": 3
+    },
+    {
+      "id": "envelopes",
+      "title": "Level 2: Envelopes",
+      "theme": "Post, and what the post loses",
+      "startDate": "2030-03-11",
+      "endDate": "2030-08-31",
+      "weeklyHours": 4
+    },
+    {
+      "id": "hedges",
+      "title": "Level 3: Hedges",
+      "theme": "Weather and foreign policy",
+      "startDate": "2030-09-01",
+      "endDate": "2030-12-31",
+      "weeklyHours": 5
+    },
+    {
+      "id": "horizon",
+      "title": "After that",
+      "theme": "Whatever the gnomes suggest",
+      "startDate": "2031-01-01",
+      "direction": "Somewhere with fewer socks. Nothing here is decided, or real."
+    }
+  ],
   "categories": [
     {
       "id": "sample-biscuit",
+      "level": "crumbs",
       "title": "Dragon biscuits",
       "deadline": "2030-03-01",
       "position": 0
     },
     {
       "id": "sample-moon",
+      "level": "envelopes",
       "title": "Moon postal service",
       "deadline": "2030-05-01",
       "position": 1
     },
     {
       "id": "sample-sock",
+      "level": "envelopes",
       "title": "Lost sock museum",
       "deadline": "2030-08-01",
       "position": 2
     },
     {
       "id": "sample-cloud",
+      "level": "hedges",
       "title": "Cloud ironing",
       "deadline": "2030-10-01",
       "position": 3
     },
     {
       "id": "sample-gnome",
+      "level": "hedges",
       "title": "Gnome diplomacy",
       "deadline": "2030-12-01",
       "position": 4
+    },
+    {
+      "id": "sample-licence",
+      "level": "crumbs",
+      "title": "Oven licence",
+      "deadline": "2030-03-05",
+      "extraTime": true,
+      "position": 5
     }
   ],
   "nodes": [
@@ -49,7 +97,8 @@
       "baseHours": 3,
       "hardship": 1,
       "prereqs": [],
-      "position": 0
+      "position": 0,
+      "due": "2030-01-25"
     },
     {
       "id": "sample-biscuit-2",
@@ -66,7 +115,21 @@
       "prereqs": [
         "sample-biscuit-1"
       ],
-      "position": 1
+      "position": 1,
+      "links": [
+        {
+          "label": "Part one: flour",
+          "url": "https://example.com/flour"
+        },
+        {
+          "label": "Part two: a bigger bowl",
+          "url": "https://example.com/bowl"
+        },
+        {
+          "label": "Part three: the door",
+          "url": "https://example.com/door"
+        }
+      ]
     },
     {
       "id": "sample-biscuit-3",
@@ -89,7 +152,8 @@
       "baseHours": 5,
       "hardship": 1,
       "prereqs": [],
-      "position": 3
+      "position": 3,
+      "due": "2030-04-01"
     },
     {
       "id": "sample-moon-2",
@@ -199,6 +263,38 @@
         "sample-sock-1"
       ],
       "position": 12
+    },
+    {
+      "id": "sample-biscuit-exam",
+      "category": "sample-licence",
+      "title": "Sit the oven exam",
+      "doneWhen": "You have sat it. Passing is the oven's business.",
+      "due": "2030-02-15",
+      "baseHours": 0,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 13
+    },
+    {
+      "id": "sample-biscuit-theory",
+      "category": "sample-licence",
+      "title": "Read the oven's manual aloud",
+      "baseHours": 2,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 14
+    },
+    {
+      "id": "sample-icing",
+      "category": "sample-biscuit",
+      "title": "Ice it, if it holds still",
+      "bonus": true,
+      "baseHours": 4,
+      "hardship": 1,
+      "prereqs": [
+        "sample-biscuit-2"
+      ],
+      "position": 15
     }
   ]
 }

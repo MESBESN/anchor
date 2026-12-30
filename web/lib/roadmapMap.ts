@@ -1,4 +1,4 @@
-import type { RoadmapView } from "@/lib/roadmap";
+import type { CategoryView, RoadmapView } from "@/lib/roadmap";
 
 // Where everything sits when a roadmap is drawn as a mind map: the plan in the
 // centre, its categories around it as branches, and the steps of the open ones
@@ -190,11 +190,19 @@ function layoutTree({ width, branches, heightOf }: LayoutParams, w: MapWidths): 
  * all at once is a wall, and this is the part of it that is about today.
  */
 export function firstOpenBranches(view: RoadmapView): string[] {
-  const working = view.categories.filter((c) =>
+  // Each level is opened on by itself, so each has its own answer.
+  if (view.levels.length === 0) return firstOpenAmong(view, view.categories);
+  return [null, ...view.levels.map((l) => l.id)].flatMap((id) =>
+    firstOpenAmong(view, view.categories.filter((c) => c.levelId === id)),
+  );
+}
+
+function firstOpenAmong(view: RoadmapView, categories: CategoryView[]): string[] {
+  const working = categories.filter((c) =>
     view.nodes.some((n) => n.state === "active" && n.categoryClientId === c.clientId),
   );
   if (working.length > 0) return working.map((c) => c.clientId);
-  const next = view.categories
+  const next = categories
     .filter((c) => c.doneCount < c.nodeCount)
     .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
   return next ? [next.clientId] : [];
