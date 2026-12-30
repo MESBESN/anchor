@@ -418,7 +418,31 @@ goes and knows nothing about the browser except the heights it is handed, which
 is what lets a check assert that no two boxes overlap.
 
 The phone does not draw the tree. It shows what is in progress and what is ready,
-and it has the timer. Its sync passes over `layout`, `detail` and `doneWhen`.
+and it has the timer. Its sync passes over `layout`, `detail`, `doneWhen` and
+levels, so it still counts pace from the roadmap's start and can call a level
+behind that has not begun.
+
+#### Levels
+
+A roadmap can be walked in **levels**: stretches of time one after another, each
+with a theme, its own hours a week and its own categories. They stand on the page
+as a path, and the one today falls in is the one you see first.
+
+A level is finished twice, in content and in time. With every step done early the
+page says so quietly, and when the level will be complete. Once its last day is
+over as well it is **complete**, which plays a short finish the first time each
+browser sees it and again whenever you ask. If the day passes with steps left the
+level is **still open**, and completes whenever they are done. None of this is
+stored: it is read from the steps and your own date, so undoing a step takes a
+finish back.
+
+Pace inside a level counts from the level's first day, and one that has not begun
+is never behind, though its unlocked steps can be started early. A last level
+without an end date is a **direction**: some words, and nothing to complete.
+
+Shifting moves the end of the level you are in and everything after it, along with
+the deadlines. A level that has begun keeps its first day, and one that is over
+keeps both.
 
 #### Writing one
 
@@ -468,11 +492,29 @@ A roadmap is a JSON file in `content/roadmaps/`:
 - **Unknown keys are refused**, so a misspelt `doneWhen` is an error rather than
   a line that never appears.
 
+To walk it in levels, add a list of them and name one in each category:
+
+```json
+"levels": [
+  { "id": "one", "title": "Level 1", "theme": "A theme", "startDate": "2030-01-01", "endDate": "2030-03-10", "weeklyHours": 3 },
+  { "id": "later", "title": "After that", "startDate": "2030-03-11", "direction": "Where this is heading." }
+],
+"categories": [
+  { "id": "example-a", "level": "one", "title": "First branch", "deadline": "2030-03-01", "position": 0 }
+]
+```
+
+A level needs `id`, `title` and `startDate`, and with an `endDate` also
+`weeklyHours`; `theme` and `direction` are optional. Levels may not overlap, only
+the last may go without an end, and a category's deadline must fall inside its
+level. A category that names none belongs to the whole plan and shows in every
+level. The roadmap's own `weeklyHours` is still required.
+
 Then, from `web/`:
 
 ```sh
 npm run check-roadmaps     # every file, and the map's layout; no database
-npm run init-db            # once, for the layout, detail and done_when columns
+npm run init-db            # after an update that adds columns, such as levels
 npm run seed-roadmap -- --user <email> --file <name>.json --dry
 npm run seed-roadmap -- --user <email> --file <name>.json
 ```
@@ -480,11 +522,14 @@ npm run seed-roadmap -- --user <email> --file <name>.json
 `check-roadmaps` also warns when the deadlines ask for more hours a week than the
 plan has, adding up each category's hours over the weeks from the start date to
 its deadline. That is a warning and not an error: it assumes the categories run
-side by side, and you may mean to take them in turn.
+side by side, and you may mean to take them in turn. With levels each one is
+weighed by itself, from its own first day against its own hours, and the check
+also points out a level with no steps and a step that waits on a later level.
 
 Seeding again corrects the plan and never touches progress. It leaves a deadline
 that already exists alone too, since the shift button may have moved it, so a new
-deadline in the file reaches only a new category. A step taken out of the file
+deadline in the file reaches only a new category. A level's dates follow the same
+rule, except that a direction takes the first end date it is given. A step taken out of the file
 goes from the page; a category taken out stays, empty.
 
 The site can be deployed before `init-db` has run: until then every roadmap is a
