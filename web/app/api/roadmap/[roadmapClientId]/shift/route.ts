@@ -26,11 +26,12 @@ export async function POST(
     return NextResponse.json({ error: "today must be a YYYY-MM-DD date" }, { status: 400 });
   }
 
-  const shifted = await shiftRoadmapDeadlines({
+  const result = await shiftRoadmapDeadlines({
     userId,
     roadmapClientId: params.roadmapClientId,
     days,
     today: body.today,
   });
-  return NextResponse.json({ ok: true, shifted });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 });
+  return NextResponse.json({ ok: true, shifted: result.shifted });
 }

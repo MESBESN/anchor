@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { shiftLevels, type RoadmapLevel } from "@/lib/roadmapLevels";
 
 const connectionString =
   process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? process.env.DATABASE_URL_UNPOOLED;
@@ -1271,6 +1272,8 @@ export type RoadmapRow = {
   speed_factor: string;
   /** Absent until init-db has added the column; read it as 'list'. */
   layout?: string | null;
+  /** Absent in the same way; read it as a roadmap without levels. */
+  levels?: RoadmapLevel[] | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
@@ -1287,6 +1290,9 @@ export type RoadmapCategoryRow = {
   position: number;
   deadline: string;
   original_deadline: string;
+  /** Absent until init-db has added them; read as null and false. */
+  level_id?: string | null;
+  extra_time?: boolean;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
@@ -1308,9 +1314,13 @@ export type RoadmapNodeRow = {
   estimated: boolean;
   prereq_client_ids: string[];
   position: number;
-  /** Both absent until init-db has added the columns; read them as null. */
+  /** All absent until init-db has added the columns; read them as null or false. */
   detail?: string | null;
   done_when?: string | null;
+  bonus?: boolean;
+  links?: { label: string; url: string }[] | null;
+  due_date?: string | null;
+  original_due_date?: string | null;
   started_at: string | null;
   done_at: string | null;
   done_on: string | null;
@@ -1471,24 +1481,55 @@ export async function undoRoadmapNodeDone(params: {
 
 /**
  * The shift button: every deadline not yet passed moves by the same number of
- * days. original_deadline is left alone, so the delay stays visible.
+ * days, and so does every step's due date. The original dates are left alone,
+ * so the delay stays visible. The levels move in the same transaction, or
+ * nothing does.
  */
 export async function shiftRoadmapDeadlines(params: {
   userId: number;
   roadmapClientId: string;
   days: number;
   today: string;
-}): Promise<number> {
-  const rows = await sql`
-    UPDATE roadmap_categories
-    SET deadline = deadline + ${params.days}::int,
-        updated_at = now(),
-        seq = nextval(pg_get_serial_sequence('roadmap_categories', 'seq'))
-    WHERE user_id = ${params.userId} AND roadmap_client_id = ${params.roadmapClientId}
-      AND deleted_at IS NULL AND deadline >= ${params.today}
-    RETURNING id
-  `;
-  return rows.length;
+}): Promise<{ ok: true; shifted: number } | { ok: false; error: string }> {
+  const { roadmaps, nodes } = await loadRoadmaps(params.userId);
+  const roadmap = roadmaps.find((r) => r.client_id === params.roadmapClientId);
+  const levels = roadmap?.levels?.length ? shiftLevels(roadmap.levels, params.days, params.today) : null;
+  if (levels && !levels.ok) return levels;
+
+  const queries = [
+    sql`
+      UPDATE roadmap_categories
+      SET deadline = deadline + ${params.days}::int,
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('roadmap_categories', 'seq'))
+      WHERE user_id = ${params.userId} AND roadmap_client_id = ${params.roadmapClientId}
+        AND deleted_at IS NULL AND deadline >= ${params.today}
+      RETURNING id
+    `,
+  ];
+  // Neither column is touched unless something is in it, so a roadmap that has
+  // no use for them can be shifted before init-db has added them.
+  if (nodes.some((n) => n.roadmap_client_id === params.roadmapClientId && n.due_date)) {
+    queries.push(sql`
+      UPDATE roadmap_nodes
+      SET due_date = due_date + ${params.days}::int,
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
+      WHERE user_id = ${params.userId} AND roadmap_client_id = ${params.roadmapClientId}
+        AND deleted_at IS NULL AND due_date >= ${params.today}
+    `);
+  }
+  if (levels) {
+    queries.push(sql`
+      UPDATE roadmaps
+      SET levels = ${JSON.stringify(levels.levels)}::jsonb,
+          updated_at = now(),
+          seq = nextval(pg_get_serial_sequence('roadmaps', 'seq'))
+      WHERE user_id = ${params.userId} AND client_id = ${params.roadmapClientId}
+    `);
+  }
+  const [rows] = await sql.transaction(queries);
+  return { ok: true, shifted: rows.length };
 }
 
 /** Timer sessions come from the phone and are re-sent as they change. */

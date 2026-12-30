@@ -4,19 +4,27 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { TargetIcon } from "@/components/icons";
+import { LevelComplete, useLevelFinish } from "@/components/goals/LevelComplete";
+import { LevelPath, LevelSummary } from "@/components/goals/LevelPath";
+import { readChoice, storeChoice } from "@/components/goals/remember";
 import { RoadmapMap } from "@/components/goals/RoadmapMap";
 import {
-  Bar,
+  DueNext,
+  dueText,
   formatDate,
   Pace,
+  Progress,
   StepActions,
+  StepLinks,
   StepNotes,
+  Tag,
   type Act,
 } from "@/components/goals/roadmapParts";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import {
   ACTIVE_LIMIT,
   categoryMembers,
+  dueNext,
   estimateChain,
   formatHours,
   stepEstimate,
@@ -25,6 +33,7 @@ import {
   type RoadmapLayout,
   type RoadmapView,
 } from "@/lib/roadmap";
+import { currentLevel } from "@/lib/roadmapLevels";
 import { localDateString } from "@/lib/work";
 
 function StepRow({
@@ -34,6 +43,7 @@ function StepRow({
   busy,
   act,
   canStart,
+  today,
   showCategory,
 }: {
   node: NodeView;
@@ -42,8 +52,10 @@ function StepRow({
   busy: boolean;
   act: Act;
   canStart: boolean;
+  today: string;
   showCategory?: boolean;
 }) {
+  const due = dueText(node, today);
   return (
     <li className={`roadmap-step roadmap-step-${node.state}`}>
       <span className="roadmap-step-mark" aria-hidden="true">
@@ -58,16 +70,23 @@ function StepRow({
           ) : (
             node.title
           )}
+          {node.bonus && <Tag>Bonus</Tag>}
         </span>
         <span className="roadmap-step-meta">
           {showCategory && category ? `${category.title} · ` : ""}
-          {node.videoCount > 0 ? `${node.videoCount} videos · ` : ""}
-          {stepEstimate(node, speedFactor)}
-          {node.estimated ? " (partly estimated)" : ""}
-          {node.realHours > 0 ? ` · timer ${formatHours(node.realHours)}` : ""}
-          {node.state === "done" && node.doneOn ? ` · done ${formatDate(node.doneOn)}` : ""}
-          {node.state === "locked" ? ` · waiting on ${node.waitingOn.join(", ")}` : ""}
+          {[
+            node.videoCount > 0 && `${node.videoCount} videos`,
+            node.youHours > 0 && `${stepEstimate(node, speedFactor)}${node.estimated ? " (partly estimated)" : ""}`,
+            due,
+            node.realHours > 0 && `timer ${formatHours(node.realHours)}`,
+            node.state === "done" && node.doneOn && `done ${formatDate(node.doneOn)}`,
+            node.state === "locked" && node.waitingOn.length > 0 && `waiting on ${node.waitingOn.join(", ")}`,
+            node.state === "locked" && node.opensWith && `opens with ${node.opensWith}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </span>
+        <StepLinks node={node} />
         {(node.detail || node.doneWhen) && (
           <details className="roadmap-step-more">
             <summary>
@@ -98,6 +117,19 @@ function Roadmap({
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [shiftDays, setShiftDays] = useState(7);
+  const [levelId, setLevelId] = useState(() => currentLevel(view.levels)?.id ?? null);
+  const finish = useLevelFinish(view.clientId, view.levels);
+
+  // With levels, one is looked at at a time. A category that names none belongs
+  // to the whole plan and is there in all of them.
+  const level = view.levels.find((l) => l.id === levelId) ?? null;
+  const categories = level ? view.categories.filter((c) => c.levelId === null || c.levelId === level.id) : view.categories;
+
+  /** Out of the finish and into the level it opened. */
+  const carryOn = () => {
+    finish.dismiss();
+    setLevelId(currentLevel(view.levels)?.id ?? null);
+  };
 
   const act: Act = async (node, action) => {
     setBusy(true);
@@ -126,8 +158,15 @@ function Roadmap({
   };
 
   const categoryOf = new Map(view.categories.map((c) => [c.clientId, c]));
-  const active = view.nodes.filter((n) => n.state === "active");
-  const available = view.nodes.filter((n) => n.state === "available");
+  // By due date where there is one, and otherwise in the plan's own order.
+  const byDue = (list: NodeView[]) => {
+    const dated = dueNext(list);
+    return [...dated, ...list.filter((n) => !dated.includes(n))];
+  };
+  const active = byDue(view.nodes.filter((n) => n.state === "active"));
+  const shown = new Set(categories.map((c) => c.clientId));
+  const here = view.nodes.filter((n) => [n.categoryClientId, ...n.alsoCategoryClientIds].some((id) => shown.has(id)));
+  const available = byDue(here.filter((n) => n.state === "available"));
   const chain = estimateChain(view.normalHours, view.speedFactor, view.weeklyHours);
   const left = estimateChain((view.youHours - view.doneYouHours) * view.speedFactor, view.speedFactor, view.weeklyHours);
   const canStart = active.length < ACTIVE_LIMIT;
@@ -155,13 +194,18 @@ function Roadmap({
               {Math.round(chain.savedHours)} h.
             </>
           )}{" "}
-          At {view.weeklyHours} h a week that is {Math.round(chain.days)} days, {chain.weeks.toFixed(1)} weeks,{" "}
-          {chain.months.toFixed(1)} months.
+          {/* Levels each have their own hours a week, so no one rate would be true. */}
+          {level
+            ? `${view.levels.length} levels.`
+            : `At ${view.weeklyHours} h a week that is ${Math.round(chain.days)} days, ${chain.weeks.toFixed(1)} weeks, ${chain.months.toFixed(1)} months.`}
         </p>
-        <Bar value={view.doneYouHours} total={view.youHours} />
+        <Progress share={view.progress} />
         <p className="text-meta">
-          {formatHours(view.doneYouHours)} of {formatHours(view.youHours)} done · {left.weeks.toFixed(1)} weeks left at{" "}
-          {view.weeklyHours} h/week
+          {level ? `${view.doneCount} of ${view.nodeCount} steps · ` : ""}
+          {formatHours(view.doneYouHours)} of {formatHours(view.youHours)} done
+          {level ? "" : ` · ${left.weeks.toFixed(1)} weeks left at ${view.weeklyHours} h/week`}
+          {view.extraHours > 0 ? ` · ${formatHours(view.extraHours)} extra time` : ""}
+          {view.bonusCount > 0 ? ` · bonus ${view.bonusDoneCount} of ${view.bonusCount}` : ""}
           {view.speedFactor !== 1 ? ` · speed planned ×${view.speedFactor}` : ""}
           {view.measuredSpeed !== null
             ? `${view.speedFactor !== 1 ? "," : " · speed"} measured ×${view.measuredSpeed.toFixed(1)}`
@@ -171,9 +215,31 @@ function Roadmap({
         </p>
       </section>
 
-      {layout === "map" ? (
+      {level && (
+        <>
+          {finish.level && (
+            <LevelComplete key={`${finish.level.id}:${finish.run}`} level={finish.level} onDismiss={carryOn} />
+          )}
+          <LevelPath levels={view.levels} selected={level.id} onSelect={setLevelId} />
+          <LevelSummary
+            view={view}
+            level={level}
+            today={today}
+            showLevel={setLevelId}
+            onReplay={() => finish.replay(level.id)}
+          />
+        </>
+      )}
+
+      <DueNext nodes={here} today={today} />
+
+      {categories.length === 0 ? null : layout === "map" ? (
         <RoadmapMap
           view={view}
+          level={level}
+          categories={categories}
+          showLevel={setLevelId}
+          today={today}
           busy={busy}
           act={act}
           canStart={canStart}
@@ -191,7 +257,7 @@ function Roadmap({
             ) : (
               <ul className="roadmap-steps">
                 {active.map((n) => (
-                  <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} category={categoryOf.get(n.categoryClientId)} busy={busy} act={act} canStart={canStart} showCategory />
+                  <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} category={categoryOf.get(n.categoryClientId)} busy={busy} act={act} canStart={canStart} today={today} showCategory />
                 ))}
               </ul>
             )}
@@ -199,16 +265,19 @@ function Roadmap({
 
           <section className="roadmap-block">
             <p className="text-label">Ready to start · {available.length}</p>
+            {available.length === 0 && (
+              <p className="text-meta">{level?.state === "closed" ? "Nothing here until this level opens." : "Nothing new to start."}</p>
+            )}
             <ul className="roadmap-steps">
               {available.map((n) => (
-                <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} category={categoryOf.get(n.categoryClientId)} busy={busy} act={act} canStart={canStart} showCategory />
+                <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} category={categoryOf.get(n.categoryClientId)} busy={busy} act={act} canStart={canStart} today={today} showCategory />
               ))}
             </ul>
           </section>
 
           <section className="roadmap-block">
             <p className="text-label">Categories</p>
-            {view.categories.map((c) => {
+            {categories.map((c) => {
               const members = categoryMembers(view, c.clientId);
               const isOpen = open.has(c.clientId);
               return (
@@ -226,12 +295,17 @@ function Roadmap({
                       })
                     }
                   >
-                    <span className="roadmap-category-title">{c.title}</span>
+                    <span className="roadmap-category-title">
+                      {c.title}
+                      {c.extraTime && <Tag>Extra time</Tag>}
+                    </span>
                     <span className="text-meta">
-                      {c.doneCount}/{c.nodeCount} · {formatHours(c.doneYouHours)} of {formatHours(c.youHours)}
+                      {c.doneCount}/{c.nodeCount}
+                      {c.youHours > 0 ? ` · ${formatHours(c.doneYouHours)} of ${formatHours(c.youHours)}` : ""}
+                      {c.bonusCount > 0 ? ` · bonus ${c.bonusDoneCount}/${c.bonusCount}` : ""}
                     </span>
                   </button>
-                  <Bar value={c.doneYouHours} total={c.youHours} />
+                  <Progress share={c.progress} />
                   <p className="roadmap-category-meta">
                     <Pace category={c} /> · deadline {formatDate(c.deadline)}
                     {c.deadline !== c.originalDeadline ? ` (was ${formatDate(c.originalDeadline)})` : ""}
@@ -248,7 +322,7 @@ function Roadmap({
                   {isOpen && (
                     <ul className="roadmap-steps">
                       {members.map((n) => (
-                        <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} busy={busy} act={act} canStart={canStart} />
+                        <StepRow key={n.clientId} node={n} speedFactor={view.speedFactor} busy={busy} act={act} canStart={canStart} today={today} />
                       ))}
                     </ul>
                   )}
@@ -262,7 +336,8 @@ function Roadmap({
       <section className="roadmap-block roadmap-shift">
         <p className="text-label">Fell behind?</p>
         <p className="text-meta">
-          Move every deadline that has not passed by the same number of days. The original dates stay visible.
+          Move every deadline that has not passed by the same number of days
+          {level ? ", and the levels they belong to with them" : ""}. The original dates stay visible.
         </p>
         <div className="roadmap-shift-row">
           <input
@@ -284,27 +359,8 @@ function Roadmap({
   );
 }
 
-// What you last looked at, kept in this browser like the theme. Safari in
-// private mode throws on localStorage rather than returning null, and neither
-// choice is worth breaking the page over.
 const SELECTED_KEY = "anchor-roadmap";
 const layoutKey = (roadmapId: string) => `anchor-roadmap-layout:${roadmapId}`;
-
-function readChoice(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function storeChoice(key: string, value: string): void {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // It simply will not be remembered.
-  }
-}
 
 /** The layout picked for this roadmap, or the one its file asks for. */
 function layoutOf(view: RoadmapView): RoadmapLayout {

@@ -3,10 +3,21 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/Button";
 import { CloseIcon, LockIcon } from "@/components/icons";
-import { formatDate, Pace, StepActions, StepNotes, type Act } from "@/components/goals/roadmapParts";
+import {
+  countLine,
+  dueText,
+  formatDate,
+  Pace,
+  StepActions,
+  StepLinks,
+  StepNotes,
+  Tag,
+  type Act,
+} from "@/components/goals/roadmapParts";
 import {
   ACTIVE_LIMIT,
   categoryMembers,
+  dueNext,
   formatHours,
   stepEstimate,
   type CategoryView,
@@ -14,6 +25,7 @@ import {
   type NodeView,
   type RoadmapView,
 } from "@/lib/roadmap";
+import type { LevelView } from "@/lib/roadmapLevels";
 import { firstOpenBranches, layoutMap, rootBoxId, stepBoxId, type MapBox } from "@/lib/roadmapMap";
 
 const STATE_LABEL: Record<NodeState, string> = {
@@ -47,6 +59,10 @@ type Selected = { branchId: string; nodeId: string };
  */
 export function RoadmapMap({
   view,
+  level,
+  categories,
+  showLevel,
+  today,
   busy,
   act,
   canStart,
@@ -54,6 +70,12 @@ export function RoadmapMap({
   clearError,
 }: {
   view: RoadmapView;
+  /** The level being looked at, which then takes the centre. */
+  level: LevelView | null;
+  /** The branches to draw: all of them, or the level's. */
+  categories: CategoryView[];
+  showLevel: (id: string) => void;
+  today: string;
   busy: boolean;
   act: Act;
   canStart: boolean;
@@ -82,11 +104,11 @@ export function RoadmapMap({
 
   const branches = useMemo(
     () =>
-      view.categories.map((category) => ({
+      categories.map((category) => ({
         category,
         steps: open.has(category.clientId) ? categoryMembers(view, category.clientId) : [],
       })),
-    [view, open],
+    [view, categories, open],
   );
 
   const layout = useMemo(
@@ -142,7 +164,12 @@ export function RoadmapMap({
     return () => observer.disconnect();
   }, [measure, branches]);
 
-  const node = selected ? view.nodes.find((n) => n.clientId === selected.nodeId) : undefined;
+  // A step picked in one level is put away when another is looked at.
+  const gone = selected !== null && !categories.some((c) => c.clientId === selected.branchId);
+  useEffect(() => {
+    if (gone) setSelected(null);
+  }, [gone]);
+  const node = selected && !gone ? view.nodes.find((n) => n.clientId === selected.nodeId) : undefined;
   const selectedBox = selected && node ? stepBoxId(selected.branchId, selected.nodeId) : null;
 
   // The panel takes the focus so its contents are what is read out next, and
@@ -176,6 +203,8 @@ export function RoadmapMap({
   };
 
   const goTo = (target: NodeView) => {
+    const home = view.categories.find((c) => c.clientId === target.categoryClientId);
+    if (home?.levelId) showLevel(home.levelId);
     setOpen((prev) => new Set(prev).add(target.categoryClientId));
     pick({ branchId: target.categoryClientId, nodeId: target.clientId });
   };
@@ -187,10 +216,15 @@ export function RoadmapMap({
     panelRef.current?.focus({ preventScroll: true });
   };
 
-  const doneSteps = view.nodes.filter((n) => n.state === "done").length;
+  const title = level?.title ?? view.title;
+  const shown = new Set(categories.map((c) => c.clientId));
+  const nextDue = dueNext(
+    view.nodes.filter((n) => [n.categoryClientId, ...n.alsoCategoryClientIds].some((id) => shown.has(id))),
+  )[0]?.clientId;
+  const openHere = categories.filter((c) => open.has(c.clientId)).length;
 
   return (
-    <section className="roadmap-map" aria-label={`Map of ${view.title}`}>
+    <section className="roadmap-map" aria-label={`Map of ${title}`}>
       <div className="roadmap-map-bar">
         <ul className="roadmap-map-legend" aria-label="What the marks mean">
           {(["active", "available", "locked", "done"] as const).map((state) => (
@@ -203,16 +237,16 @@ export function RoadmapMap({
         <div className="roadmap-map-toggles">
           <Button
             variant="ghost"
-            disabled={open.size === view.categories.length}
-            onClick={() => setOpen(new Set(view.categories.map((c) => c.clientId)))}
+            disabled={openHere === categories.length}
+            onClick={() => setOpen((prev) => new Set([...prev, ...categories.map((c) => c.clientId)]))}
           >
             Open all
           </Button>
           <Button
             variant="ghost"
-            disabled={open.size === 0}
+            disabled={openHere === 0}
             onClick={() => {
-              setOpen(new Set());
+              setOpen((prev) => new Set([...prev].filter((id) => !categories.some((c) => c.clientId === id))));
               pick(null);
             }}
           >
@@ -229,9 +263,9 @@ export function RoadmapMap({
         </svg>
 
         <div data-box={rootBoxId} className="roadmap-map-root" style={place(boxes.get(rootBoxId))}>
-          <span className="roadmap-map-root-title">{view.title}</span>
+          <span className="roadmap-map-root-title">{title}</span>
           <span className="roadmap-map-root-meta">
-            {doneSteps} of {view.nodes.length} steps done
+            {countLine(level ?? view)}
           </span>
         </div>
 
@@ -263,8 +297,14 @@ export function RoadmapMap({
                           <span className="roadmap-map-step-title">
                             <span className="sr-only">{STATE_LABEL[n.state]}: </span>
                             {n.title}
+                            {n.bonus && <Tag>Bonus</Tag>}
+                            {dueText(n, today) && (
+                              <span className={n.clientId === nextDue ? "roadmap-map-step-due is-next" : "roadmap-map-step-due"}>
+                                {dueText(n, today)}
+                              </span>
+                            )}
                           </span>
-                          <span className="roadmap-map-step-hours">{formatHours(n.youHours)}</span>
+                          {n.youHours > 0 && <span className="roadmap-map-step-hours">{formatHours(n.youHours)}</span>}
                         </button>
                       </li>
                     );
@@ -280,6 +320,7 @@ export function RoadmapMap({
         <StepPanel
           panelRef={panelRef}
           view={view}
+          today={today}
           node={node}
           busy={busy}
           act={actHere}
@@ -315,7 +356,6 @@ function Branch({
   box: MapBox | undefined;
   onToggle: () => void;
 }) {
-  const pct = category.youHours > 0 ? Math.min(100, (category.doneYouHours / category.youHours) * 100) : 0;
   return (
     <button
       type="button"
@@ -326,16 +366,19 @@ function Branch({
       onClick={onToggle}
     >
       <span className="roadmap-map-branch-head">
-        <span className="roadmap-map-branch-title">{category.title}</span>
+        <span className="roadmap-map-branch-title">
+          {category.title}
+          {category.extraTime && <Tag>Extra time</Tag>}
+        </span>
         <span className="roadmap-map-branch-sign" aria-hidden="true">
           {open ? "−" : "+"}
         </span>
       </span>
       <span className="roadmap-bar" aria-hidden="true">
-        <span className="roadmap-bar-fill" style={{ width: `${pct}%` }} />
+        <span className="roadmap-bar-fill" style={{ width: `${category.progress * 100}%` }} />
       </span>
       <span className="roadmap-map-branch-meta">
-        {category.doneCount} of {category.nodeCount} done
+        {countLine(category)}
         {working > 0 ? ` · ${working} in progress` : ""}
       </span>
       <span className="roadmap-map-branch-meta">
@@ -355,6 +398,7 @@ function Branch({
 function StepPanel({
   panelRef,
   view,
+  today,
   node,
   busy,
   act,
@@ -365,6 +409,7 @@ function StepPanel({
 }: {
   panelRef: React.RefObject<HTMLElement>;
   view: RoadmapView;
+  today: string;
   node: NodeView;
   busy: boolean;
   act: Act;
@@ -374,6 +419,7 @@ function StepPanel({
   close: () => void;
 }) {
   const category = view.categories.find((c) => c.clientId === node.categoryClientId);
+  const due = dueText(node, today);
   const prereqs = node.prereqs.flatMap((id) => view.nodes.find((n) => n.clientId === id) ?? []);
 
   return (
@@ -393,6 +439,7 @@ function StepPanel({
           </p>
           <h3 className="roadmap-map-panel-title" id="roadmap-map-panel-title">
             {node.title}
+            {node.bonus && <Tag>Bonus</Tag>}
           </h3>
           <p className="roadmap-step-meta">
             {category?.sourceUrl ? (
@@ -402,8 +449,10 @@ function StepPanel({
             ) : (
               category?.title
             )}
-            {node.videoCount > 0 ? ` · ${node.videoCount} videos` : ""} · {stepEstimate(node, view.speedFactor)}
+            {node.videoCount > 0 ? ` · ${node.videoCount} videos` : ""}
+            {node.youHours > 0 ? ` · ${stepEstimate(node, view.speedFactor)}` : ""}
             {node.estimated ? " (partly estimated)" : ""}
+            {due ? ` · ${due}` : ""}
             {node.realHours > 0 ? ` · timer ${formatHours(node.realHours)}` : ""}
             {node.state === "done" && node.doneOn ? ` · done ${formatDate(node.doneOn)}` : ""}
           </p>
@@ -413,6 +462,7 @@ function StepPanel({
           {node.state === "available" && !canStart && (
             <span className="text-meta">{ACTIVE_LIMIT} steps are already in progress.</span>
           )}
+          {node.opensWith && node.waitingOn.length === 0 && <span className="text-meta">Opens with {node.opensWith}.</span>}
           {node.sourceUrl && (
             <a className="roadmap-map-panel-link" href={node.sourceUrl} target="_blank" rel="noreferrer">
               Open link
@@ -430,6 +480,7 @@ function StepPanel({
 
       <div className="roadmap-map-panel-body">
         <StepNotes node={node} />
+        <StepLinks node={node} />
 
         {prereqs.length > 0 && (
           <div className="roadmap-map-panel-after">
