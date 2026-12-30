@@ -23,11 +23,17 @@ export const ACTIVE_LIMIT = 5;
 
 export type NodeState = "done" | "active" | "available" | "locked";
 
+/** How the website first opens a roadmap. Either can be looked at as the other. */
+export type RoadmapLayout = "list" | "map";
+
 export type NodeView = {
   clientId: string;
   categoryClientId: string;
   alsoCategoryClientIds: string[];
   title: string;
+  /** Why the step matters, and what has to be true to call it done. */
+  detail: string | null;
+  doneWhen: string | null;
   sourceUrl: string | null;
   videoCount: number;
   estimated: boolean;
@@ -73,6 +79,7 @@ export type RoadmapView = {
   clientId: string;
   title: string;
   note: string | null;
+  layout: RoadmapLayout;
   startDate: string;
   weeklyHours: number;
   speedFactor: number;
@@ -132,6 +139,22 @@ export function estimateChain(normalHours: number, speedFactor: number, weeklyHo
     weeks,
     months: weeks / 4.345,
   };
+}
+
+/**
+ * The estimate next to a step. At speed 1 the two numbers are the same one, so
+ * it is said once.
+ */
+export function stepEstimate(node: Pick<NodeView, "normalHours" | "youHours">, speedFactor: number): string {
+  if (speedFactor === 1) return formatHours(node.youHours);
+  return `normally ${formatHours(node.normalHours)} → you ${formatHours(node.youHours)}`;
+}
+
+/** The steps shown under a category, counting the ones it shares with another. */
+export function categoryMembers(view: RoadmapView, categoryClientId: string): NodeView[] {
+  return view.nodes.filter(
+    (n) => n.categoryClientId === categoryClientId || n.alsoCategoryClientIds.includes(categoryClientId),
+  );
 }
 
 /**
@@ -204,6 +227,8 @@ export function buildRoadmapView(params: {
         categoryClientId: n.category_client_id,
         alsoCategoryClientIds: n.also_category_client_ids ?? [],
         title: n.title,
+        detail: n.detail || null,
+        doneWhen: n.done_when || null,
         sourceUrl: n.source_url,
         videoCount: n.video_count,
         estimated: n.estimated,
@@ -262,6 +287,7 @@ export function buildRoadmapView(params: {
     clientId: roadmap.client_id,
     title: roadmap.title,
     note: roadmap.note,
+    layout: roadmap.layout === "map" ? "map" : "list",
     startDate,
     weeklyHours,
     speedFactor,

@@ -1269,6 +1269,8 @@ export type RoadmapRow = {
   start_date: string;
   weekly_hours: string;
   speed_factor: string;
+  /** Absent until init-db has added the column; read it as 'list'. */
+  layout?: string | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
@@ -1306,6 +1308,9 @@ export type RoadmapNodeRow = {
   estimated: boolean;
   prereq_client_ids: string[];
   position: number;
+  /** Both absent until init-db has added the columns; read them as null. */
+  detail?: string | null;
+  done_when?: string | null;
   started_at: string | null;
   done_at: string | null;
   done_on: string | null;
