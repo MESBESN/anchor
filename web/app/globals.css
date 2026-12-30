@@ -3741,6 +3741,7 @@ button.ladder-title:not(:disabled) {
   font-size: 22px;
   line-height: 1.25;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .roadmap-chain {
@@ -3808,6 +3809,7 @@ button.ladder-title:not(:disabled) {
 .roadmap-step-title {
   font-family: var(--font-serif);
   font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 .roadmap-step-title a {
@@ -3896,6 +3898,404 @@ button.ladder-title:not(:disabled) {
   font: inherit;
   padding: var(--space-2);
   width: 5em;
+}
+
+/* Which roadmap, and as a list or a map */
+
+.roadmap-choices {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.roadmap-picker {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  flex: 0 1 380px;
+  font-family: var(--font-sans);
+  margin-right: auto;
+  /* 16px for the same reason as inputs: iOS zooms on anything smaller. */
+  font-size: 16px;
+  min-height: 42px;
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
+
+/* Why, and done when */
+
+.roadmap-notes {
+  display: grid;
+  gap: var(--space-3) var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin: 0;
+}
+
+.roadmap-notes dd {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.roadmap-step-more summary {
+  color: var(--color-accent-ink);
+  cursor: pointer;
+  font-size: 13px;
+  padding: var(--space-1) 0;
+  width: fit-content;
+}
+
+.roadmap-step-more .roadmap-notes {
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+/* ---- the map ---- */
+
+/* Two sides of branches do not fit the reading width, so the map gets more. */
+.shell-main-inner:has(.roadmap-map) {
+  max-width: 1200px;
+}
+
+.roadmap-map {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.roadmap-map ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.roadmap-map-bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.roadmap-map .roadmap-map-legend {
+  color: var(--color-text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: var(--space-1) var(--space-4);
+}
+
+.roadmap-map-legend li,
+.roadmap-map-panel-state {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+.roadmap-map-toggles {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Everything in it is placed by lib/roadmapMap.ts. The page keeps the pressed
+   branch where it was by scrolling, so the browser must not do it as well. */
+.roadmap-map-canvas {
+  overflow-anchor: none;
+  position: relative;
+}
+
+.roadmap-map-lines {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.roadmap-map-lines path {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.roadmap-map-lines path.is-selected {
+  stroke: var(--color-accent-ink);
+  stroke-width: 2.5;
+}
+
+.roadmap-map-root,
+.roadmap-map-branch,
+.roadmap-map-step {
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+  position: absolute;
+  /* Below the phone's top bar when one is scrolled to. */
+  scroll-margin-top: calc(var(--topbar-height) + var(--space-4));
+}
+
+.roadmap-map-root {
+  background: var(--color-ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 var(--lip) 0 var(--color-ink-lip);
+  color: var(--color-text-inverse);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.roadmap-map-root-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.roadmap-map-root-meta {
+  font-size: 12px;
+}
+
+.roadmap-map-branch {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-default);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3);
+  text-align: left;
+}
+
+.roadmap-map-branch:hover,
+.roadmap-map-step:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.roadmap-map-branch-head {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+}
+
+.roadmap-map-branch-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.roadmap-map-branch-sign {
+  color: var(--color-accent-ink);
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.roadmap-map-branch .roadmap-bar,
+.roadmap-map-branch .roadmap-bar-fill {
+  display: block;
+}
+
+.roadmap-map-branch-meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.roadmap-map-step {
+  align-items: flex-start;
+  animation: fade-in 0.18s ease;
+  background: var(--color-canvas);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-2);
+  min-height: 42px;
+  padding: 9px var(--space-3);
+  text-align: left;
+}
+
+.roadmap-map-step-title {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.roadmap-map-step-hours {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Each state has its own mark; the box says it a second time. */
+.roadmap-map-step-active {
+  background: var(--color-accent-muted);
+  border-color: var(--color-accent-ink);
+}
+
+.roadmap-map-step-active .roadmap-map-step-title {
+  font-weight: 700;
+}
+
+.roadmap-map-step-locked {
+  background: transparent;
+  border-style: dashed;
+}
+
+.roadmap-map-step-done {
+  background: var(--color-surface);
+  border-color: var(--color-border-default);
+}
+
+.roadmap-map-step-locked .roadmap-map-step-title,
+.roadmap-map-step-done .roadmap-map-step-title {
+  color: var(--color-text-muted);
+}
+
+.roadmap-map-step[aria-pressed="true"] {
+  border-color: var(--color-accent-ink);
+  box-shadow: 0 0 0 2px var(--color-accent-ink);
+}
+
+.roadmap-map-mark {
+  color: var(--color-text-muted);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 14px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+}
+
+.roadmap-map-mark-active {
+  color: var(--color-accent-ink);
+}
+
+.roadmap-map-mark-done {
+  color: var(--color-success);
+}
+
+/* The picked step, held to the bottom of the window while the map is on it. */
+.roadmap-map-panel {
+  background: var(--color-surface-elevated);
+  border: 1.5px solid var(--color-border-strong);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+  bottom: var(--space-3);
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  position: sticky;
+  z-index: 5;
+}
+
+/* Close is last in the document but first to the eye, in the corner. With
+   room, the buttons come up beside the title and leave more map in view. */
+.roadmap-map-panel-head {
+  align-items: start;
+  display: grid;
+  gap: var(--space-3);
+  grid-template-areas: "text close" "act act";
+  grid-template-columns: 1fr auto;
+}
+
+.roadmap-map-panel-text {
+  grid-area: text;
+  min-width: 0;
+}
+
+.roadmap-map-panel-act {
+  grid-area: act;
+}
+
+.roadmap-map-panel-close {
+  grid-area: close;
+}
+
+.roadmap-map-panel-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.roadmap-map-panel-body .roadmap-notes {
+  flex: 2 1 260px;
+}
+
+.roadmap-map-panel-after {
+  flex: 1 1 200px;
+}
+
+@media (min-width: 901px) {
+  .roadmap-map-panel-head {
+    grid-template-areas: "text act close";
+    grid-template-columns: 1fr auto auto;
+  }
+}
+
+.roadmap-map-panel-state {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.roadmap-map-panel-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-map-panel-act {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.roadmap-map-panel-act .roadmap-step-actions:empty {
+  display: none;
+}
+
+.roadmap-map-panel-link,
+.roadmap-map-panel .roadmap-step-meta a {
+  color: var(--color-accent-ink);
+}
+
+.roadmap-map-prereqs button {
+  background: none;
+  border: 0;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  gap: 6px;
+  line-height: 20px;
+  padding: var(--space-1) 0;
+  text-align: left;
+}
+
+.roadmap-map-prereqs button:hover {
+  text-decoration: underline;
 }
 
 /* ---------------------------------------------------------------------- */

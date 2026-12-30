@@ -1129,6 +1129,15 @@ CREATE TABLE IF NOT EXISTS roadmap_timer_sessions (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- What a career plan needs and a course does not. detail is why the step
+-- matters and done_when is what has to be true to call it done; a video
+-- playlist answers both by itself, so both are nullable. layout is how the
+-- website first opens the roadmap, 'list' or 'map'. The site reads a missing
+-- column as null / 'list', so it may be deployed before this has run.
+ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS layout TEXT DEFAULT 'list';
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS detail TEXT;
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS done_when TEXT;
+
 CREATE UNIQUE INDEX IF NOT EXISTS roadmaps_user_client_idx ON roadmaps (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_categories_user_client_idx ON roadmap_categories (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_nodes_user_client_idx ON roadmap_nodes (user_id, client_id);

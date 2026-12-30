@@ -1,0 +1,204 @@
+{
+  "id": "sample-fake",
+  "title": "SAMPLE: not a real plan",
+  "sample": true,
+  "layout": "map",
+  "startDate": "2030-01-01",
+  "weeklyHours": 5,
+  "speedFactor": 1,
+  "note": "Invented for the tests. The seed refuses to write it.",
+  "categories": [
+    {
+      "id": "sample-biscuit",
+      "title": "Dragon biscuits",
+      "deadline": "2030-03-01",
+      "position": 0
+    },
+    {
+      "id": "sample-moon",
+      "title": "Moon postal service",
+      "deadline": "2030-05-01",
+      "position": 1
+    },
+    {
+      "id": "sample-sock",
+      "title": "Lost sock museum",
+      "deadline": "2030-08-01",
+      "position": 2
+    },
+    {
+      "id": "sample-cloud",
+      "title": "Cloud ironing",
+      "deadline": "2030-10-01",
+      "position": 3
+    },
+    {
+      "id": "sample-gnome",
+      "title": "Gnome diplomacy",
+      "deadline": "2030-12-01",
+      "position": 4
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sample-biscuit-1",
+      "category": "sample-biscuit",
+      "title": "Ask a dragon what it eats",
+      "detail": "The dragon in this sample is invented, and so is everything else in the file.",
+      "doneWhen": "The dragon has answered in writing.",
+      "baseHours": 3,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 0
+    },
+    {
+      "id": "sample-biscuit-2",
+      "category": "sample-biscuit",
+      "alsoCategories": [
+        "sample-gnome"
+      ],
+      "title": "Bake one biscuit the size of a door",
+      "detail": "A small biscuit proves nothing to a dragon.",
+      "doneWhen": "It does not fit through the kitchen door.",
+      "sourceUrl": "https://example.com/biscuit",
+      "baseHours": 6,
+      "hardship": 1,
+      "prereqs": [
+        "sample-biscuit-1"
+      ],
+      "position": 1
+    },
+    {
+      "id": "sample-biscuit-3",
+      "category": "sample-biscuit",
+      "title": "Survive the tasting",
+      "doneWhen": "You are still here.",
+      "baseHours": 2,
+      "hardship": 1,
+      "prereqs": [
+        "sample-biscuit-2"
+      ],
+      "position": 2
+    },
+    {
+      "id": "sample-moon-1",
+      "category": "sample-moon",
+      "title": "Draw the moon's postcodes",
+      "detail": "Letters keep arriving on the wrong crater.",
+      "doneWhen": "Every crater has a number, and two strangers can find crater 14 with it.",
+      "baseHours": 5,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 3
+    },
+    {
+      "id": "sample-moon-2",
+      "category": "sample-moon",
+      "title": "Train the first moth to carry a letter from one side of the garden to the other without eating it",
+      "detail": "Moths already know the way. The letter is the hard part.",
+      "doneWhen": "Three letters in a row arrive unchewed.",
+      "baseHours": 8,
+      "hardship": 1,
+      "prereqs": [
+        "sample-moon-1"
+      ],
+      "position": 4
+    },
+    {
+      "id": "sample-moon-3",
+      "category": "sample-moon",
+      "title": "Post a parcel to yourself",
+      "baseHours": 2,
+      "hardship": 1,
+      "prereqs": [
+        "sample-moon-2",
+        "sample-biscuit-2"
+      ],
+      "position": 5
+    },
+    {
+      "id": "sample-sock-1",
+      "category": "sample-sock",
+      "title": "Find the left one",
+      "detail": "There is no museum without a first exhibit.",
+      "doneWhen": "It is in a glass case.",
+      "baseHours": 4,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 6
+    },
+    {
+      "id": "sample-sock-2",
+      "category": "sample-sock",
+      "title": "Write the audio guide",
+      "detail": "Visitors ask the socks questions, and the socks do not answer.",
+      "doneWhen": "The guide runs for four minutes without the word 'foot'.",
+      "baseHours": 5,
+      "hardship": 1,
+      "prereqs": [
+        "sample-sock-1"
+      ],
+      "position": 7
+    },
+    {
+      "id": "sample-sock-3",
+      "category": "sample-sock",
+      "title": "Open on a Tuesday",
+      "doneWhen": "One visitor, not a relative.",
+      "baseHours": 1.5,
+      "hardship": 1,
+      "prereqs": [
+        "sample-sock-2"
+      ],
+      "position": 8
+    },
+    {
+      "id": "sample-cloud-1",
+      "category": "sample-cloud",
+      "title": "Borrow a very tall ladder",
+      "doneWhen": "The ladder is taller than the neighbour's.",
+      "baseHours": 2,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 9
+    },
+    {
+      "id": "sample-cloud-2",
+      "category": "sample-cloud",
+      "title": "Iron one cloud flat",
+      "detail": "Creased clouds rain sideways.",
+      "doneWhen": "It rains straight down.",
+      "baseHours": 7,
+      "hardship": 1,
+      "prereqs": [
+        "sample-cloud-1"
+      ],
+      "position": 10
+    },
+    {
+      "id": "sample-gnome-1",
+      "category": "sample-gnome",
+      "title": "Learn to say hello in Gnome",
+      "detail": "A wrong greeting is an act of war.",
+      "doneWhen": "A gnome says it back.",
+      "baseHours": 3,
+      "hardship": 1,
+      "prereqs": [],
+      "position": 11
+    },
+    {
+      "id": "sample-gnome-2",
+      "category": "sample-gnome",
+      "title": "Sign the garden treaty",
+      "detail": "The hedge has been disputed since the invented war of 1911.",
+      "doneWhen": "Both sides have signed, and nobody bit the pen.",
+      "baseHours": 4,
+      "hardship": 1,
+      "prereqs": [
+        "sample-gnome-1",
+        "sample-sock-1"
+      ],
+      "position": 12
+    }
+  ]
+}
