@@ -61,7 +61,8 @@ Until the domain is live, use the Vercel address the app signs in to.
 ## Data safety form
 
 What the app collects (all of it is sent to Anchor's server, encrypted in
-transit, and none of it is shared with third parties or used for ads):
+transit, and none of it is used for ads). One type is also shared: the text of
+a note goes to an AI provider when you tap Analyze on it.
 
 | Data type (Play's names) | Collected | Why | Optional |
 | --- | --- | --- | --- |
@@ -71,6 +72,12 @@ transit, and none of it is shared with third parties or used for ads):
 | Photos and videos: Photos | Yes | App functionality (profile, people and Jar goal photos) | Yes |
 | App activity: Other user-generated content | Yes | App functionality (lessons, habits, notes, goals) | No |
 
+- Shared: Other user-generated content, for App functionality. Tapping Analyze
+  on a note sends its field, title and text to Google Gemini, Groq, OpenRouter
+  or Vercel's AI Gateway. Free plans may keep the text and train on it, so
+  answer "shared" rather than rely on the service-provider exemption.
+- The Wardrobe (measurements, body video, clothes photos) is on the website
+  only, so it is in the privacy policy and not in this form.
 - Is all user data encrypted in transit? Yes.
 - Can users request that data be deleted? Yes: in the app, on the website, or
   through the account-deletion page.
