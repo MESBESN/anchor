@@ -6,27 +6,27 @@ import { notifyReviewReady } from "@/lib/push";
 export const dynamic = "force-dynamic";
 
 /**
- * Promotes whatever is due and sends the reminder. Run hourly by Vercel Cron.
+ * Promotes whatever is due and sends the reminder. Run once a day by Vercel
+ * Cron (vercel.json); daily is the most the Hobby plan allows.
  *
  * Until now the only thing that could announce a review was the phone, which
  * meant no phone, no notification — the reminder depended on a device being
  * awake to send it. This makes the schedule move on its own.
  *
  * It is careful about one thing above all: it never announces twice. If an
- * entry is already pending, nothing is sent, so a run every hour cannot turn
+ * entry is already pending, nothing is sent, so running it more often cannot turn
  * into a queue of reminders for the same lesson. That is the rule the whole
  * app is built around — one lesson in front of you, nothing stacking up while
  * you are away — and a cron job is exactly the thing that would break it.
+ *
+ * Vercel sends CRON_SECRET as a Bearer token on its own runs. That token is
+ * the only proof accepted: a header such as x-vercel-cron can be typed by
+ * anyone. Without the variable the route stays open, so reminders keep working
+ * on a site that has not set it.
  */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  const authorized =
-    !secret ||
-    request.headers.get("authorization") === `Bearer ${secret}` ||
-    // Vercel signs its own cron invocations with this header.
-    request.headers.get("x-vercel-cron") !== null;
-
-  if (!authorized) {
+  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

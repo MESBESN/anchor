@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy policy — Anchor" };
 export default function PrivacyPage() {
   const email = contactEmail();
   return (
-    <LegalPage title="Privacy policy" updated="27 November 2026">
+    <LegalPage title="Privacy policy" updated="30 December 2026">
       <p>
         Anchor is a personal journal: lessons and the quotes that carry them, habits, money, the people in your life,
         goals, books and a calendar. It is made by one independent developer. This page says what it keeps, where, and
@@ -21,7 +21,13 @@ export default function PrivacyPage() {
         <li>
           <strong>What you write in it</strong>: lessons, quotes and reviews; habits and their check-ins; money entries,
           accounts, subscriptions and budgets; people, notes about them and their photos; goals; reading progress and
-          answers; calendar plans; and your profile picture.
+          answers; calendar plans; work projects and daily pages; notes and the AI perspectives on them; and your profile
+          picture.
+        </li>
+        <li>
+          <strong>Your Wardrobe</strong>, if you use it on the website: body measurements, a video of you, the 3D model
+          made from it, and photos of your clothes. These files are kept in private storage that only your account can
+          open. The video is deleted once the 3D model is ready; until then it stays, unless you delete it.
         </li>
         <li>
           <strong>Push subscriptions</strong>, if you turn on notifications in the browser, so reminders can reach you.
@@ -43,24 +49,39 @@ export default function PrivacyPage() {
       <h2>On the server</h2>
       <p>
         When you sign in, the app syncs your data with Anchor&apos;s server so the website and the phone show the same
-        thing. The server runs on these providers, who process data only to provide their service:
+        thing. It relies on these providers, who process
+        data only to provide their service, except where the AI providers entry says otherwise:
       </p>
       <ul>
-        <li>Vercel: hosting, and storage for uploaded pictures.</li>
+        <li>Vercel: hosting, and storage for uploaded pictures and Wardrobe files.</li>
         <li>Neon: the database.</li>
         <li>
           Anthropic: once a night, the server opens the shop link of each Jar goal to check its price. When a page does
           not state its price in a machine-readable way, the page&apos;s text and the goal&apos;s name are sent to
           Anthropic&apos;s Claude API to read the price. Nothing else about you is sent.
         </li>
+        <li>
+          AI providers, only when you tap Analyze on a note: that note&apos;s field, title and text are sent to one of
+          Google (Gemini), Groq, OpenRouter or Vercel&apos;s AI Gateway to write the perspectives. If one does not answer,
+          the next is tried, so more than one may receive the note. OpenRouter and Vercel pass it on to the company
+          running the model. Your name and email are not sent. Anchor uses free plans, and on those a provider may keep
+          the text and use it to improve its models, so do not analyze a note you want to keep private. Notes you never
+          analyze are not sent.
+        </li>
         <li>Resend: sending the sign-in code to your email.</li>
       </ul>
+      <p>
+        The Wardrobe&apos;s 3D model is built by a worker you start yourself, in your own Google Colab or Kaggle account.
+        It downloads your video there to do the work, under that service&apos;s own terms.
+      </p>
       <p>Data travels over encrypted connections (HTTPS).</p>
 
       <h2>How long it is kept</h2>
       <p>
-        Until you delete it. Deleting an item removes it; deleting your account removes your account and everything in it
-        from the server at once, including uploaded pictures. Copies on your own phone are removed when you delete the
+        Until you delete it. Deleting an item takes it out of the app and the website, but for many items the server
+        keeps a hidden copy, so that your other devices learn it was deleted. Deleting your account removes your account and everything in it
+        from the server at once, including those hidden copies and
+        your uploaded files. Copies on your own phone are removed when you delete the
         account from the app or uninstall it.
       </p>
 
