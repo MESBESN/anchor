@@ -4587,6 +4587,17 @@ button.ladder-title:not(:disabled) {
   min-width: 0;
 }
 
+.money-row-after {
+  align-items: flex-end;
+}
+
+.viz-account-name a,
+.money-row-title a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .money-row-title {
   color: var(--color-text-primary);
   font-size: 15px;
@@ -4824,7 +4835,8 @@ button.ladder-title:not(:disabled) {
 
 .viz-wash {
   fill: var(--viz-mark);
-  opacity: 0.1;
+  /* Not opacity: the fade-in ends on that and would paint it solid. */
+  fill-opacity: 0.1;
 }
 
 .viz-dot {

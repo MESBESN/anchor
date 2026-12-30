@@ -360,6 +360,35 @@ export function worthByDay(
   return daily.slice(0, lastDay).map((d) => (running += d));
 }
 
+/** One movement on an account: what it changed the balance by, and the balance it left. */
+export type AccountMove<E extends Entry = Entry> = { entry: E; change: number; after: number };
+
+/**
+ * One account's whole history, newest first. `entries` come newest first, as
+ * they are listed everywhere. The first row's `after` is the balance now, the
+ * same figure balances() gives; with no rows it is the opening amount.
+ */
+export function accountMoves<E extends Entry>(name: string, opening: number, entries: E[]): AccountMove<E>[] {
+  let after = opening;
+  return entries
+    .filter((e) => e.account === name || e.to_account === name)
+    .reverse()
+    .map((entry) => {
+      const arrives = entry.to_account ? entry.to_account === name : entry.income;
+      const change = arrives ? entry.amount_minor : -entry.amount_minor;
+      return { entry, change, after: (after += change) };
+    })
+    .reverse();
+}
+
+/** What an account held at the end of each day of `month`, from its accountMoves. Stops at `lastDay`. */
+export function accountByDay(moves: AccountMove[], opening: number, month: string, lastDay: number = daysIn(month)): number[] {
+  return Array.from({ length: lastDay }, (_, i) => {
+    const day = `${month}-${pad(i + 1)}`;
+    return moves.find((m) => m.entry.local_date <= day)?.after ?? opening;
+  });
+}
+
 /** Income and spending for each of `months`, in the order given. */
 export function monthTotals(entries: Entry[], months: string[]): { month: string; income: number; spent: number }[] {
   return months.map((month) => {

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -297,10 +298,10 @@ fun CategoryDonut(rows: List<Pair<String, Long>>) {
 /**
  * Where the money is: one bar per account from a shared zero. A card in debt
  * reads left of zero, in the error colour, so what you owe never hides inside
- * the total.
+ * the total. Tap one to open its own screen.
  */
 @Composable
-fun AccountBars(balances: List<Balance>) {
+fun AccountBars(balances: List<Balance>, onOpen: (String) -> Unit) {
     val mark = MaterialTheme.colorScheme.primary
     val owed = MaterialTheme.colorScheme.error
     val zeroLine = MaterialTheme.colorScheme.outline
@@ -310,9 +311,12 @@ fun AccountBars(balances: List<Balance>) {
     val zero = -least / span
     val r = reveal(balances.size)
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column {
         balances.forEach { b ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(RoundedCornerShape(10.dp)).clickable { onOpen(b.name) }.padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Column(Modifier.weight(0.34f)) {
                     Text(b.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(b.kind?.label ?: "No account", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -341,7 +345,7 @@ fun AccountBars(balances: List<Balance>) {
     }
 }
 
-/** Everything you hold, at the end of each day of the month so far. */
+/** What is held, by everything or by one account, at the end of each day of the month so far. */
 @Composable
 fun WorthLine(month: YearMonth, values: List<Long>) {
     if (values.isEmpty()) return
@@ -354,7 +358,7 @@ fun WorthLine(month: YearMonth, values: List<Long>) {
     val r = reveal(month)
 
     Column {
-        Readout(selected?.let { "${month.atDay(it + 1).format(DayFormat)} · ${formatMoney(values[it])}" } ?: "Held at the end of each day: ${formatMoney(values.last())} now")
+        Readout(selected?.let { "${month.atDay(it + 1).format(DayFormat)} · ${formatMoney(values[it])}" } ?: "Held at the end of each day: ${formatMoney(values.last())} " + if (month == YearMonth.now()) "now" else "on the last day")
         Canvas(
             Modifier
                 .fillMaxWidth()

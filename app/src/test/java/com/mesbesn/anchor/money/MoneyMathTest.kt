@@ -310,6 +310,25 @@ class MoneyMathTest {
     }
 
     @Test
+    fun `an account's history is newest first, each with the balance it left`() {
+        val entries = listOf(
+            transfer(150_000, "2026-10-04", "Bank A", "Card"),
+            entry(20_000, false, "2026-10-02", account = "Cash"),
+            transfer(100_000, "2026-10-02", "Bank A", "Cash"),
+            entry(500_000, true, "2026-09-30", account = "Bank A"),
+        )
+        val bank = accountMoves("Bank A", 1_000_000, entries)
+        assertEquals(listOf(-150_000L to 1_250_000L, -100_000L to 1_400_000L, 500_000L to 1_500_000L), bank.map { it.change to it.after })
+        assertEquals(listOf(-20_000L to 130_000L, 100_000L to 150_000L), accountMoves("Cash", 50_000, entries).map { it.change to it.after })
+        assertEquals(listOf(0L), accountMoves("Card", -150_000, entries).map { it.after })
+        assertEquals(emptyList<AccountMove>(), accountMoves("Unused", 5, entries))
+        assertEquals(bank.first().after, balances(listOf(account("Bank A", AccountKind.BANK, 1_000_000)), entries).first().balance)
+        assertEquals(listOf(1_500_000L, 1_400_000L, 1_400_000L, 1_250_000L), accountByDay(bank, 1_000_000, YearMonth.of(2026, 10), 4))
+        assertEquals(1_000_000L, accountByDay(bank, 1_000_000, YearMonth.of(2026, 9))[28])
+        assertEquals(listOf(5L, 5L), accountByDay(emptyList(), 5, YearMonth.of(2026, 10), 2))
+    }
+
+    @Test
     fun `signed amounts allow zero and a card's debt`() {
         assertEquals(-150_000L, parseSignedMinor("-1500"))
         assertEquals(0L, parseSignedMinor("0"))

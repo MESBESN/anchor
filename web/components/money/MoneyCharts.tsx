@@ -218,9 +218,9 @@ const KIND_LABEL: Record<string, string> = { CASH: "Cash", BANK: "Bank", CARD: "
 /**
  * Where the money is: one bar per account from a shared zero. A card in debt
  * reads left of zero, in the error colour, so what you owe never hides inside
- * the total.
+ * the total. Each name opens that account's own screen.
  */
-export function AccountBars({ balances }: { balances: Balance[] }) {
+export function AccountBars({ balances, hrefFor }: { balances: Balance[]; hrefFor: (name: string) => string }) {
   const most = Math.max(1, ...balances.map((b) => b.balance));
   const least = Math.min(0, ...balances.map((b) => b.balance));
   const span = most - least || 1;
@@ -233,7 +233,7 @@ export function AccountBars({ balances }: { balances: Balance[] }) {
         return (
           <li key={b.name} title={`${b.name}: ${formatMoney(b.balance)}`}>
             <span className="viz-account-name">
-              {b.name}
+              <a href={hrefFor(b.name)}>{b.name}</a>
               {b.kind && <span className="text-meta"> {KIND_LABEL[b.kind]}</span>}
             </span>
             <span className="viz-track">
@@ -251,8 +251,8 @@ export function AccountBars({ balances }: { balances: Balance[] }) {
   );
 }
 
-/** Everything you hold, at the end of each day of the month so far. */
-export function WorthLine({ month, values }: { month: string; values: number[] }) {
+/** What is held, by everything or by one account, at the end of each day of the month so far. */
+export function WorthLine({ month, values, label = "What you hold" }: { month: string; values: number[]; label?: string }) {
   const [ref, W] = useWidth();
   const H = 120;
   const base = H - 18;
@@ -268,7 +268,7 @@ export function WorthLine({ month, values }: { month: string; values: number[] }
   return (
     <figure className="money-chart" ref={ref}>
       {values.length > 0 && (
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="What you hold, day by day this month">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label}, day by day this month`}>
         <line x1="0" x2={W} y1={y(Math.max(lo, 0))} y2={y(Math.max(lo, 0))} className="viz-axis" />
         <path d={`${line}L${x(last).toFixed(1)},${y(Math.max(lo, 0))}L${x(0)},${y(Math.max(lo, 0))}Z`} className="viz-wash" />
         <path d={line} className="viz-line" pathLength={1} />

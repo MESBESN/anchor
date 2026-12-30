@@ -79,6 +79,7 @@ import com.mesbesn.anchor.ui.screens.CalendarScreen
 import com.mesbesn.anchor.ui.screens.ShelfScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
+import com.mesbesn.anchor.ui.screens.AccountScreen
 import com.mesbesn.anchor.ui.screens.AccountsScreen
 import com.mesbesn.anchor.ui.screens.MoneyScreen
 import com.mesbesn.anchor.ui.screens.MoneyTabs
@@ -140,6 +141,10 @@ object Routes {
     const val EDIT_MONEY = "edit-money/{id}"
     const val SUBSCRIPTIONS = "subscriptions"
     const val ACCOUNTS = "accounts"
+
+    /** One account, by its syncId so a rename cannot lose it, or by name when no live account has it. */
+    const val ACCOUNT = "account/{key}"
+    fun account(key: String) = "account/${android.net.Uri.encode(key)}"
     const val ADD_TRANSFER = "add-transfer"
     const val WEEK_REPORT = "week-report"
     const val JAR_GOAL = "jar-goal/{slot}"
@@ -428,6 +433,7 @@ fun AnchorApp(
                                     onExport = { exportMoney.launch("anchor-money-${java.time.LocalDate.now()}.json") },
                                     onOpenCalendar = { nav.navigate(Routes.SUBSCRIPTIONS) },
                                     onOpenAccounts = { nav.navigate(Routes.ACCOUNTS) },
+                                    onOpenAccount = { name -> nav.navigate(Routes.account(accounts.firstOrNull { it.name == name }?.syncId ?: name)) },
                                     onTransfer = { nav.navigate(Routes.ADD_TRANSFER) },
                                     onDelete = { id ->
                                         val gone = moneyEntries.firstOrNull { it.id == id }
@@ -632,12 +638,26 @@ fun AnchorApp(
                 AccountsScreen(
                     accounts = accounts,
                     entries = moneyEntries,
+                    onAdd = { name, kind, opening, percent, done -> viewModel.saveAccount(null, name, kind, opening, percent, done) },
+                    onOpen = { name -> nav.navigate(Routes.account(accounts.firstOrNull { it.name == name }?.syncId ?: name)) },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable(
+                Routes.ACCOUNT,
+                arguments = listOf(navArgument("key") { type = NavType.StringType }),
+            ) { backStackEntry ->
+                AccountScreen(
+                    key = backStackEntry.arguments?.getString("key").orEmpty(),
+                    accounts = accounts,
+                    entries = moneyEntries,
                     onSave = { existing, name, kind, opening, percent, done -> viewModel.saveAccount(existing, name, kind, opening, percent, done) },
-                    onRemove = { id ->
-                        val name = accounts.firstOrNull { it.id == id }?.name
-                        viewModel.removeAccount(id)
-                        say(name?.let { "Removed $it" } ?: "Removed", "Undo") { viewModel.restoreAccount(id) }
+                    onRemove = { account ->
+                        viewModel.removeAccount(account.id)
+                        nav.popBackStack()
+                        say("Removed ${account.name}", "Undo") { viewModel.restoreAccount(account.id) }
                     },
+                    onEditEntry = { nav.navigate(Routes.editMoney(it)) },
                     onBack = { nav.popBackStack() },
                 )
             }

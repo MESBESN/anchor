@@ -52,17 +52,17 @@ import java.time.YearMonth
  * what you owe on it, as a minus; paying it off is a transfer from the bank.
  * Cards also show their cashback: what the percentage says you should have
  * earned this month, and the Cashback or Bonus income actually noted on it.
+ * Tap one for its own screen, where it is also edited and removed.
  */
 @Composable
 fun AccountsScreen(
     accounts: List<Account>,
     entries: List<MoneyEntry>,
-    onSave: (existing: Account?, name: String, kind: AccountKind, openingMinor: Long, percent: Double, done: (Boolean) -> Unit) -> Unit,
-    onRemove: (Long) -> Unit,
+    onAdd: (name: String, kind: AccountKind, openingMinor: Long, percent: Double, done: (Boolean) -> Unit) -> Unit,
+    onOpen: (name: String) -> Unit,
     onBack: () -> Unit,
 ) {
     var adding by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<Account?>(null) }
     val held = balances(accounts, entries).associateBy { it.name }
     val cashback = cardSummaries(accounts, entries, YearMonth.now()).associateBy { it.card.name }
 
@@ -92,7 +92,7 @@ fun AccountsScreen(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             accounts.forEach { account ->
                 val balance = held[account.name]?.balance ?: account.openingMinor
-                AnchorCard(onClick = { editing = account }, padding = 16.dp) {
+                AnchorCard(onClick = { onOpen(account.name) }, padding = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(account.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -112,9 +112,9 @@ fun AccountsScreen(
                     cashback[account.name]?.let { s ->
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth()) {
-                            Stat("Spent this month", formatMoney(s.spent), Modifier.weight(1f))
-                            Stat("Should earn ${account.cashbackPercent}%", formatMoney(s.expected), Modifier.weight(1f))
-                            Stat("Received", formatMoney(s.received), Modifier.weight(1f), IncomeGreen)
+                            MoneyStat("Spent this month", formatMoney(s.spent), Modifier.weight(1f))
+                            MoneyStat("Should earn ${account.cashbackPercent}%", formatMoney(s.expected), Modifier.weight(1f))
+                            MoneyStat("Received", formatMoney(s.received), Modifier.weight(1f), IncomeGreen)
                         }
                     }
                 }
@@ -125,24 +125,13 @@ fun AccountsScreen(
 
     if (adding) {
         AccountDialog(taken = accounts.map { it.name }, onDismiss = { adding = false }) { name, kind, opening, percent ->
-            onSave(null, name, kind, opening, percent) { adding = !it }
-        }
-    }
-
-    editing?.let { account ->
-        AccountDialog(
-            account = account,
-            taken = accounts.map { it.name }.filter { it != account.name },
-            onDismiss = { editing = null },
-            onRemove = { onRemove(account.id); editing = null },
-        ) { name, kind, opening, percent ->
-            onSave(account, name, kind, opening, percent) { if (it) editing = null }
+            onAdd(name, kind, opening, percent) { adding = !it }
         }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String, modifier: Modifier, color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
+internal fun MoneyStat(label: String, value: String, modifier: Modifier, color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(2.dp))
@@ -156,7 +145,7 @@ private fun Stat(label: String, value: String, modifier: Modifier, color: androi
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccountDialog(
+internal fun AccountDialog(
     account: Account? = null,
     taken: List<String>,
     onDismiss: () -> Unit,
