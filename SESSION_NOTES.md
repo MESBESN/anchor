@@ -27,7 +27,6 @@ Branch: `claude/nice-brahmagupta-omk29v` (all pushed). Not yet merged to `main`.
 - The release workflow end to end (needs the user's secrets).
 
 ### Small follow-ups worth suggesting
-- `/api/cron/promote` accepts any request carrying an `x-vercel-cron` header when `CRON_SECRET` is unset; once `CRON_SECRET` is set, consider requiring it there too, as `/api/cron/prices` does.
 - When the domain is bought: update `DEFAULT_SERVER_URL` in the app and the URLs in `play/LISTING.md`.
 
 ## Habits with a goal (2026-12-02), merged to main

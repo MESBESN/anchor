@@ -29,12 +29,6 @@ re-arms the alarm immediately.
   ceiling is currently two notifications on an ordinary day and three on one day
   in seven, which is defensible but was never chosen — it is what the three
   designs happen to add up to.
-- **`vercel.json` and the code still disagree.** The cron is registered daily
-  (`0 6 * * *`) while `/api/cron/promote` and the README both say hourly. On
-  Vercel's Hobby plan daily is the only frequency allowed, so the comment is
-  what is wrong. Either fix the comment or move to a plan (or an external
-  pinger) that can run it hourly — but stop shipping a file that says one thing
-  and a comment beside it that says another.
 - **Notification permission is asked once and never again.** There is a banner
   when it is off, which is right, but nothing covers a system update quietly
   revoking it.

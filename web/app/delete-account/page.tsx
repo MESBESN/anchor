@@ -9,8 +9,8 @@ export default function DeleteAccountPage() {
     <LegalPage title="Delete your Anchor account" updated="27 November 2026">
       <p>
         Deleting your account removes it and everything in it from Anchor&apos;s server, straight away and for good:
-        your email address, lessons, habits, money, people and their photos, goals, reading progress, calendar and profile
-        picture. Nothing is kept.
+        your email address, lessons, habits, money, people and their photos, goals, reading progress, calendar, notes, work,
+        wardrobe and profile picture. Nothing is kept.
       </p>
 
       <h2>From the Android app</h2>
