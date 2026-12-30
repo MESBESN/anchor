@@ -223,13 +223,21 @@ const statesOn = (day, progress) => levelsOn(day, progress).levels.map((l) => l.
 
 // ---- which branches start open ------------------------------------------
 
-assert.deepEqual(firstOpenBranches(fresh), ["sample-biscuit"], "the nearest deadline");
-assert.deepEqual(firstOpenBranches(viewOf({ "sample-cloud-1": { started: at } })), ["sample-cloud"], "where the work is");
+// without levels first, where there is one answer for the whole plan
+const plainSample = structuredClone(sample);
+delete plainSample.levels;
+plainSample.categories.forEach((c) => delete c.level);
+const plainOf = (progress) => buildRoadmapViews(rowsOf([plainSample], progress), today)[0];
+const NEAREST = ["sample-biscuit", "sample-moon", "sample-cloud"];
+assert.deepEqual(firstOpenBranches(fresh), NEAREST, "the nearest deadline of each level");
+assert.deepEqual(firstOpenBranches(viewOf({ "sample-sock-1": { started: at } })), ["sample-biscuit", "sample-sock", "sample-cloud"]);
+assert.deepEqual(firstOpenBranches(plainOf({})), ["sample-biscuit"], "the nearest deadline");
+assert.deepEqual(firstOpenBranches(plainOf({ "sample-cloud-1": { started: at } })), ["sample-cloud"], "where the work is");
 {
   const biscuits = Object.fromEntries(["1", "2", "3"].map((n) => [`sample-biscuit-${n}`, { done: at }]));
-  assert.deepEqual(firstOpenBranches(viewOf(biscuits)), ["sample-moon"], "a finished branch is not next");
+  assert.deepEqual(firstOpenBranches(plainOf(biscuits)), ["sample-moon"], "a finished branch is not next");
   const all = Object.fromEntries(sample.nodes.map((n) => [n.id, { done: at }]));
-  assert.deepEqual(firstOpenBranches(viewOf(all)), []);
+  assert.deepEqual(firstOpenBranches(plainOf(all)), []);
 }
 
 // ---- the layout ---------------------------------------------------------

@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { TargetIcon } from "@/components/icons";
+import { LevelComplete, useLevelFinish } from "@/components/goals/LevelComplete";
+import { LevelPath, LevelSummary } from "@/components/goals/LevelPath";
+import { readChoice, storeChoice } from "@/components/goals/remember";
 import { RoadmapMap } from "@/components/goals/RoadmapMap";
 import {
   Bar,
@@ -25,6 +28,7 @@ import {
   type RoadmapLayout,
   type RoadmapView,
 } from "@/lib/roadmap";
+import { currentLevel } from "@/lib/roadmapLevels";
 import { localDateString } from "@/lib/work";
 
 function StepRow({
@@ -98,6 +102,13 @@ function Roadmap({
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [shiftDays, setShiftDays] = useState(7);
+  const [levelId, setLevelId] = useState(() => currentLevel(view.levels, today)?.id ?? null);
+  const finish = useLevelFinish(view.clientId, view.levels);
+
+  // With levels, one is looked at at a time. A category that names none belongs
+  // to the whole plan and is there in all of them.
+  const level = view.levels.find((l) => l.id === levelId) ?? null;
+  const categories = level ? view.categories.filter((c) => c.levelId === null || c.levelId === level.id) : view.categories;
 
   const act: Act = async (node, action) => {
     setBusy(true);
@@ -127,7 +138,10 @@ function Roadmap({
 
   const categoryOf = new Map(view.categories.map((c) => [c.clientId, c]));
   const active = view.nodes.filter((n) => n.state === "active");
-  const available = view.nodes.filter((n) => n.state === "available");
+  const shown = new Set(categories.map((c) => c.clientId));
+  const available = view.nodes.filter(
+    (n) => n.state === "available" && [n.categoryClientId, ...n.alsoCategoryClientIds].some((id) => shown.has(id)),
+  );
   const chain = estimateChain(view.normalHours, view.speedFactor, view.weeklyHours);
   const left = estimateChain((view.youHours - view.doneYouHours) * view.speedFactor, view.speedFactor, view.weeklyHours);
   const canStart = active.length < ACTIVE_LIMIT;
@@ -155,13 +169,15 @@ function Roadmap({
               {Math.round(chain.savedHours)} h.
             </>
           )}{" "}
-          At {view.weeklyHours} h a week that is {Math.round(chain.days)} days, {chain.weeks.toFixed(1)} weeks,{" "}
-          {chain.months.toFixed(1)} months.
+          {/* Levels each have their own hours a week, so no one rate would be true. */}
+          {level
+            ? `${view.levels.length} levels.`
+            : `At ${view.weeklyHours} h a week that is ${Math.round(chain.days)} days, ${chain.weeks.toFixed(1)} weeks, ${chain.months.toFixed(1)} months.`}
         </p>
         <Bar value={view.doneYouHours} total={view.youHours} />
         <p className="text-meta">
-          {formatHours(view.doneYouHours)} of {formatHours(view.youHours)} done · {left.weeks.toFixed(1)} weeks left at{" "}
-          {view.weeklyHours} h/week
+          {formatHours(view.doneYouHours)} of {formatHours(view.youHours)} done
+          {level ? "" : ` · ${left.weeks.toFixed(1)} weeks left at ${view.weeklyHours} h/week`}
           {view.speedFactor !== 1 ? ` · speed planned ×${view.speedFactor}` : ""}
           {view.measuredSpeed !== null
             ? `${view.speedFactor !== 1 ? "," : " · speed"} measured ×${view.measuredSpeed.toFixed(1)}`
@@ -171,9 +187,22 @@ function Roadmap({
         </p>
       </section>
 
-      {layout === "map" ? (
+      {level && (
+        <>
+          {finish.level && (
+            <LevelComplete key={`${finish.level.id}:${finish.run}`} level={finish.level} onDismiss={finish.dismiss} />
+          )}
+          <LevelPath levels={view.levels} selected={level.id} onSelect={setLevelId} />
+          <LevelSummary level={level} today={today} onReplay={() => finish.replay(level.id)} />
+        </>
+      )}
+
+      {categories.length === 0 ? null : layout === "map" ? (
         <RoadmapMap
           view={view}
+          level={level}
+          categories={categories}
+          showLevel={setLevelId}
           busy={busy}
           act={act}
           canStart={canStart}
@@ -208,7 +237,7 @@ function Roadmap({
 
           <section className="roadmap-block">
             <p className="text-label">Categories</p>
-            {view.categories.map((c) => {
+            {categories.map((c) => {
               const members = categoryMembers(view, c.clientId);
               const isOpen = open.has(c.clientId);
               return (
@@ -262,7 +291,8 @@ function Roadmap({
       <section className="roadmap-block roadmap-shift">
         <p className="text-label">Fell behind?</p>
         <p className="text-meta">
-          Move every deadline that has not passed by the same number of days. The original dates stay visible.
+          Move every deadline that has not passed by the same number of days
+          {level ? ", and the levels they belong to with them" : ""}. The original dates stay visible.
         </p>
         <div className="roadmap-shift-row">
           <input
@@ -284,27 +314,8 @@ function Roadmap({
   );
 }
 
-// What you last looked at, kept in this browser like the theme. Safari in
-// private mode throws on localStorage rather than returning null, and neither
-// choice is worth breaking the page over.
 const SELECTED_KEY = "anchor-roadmap";
 const layoutKey = (roadmapId: string) => `anchor-roadmap-layout:${roadmapId}`;
-
-function readChoice(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function storeChoice(key: string, value: string): void {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // It simply will not be remembered.
-  }
-}
 
 /** The layout picked for this roadmap, or the one its file asks for. */
 function layoutOf(view: RoadmapView): RoadmapLayout {

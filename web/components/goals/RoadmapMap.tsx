@@ -14,6 +14,7 @@ import {
   type NodeView,
   type RoadmapView,
 } from "@/lib/roadmap";
+import type { LevelView } from "@/lib/roadmapLevels";
 import { firstOpenBranches, layoutMap, rootBoxId, stepBoxId, type MapBox } from "@/lib/roadmapMap";
 
 const STATE_LABEL: Record<NodeState, string> = {
@@ -47,6 +48,9 @@ type Selected = { branchId: string; nodeId: string };
  */
 export function RoadmapMap({
   view,
+  level,
+  categories,
+  showLevel,
   busy,
   act,
   canStart,
@@ -54,6 +58,11 @@ export function RoadmapMap({
   clearError,
 }: {
   view: RoadmapView;
+  /** The level being looked at, which then takes the centre. */
+  level: LevelView | null;
+  /** The branches to draw: all of them, or the level's. */
+  categories: CategoryView[];
+  showLevel: (id: string) => void;
   busy: boolean;
   act: Act;
   canStart: boolean;
@@ -82,11 +91,11 @@ export function RoadmapMap({
 
   const branches = useMemo(
     () =>
-      view.categories.map((category) => ({
+      categories.map((category) => ({
         category,
         steps: open.has(category.clientId) ? categoryMembers(view, category.clientId) : [],
       })),
-    [view, open],
+    [view, categories, open],
   );
 
   const layout = useMemo(
@@ -142,7 +151,12 @@ export function RoadmapMap({
     return () => observer.disconnect();
   }, [measure, branches]);
 
-  const node = selected ? view.nodes.find((n) => n.clientId === selected.nodeId) : undefined;
+  // A step picked in one level is put away when another is looked at.
+  const gone = selected !== null && !categories.some((c) => c.clientId === selected.branchId);
+  useEffect(() => {
+    if (gone) setSelected(null);
+  }, [gone]);
+  const node = selected && !gone ? view.nodes.find((n) => n.clientId === selected.nodeId) : undefined;
   const selectedBox = selected && node ? stepBoxId(selected.branchId, selected.nodeId) : null;
 
   // The panel takes the focus so its contents are what is read out next, and
@@ -176,6 +190,8 @@ export function RoadmapMap({
   };
 
   const goTo = (target: NodeView) => {
+    const home = view.categories.find((c) => c.clientId === target.categoryClientId);
+    if (home?.levelId) showLevel(home.levelId);
     setOpen((prev) => new Set(prev).add(target.categoryClientId));
     pick({ branchId: target.categoryClientId, nodeId: target.clientId });
   };
@@ -187,10 +203,13 @@ export function RoadmapMap({
     panelRef.current?.focus({ preventScroll: true });
   };
 
-  const doneSteps = view.nodes.filter((n) => n.state === "done").length;
+  const doneSteps = level ? level.doneCount : view.nodes.filter((n) => n.state === "done").length;
+  const allSteps = level ? level.nodeCount : view.nodes.length;
+  const title = level?.title ?? view.title;
+  const openHere = categories.filter((c) => open.has(c.clientId)).length;
 
   return (
-    <section className="roadmap-map" aria-label={`Map of ${view.title}`}>
+    <section className="roadmap-map" aria-label={`Map of ${title}`}>
       <div className="roadmap-map-bar">
         <ul className="roadmap-map-legend" aria-label="What the marks mean">
           {(["active", "available", "locked", "done"] as const).map((state) => (
@@ -203,16 +222,16 @@ export function RoadmapMap({
         <div className="roadmap-map-toggles">
           <Button
             variant="ghost"
-            disabled={open.size === view.categories.length}
-            onClick={() => setOpen(new Set(view.categories.map((c) => c.clientId)))}
+            disabled={openHere === categories.length}
+            onClick={() => setOpen((prev) => new Set([...prev, ...categories.map((c) => c.clientId)]))}
           >
             Open all
           </Button>
           <Button
             variant="ghost"
-            disabled={open.size === 0}
+            disabled={openHere === 0}
             onClick={() => {
-              setOpen(new Set());
+              setOpen((prev) => new Set([...prev].filter((id) => !categories.some((c) => c.clientId === id))));
               pick(null);
             }}
           >
@@ -229,9 +248,9 @@ export function RoadmapMap({
         </svg>
 
         <div data-box={rootBoxId} className="roadmap-map-root" style={place(boxes.get(rootBoxId))}>
-          <span className="roadmap-map-root-title">{view.title}</span>
+          <span className="roadmap-map-root-title">{title}</span>
           <span className="roadmap-map-root-meta">
-            {doneSteps} of {view.nodes.length} steps done
+            {doneSteps} of {allSteps} steps done
           </span>
         </div>
 

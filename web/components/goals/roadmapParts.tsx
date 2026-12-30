@@ -17,6 +17,7 @@ export function Bar({ value, total }: { value: number; total: number }) {
 
 export function Pace({ category }: { category: CategoryView }) {
   if (category.doneCount === category.nodeCount) return <span className="roadmap-pace roadmap-pace-ok">Finished</span>;
+  if (category.upcoming) return <span className="roadmap-pace">Begins {formatDate(category.startDate)}</span>;
   if (category.passed) return <span className="roadmap-pace roadmap-pace-late">Deadline passed</span>;
   if (category.behindHours > 0.25) {
     return <span className="roadmap-pace roadmap-pace-late">Behind by {formatHours(category.behindHours)}</span>;
