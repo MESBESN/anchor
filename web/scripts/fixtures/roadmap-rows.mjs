@@ -26,6 +26,7 @@ export function rowsOf(docs, progress = {}) {
         deadline: c.deadline,
         original_deadline: c.deadline,
         level_id: c.level ?? null,
+        extra_time: Boolean(c.extraTime),
       })),
     ),
     nodes: docs.flatMap((d) =>
@@ -45,6 +46,10 @@ export function rowsOf(docs, progress = {}) {
         position: n.position,
         detail: n.detail ?? null,
         done_when: n.doneWhen ?? null,
+        bonus: Boolean(n.bonus),
+        links: n.links ?? null,
+        due_date: n.due ?? null,
+        original_due_date: n.due ?? null,
         started_at: progress[n.id]?.started ?? null,
         done_at: progress[n.id]?.done ?? null,
         done_on: progress[n.id]?.done?.slice(0, 10) ?? null,

@@ -1,7 +1,7 @@
 // Loads a roadmap from content/roadmaps into the database for one account.
 //
 // A roadmap is written out in full before it is walked -- every step typed,
-// every prerequisite drawn -- so, like the books, it lives in the repo where
+// every prerequisite drawn -- so, like the books, it lives in a file where
 // it can be diffed and corrected, and this is the step that carries it across.
 //
 // Re-seeding is safe and corrects the plan without touching progress:
@@ -14,7 +14,8 @@
 //   sessions. Neither is a category's deadline once it exists, because the
 //   shift button moves it and a re-seed must not quietly move it back. A
 //   level's dates follow the same rule, except that one written without an
-//   end date takes the first it is given.
+//   end date takes the first it is given. A step's due date does follow the
+//   file, with whatever delay the shift button had already given it.
 //
 // A step missing from the file is tombstoned rather than deleted, so the phone
 // hears that it is gone.
@@ -27,15 +28,15 @@
 // Run init-db first when the schema has new columns, or the write is refused
 // (whole, not half: see the transaction above).
 //
+// --file is a path, or a name in content/roadmaps or content/roadmaps/private.
+// The repository is public and git ignores the second, so a personal plan goes
+// there and nowhere else in it.
+//
 // Usage: npm run seed-roadmap -- --user <email> [--file math-2026.json] [--dry]
 
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { neon } from "@neondatabase/serverless";
-import { checkRoadmapDoc, planWarnings, stepHours } from "./roadmap-doc.mjs";
+import { checkRoadmapDoc, findRoadmapFile, planWarnings, readRoadmapFile, stepHours } from "./roadmap-doc.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const dry = argv.includes("--dry");
 const arg = (name) => {
@@ -50,9 +51,14 @@ if (!email) {
   process.exit(1);
 }
 
-const doc = JSON.parse(readFileSync(join(here, "..", "..", "content", "roadmaps", file), "utf8"));
-
-checkRoadmapDoc(doc);
+let doc;
+try {
+  doc = readRoadmapFile(findRoadmapFile(file));
+  checkRoadmapDoc(doc);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 const hours = doc.nodes.reduce((sum, n) => sum + stepHours(doc, n), 0);
 console.log(
   `${doc.title}: ${doc.categories.length} categories, ${doc.nodes.length} steps, ` +
@@ -125,14 +131,16 @@ const queries = [
 for (const c of doc.categories) {
   queries.push(sql`
     INSERT INTO roadmap_categories
-      (user_id, client_id, roadmap_client_id, title, source_url, position, deadline, original_deadline, level_id)
+      (user_id, client_id, roadmap_client_id, title, source_url, position, deadline, original_deadline, level_id,
+       extra_time)
     VALUES (${userId}, ${c.id}, ${doc.id}, ${c.title}, ${c.sourceUrl ?? null}, ${c.position},
-            ${c.deadline}, ${c.deadline}, ${c.level ?? null})
+            ${c.deadline}, ${c.deadline}, ${c.level ?? null}, ${Boolean(c.extraTime)})
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       title = EXCLUDED.title,
       source_url = EXCLUDED.source_url,
       position = EXCLUDED.position,
       level_id = EXCLUDED.level_id,
+      extra_time = EXCLUDED.extra_time,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmap_categories', 'seq'))
@@ -144,13 +152,14 @@ for (const n of doc.nodes) {
     INSERT INTO roadmap_nodes (
       user_id, client_id, roadmap_client_id, category_client_id, also_category_client_ids,
       title, source_url, video_count, base_hours, hardship, estimated, prereq_client_ids, position,
-      detail, done_when
+      detail, done_when, bonus, links, due_date, original_due_date
     )
     VALUES (
       ${userId}, ${n.id}, ${doc.id}, ${n.category}, ${n.alsoCategories ?? []},
       ${n.title}, ${n.sourceUrl ?? null}, ${n.videoCount ?? 0}, ${n.baseHours}, ${n.hardship},
       ${Boolean(n.estimated)}, ${n.prereqs ?? []}, ${n.position},
-      ${n.detail ?? null}, ${n.doneWhen ?? null}
+      ${n.detail ?? null}, ${n.doneWhen ?? null}, ${Boolean(n.bonus)},
+      ${n.links ? JSON.stringify(n.links) : null}::jsonb, ${n.due ?? null}, ${n.due ?? null}
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       category_client_id = EXCLUDED.category_client_id,
@@ -165,6 +174,10 @@ for (const n of doc.nodes) {
       position = EXCLUDED.position,
       detail = EXCLUDED.detail,
       done_when = EXCLUDED.done_when,
+      bonus = EXCLUDED.bonus,
+      links = EXCLUDED.links,
+      due_date = EXCLUDED.due_date + COALESCE(roadmap_nodes.due_date - roadmap_nodes.original_due_date, 0),
+      original_due_date = EXCLUDED.original_due_date,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))

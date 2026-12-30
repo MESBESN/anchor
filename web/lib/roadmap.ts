@@ -5,7 +5,7 @@ import type {
   RoadmapRow,
   RoadmapTimerSessionRow,
 } from "@/lib/db";
-import { buildLevels, type LevelView } from "@/lib/roadmapLevels";
+import { buildLevels, levelsInTheWay, type LevelView } from "@/lib/roadmapLevels";
 import { isoDay } from "@/lib/work";
 
 // A roadmap is a big goal written out in full beforehand. Steps sit in
@@ -36,11 +36,20 @@ export type NodeView = {
   detail: string | null;
   doneWhen: string | null;
   sourceUrl: string | null;
+  /** Any further links, each with its own label. */
+  links: { label: string; url: string }[];
+  /** Optional: it is never counted as something left to do. */
+  bonus: boolean;
+  /** The day it is meant for, inside its category's deadline. */
+  due: string | null;
+  originalDue: string | null;
   videoCount: number;
   estimated: boolean;
   prereqs: string[];
   /** Prerequisites still open, by title, for a locked step. */
   waitingOn: string[];
+  /** The level a locked step opens with, by title, while that is closed. */
+  opensWith: string | null;
   position: number;
   state: NodeState;
   baseHours: number;
@@ -65,12 +74,18 @@ export type CategoryView = {
   levelId: string | null;
   /** The day pace counts from: its level's first, or the roadmap's. */
   startDate: string;
-  /** In a level that has not begun, so it cannot be behind. */
+  /** In a level that has not begun or is still closed, so it cannot be behind. */
   upcoming: boolean;
+  closed: boolean;
+  /** Worked outside the planned hours a week. */
+  extraTime: boolean;
   deadline: string;
   originalDeadline: string;
+  /** Must steps, and every hour below is theirs. Bonus steps are beside them. */
   nodeCount: number;
   doneCount: number;
+  bonusCount: number;
+  bonusDoneCount: number;
   normalHours: number;
   youHours: number;
   doneYouHours: number;
@@ -78,6 +93,8 @@ export type CategoryView = {
   expectedYouHours: number;
   /** Positive when behind. */
   behindHours: number;
+  /** Between 0 and 1; see progressOf. */
+  progress: number;
   daysLeft: number;
   passed: boolean;
 };
@@ -92,9 +109,16 @@ export type RoadmapView = {
   speedFactor: number;
   /** Normal hours of done-and-timed steps over the time the timer measured. */
   measuredSpeed: number | null;
+  /** Must steps inside the planned week. The rest is beside them. */
   normalHours: number;
   youHours: number;
   doneYouHours: number;
+  extraHours: number;
+  nodeCount: number;
+  doneCount: number;
+  bonusCount: number;
+  bonusDoneCount: number;
+  progress: number;
   activeCount: number;
   /** Empty for a roadmap without levels. */
   levels: LevelView[];
@@ -159,6 +183,25 @@ export function stepEstimate(node: Pick<NodeView, "normalHours" | "youHours">, s
   return `normally ${formatHours(node.normalHours)} → you ${formatHours(node.youHours)}`;
 }
 
+/**
+ * How far along some steps are, from 0 to 1. Hours measure it, unless one of
+ * them takes none, such as sitting an exam: hours cannot see that step, so then
+ * every step counts the same.
+ */
+export function progressOf(steps: Pick<NodeView, "state" | "youHours">[]): number {
+  if (steps.length === 0) return 0;
+  const weight = (s: { youHours: number }) => (steps.some((n) => n.youHours === 0) ? 1 : s.youHours);
+  const total = steps.reduce((sum, s) => sum + weight(s), 0);
+  return steps.filter((s) => s.state === "done").reduce((sum, s) => sum + weight(s), 0) / total;
+}
+
+/** Open steps with a due date, the nearest first. */
+export function dueNext(nodes: NodeView[]): NodeView[] {
+  return nodes
+    .filter((n) => n.due !== null && n.state !== "done")
+    .sort((a, b) => a.due!.localeCompare(b.due!) || a.position - b.position);
+}
+
 /** The steps shown under a category, counting the ones it shares with another. */
 export function categoryMembers(view: RoadmapView, categoryClientId: string): NodeView[] {
   return view.nodes.filter(
@@ -178,6 +221,9 @@ export function doneLogLine(params: {
   normalHours: number;
 }): string {
   const head = `✓ ${params.categoryTitle} → ${params.nodeTitle}`;
+  if (params.youHours === 0) {
+    return params.realHours > 0 ? `${head} · ${formatHours(params.realHours)}` : head;
+  }
   if (params.realHours <= 0) return `${head} · est. ${formatHours(params.youHours)}`;
   const speed = params.normalHours / params.realHours;
   return (
@@ -216,6 +262,24 @@ export function buildRoadmapView(params: {
     sessionsByNode.set(s.node_client_id, list);
   }
 
+  const levels = roadmap.levels ?? [];
+  const levelIdOf = new Map(
+    params.categories
+      .filter((c) => c.roadmap_client_id === roadmap.client_id)
+      .map((c) => [c.client_id, levels.some((l) => l.id === c.level_id) ? c.level_id! : null]),
+  );
+  /** The levels a step appears in, or none when a branch of it is always open. */
+  const levelsOf = (n: RoadmapNodeRow): string[] => {
+    const ids = [n.category_client_id, ...(n.also_category_client_ids ?? [])].map((id) => levelIdOf.get(id) ?? null);
+    return ids.flatMap((id) => id ?? []);
+  };
+  const waiting = levelsInTheWay(
+    levels,
+    rows.map((n) => ({ levelIds: levelsOf(n), bonus: Boolean(n.bonus), done: done.has(n.client_id) })),
+    today,
+  );
+  const isClosed = (levelId: string) => waiting.get(levelId)!.length > 0;
+
   const nodes: NodeView[] = rows
     .map((n) => {
       const baseHours = num(n.base_hours);
@@ -224,9 +288,16 @@ export function buildRoadmapView(params: {
       const waitingOn = n.prereq_client_ids
         .filter((p) => byId.has(p) && !done.has(p))
         .map((p) => byId.get(p)!.title);
+      // A step shared with an open level, or with a category outside them, is open.
+      const categoryIds = [n.category_client_id, ...(n.also_category_client_ids ?? [])];
+      const closedLevels = levels.filter((l) => levelsOf(n).includes(l.id));
+      const closed =
+        closedLevels.length > 0 &&
+        categoryIds.every((id) => levelIdOf.get(id)) &&
+        closedLevels.every((l) => isClosed(l.id));
       const state: NodeState = done.has(n.client_id)
         ? "done"
-        : waitingOn.length > 0
+        : waitingOn.length > 0 || closed
           ? "locked"
           : n.started_at
             ? "active"
@@ -239,10 +310,15 @@ export function buildRoadmapView(params: {
         detail: n.detail || null,
         doneWhen: n.done_when || null,
         sourceUrl: n.source_url,
+        links: n.links ?? [],
+        bonus: Boolean(n.bonus),
+        due: day(n.due_date ?? null),
+        originalDue: day(n.original_due_date ?? null),
         videoCount: n.video_count,
         estimated: n.estimated,
         prereqs: n.prereq_client_ids,
         waitingOn,
+        opensWith: closed ? closedLevels[0].title : null,
         position: n.position,
         state,
         baseHours,
@@ -257,16 +333,18 @@ export function buildRoadmapView(params: {
     })
     .sort((a, b) => a.position - b.position);
 
-  const levels = roadmap.levels ?? [];
   const categories: CategoryView[] = params.categories
     .filter((c) => c.roadmap_client_id === roadmap.client_id && c.deleted_at === null)
     .map((c) => {
       const members = nodes.filter(
         (n) => n.categoryClientId === c.client_id || n.alsoCategoryClientIds.includes(c.client_id),
       );
+      const musts = members.filter((n) => !n.bonus);
+      const bonus = members.filter((n) => n.bonus);
+      const doneCount = musts.filter((n) => n.state === "done").length;
       const deadline = day(c.deadline)!;
-      const youHours = members.reduce((s, n) => s + n.youHours, 0);
-      const doneYouHours = members.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0);
+      const youHours = musts.reduce((s, n) => s + n.youHours, 0);
+      const doneYouHours = musts.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0);
       const level = levels.find((l) => l.id === c.level_id);
       const from = level ? day(level.startDate)! : startDate;
       const span = Math.max(1, daysBetween(from, deadline));
@@ -280,23 +358,32 @@ export function buildRoadmapView(params: {
         levelId: level?.id ?? null,
         startDate: from,
         upcoming: level !== undefined && today < from,
+        closed: level !== undefined && isClosed(level.id),
+        extraTime: Boolean(c.extra_time),
         deadline,
         originalDeadline: day(c.original_deadline)!,
-        nodeCount: members.length,
-        doneCount: members.filter((n) => n.state === "done").length,
-        normalHours: members.reduce((s, n) => s + n.normalHours, 0),
+        nodeCount: musts.length,
+        doneCount,
+        bonusCount: bonus.length,
+        bonusDoneCount: bonus.filter((n) => n.state === "done").length,
+        normalHours: musts.reduce((s, n) => s + n.normalHours, 0),
         youHours,
         doneYouHours,
         expectedYouHours,
         behindHours: expectedYouHours - doneYouHours,
+        progress: progressOf(musts),
         daysLeft: daysBetween(today, deadline),
-        passed: daysBetween(today, deadline) < 0 && doneYouHours < youHours - 1e-9,
+        passed: daysBetween(today, deadline) < 0 && doneCount < musts.length,
       };
     })
     .sort((a, b) => a.position - b.position);
 
   const timedDone = nodes.filter((n) => n.state === "done" && n.realHours > 0);
   const realTotal = timedDone.reduce((s, n) => s + n.realHours, 0);
+
+  const extra = new Set(categories.filter((c) => c.extraTime).map((c) => c.clientId));
+  const musts = nodes.filter((n) => !n.bonus);
+  const planned = musts.filter((n) => !extra.has(n.categoryClientId));
 
   return {
     clientId: roadmap.client_id,
@@ -307,11 +394,17 @@ export function buildRoadmapView(params: {
     weeklyHours,
     speedFactor,
     measuredSpeed: realTotal > 0 ? timedDone.reduce((s, n) => s + n.normalHours, 0) / realTotal : null,
-    normalHours: nodes.reduce((s, n) => s + n.normalHours, 0),
-    youHours: nodes.reduce((s, n) => s + n.youHours, 0),
-    doneYouHours: nodes.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0),
+    normalHours: planned.reduce((s, n) => s + n.normalHours, 0),
+    youHours: planned.reduce((s, n) => s + n.youHours, 0),
+    doneYouHours: planned.filter((n) => n.state === "done").reduce((s, n) => s + n.youHours, 0),
+    extraHours: musts.filter((n) => extra.has(n.categoryClientId)).reduce((s, n) => s + n.youHours, 0),
+    nodeCount: musts.length,
+    doneCount: musts.filter((n) => n.state === "done").length,
+    bonusCount: nodes.length - musts.length,
+    bonusDoneCount: nodes.filter((n) => n.bonus && n.state === "done").length,
+    progress: progressOf(musts),
     activeCount: nodes.filter((n) => n.state === "active").length,
-    levels: buildLevels({ levels, categories, nodes, today }),
+    levels: buildLevels({ levels, categories, nodes, waiting, today }),
     categories,
     nodes,
   };

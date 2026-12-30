@@ -1146,6 +1146,16 @@ ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS done_when TEXT;
 ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS levels JSONB;
 ALTER TABLE roadmap_categories ADD COLUMN IF NOT EXISTS level_id TEXT;
 
+-- extra_time marks a category worked outside the planned hours a week. A bonus
+-- step is optional and holds nothing up. links are [{label, url}] beside the
+-- one source_url. due_date is moved by the shift like a deadline, and
+-- original_due_date is what the file says, so the difference is the delay.
+ALTER TABLE roadmap_categories ADD COLUMN IF NOT EXISTS extra_time BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS bonus BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS links JSONB;
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS due_date DATE;
+ALTER TABLE roadmap_nodes ADD COLUMN IF NOT EXISTS original_due_date DATE;
+
 CREATE UNIQUE INDEX IF NOT EXISTS roadmaps_user_client_idx ON roadmaps (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_categories_user_client_idx ON roadmap_categories (user_id, client_id);
 CREATE UNIQUE INDEX IF NOT EXISTS roadmap_nodes_user_client_idx ON roadmap_nodes (user_id, client_id);

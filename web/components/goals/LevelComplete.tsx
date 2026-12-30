@@ -85,7 +85,9 @@ export function LevelComplete({ level, onDismiss }: { level: LevelView; onDismis
         <p className="level-finish-title">{level.title}</p>
         {level.theme && <p>{level.theme}</p>}
         <p className="text-meta">
-          {level.nodeCount} {level.nodeCount === 1 ? "step" : "steps"} · {formatHours(level.youHours)} ·{" "}
+          {level.nodeCount} {level.nodeCount === 1 ? "step" : "steps"}
+          {level.bonusDoneCount > 0 ? ` and ${level.bonusDoneCount} bonus` : ""}
+          {level.youHours > 0 ? ` · ${formatHours(level.youHours)}` : ""} ·{" "}
           {levelDates(level)}
         </p>
       </div>

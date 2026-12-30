@@ -3955,6 +3955,79 @@ button.ladder-title:not(:disabled) {
   padding: var(--space-1) 0 var(--space-2);
 }
 
+.roadmap-tag {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  padding: 0 var(--space-2);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.roadmap-links {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: var(--space-1) var(--space-4);
+  list-style: none;
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+
+.roadmap-links a {
+  color: var(--color-accent-ink);
+}
+
+.roadmap-due ul {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+}
+
+.roadmap-due li {
+  align-items: baseline;
+  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+}
+
+.roadmap-due-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.roadmap-due li:first-child .roadmap-due-title {
+  font-weight: 700;
+}
+
+.roadmap-due .text-meta::first-letter {
+  text-transform: uppercase;
+}
+
+.roadmap-map-step-due {
+  color: var(--color-text-muted);
+  display: block;
+  font-size: 12px;
+}
+
+.roadmap-map-step-due::first-letter {
+  text-transform: uppercase;
+}
+
+.roadmap-map-step-due.is-next {
+  color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
 /* ---- levels ---- */
 
 .level-path {
@@ -4022,6 +4095,10 @@ button.ladder-title:not(:disabled) {
   background: var(--color-success);
   border-color: var(--color-success);
   color: var(--color-canvas);
+}
+
+.level-stop-closed .level-stop-card {
+  background: transparent;
 }
 
 .level-stop-direction .level-stop-mark {
@@ -4137,6 +4214,64 @@ button.ladder-title:not(:disabled) {
   line-height: 1.6;
   max-width: 60ch;
   white-space: pre-line;
+}
+
+.level-motto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+  max-width: 62ch;
+  overflow-wrap: anywhere;
+}
+
+.level-motto-line {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.level-motto-text {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.level-waiting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.level-waiting-head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+}
+
+.level-waiting-go {
+  background: none;
+  border: 0;
+  color: var(--color-accent-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: var(--space-1) 0;
+  text-align: left;
+}
+
+.level-waiting-go:hover {
+  text-decoration: underline;
+}
+
+.level-waiting ul {
+  margin: 0;
+  padding-left: var(--space-6);
 }
 
 /* The finish. Every animation ends on the still picture, which is what reduced
