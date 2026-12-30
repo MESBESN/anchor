@@ -274,6 +274,35 @@ fun worthByDay(accounts: List<Account>, entries: List<MoneyEntry>, month: YearMo
     return daily.take(lastDay).map { running += it; running }
 }
 
+/** One movement on an account: what it changed the balance by, and the balance it left. */
+data class AccountMove(val entry: MoneyEntry, val change: Long, val after: Long)
+
+/**
+ * One account's whole history, newest first. [entries] come newest first, as
+ * they are listed everywhere. The first row's [AccountMove.after] is the
+ * balance now, the same figure [balances] gives; with no rows it is the
+ * opening amount.
+ */
+fun accountMoves(name: String, opening: Long, entries: List<MoneyEntry>): List<AccountMove> {
+    var after = opening
+    return entries.filter { it.account == name || it.toAccount == name }
+        .asReversed()
+        .map { e ->
+            val arrives = if (e.toAccount != null) e.toAccount == name else e.income
+            val change = if (arrives) e.amountMinor else -e.amountMinor
+            after += change
+            AccountMove(e, change, after)
+        }
+        .asReversed()
+}
+
+/** What an account held at the end of each day of [month], from its [accountMoves]. Stops at [lastDay]. */
+fun accountByDay(moves: List<AccountMove>, opening: Long, month: YearMonth, lastDay: Int = month.lengthOfMonth()): List<Long> =
+    (1..lastDay).map { d ->
+        val day = month.atDay(d).toString()
+        moves.firstOrNull { it.entry.localDate <= day }?.after ?: opening
+    }
+
 data class MonthTotal(val month: YearMonth, val income: Long, val spent: Long)
 
 /** Income and spending for each of [months], in the order given. */

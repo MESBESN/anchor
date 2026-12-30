@@ -3,6 +3,8 @@
 // does not, "left today" would read differently on the phone and the website.
 import assert from "node:assert/strict";
 import {
+  accountByDay,
+  accountMoves,
   balances,
   breakdown,
   budgetFor,
@@ -272,6 +274,26 @@ assert.deepEqual(
       { month: "2026-10", income: 0, spent: 2_000 },
     ],
   );
+}
+
+// one account's own history: newest first, each with the balance it left
+{
+  const entries = [
+    transfer(150_000, "2026-10-04", "Bank A", "Card"),
+    entry(20_000, false, "2026-10-02", { account: "Cash" }),
+    transfer(100_000, "2026-10-02", "Bank A", "Cash"),
+    entry(500_000, true, "2026-09-30", { account: "Bank A" }),
+  ];
+  const bank = accountMoves("Bank A", 1_000_000, entries);
+  assert.deepEqual(bank.map((m) => [m.change, m.after]), [[-150_000, 1_250_000], [-100_000, 1_400_000], [500_000, 1_500_000]]);
+  assert.deepEqual(accountMoves("Cash", 50_000, entries).map((m) => [m.change, m.after]), [[-20_000, 130_000], [100_000, 150_000]]);
+  assert.deepEqual(accountMoves("Card", -150_000, entries).map((m) => m.after), [0]);
+  assert.deepEqual(accountMoves("Unused", 5, entries), []);
+  const live = [{ name: "Bank A", kind: "BANK", opening_minor: 1_000_000 }];
+  assert.equal(bank[0].after, balances(live, entries)[0].balance);
+  assert.deepEqual(accountByDay(bank, 1_000_000, "2026-10", 4), [1_500_000, 1_400_000, 1_400_000, 1_250_000]);
+  assert.equal(accountByDay(bank, 1_000_000, "2026-09")[28], 1_000_000);
+  assert.deepEqual(accountByDay([], 5, "2026-10", 2), [5, 5]);
 }
 
 // signed amounts, for an opening balance

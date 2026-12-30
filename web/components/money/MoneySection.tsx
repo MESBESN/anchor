@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { useBanner } from "@/components/Banner";
-import { ChevronDownIcon } from "@/components/icons";
+import { AccountView } from "./AccountView";
 import { AccountForm, BudgetForm, EntryForm, SubscriptionForm } from "./MoneyForms";
 import { AccountBars, BurnChart, CategoryDonut, MonthPairs, WeekBars, WorthLine } from "./MoneyCharts";
 import { WeekReport } from "./WeekReport";
 import { JarSection } from "./JarSection";
+import { Figure, MonthSteps, monthLabel } from "./MoneyParts";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import type { MoneyAccountRow, MoneyEntryRow, MoneySubscriptionRow } from "@/lib/db";
 import {
@@ -38,11 +39,9 @@ type MoneyData = {
   monthlyBudget: number;
 };
 
-function monthLabel(month: string): string {
-  return new Date(`${month}-01T00:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-}
-
 const CADENCE_LABEL = { WEEKLY: "Weekly", MONTHLY: "Monthly", YEARLY: "Yearly" } as const;
+
+const ACCOUNT_HASH = "#account=";
 
 const SAVES = new Set(["saveEntry", "saveAccount", "addSubscription", "setBudget"]);
 
@@ -78,7 +77,9 @@ export function MoneySection() {
   const [today] = useState(() => localDateString());
   const [month, setMonth] = useState(() => today.slice(0, 7));
   const [entryForm, setEntryForm] = useState<MoneyEntryRow | "new" | "move" | null>(null);
-  const [accountForm, setAccountForm] = useState<MoneyAccountRow | "new" | null>(null);
+  const [addingAccount, setAddingAccount] = useState(false);
+  /** The open account: its client id, or a bare name when no live account has it. */
+  const [accountKey, setAccountKey] = useState<string | null>(null);
   const [subscriptionForm, setSubscriptionForm] = useState(false);
   const [editingBudget, setEditingBudget] = useState(false);
   const [weekOpen, setWeekOpen] = useState(false);
@@ -98,7 +99,16 @@ export function MoneySection() {
 
   useEffect(() => {
     void load();
-    if (location.hash === "#jar") setTab("jar");
+    // The address says what is open, so Back, a reload and a shared link all work.
+    const read = () => {
+      const key = location.hash.startsWith(ACCOUNT_HASH) ? decodeURIComponent(location.hash.slice(ACCOUNT_HASH.length)) : null;
+      setAccountKey(key);
+      if (key) window.scrollTo(0, 0);
+      if (location.hash === "#jar") setTab("jar");
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
   }, [load]);
 
   /** Sends one write and reloads. Returns the failure to show, or null. */
@@ -162,6 +172,26 @@ export function MoneySection() {
   const sixMonths = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
   const cards = cardSummaries(accounts, entries, month);
   const formOpen = entryForm !== null;
+  const accountHref = (name: string) =>
+    ACCOUNT_HASH + encodeURIComponent(accounts.find((a) => a.name === name)?.client_id ?? name);
+
+  if (accountKey !== null) {
+    return (
+      <AccountView
+        key={accountKey}
+        accountKey={accountKey}
+        accounts={accounts}
+        entries={entries}
+        today={today}
+        error={error}
+        save={save}
+        remove={remove}
+        onBack={() => {
+          location.hash = "";
+        }}
+      />
+    );
+  }
 
   const spending = (
     <div className="money">
@@ -207,7 +237,7 @@ export function MoneySection() {
             <button type="button" className="money-link" onClick={() => setEntryForm("move")} disabled={formOpen}>
               Transfer
             </button>
-            <button type="button" className="money-link" onClick={() => setAccountForm("new")} disabled={accountForm !== null}>
+            <button type="button" className="money-link" onClick={() => setAddingAccount(true)} disabled={addingAccount}>
               Add account
             </button>
           </div>
@@ -216,65 +246,15 @@ export function MoneySection() {
         {held.length === 0 ? (
           <p className="text-meta">Add your accounts (cash, each bank, each card) and their balances, and this shows where every lira is.</p>
         ) : (
-          <AccountBars balances={held} />
+          <AccountBars balances={held} hrefFor={accountHref} />
         )}
         {entryForm === "move" && (
           <EntryForm key="move" entry={null} startKind="move" accounts={accounts} save={save} onDone={() => setEntryForm(null)} />
         )}
-        {accountForm !== null && (
-          <AccountForm
-            key={accountForm === "new" ? "new" : accountForm.client_id}
-            account={accountForm === "new" ? null : accountForm}
-            save={save}
-            onDone={() => setAccountForm(null)}
-          />
-        )}
-        {accounts.length > 0 && accountForm === null && (
-          <ul className="money-list">
-            {accounts.map((a) => (
-              <li key={a.client_id} className="money-row money-row-card">
-                <span className="money-row-title">
-                  {a.name}{" "}
-                  <span className="text-meta">
-                    opened at {formatMoney(a.opening_minor)}
-                    {a.kind === "CARD" && a.cashback_percent > 0 ? ` · ${a.cashback_percent}% cashback` : ""}
-                  </span>
-                </span>
-                <div className="money-row-actions">
-                  <button type="button" className="money-link" onClick={() => setAccountForm(a)}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="money-link"
-                    onClick={() => remove("deleteAccount", "restoreAccount", a.client_id, `Removed ${a.name}`)}
-                  >
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        {addingAccount && <AccountForm account={null} save={save} onDone={() => setAddingAccount(false)} />}
       </section>
 
-      <div className="money-months">
-        <button type="button" className="money-step money-step-back" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
-          <ChevronDownIcon size={20} />
-        </button>
-        <h2 key={month} className="money-month">
-          {monthLabel(month)}
-        </h2>
-        <button
-          type="button"
-          className="money-step money-step-next"
-          aria-label="Next month"
-          disabled={isCurrentMonth}
-          onClick={() => setMonth(shiftMonth(month, 1))}
-        >
-          <ChevronDownIcon size={20} />
-        </button>
-      </div>
+      <MonthSteps month={month} last={today.slice(0, 7)} onChange={setMonth} />
 
       <section className="money-card" aria-label="Month summary">
         <span className="field-label">Net</span>
@@ -435,7 +415,7 @@ export function MoneySection() {
               <li key={c.card.client_id} className="money-row money-row-card">
                 <div className="money-row-main">
                   <span className="money-row-title">
-                    {c.card.name} <span className="text-meta">{c.card.cashback_percent}%</span>
+                    <a href={accountHref(c.card.name)}>{c.card.name}</a> <span className="text-meta">{c.card.cashback_percent}%</span>
                   </span>
                   <dl className="money-figures">
                     <Figure label="Spent" value={formatMoney(c.spent)} />
@@ -471,15 +451,6 @@ export function MoneySection() {
       ) : (
         spending
       )}
-    </div>
-  );
-}
-
-function Figure({ label, value, tone }: { label: string; value: string; tone?: "good" | "over" }) {
-  return (
-    <div className="money-figure">
-      <dt className="text-meta">{label}</dt>
-      <dd className={tone === "good" ? "money-in" : tone === "over" ? "money-over" : undefined}>{value}</dd>
     </div>
   );
 }

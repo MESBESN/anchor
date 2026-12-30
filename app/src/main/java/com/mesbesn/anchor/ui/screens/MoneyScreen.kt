@@ -111,6 +111,7 @@ fun MoneyScreen(
     onExport: () -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenAccount: (name: String) -> Unit,
     onTransfer: () -> Unit,
     onDelete: (Long) -> Unit,
 ) {
@@ -183,7 +184,7 @@ fun MoneyScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    AccountBars(held)
+                    AccountBars(held, onOpenAccount)
                 }
                 Spacer(Modifier.height(12.dp))
                 GoldLink(if (accounts.isEmpty()) "Add accounts  ›" else "Accounts & cards  ›", onOpenAccounts)
