@@ -99,12 +99,6 @@ export async function GET(request: NextRequest) {
   const maxSeq = (rows: { seq: number }[], fallback: number) =>
     rows.length > 0 ? Number(rows[rows.length - 1].seq) : fallback;
 
-  // The phone has no place for a level's motto, so it is not sent one.
-  const roadmapsForPhone = roadmaps.map((r) => ({
-    ...r,
-    levels: r.levels?.map(({ motto: _motto, mottoText: _text, ...level }) => level),
-  }));
-
   return NextResponse.json({
     entries,
     reviews,
@@ -114,7 +108,7 @@ export async function GET(request: NextRequest) {
     projects,
     workGoals,
     workNotes,
-    roadmaps: roadmapsForPhone,
+    roadmaps,
     roadmapCategories,
     roadmapNodes,
     roadmapTimerSessions,
