@@ -23,6 +23,7 @@
     "seed-goals": "node --env-file=.env.local scripts/seed-goals.mjs",
     "seed-books": "node --env-file=.env.local scripts/seed-books.mjs",
     "seed-roadmap": "node --env-file=.env.local scripts/seed-roadmap.mjs",
+    "reset-tabs": "node --env-file=.env.local --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/reset-tabs.mjs",
     "check-banks": "node scripts/check-idea-banks.mjs"
   },
   "dependencies": {
