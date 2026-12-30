@@ -18,6 +18,7 @@ import {
   checkIdsAcross,
   checkRoadmapDoc,
   findRoadmapFile,
+  placeLevels,
   planWarnings,
   readRoadmapFile,
   roadmapFiles,
@@ -143,6 +144,43 @@ assert.throws(() => checkIdsAcross([sample, { ...sample, id: "other" }]), /used 
   assert.match(findRoadmapFile("math-2026.json"), /content.roadmaps.math-2026\.json$/);
   assert.throws(() => findRoadmapFile("nowhere.json"), /No roadmap file "nowhere\.json"[^]*private.nowhere\.json/);
   assert.throws(() => readRoadmapFile(path), /could not be read as JSON/);
+}
+
+// seeding a plan a level at a time
+{
+  const dates = (r) => r.levels.map((l) => `${l.id} ${l.startDate} ${l.endDate}`);
+  const [one, two, , last] = sample.levels;
+  const first = [one, { ...last, startDate: two.startDate }];
+  const seeded = placeLevels(first, null).levels;
+  const file = [one, two, { ...last, startDate: "2030-09-01" }];
+  assert.deepEqual(dates(placeLevels(file, seeded)), [
+    "crumbs 2030-01-01 2030-03-10",
+    "envelopes 2030-03-11 2030-08-31",
+    "horizon 2030-09-01 null",
+  ]);
+
+  // shifted while the first level was being walked: the new one starts after it
+  const shifted = shiftLevels(seeded, 7, "2030-02-01").levels;
+  const late = placeLevels(file, shifted);
+  assert.deepEqual(dates(late), [
+    "crumbs 2030-01-01 2030-03-17",
+    "envelopes 2030-03-18 2030-09-07",
+    "horizon 2030-09-08 null",
+  ]);
+  assert.equal(late.delays.get("envelopes"), 7);
+  assert.equal(late.levels[1].originalStartDate, "2030-03-11");
+  assert.deepEqual(placeLevels(file, late.levels).levels, late.levels, "seeding again changes nothing");
+
+  // shifted once the first was over: only the direction had moved
+  const after = shiftLevels(seeded, 7, "2030-03-10").levels.map((l) => (l.id === "crumbs" ? seeded[0] : l));
+  assert.deepEqual(dates(placeLevels(file, after)).slice(1), ["envelopes 2030-03-11 2030-08-31", "horizon 2030-09-08 null"]);
+
+  // the direction itself becomes the next level
+  const grown = placeLevels([one, { ...first[1], endDate: "2030-08-31", weeklyHours: 4 }], shifted);
+  assert.equal(dates(grown)[1], "horizon 2030-03-18 2030-09-07");
+
+  // no room: a level already there keeps its dates, so this is refused
+  assert.throws(() => placeLevels([{ ...one, id: "new", endDate: "2030-01-05" }, one], seeded), /already runs from 2030-01-01/);
 }
 
 // ---- the view -----------------------------------------------------------

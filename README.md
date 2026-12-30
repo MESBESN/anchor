@@ -560,7 +560,10 @@ Seeding again corrects the plan and never touches progress. It leaves a deadline
 that already exists alone too, since the shift button may have moved it, so a new
 deadline in the file reaches only a new category. A step's `due` does follow the
 file, plus whatever delay the shift button had already given it. A level's dates follow the same
-rule, except that a direction takes the first end date it is given. A step taken out of the file
+rule, except a direction's, which follow the file. So a plan can be written and
+seeded a level at a time: put the next one in front of the direction, move the
+direction's start, and seed again. What is new starts after any delay the shift
+button has already made. A step taken out of the file
 goes from the page; a category taken out stays, empty.
 
 The site can be deployed before `init-db` has run: until then every roadmap is a

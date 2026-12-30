@@ -289,3 +289,63 @@ export function planWarnings(doc) {
   }
   return warnings;
 }
+
+const dayNumber = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+export const plusDays = (iso, days) => new Date((dayNumber(iso) + days) * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * The levels to write, given the ones already there. A plan can be seeded in
+ * stages, a level at a time, while the ones before it are being walked:
+ *
+ *   A level with an end keeps the dates it has, so a shift stands.
+ *   A direction was never dated, so it follows the file, which may have put a
+ *   level in front of it since, or given it an end.
+ *   A new level takes the file's dates.
+ *
+ * The last two are moved by the delay the plan has picked up by then, or they
+ * would begin inside a level that was shifted. delays says how much that is for
+ * each level, for the deadlines that come with it. Throws rather than write
+ * two levels that overlap.
+ */
+export function placeLevels(fileLevels, keptLevels) {
+  const kept = new Map((keptLevels ?? []).map((l) => [l.id, l]));
+  const delays = new Map();
+  const levels = [];
+  let delay = 0;
+  for (const level of fileLevels ?? []) {
+    const before = levels.at(-1);
+    const old = kept.get(level.id);
+    const original = { originalStartDate: level.startDate, originalEndDate: level.endDate ?? null };
+    let placed;
+    if (old?.endDate) {
+      delay = dayNumber(old.endDate) - dayNumber(old.originalEndDate ?? old.endDate);
+      placed = {
+        ...level,
+        startDate: old.startDate,
+        endDate: old.endDate,
+        originalStartDate: old.originalStartDate ?? old.startDate,
+        originalEndDate: old.originalEndDate ?? old.endDate,
+      };
+    } else {
+      if (old) delay = dayNumber(old.startDate) - dayNumber(old.originalStartDate ?? old.startDate);
+      // Never into the level before, whatever each of them was shifted by.
+      const start = plusDays(level.startDate, delay);
+      if (before && start <= before.endDate) delay += dayNumber(before.endDate) + 1 - dayNumber(start);
+      placed = {
+        ...level,
+        ...original,
+        startDate: plusDays(level.startDate, delay),
+        endDate: level.endDate ? plusDays(level.endDate, delay) : null,
+      };
+    }
+    if (before && placed.startDate <= before.endDate) {
+      throw new Error(
+        `level ${level.id}: it already runs from ${placed.startDate}, and level ${before.id} would only end on ` +
+          `${before.endDate}. A level that is already there keeps its dates.`,
+      );
+    }
+    delays.set(level.id, delay);
+    levels.push(placed);
+  }
+  return { levels: levels.length > 0 ? levels : null, delays };
+}

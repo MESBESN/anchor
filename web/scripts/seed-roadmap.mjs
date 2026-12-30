@@ -13,8 +13,10 @@
 //   Progress is never written: started_at, done_at, the log line, timer
 //   sessions. Neither is a category's deadline once it exists, because the
 //   shift button moves it and a re-seed must not quietly move it back. A
-//   level's dates follow the same rule, except that one written without an
-//   end date takes the first it is given. A step's due date does follow the
+//   level's dates follow the same rule, except those of a direction, which
+//   follow the file: a plan can be seeded a level at a time, each new one put
+//   in front of it. What is new takes on the delay the plan already has; see
+//   placeLevels in roadmap-doc.mjs. A step's due date does follow the
 //   file, with whatever delay the shift button had already given it.
 //
 // A step missing from the file is tombstoned rather than deleted, so the phone
@@ -35,7 +37,7 @@
 // Usage: npm run seed-roadmap -- --user <email> [--file math-2026.json] [--dry]
 
 import { neon } from "@neondatabase/serverless";
-import { checkRoadmapDoc, findRoadmapFile, planWarnings, readRoadmapFile, stepHours } from "./roadmap-doc.mjs";
+import { checkRoadmapDoc, findRoadmapFile, placeLevels, planWarnings, plusDays, readRoadmapFile, stepHours } from "./roadmap-doc.mjs";
 
 const argv = process.argv.slice(2);
 const dry = argv.includes("--dry");
@@ -88,11 +90,26 @@ if (users.length === 0) {
 }
 const userId = users[0].id;
 
-const levels = doc.levels
-  ? JSON.stringify(
-      doc.levels.map((l) => ({ ...l, originalStartDate: l.startDate, originalEndDate: l.endDate ?? null })),
-    )
-  : null;
+const [there] = await sql`SELECT * FROM roadmaps WHERE user_id = ${userId} AND client_id = ${doc.id}`;
+const categoriesThere = await sql`
+  SELECT client_id, deadline - original_deadline AS delay FROM roadmap_categories
+  WHERE user_id = ${userId} AND roadmap_client_id = ${doc.id}
+`;
+
+let placed;
+try {
+  placed = placeLevels(doc.levels, there?.levels);
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+const levels = placed.levels && JSON.stringify(placed.levels);
+
+/** The days a category has been put back, or a new one is by its level. */
+const delays = new Map([
+  ...doc.categories.map((c) => [c.id, placed.delays.get(c.level) ?? 0]),
+  ...categoriesThere.map((c) => [c.client_id, Number(c.delay)]),
+]);
 
 const queries = [
   sql`
@@ -106,22 +123,7 @@ const queries = [
       weekly_hours = EXCLUDED.weekly_hours,
       speed_factor = EXCLUDED.speed_factor,
       layout = EXCLUDED.layout,
-      levels = (
-        SELECT jsonb_agg(
-          file.level || COALESCE((
-            SELECT jsonb_strip_nulls(jsonb_build_object(
-              'startDate', kept -> 'startDate',
-              'endDate', kept -> 'endDate',
-              'originalStartDate', kept -> 'originalStartDate',
-              'originalEndDate', kept -> 'originalEndDate'
-            ))
-            FROM jsonb_array_elements(roadmaps.levels) AS kept
-            WHERE kept ->> 'id' = file.level ->> 'id'
-          ), '{}'::jsonb)
-          ORDER BY file.n
-        )
-        FROM jsonb_array_elements(EXCLUDED.levels) WITH ORDINALITY AS file(level, n)
-      ),
+      levels = EXCLUDED.levels,
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmaps', 'seq'))
@@ -134,7 +136,7 @@ for (const c of doc.categories) {
       (user_id, client_id, roadmap_client_id, title, source_url, position, deadline, original_deadline, level_id,
        extra_time)
     VALUES (${userId}, ${c.id}, ${doc.id}, ${c.title}, ${c.sourceUrl ?? null}, ${c.position},
-            ${c.deadline}, ${c.deadline}, ${c.level ?? null}, ${Boolean(c.extraTime)})
+            ${plusDays(c.deadline, delays.get(c.id))}, ${c.deadline}, ${c.level ?? null}, ${Boolean(c.extraTime)})
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       title = EXCLUDED.title,
       source_url = EXCLUDED.source_url,
@@ -159,7 +161,8 @@ for (const n of doc.nodes) {
       ${n.title}, ${n.sourceUrl ?? null}, ${n.videoCount ?? 0}, ${n.baseHours}, ${n.hardship},
       ${Boolean(n.estimated)}, ${n.prereqs ?? []}, ${n.position},
       ${n.detail ?? null}, ${n.doneWhen ?? null}, ${Boolean(n.bonus)},
-      ${n.links ? JSON.stringify(n.links) : null}::jsonb, ${n.due ?? null}, ${n.due ?? null}
+      ${n.links ? JSON.stringify(n.links) : null}::jsonb,
+      ${n.due ? plusDays(n.due, delays.get(n.category)) : null}, ${n.due ?? null}
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       category_client_id = EXCLUDED.category_client_id,
@@ -176,7 +179,10 @@ for (const n of doc.nodes) {
       done_when = EXCLUDED.done_when,
       bonus = EXCLUDED.bonus,
       links = EXCLUDED.links,
-      due_date = EXCLUDED.due_date + COALESCE(roadmap_nodes.due_date - roadmap_nodes.original_due_date, 0),
+      due_date = EXCLUDED.original_due_date + COALESCE(
+        roadmap_nodes.due_date - roadmap_nodes.original_due_date,
+        EXCLUDED.due_date - EXCLUDED.original_due_date
+      ),
       original_due_date = EXCLUDED.original_due_date,
       deleted_at = NULL,
       updated_at = now(),
