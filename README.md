@@ -576,6 +576,79 @@ The site can be deployed before `init-db` has run: until then every roadmap is a
 list without notes. `web/scripts/fixtures/sample-plan.json` is an invented plan
 for the tests, and the seed refuses to write it.
 
+#### Themes: books, videos and tests
+
+Books, Ideas, Work and the ladders are folded into one **Goals** tab, and what
+it holds is **themes**. A theme is a roadmap with three more things: a colour
+and a status, the **books** and **videos** it is walked with, and, wherever
+wanted, a multiple-choice **test**. At most **three** themes are active at
+once. A finished one is **retired**: it moves to the Retired shelf and
+everything done in it stays readable.
+
+A theme is planned in **period blocks** of about two months, and those are the
+roadmap's levels: a block is a level with an `endDate`, and the plan keeps
+extending by putting the next block in front of the direction and seeding
+again, as above. `content/roadmaps/example-theme.json` is a small public one.
+
+Add `theme` to a roadmap file to make it one, and then `books` and `videos`:
+
+```json
+"theme": { "color": "#4f7cac", "status": "active" },
+"books": [
+  {
+    "id": "sketch-book-seeing",
+    "title": "A Book About Seeing",
+    "author": "An Author",
+    "level": "sketch-block-1",
+    "step": "sketch-contour",
+    "chapters": [
+      {
+        "id": "sketch-book-seeing-1",
+        "title": "Edges",
+        "week": 1,
+        "questions": [
+          {
+            "id": "sketch-book-seeing-1-q1",
+            "stem": "What does the chapter call the line where one shape meets another?",
+            "options": ["A shared edge", "A vanishing point", "A value", "A gesture"],
+            "answer": "A",
+            "why": "Two shapes meeting share one edge, which is the line you draw."
+          }
+        ]
+      }
+    ]
+  }
+],
+"videos": [
+  { "id": "sketch-video-values", "title": "Value scales in ten minutes", "url": "https://example.com/v",
+    "minutes": 10, "week": 10, "step": "sketch-values", "questions": [] }
+]
+```
+
+| Where | Required | Optional |
+| --- | --- | --- |
+| theme | | `color` (`#rrggbb`), `status` (`"active"` or `"retired"`, `"active"` if left out) |
+| book | `id`, `title` | `author`, `url`, `level`, `step`, `chapters`, `questions` |
+| chapter | `id`, `title` | `week`, `questions` |
+| video | `id`, `title`, `url`, `minutes`, `week` | `level`, `step`, `questions` |
+| node (step) | as above | `questions` |
+| question | `id`, `stem`, `options` (2 to 6), `answer` (a letter, `"A"` for the first option) | `why`, shown after answering |
+
+- **`week`** counts from the roadmap's `startDate`: week 1 is its first seven
+  days. It places a video or a chapter in the plan; nothing locks by it.
+- **`level`** files a book or video under a block, and **`step`** ties it to the
+  step it serves, so the step's page lists it.
+- **A test is its questions.** Leave `questions` out and there is no test. A
+  book's test can be per chapter, or whole-book under the book itself. A test
+  asks up to ten of them, and passing is eight in ten (rounded up for a short
+  bank); it comes back on the ideas' widening gap. The same engine runs the
+  old book exams and idea tests.
+- **Ids are permanent and unique across every file**, questions included:
+  answers hang off a question's id, so a reworded question takes a new id.
+- The seed writes `status` only when it first creates the theme, since the
+  app's Retire button owns it after that, and it refuses to make a fourth
+  theme active. `check-roadmaps` warns when more than three files say active.
+
 ## People
 
 Entries look backward and Habits and Work look forward. People looks sideways,

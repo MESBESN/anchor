@@ -1,0 +1,118 @@
+{
+  "id": "sketch",
+  "title": "Sketching",
+  "note": "A public example of a theme: a roadmap with a colour, books, videos and tests. Nobody's plan.",
+  "startDate": "2027-01-04",
+  "weeklyHours": 3,
+  "speedFactor": 1,
+  "layout": "map",
+  "theme": { "color": "#4f7cac", "status": "active" },
+  "levels": [
+    {
+      "id": "sketch-block-1",
+      "title": "Block 1: Lines",
+      "theme": "Seeing before drawing",
+      "motto": "Draw what is there, not what you know is there.",
+      "startDate": "2027-01-04",
+      "endDate": "2027-03-07",
+      "weeklyHours": 3
+    },
+    {
+      "id": "sketch-block-2",
+      "title": "Block 2: Light",
+      "theme": "Values and shadow",
+      "startDate": "2027-03-08",
+      "endDate": "2027-05-09",
+      "weeklyHours": 3
+    },
+    {
+      "id": "sketch-later",
+      "title": "After that",
+      "startDate": "2027-05-10",
+      "direction": "Colour, one block at a time."
+    }
+  ],
+  "categories": [
+    { "id": "sketch-lines", "level": "sketch-block-1", "title": "Lines", "deadline": "2027-03-07", "position": 0 },
+    { "id": "sketch-light", "level": "sketch-block-2", "title": "Light", "deadline": "2027-05-09", "position": 1 }
+  ],
+  "nodes": [
+    {
+      "id": "sketch-contour",
+      "category": "sketch-lines",
+      "title": "Blind contour, ten minutes a day for a week",
+      "doneWhen": "Seven dated pages of contour drawings.",
+      "baseHours": 2,
+      "hardship": 1,
+      "position": 0,
+      "questions": [
+        {
+          "id": "sketch-contour-q1",
+          "stem": "In a blind contour drawing, where do your eyes stay?",
+          "options": ["On the paper", "On the subject", "Closed", "On a reference photo"],
+          "answer": "B",
+          "why": "The point is to follow the edge with your eye while the hand follows along unseen."
+        }
+      ]
+    },
+    {
+      "id": "sketch-values",
+      "category": "sketch-light",
+      "title": "A five-step value scale",
+      "baseHours": 1,
+      "hardship": 1,
+      "prereqs": ["sketch-contour"],
+      "position": 1
+    }
+  ],
+  "books": [
+    {
+      "id": "sketch-book-seeing",
+      "title": "A Book About Seeing",
+      "author": "An Author",
+      "level": "sketch-block-1",
+      "step": "sketch-contour",
+      "chapters": [
+        {
+          "id": "sketch-book-seeing-1",
+          "title": "Edges",
+          "week": 1,
+          "questions": [
+            {
+              "id": "sketch-book-seeing-1-q1",
+              "stem": "What does the chapter call the line where one shape meets another?",
+              "options": ["A shared edge", "A vanishing point", "A value", "A gesture"],
+              "answer": "A",
+              "why": "Two shapes meeting share one edge, which is the line you draw."
+            },
+            {
+              "id": "sketch-book-seeing-1-q2",
+              "stem": "Why draw the space around an object?",
+              "options": ["It is faster", "It hides mistakes", "It has no name, so you see its real shape", "It needs no pencil"],
+              "answer": "C"
+            }
+          ]
+        },
+        { "id": "sketch-book-seeing-2", "title": "Proportion", "week": 3 }
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "id": "sketch-video-values",
+      "title": "Value scales in ten minutes",
+      "url": "https://example.com/value-scales",
+      "minutes": 10,
+      "week": 10,
+      "step": "sketch-values",
+      "questions": [
+        {
+          "id": "sketch-video-values-q1",
+          "stem": "How many steps does the video's value scale have?",
+          "options": ["Three", "Five", "Nine", "Twelve"],
+          "answer": "B"
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const ROADMAP_KEYS = [
   "id", "title", "note", "startDate", "weeklyHours", "speedFactor", "layout", "sample", "levels", "categories",
-  "nodes",
+  "nodes", "theme", "books", "videos",
 ];
 const LEVEL_KEYS = [
   "id", "title", "theme", "motto", "mottoText", "direction", "startDate", "endDate", "weeklyHours",
@@ -20,8 +20,19 @@ const LEVEL_KEYS = [
 const CATEGORY_KEYS = ["id", "level", "title", "sourceUrl", "deadline", "extraTime", "position"];
 const NODE_KEYS = [
   "id", "category", "alsoCategories", "title", "detail", "doneWhen", "bonus", "due", "sourceUrl", "links", "videoCount",
-  "baseHours", "hardship", "estimated", "prereqs", "position",
+  "baseHours", "hardship", "estimated", "prereqs", "position", "questions",
 ];
+// A theme is a roadmap with a colour, a status, and the books and videos it
+// is walked with. Each of those, and any step, may carry multiple-choice
+// questions, which is the test that goes with it (the idea-test engine).
+const THEME_KEYS = ["color", "status"];
+const BOOK_KEYS = ["id", "title", "author", "url", "level", "step", "chapters", "questions"];
+const CHAPTER_KEYS = ["id", "title", "week", "questions"];
+const VIDEO_KEYS = ["id", "title", "url", "minutes", "week", "level", "step", "questions"];
+const QUESTION_KEYS = ["id", "stem", "options", "answer", "why"];
+export const THEME_STATUSES = ["active", "retired"];
+/** At most this many themes are active at once; the rest wait or are retired. */
+export const MAX_ACTIVE_THEMES = 3;
 
 const ROADMAPS = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "content", "roadmaps");
 /** Ignored by git: the repository is public, and a personal plan is not. */
@@ -200,6 +211,115 @@ export function checkRoadmapDoc(doc) {
   };
   for (const id of nodes.keys()) visit(id, []);
   checkLevelOrder(doc, categories, nodes);
+  for (const n of doc.nodes) checkQuestions(`node ${n.id}`, n.questions);
+  checkTheme(doc, levels, nodes);
+}
+
+/** Multiple-choice questions: 2 to 6 options, the answer a letter. */
+function checkQuestions(where, questions) {
+  if (questions == null) return;
+  if (!Array.isArray(questions) || questions.length === 0) throw new Error(`${where}: questions must be a list, or left out`);
+  const seen = new Set();
+  for (const q of questions) {
+    const at = `${where}: question ${q?.id}`;
+    checkKeys(at, q, QUESTION_KEYS);
+    if (!isText(q.id) || !isText(q.stem)) throw new Error(`${at}: id and stem are required`);
+    if (seen.has(q.id)) throw new Error(`${at}: duplicate id`);
+    seen.add(q.id);
+    if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6 || !q.options.every(isText)) {
+      throw new Error(`${at}: options must be 2 to 6 pieces of text`);
+    }
+    if (new Set(q.options.map((o) => o.trim())).size !== q.options.length) throw new Error(`${at}: two options are the same`);
+    if (answerIndex(q) < 0) {
+      throw new Error(`${at}: answer must be a letter from A to ${String.fromCharCode(64 + q.options.length)}`);
+    }
+    checkOptionalText(at, q, "why");
+  }
+}
+
+/** The answer letter as a position in options, or -1. */
+export function answerIndex(q) {
+  if (typeof q.answer !== "string" || !/^[A-F]$/.test(q.answer)) return -1;
+  const i = q.answer.charCodeAt(0) - 65;
+  return i < q.options.length ? i : -1;
+}
+
+/** Weeks count from the roadmap's startDate: week 1 is its first seven days. */
+function checkWeek(where, value, required) {
+  if (value == null && !required) return;
+  if (!Number.isInteger(value) || value < 1) throw new Error(`${where}: week must be a whole number from 1`);
+}
+
+function checkTheme(doc, levels, nodes) {
+  if (doc.theme != null) {
+    if (typeof doc.theme !== "object" || Array.isArray(doc.theme)) throw new Error("roadmap: theme must be an object");
+    checkKeys("theme", doc.theme, THEME_KEYS);
+    if (doc.theme.color != null && !/^#[0-9a-fA-F]{6}$/.test(doc.theme.color)) {
+      throw new Error("theme: color must look like #4f7cac");
+    }
+    if (doc.theme.status != null && !THEME_STATUSES.includes(doc.theme.status)) {
+      throw new Error(`theme: status must be "active" or "retired"`);
+    }
+  }
+  if ((doc.books != null || doc.videos != null) && doc.theme == null) {
+    throw new Error("roadmap: books and videos belong to a theme; add \"theme\": {}");
+  }
+  const belongs = (where, item) => {
+    if (item.level != null && !levels.has(item.level)) throw new Error(`${where}: unknown level ${item.level}`);
+    if (item.step != null && !nodes.has(item.step)) throw new Error(`${where}: unknown step ${item.step}`);
+  };
+  if (doc.books != null && !Array.isArray(doc.books)) throw new Error("roadmap: books must be a list, or left out");
+  const ids = new Set();
+  const own = (where, id) => {
+    if (ids.has(id)) throw new Error(`${where}: duplicate id`);
+    ids.add(id);
+  };
+  for (const b of doc.books ?? []) {
+    const where = `book ${b.id}`;
+    checkKeys(where, b, BOOK_KEYS);
+    if (!isText(b.id) || !isText(b.title)) throw new Error(`${where}: id and title are required`);
+    own(where, b.id);
+    checkOptionalText(where, b, "author");
+    checkLink(where, b.url);
+    belongs(where, b);
+    checkQuestions(where, b.questions);
+    if (b.chapters != null && (!Array.isArray(b.chapters) || b.chapters.length === 0)) {
+      throw new Error(`${where}: chapters must be a list, or left out`);
+    }
+    for (const c of b.chapters ?? []) {
+      const at = `${where}: chapter ${c.id}`;
+      checkKeys(at, c, CHAPTER_KEYS);
+      if (!isText(c.id) || !isText(c.title)) throw new Error(`${at}: id and title are required`);
+      own(at, c.id);
+      checkWeek(at, c.week, false);
+      checkQuestions(at, c.questions);
+    }
+  }
+  if (doc.videos != null && !Array.isArray(doc.videos)) throw new Error("roadmap: videos must be a list, or left out");
+  for (const v of doc.videos ?? []) {
+    const where = `video ${v.id}`;
+    checkKeys(where, v, VIDEO_KEYS);
+    if (!isText(v.id) || !isText(v.title) || !isText(v.url)) throw new Error(`${where}: id, title and url are required`);
+    own(where, v.id);
+    if (!/^https?:\/\//.test(v.url)) throw new Error(`${where}: url must start with http:// or https://`);
+    if (!(typeof v.minutes === "number" && v.minutes > 0)) throw new Error(`${where}: minutes must be positive`);
+    checkWeek(where, v.week, true);
+    belongs(where, v);
+    checkQuestions(where, v.questions);
+  }
+}
+
+/** Every question in a plan, with what it tests: a step, a book, a chapter or a video. */
+export function planQuestions(doc) {
+  const out = [];
+  const add = (kind, id, qs) => (qs ?? []).forEach((q, i) => out.push({ kind, target: id, position: i, ...q }));
+  for (const n of doc.nodes) add("step", n.id, n.questions);
+  for (const b of doc.books ?? []) {
+    add("book", b.id, b.questions);
+    for (const c of b.chapters ?? []) add("chapter", c.id, c.questions);
+  }
+  for (const v of doc.videos ?? []) add("video", v.id, v.questions);
+  return out;
 }
 
 /**
@@ -232,10 +352,21 @@ function checkLevelOrder(doc, categories, nodes) {
  * by roadmap, so seeding the second file would take the step from the first.
  */
 export function checkIdsAcross(docs) {
-  for (const list of ["roadmap", "categories", "nodes"]) {
+  const items = {
+    roadmap: (doc) => [doc],
+    categories: (doc) => doc.categories,
+    nodes: (doc) => doc.nodes,
+    "books and videos": (doc) => [
+      ...(doc.books ?? []),
+      ...(doc.books ?? []).flatMap((b) => b.chapters ?? []),
+      ...(doc.videos ?? []),
+    ],
+    questions: (doc) => planQuestions(doc),
+  };
+  for (const list of Object.keys(items)) {
     const owner = new Map();
     for (const doc of docs) {
-      for (const { id } of list === "roadmap" ? [doc] : doc[list]) {
+      for (const { id } of items[list](doc)) {
         if (owner.has(id)) throw new Error(`${list}: ${id} is used by both ${owner.get(id)} and ${doc.title}`);
         owner.set(id, doc.title);
       }

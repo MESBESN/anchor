@@ -16,8 +16,11 @@ import { currentLevel, levelState, shiftLevels } from "../lib/roadmapLevels.ts";
 import { addDays } from "../lib/work.ts";
 import {
   checkIdsAcross,
+  answerIndex,
   checkRoadmapDoc,
   findRoadmapFile,
+  MAX_ACTIVE_THEMES,
+  planQuestions,
   placeLevels,
   planWarnings,
   readRoadmapFile,
@@ -46,6 +49,12 @@ const docs = roadmapFiles().map((path) => {
   return doc;
 });
 checkIdsAcross(docs);
+{
+  const active = docs.filter((d) => d.theme && (d.theme.status ?? "active") === "active");
+  if (active.length > MAX_ACTIVE_THEMES) {
+    console.warn(`  WARNING  ${active.length} theme files say "active"; only ${MAX_ACTIVE_THEMES} can be at once, so the seed refuses the rest.`);
+  }
+}
 
 // ---- the document check -------------------------------------------------
 
@@ -97,6 +106,45 @@ broken((d) => {
   d.nodes[0].prereqs = ["loose-1"];
 }, /sample-biscuit-1: waits on sample-cloud-1/);
 assert.throws(() => checkIdsAcross([sample, { ...sample, id: "other" }]), /used by both/);
+
+// ---- themes: books, videos and tests ----------------------------------------
+
+{
+  const theme = read(new URL("../../content/roadmaps/example-theme.json", import.meta.url));
+  checkRoadmapDoc(theme);
+  const qs = planQuestions(theme);
+  assert.deepEqual(qs.map((q) => q.kind), ["step", "chapter", "chapter", "video"]);
+  assert.equal(answerIndex(qs[0]), 1);
+  const bad = (change, message) => {
+    const doc = structuredClone(theme);
+    change(doc);
+    assert.throws(() => checkRoadmapDoc(doc), message);
+  };
+  bad((d) => (d.theme.colour = "#000000"), /theme: unknown key "colour"/);
+  bad((d) => (d.theme.color = "blue"), /color must look like/);
+  bad((d) => (d.theme.status = "paused"), /status must be/);
+  bad((d) => delete d.theme, /books and videos belong to a theme/);
+  bad((d) => (d.books[0].step = "nowhere"), /unknown step nowhere/);
+  bad((d) => (d.books[0].level = "nowhere"), /unknown level nowhere/);
+  bad((d) => (d.books[0].chapters[1].id = d.books[0].id), /duplicate id/);
+  bad((d) => (d.books[0].chapters[0].week = 0), /week must be a whole number/);
+  bad((d) => delete d.videos[0].week, /week must be a whole number/);
+  bad((d) => (d.videos[0].minutes = 0), /minutes must be positive/);
+  bad((d) => (d.videos[0].url = "ftp://x"), /url must start with http/);
+  bad((d) => (d.videos[0].questions[0].answer = "E"), /answer must be a letter from A to D/);
+  bad((d) => (d.videos[0].questions[0].answer = 1), /answer must be a letter/);
+  bad((d) => (d.videos[0].questions[0].options = ["only"]), /2 to 6/);
+  bad((d) => (d.videos[0].questions[0].options = ["a", "a", "b"]), /two options are the same/);
+  bad((d) => (d.nodes[0].questions[0].prompt = "x"), /unknown key "prompt"/);
+  bad((d) => (d.nodes[0].questions = []), /questions must be a list/);
+  const twin = structuredClone(theme);
+  twin.id = "twin";
+  twin.categories = [];
+  twin.nodes = [];
+  twin.books = [];
+  twin.levels = undefined;
+  assert.throws(() => checkIdsAcross([theme, twin]), /books and videos: sketch-video-values is used by both/);
+}
 
 // ten hours over two weeks beside ten over four is 7.5 a week
 {
