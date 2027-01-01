@@ -51,7 +51,7 @@ export function weekdayName(day: string): string {
  */
 export function resolveDay(text: string, today: string): string | null {
   const t = text.trim().toLowerCase();
-  if (isRealDay(t)) return t;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return isRealDay(t) ? t : null;
   if (t === "today") return today;
   if (t === "tomorrow") return addDays(today, 1);
   if (t === "yesterday") return addDays(today, -1);
