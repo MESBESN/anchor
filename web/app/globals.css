@@ -7622,6 +7622,9 @@ button.ladder-title:not(:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .accounts-dot,
   .account-card-wrap {
+    transition: none;
+  }
+}
 
 /* ---- Goals: themes ------------------------------------------------------ */
 
