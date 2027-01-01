@@ -126,3 +126,23 @@ Each session appends its notes under its own heading.
   refuses `.glb`/`.mp4`; claimed jobs whose Colab session died are never requeued;
   new blob path columns must join `listAllWardrobeBlobPaths`.
 - Owner: run the notebook (checklist above).
+
+**Part 2 — sync review so far** (verified on the branch as it stood)
+- Routines (session 3): push dirty / pull by three cursors / seq bumped on
+  every accepted write / tombstones come down; checks match on (target, day).
+  Fixed: the phone's routine cursors were not reset on account deletion.
+  Note: the routine tables are created only by `ensureRoutineTables()`, not
+  in `schema.sql` (fine at runtime; `init-db` just won't make them).
+- Themes (session 4): every write to `theme_items` / `theme_questions` bumps
+  seq, removals are tombstones, `themeItems` is in `/api/sync/pull`. The wipe
+  tombstones them, so a phone that pulls them drops them.
+- Entry photos (session 2, web): fixed account deletion leaving the private
+  photos behind (`deleteEntryPhotosOf`, by the `entries/<user>/` prefix).
+- Account colour (session 6, web): an older phone that sends no colour keeps
+  the stored one; seq bumped like any account write.
+- Android build: Maven Central was returning 429 to this container; a local,
+  uncommitted Gradle init script pointing at Google's Central mirror fixed it.
+  `./gradlew :app:testDebugUnitTest :app:assembleDebug` green at d660d99.
+- Waiting on: Room 24 (photos, phone), 26 (Goals, phone), 27 (accounts, phone).
+  The chain test (`MigrationChainTest`) is ready and goes in once the gap at
+  23→24 is closed (committed now it would turn the suite red on purpose).
