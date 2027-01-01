@@ -125,7 +125,10 @@ class IdeaRepository private constructor(context: Context) {
                     ),
                 )
             }
-            if (seen.isNotEmpty()) dao.deleteIdeasMissingFrom(seen)
+            // An empty list is an answer too: after the merge-time wipe the
+            // website has no ideas, and the phone must not keep (and keep
+            // announcing) the old ones.
+            if (seen.isNotEmpty()) dao.deleteIdeasMissingFrom(seen) else dao.deleteAllIdeas()
             true
         } catch (e: SyncApiException) {
             Log.w(TAG, "idea refresh failed", e)

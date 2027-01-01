@@ -263,6 +263,10 @@ interface AnchorDao {
     @Query("DELETE FROM ideas WHERE clientId NOT IN (:keep)")
     suspend fun deleteIdeasMissingFrom(keep: List<String>)
 
+    /** The website has no ideas left (see IdeaRepository.refresh). */
+    @Query("DELETE FROM ideas")
+    suspend fun deleteAllIdeas()
+
     // ---- roadmaps ------------------------------------------------------
     // Structure comes down and replaces what is here. State and time also go
     // up: see RoadmapRepository for the local half and SyncManager for the

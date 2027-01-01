@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS habit_completions (
 
 ALTER TABLE entries ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
 ALTER TABLE reviews ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
-ALTER TABLE push_subscriptions ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
+ALTER TABLE IF EXISTS push_subscriptions ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);
 
 -- Ownership is now structural rather than a convention each query has to
 -- remember. Safe because every existing row was already backfilled to an
@@ -164,7 +164,7 @@ ALTER TABLE habit_versions ADD COLUMN IF NOT EXISTS at_time TEXT;
 -- phone learned this the hard way; the server has to agree or the two
 -- surfaces will each release a review the other is holding back.
 
-ALTER TABLE pending_review ADD COLUMN IF NOT EXISTS last_notified_at TIMESTAMPTZ;
+ALTER TABLE IF EXISTS pending_review ADD COLUMN IF NOT EXISTS last_notified_at TIMESTAMPTZ;
 
 ALTER TABLE habits ADD COLUMN IF NOT EXISTS position INTEGER;
 ALTER TABLE habits ADD COLUMN IF NOT EXISTS position_updated_at TIMESTAMPTZ;

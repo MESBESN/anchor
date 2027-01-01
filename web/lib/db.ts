@@ -1624,11 +1624,15 @@ export async function upsertRoadmapTimerSession(session: {
     WHERE EXISTS (
       SELECT 1 FROM roadmap_nodes
       WHERE user_id = ${session.userId} AND client_id = ${session.nodeClientId}
+        -- A step that was removed takes no more time: a phone still running a
+        -- timer on it must not bring the session (or the step) back.
+        AND deleted_at IS NULL
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       ended_at = EXCLUDED.ended_at,
       auto_paused = EXCLUDED.auto_paused,
-      deleted_at = EXCLUDED.deleted_at,
+      -- A tombstone is final.
+      deleted_at = COALESCE(roadmap_timer_sessions.deleted_at, EXCLUDED.deleted_at),
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmap_timer_sessions', 'seq'))
   `;
