@@ -7480,6 +7480,7 @@ button.ladder-title:not(:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .photo-quote { transition: none; transform: none; }
   .photo-ask { animation: none; }
+}
 
 /* ---- rework: accounts pager (Money) -------------------------------------- */
 .accounts-track {
