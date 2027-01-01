@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { MoneyAccountRow, MoneyEntryRow } from "@/lib/db";
-import { accountByDay, accountMoves, cardSummaries, daysIn, formatMoney } from "@/lib/money";
+import { accountByDay, accountDebt, accountMoves, cardSummaries, daysIn, formatMoney } from "@/lib/money";
 import { WorthLine } from "./MoneyCharts";
 import { AccountForm, EntryForm } from "./MoneyForms";
 import { Figure, MonthSteps } from "./MoneyParts";
@@ -29,7 +29,10 @@ export function AccountView({
   save,
   remove,
   onBack,
+  embedded = false,
 }: {
+  /** Inside the accounts pager: no back link, and the card above already names it. */
+  embedded?: boolean;
   accountKey: string;
   accounts: MoneyAccountRow[];
   entries: MoneyEntryRow[];
@@ -59,7 +62,7 @@ export function AccountView({
   const arrived = shown.reduce((t, m) => t + Math.max(0, m.change), 0);
   const left = shown.reduce((t, m) => t + Math.max(0, -m.change), 0);
 
-  const back = (
+  const back = embedded ? null : (
     <button type="button" className="money-link money-block" onClick={onBack}>
       ‹ All money
     </button>
@@ -100,8 +103,21 @@ export function AccountView({
             </div>
           )}
         </div>
-        <span className="field-label">{owed ? "You owe" : "Balance now"}</span>
-        <p className={`money-hero${balance < 0 ? " money-over" : ""}`}>{formatMoney(owed ? -balance : balance)}</p>
+        {embedded ? (
+          <>
+            <span className="field-label">Balance now</span>
+            <p className={`money-hero${balance < 0 ? " money-over" : ""}`}>{formatMoney(balance)}</p>
+            <dl className="money-figures">
+              <Figure label="Debt" value={formatMoney(accountDebt(balance))} tone={balance < 0 ? "over" : undefined} />
+              <Figure label="Type" value={account ? KIND_LABEL[account.kind] ?? account.kind : "Removed"} />
+            </dl>
+          </>
+        ) : (
+          <>
+            <span className="field-label">{owed ? "You owe" : "Balance now"}</span>
+            <p className={`money-hero${balance < 0 ? " money-over" : ""}`}>{formatMoney(owed ? -balance : balance)}</p>
+          </>
+        )}
         <p className="text-meta">
           {account
             ? `${KIND_LABEL[account.kind] ?? account.kind} · opened at ${formatMoney(opening)}`

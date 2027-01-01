@@ -5,7 +5,9 @@ import { Button } from "@/components/Button";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import type { MoneyAccountRow, MoneyEntryRow } from "@/lib/db";
 import {
+  ACCOUNT_COLORS,
   ACCOUNT_KINDS,
+  accountColor,
   CASH,
   INCOME_CATEGORIES,
   SPEND_CATEGORIES,
@@ -293,6 +295,7 @@ export function AccountForm({
   const [kind, setKind] = useState<AccountKind>((account?.kind as AccountKind) ?? "BANK");
   const [opening, setOpening] = useState(account ? minorToInput(account.opening_minor) : "");
   const [percent, setPercent] = useState(account ? String(account.cashback_percent) : "");
+  const [color, setColor] = useState<string | null>(account?.color ?? null);
   const [error, setError] = useState<string | null>(null);
   const openingMinor = opening.trim() === "" ? 0 : parseSignedMinor(opening);
   const p = percent.trim() === "" ? 0 : Number(percent.trim().replace(",", "."));
@@ -307,6 +310,7 @@ export function AccountForm({
       kind,
       openingMinor,
       cashbackPercent: kind === "CARD" ? p : 0,
+      color,
     });
     if (failure) setError(failure);
     else onDone();
@@ -332,6 +336,10 @@ export function AccountForm({
         <span className="field-label">{kind === "CARD" ? "Owed when you start (as a minus, e.g. -1500)" : "Balance when you start (₺)"}</span>
         <input className="money-input" inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value)} placeholder="0" />
       </label>
+      <div className="money-field">
+        <span className="field-label">Card colour</span>
+        <ColorPicker value={color} fallback={accountColor({ kind, color: null })} onChange={setColor} />
+      </div>
       {kind === "CARD" && (
         <label className="money-field">
           <span className="field-label">Cashback % (0 if none)</span>
@@ -411,5 +419,26 @@ export function BudgetForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Ten colours and a custom one. "Default" clears it, and the card wears its kind's colour. */
+export function ColorPicker({ value, fallback, onChange }: { value: string | null; fallback: string; onChange: (c: string | null) => void }) {
+  const custom = value !== null && !ACCOUNT_COLORS.includes(value);
+  return (
+    <div className="account-colors" role="radiogroup" aria-label="Card colour">
+      <button type="button" role="radio" aria-checked={value === null} className="account-swatch account-swatch-default" style={{ background: fallback }} onClick={() => onChange(null)} title="Default">
+        <span className="sr-only">Default</span>
+      </button>
+      {ACCOUNT_COLORS.map((c) => (
+        <button key={c} type="button" role="radio" aria-checked={value === c} className="account-swatch" style={{ background: c }} onClick={() => onChange(c)} title={c}>
+          <span className="sr-only">{c}</span>
+        </button>
+      ))}
+      <label className={`account-swatch account-swatch-custom${custom ? " account-swatch-on" : ""}`} style={custom ? { background: value } : undefined} title="Custom colour">
+        <span className="sr-only">Custom colour</span>
+        <input type="color" value={value ?? fallback} onChange={(e) => onChange(e.target.value.toLowerCase())} />
+      </label>
+    </div>
   );
 }

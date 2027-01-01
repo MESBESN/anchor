@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { useBanner } from "@/components/Banner";
-import { AccountView } from "./AccountView";
+import { AccountsPager } from "./AccountsPager";
 import { AccountForm, BudgetForm, EntryForm, SubscriptionForm } from "./MoneyForms";
 import { AccountBars, BurnChart, CategoryDonut, MonthPairs, WeekBars, WorthLine } from "./MoneyCharts";
 import { WeekReport } from "./WeekReport";
@@ -101,7 +101,12 @@ export function MoneySection() {
     void load();
     // The address says what is open, so Back, a reload and a shared link all work.
     const read = () => {
-      const key = location.hash.startsWith(ACCOUNT_HASH) ? decodeURIComponent(location.hash.slice(ACCOUNT_HASH.length)) : null;
+      // #accounts opens the pager on its first page; #account=<key> on that account.
+      const key = location.hash.startsWith(ACCOUNT_HASH)
+        ? decodeURIComponent(location.hash.slice(ACCOUNT_HASH.length))
+        : location.hash === "#accounts"
+          ? ""
+          : null;
       setAccountKey(key);
       if (key) window.scrollTo(0, 0);
       if (location.hash === "#jar") setTab("jar");
@@ -177,9 +182,12 @@ export function MoneySection() {
 
   if (accountKey !== null) {
     return (
-      <AccountView
-        key={accountKey}
-        accountKey={accountKey}
+      <AccountsPager
+        pages={held.map((b) => {
+          const live = accounts.find((a) => a.name === b.name);
+          return { key: live?.client_id ?? b.name, name: b.name, kind: b.kind };
+        })}
+        startKey={accountKey || null}
         accounts={accounts}
         entries={entries}
         today={today}
@@ -234,6 +242,9 @@ export function MoneySection() {
         <div className="money-total">
           <span className="field-label">Where it is</span>
           <div className="money-row-actions">
+            <a className="money-link" href="#accounts">
+              Accounts
+            </a>
             <button type="button" className="money-link" onClick={() => setEntryForm("move")} disabled={formOpen}>
               Transfer
             </button>
