@@ -1687,3 +1687,21 @@ CREATE TABLE IF NOT EXISTS theme_test_attempts (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS theme_test_attempts_idx ON theme_test_attempts (user_id, review_client_id, question_client_id);
 -- ---- end of themes
+
+-- ---- Claude (MCP) keys -------------------------------------------------------
+-- Personal keys for the MCP server at /api/mcp. Only the SHA-256 is kept; the
+-- key is shown once. Revoked keys keep their row. Also created at runtime by
+-- ensureMcpKeyTable() in lib/mcpKeysDb.ts.
+
+CREATE TABLE IF NOT EXISTS mcp_keys (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    key_hash TEXT NOT NULL,
+    hint TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT 'Claude',
+    last_used_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS mcp_keys_hash_idx ON mcp_keys (key_hash);
+CREATE INDEX IF NOT EXISTS mcp_keys_user_idx ON mcp_keys (user_id, created_at DESC);
