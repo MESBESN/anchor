@@ -29,6 +29,8 @@ object HabitAlarm {
     private const val EXTRA_TIME = "at_time"
 
     suspend fun scheduleNext(context: Context) {
+        // Routines ride along, so every caller that re-arms habits re-arms them.
+        runCatching { RoutineAlarm.scheduleNext(context) }
         val times = HabitRepository.get(context).habits().first()
             .filter { !it.archived }
             .mapNotNull { it.atTime?.takeIf(::isValidTime) }

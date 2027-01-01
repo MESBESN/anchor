@@ -303,6 +303,12 @@ class SyncApi(private val baseUrl: String, private val token: String) {
     suspend fun jarSync(body: JSONObject): JSONObject =
         request("$baseUrl/api/jar/sync", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
 
+    // ---- routines (habits/RoutineSync.kt) ----------------------------------
+
+    /** Dirty routine rows go up; everything past the phone's cursors comes back. */
+    suspend fun routinesSync(body: JSONObject): JSONObject =
+        request("$baseUrl/api/routines/sync", "POST", body) ?: throw SyncApiException("Server returned an empty response.")
+
     // ---- thought notes -----------------------------------------------------
 
     /** Dirty notes go up; all notes (including server-generated AI analyses) come back. */

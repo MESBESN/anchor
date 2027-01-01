@@ -267,6 +267,8 @@ class HabitRepository private constructor(private val context: Context) {
         } else {
             dao.update(existing.copy(deletedAt = null, amount = amount, dirty = true))
         }
+        // A routine holding this habit may have just become done, or undone.
+        RoutineRepository.get(context).recompute(date)
         HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
     }
@@ -285,6 +287,7 @@ class HabitRepository private constructor(private val context: Context) {
     suspend fun setArchived(habitSyncId: String, archived: Boolean) {
         val habit = dao.habitBySyncId(habitSyncId) ?: return
         dao.update(habit.copy(archivedAt = if (archived) System.currentTimeMillis() else null))
+        RoutineRepository.get(context).recompute()
         HabitAlarm.rescheduleAsync(context)
         SyncManager.get(context).syncNowAsync()
     }
@@ -321,6 +324,7 @@ class HabitRepository private constructor(private val context: Context) {
         } else {
             dao.update(existing.copy(deletedAt = if (done) null else now, dirty = true))
         }
+        RoutineRepository.get(context).recompute(date)
         SyncManager.get(context).syncNowAsync()
     }
 

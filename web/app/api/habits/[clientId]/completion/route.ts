@@ -9,6 +9,7 @@ import {
 } from "@/lib/db";
 import { currentVersion, isValidLocalDate, localDateString, toIsoDay } from "@/lib/habits";
 import { goalOfVersion, readAmount } from "@/lib/habitGoal";
+import { recomputeRoutineChecks } from "@/lib/routinesDb";
 
 type Params = { params: { clientId: string } };
 
@@ -61,6 +62,9 @@ export async function POST(request: NextRequest, { params }: Params) {
     deletedAt: isDone ? null : new Date().toISOString(),
     amount,
   });
+
+  // A routine holding this habit may have just become done, or undone.
+  await recomputeRoutineChecks(userId, localDate).catch(() => undefined);
 
   return NextResponse.json({ completion, done: isDone });
 }

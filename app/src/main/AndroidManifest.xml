@@ -62,6 +62,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".habits.RoutineAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".roadmap.MottoAlarmReceiver"
             android:exported="false" />
 

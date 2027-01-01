@@ -37,8 +37,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         JarGoal::class,
         JarWeekLimit::class,
         ThoughtNote::class,
+        // Routines & streaks (migration 25).
+        Routine::class,
+        RoutineItem::class,
+        RoutineCheck::class,
     ],
-    version = 23,
+    version = 25,
     // On from here. Version 3 exists only because an earlier migration was
     // believed to have run and had not; with schema snapshots on disk, Room
     // can verify the shape it actually finds instead of trusting a version
@@ -47,6 +51,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 )
 abstract class AnchorDatabase : RoomDatabase() {
     abstract fun dao(): AnchorDao
+    abstract fun routineDao(): RoutineDao
 
     companion object {
         @Volatile
@@ -756,6 +761,36 @@ abstract class AnchorDatabase : RoomDatabase() {
         }
 
         /** A roadmap's levels, for the motto. Null until the next pull asks for every roadmap again. */
+        /** Routines & streaks: routines, their lines, and per-day checks. */
+        private val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `routines` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`syncId` TEXT NOT NULL, `name` TEXT NOT NULL, `timeOfDay` TEXT NOT NULL, `remindAt` TEXT, " +
+                        "`position` INTEGER NOT NULL, `archivedAt` INTEGER, `createdAt` INTEGER NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `dirty` INTEGER NOT NULL)",
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_routines_syncId` ON `routines` (`syncId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `routine_items` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`syncId` TEXT NOT NULL, `routineSyncId` TEXT NOT NULL, `position` INTEGER NOT NULL, " +
+                        "`kind` TEXT NOT NULL, `title` TEXT, `habitSyncId` TEXT, `childRoutineSyncId` TEXT, " +
+                        "`createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `dirty` INTEGER NOT NULL)",
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_routine_items_syncId` ON `routine_items` (`syncId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_routine_items_routineSyncId` ON `routine_items` (`routineSyncId`)")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `routine_checks` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`syncId` TEXT NOT NULL, `targetSyncId` TEXT NOT NULL, `kind` TEXT NOT NULL, `localDate` TEXT NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `dirty` INTEGER NOT NULL)",
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_routine_checks_syncId` ON `routine_checks` (`syncId`)")
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_routine_checks_targetSyncId_localDate` ON `routine_checks` (`targetSyncId`, `localDate`)",
+                )
+            }
+        }
+
         private val MIGRATION_22_23 = object : Migration(22, 23) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 addColumnIfMissing(db, "roadmaps", "levels", "TEXT")
@@ -824,7 +859,7 @@ abstract class AnchorDatabase : RoomDatabase() {
                     context.applicationContext,
                     AnchorDatabase::class.java,
                     "anchor.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_24_25).build().also { instance = it }
             }
     }
 }
