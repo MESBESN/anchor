@@ -75,6 +75,7 @@ class BootReceiver : BroadcastReceiver() {
                 runCatching { PersonReminderAlarm.scheduleNext(app) }
                 runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(app) }
                 runCatching { com.mesbesn.anchor.roadmap.MottoAlarm.scheduleNext(app) }
+                runCatching { com.mesbesn.anchor.calendar.MorningSummaryAlarm.scheduleNext(app) }
             } finally {
                 pending.finish()
             }

@@ -89,6 +89,8 @@ data class Account(
     @ColumnInfo(defaultValue = "0") val updatedAt: Long = System.currentTimeMillis(),
     @ColumnInfo(defaultValue = "NULL") val deletedAt: Long? = null,
     @ColumnInfo(defaultValue = "1") val dirty: Boolean = true,
+    /** The card colour on the accounts pager, "#rrggbb", or null for its kind's default (see AccountColors). Version 27. */
+    @ColumnInfo(defaultValue = "NULL") val color: String? = null,
 )
 
 enum class Interval { WEEKLY, MONTHLY, YEARLY }

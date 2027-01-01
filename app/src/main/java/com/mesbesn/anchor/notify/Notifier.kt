@@ -34,6 +34,7 @@ object Notifier {
     const val CHANNEL_BOOKS = "books"
     const val CHANNEL_JAR = "jar"
     const val CHANNEL_MOTTO = "motto"
+    const val CHANNEL_CALENDAR = "calendar"
 
     private const val ID_REVIEW = 1
     private const val ID_RETIREMENT = 2
@@ -48,6 +49,7 @@ object Notifier {
     private const val ID_EXAMS = 11
     private const val ID_JAR_PRICE = 12
     private const val ID_MOTTO = 13
+    private const val ID_CALENDAR_MORNING = 14
 
     const val EXTRA_DESTINATION = "destination"
     const val DESTINATION_REVIEW = "review"
@@ -60,6 +62,7 @@ object Notifier {
     const val DESTINATION_MONEY = "money"
     const val DESTINATION_BOOKS = "books"
     const val DESTINATION_JAR = "jar"
+    const val DESTINATION_CALENDAR = "calendar"
 
     // The widget's two buttons open the add screen already set to one side.
     const val DESTINATION_MONEY_INCOME = "money-income"
@@ -146,6 +149,26 @@ object Notifier {
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply { description = "Your level's motto through the day, when it cannot take the whole screen." },
         )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_CALENDAR,
+                "Morning summary",
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply { description = "Today's plan from the calendar, once each morning. Nothing on a day with nothing planned." },
+        )
+    }
+
+    /** The calendar's morning summary: "3 things today", and the hours in one line (expandable). */
+    fun calendarMorning(context: Context, title: String, text: String) {
+        val notification = NotificationCompat.Builder(context, CHANNEL_CALENDAR)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text.replace(" · ", "\n")))
+            .setContentIntent(openIntent(context, DESTINATION_CALENDAR))
+            .setAutoCancel(true)
+            .build()
+        notify(context, ID_CALENDAR_MORNING, notification)
     }
 
     /** The level's motto, where [com.mesbesn.anchor.roadmap.MottoActivity] may not open. Each replaces the last. */

@@ -119,7 +119,7 @@ class MoneyRepository private constructor(private val context: Context) {
     }
 
     /** False, and nothing saved, if a live account already has the name: entries point at an account by name. */
-    suspend fun addAccount(name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double): Boolean {
+    suspend fun addAccount(name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double, color: String? = null): Boolean {
         if (dao.liveAccountsNamed(name.trim(), exceptId = 0) > 0) return false
         dao.insert(
             Account(
@@ -127,6 +127,7 @@ class MoneyRepository private constructor(private val context: Context) {
                 kind = kind.name,
                 openingMinor = openingMinor,
                 cashbackPercent = if (kind == AccountKind.CARD) cashbackPercent else 0.0,
+                color = color,
             ),
         )
         changed()
@@ -139,12 +140,12 @@ class MoneyRepository private constructor(private val context: Context) {
      * row is a real edit (stamped and flagged), or the website would keep
      * showing the old name on every one.
      */
-    suspend fun updateAccount(account: Account, name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double): Boolean {
+    suspend fun updateAccount(account: Account, name: String, kind: AccountKind, openingMinor: Long, cashbackPercent: Double, color: String? = account.color): Boolean {
         val to = name.trim()
         if (dao.liveAccountsNamed(to, exceptId = account.id) > 0) return false
         val at = System.currentTimeMillis()
         AnchorDatabase.get(context).withTransaction {
-            dao.updateAccount(account.id, to, kind.name, openingMinor, if (kind == AccountKind.CARD) cashbackPercent else 0.0, at)
+            dao.updateAccount(account.id, to, kind.name, openingMinor, if (kind == AccountKind.CARD) cashbackPercent else 0.0, color, at)
             if (to != account.name) {
                 dao.renameEntryAccount(account.name, to, at)
                 dao.renameSubscriptionAccount(account.name, to, at)

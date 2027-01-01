@@ -106,4 +106,21 @@ class CalendarMathTest {
         assertTrue(dayProgress(slots, "2026-10-31").complete)
         assertFalse(dayProgress(emptyList(), day).complete) // nothing planned is not a finished day
     }
+
+    @Test
+    fun `morning summary lists planned hours in order, the day line last (check-calendar asserts the same)`() {
+        fun slot(hour: Int?, plan: String) =
+            CalendarSlot(syncId = slotId("2027-01-01", hour), localDate = "2027-01-01", hour = hour, plan = plan, actual = "", updatedAt = 0, dirty = false)
+        assertNull(morningSummary(emptyList()))
+        assertNull(morningSummary(listOf(slot(9, "  "))))
+        assertEquals(
+            MorningSummary("3 things today", "09:00 Lecture · 14:00 Lesson · 19:00 Gym", 3),
+            morningSummary(listOf(slot(19, "Gym"), slot(9, "Lecture\nroom 4"), slot(14, "Lesson"), slot(10, ""))),
+        )
+        assertEquals(MorningSummary("2 things today", "11:00 Call · Pack", 2), morningSummary(listOf(slot(null, "Pack"), slot(11, "Call"))))
+        assertEquals("09:00 " + "x".repeat(39) + "…", morningSummary(listOf(slot(9, "x".repeat(60))))!!.body)
+        assertEquals("1 thing today", morningSummary(listOf(slot(9, "Run")))!!.title)
+        assertEquals(450, DEFAULT_MORNING_MINUTE)
+        assertEquals("07:30", formatMinute(450))
+    }
 }

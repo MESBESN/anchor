@@ -69,6 +69,10 @@ fun SettingsScreen(
     onTheme: (ThemeChoice) -> Unit,
     onReminderHour: (Int) -> Unit,
     onBack: () -> Unit,
+    morningOn: Boolean = true,
+    morningMinute: Int = com.mesbesn.anchor.calendar.DEFAULT_MORNING_MINUTE,
+    onMorningOn: (Boolean) -> Unit = {},
+    onMorningMinute: (Int) -> Unit = {},
 ) {
     Column(
         Modifier
@@ -123,6 +127,33 @@ fun SettingsScreen(
                 modifier = Modifier.padding(horizontal = 18.dp),
             )
             StepButton(Icons.Rounded.Add, "An hour later", enabled = true) { onReminderHour((reminderHour + 1) % 24) }
+        }
+
+        Spacer(Modifier.height(30.dp))
+
+        SectionLabel("Morning summary")
+        Spacer(Modifier.height(4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Today's plan from the calendar, once each morning. Nothing on a day with nothing planned.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            com.mesbesn.anchor.ui.AnchorSwitch(morningOn) { onMorningOn(it) }
+        }
+        if (morningOn) {
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StepButton(Icons.Rounded.Remove, "Fifteen minutes earlier", enabled = true) { onMorningMinute((morningMinute + 24 * 60 - 15) % (24 * 60)) }
+                RollingText(
+                    com.mesbesn.anchor.calendar.formatMinute(morningMinute),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(horizontal = 18.dp),
+                )
+                StepButton(Icons.Rounded.Add, "Fifteen minutes later", enabled = true) { onMorningMinute((morningMinute + 15) % (24 * 60)) }
+            }
         }
 
         Spacer(Modifier.height(30.dp))

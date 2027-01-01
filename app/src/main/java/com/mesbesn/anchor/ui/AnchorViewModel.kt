@@ -188,6 +188,25 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         com.mesbesn.anchor.people.PersonReminderAlarm.scheduleNext(getApplication())
     }
 
+    // ---- calendar morning summary -------------------------------------
+
+    val morningSummary: StateFlow<Boolean> =
+        appSettings.morningSummary.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    val morningMinute: StateFlow<Int> =
+        appSettings.morningMinute.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.mesbesn.anchor.calendar.DEFAULT_MORNING_MINUTE)
+
+    /** Re-arms at once, like the person reminder's hour. */
+    fun setMorningSummary(on: Boolean) = viewModelScope.launch {
+        appSettings.setMorningSummary(on)
+        com.mesbesn.anchor.calendar.MorningSummaryAlarm.scheduleNext(getApplication())
+    }
+
+    fun setMorningMinute(minute: Int) = viewModelScope.launch {
+        appSettings.setMorningMinute(minute)
+        com.mesbesn.anchor.calendar.MorningSummaryAlarm.scheduleNext(getApplication())
+    }
+
     // ---- goals -------------------------------------------------------
 
     private val goalsRepository = com.mesbesn.anchor.goals.GoalsRepository.get(app)
@@ -286,11 +305,12 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         kind: com.mesbesn.anchor.data.AccountKind,
         openingMinor: Long,
         percent: Double,
+        color: String?,
         done: (Boolean) -> Unit,
     ) = viewModelScope.launch {
         done(
-            if (existing == null) moneyRepository.addAccount(name, kind, openingMinor, percent)
-            else moneyRepository.updateAccount(existing, name, kind, openingMinor, percent),
+            if (existing == null) moneyRepository.addAccount(name, kind, openingMinor, percent, color)
+            else moneyRepository.updateAccount(existing, name, kind, openingMinor, percent, color),
         )
     }
 

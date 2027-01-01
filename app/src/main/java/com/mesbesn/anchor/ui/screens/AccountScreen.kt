@@ -1,6 +1,9 @@
 package com.mesbesn.anchor.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.TextButton
+import com.mesbesn.anchor.money.accountDebt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -59,11 +62,14 @@ fun AccountScreen(
     key: String,
     accounts: List<Account>,
     entries: List<MoneyEntry>,
-    onSave: (existing: Account, name: String, kind: AccountKind, openingMinor: Long, percent: Double, done: (Boolean) -> Unit) -> Unit,
+    onSave: (existing: Account, name: String, kind: AccountKind, openingMinor: Long, percent: Double, color: String?, done: (Boolean) -> Unit) -> Unit,
     onRemove: (Account) -> Unit,
     onEditEntry: (Long) -> Unit,
     onBack: () -> Unit,
+    /** Inside the accounts pager: [top] (the colour card) replaces the header, and the page shows debt and type. */
+    top: (@Composable () -> Unit)? = null,
 ) {
+    val embedded = top != null
     val account = accounts.firstOrNull { it.syncId == key }
     val name = account?.name ?: key
     val opening = account?.openingMinor ?: 0L
@@ -82,12 +88,13 @@ fun AccountScreen(
     val cashback = account?.let { cardSummaries(listOf(it), entries, month).firstOrNull() }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 40.dp),
+        modifier = if (embedded) Modifier.fillMaxSize() else Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = if (embedded) 4.dp else 16.dp, bottom = 40.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            MoneyHeader(back = "Back", onBack = onBack, action = if (account != null) "Edit" else null, onAction = { editing = true })
+            if (top != null) top()
+            else MoneyHeader(back = "Back", onBack = onBack, action = if (account != null) "Edit" else null, onAction = { editing = true })
         }
 
         if (account == null && moves.isEmpty()) {
@@ -97,7 +104,7 @@ fun AccountScreen(
             return@LazyColumn
         }
 
-        item {
+        if (!embedded) item {
             Text(name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(6.dp))
             Text(
@@ -110,13 +117,40 @@ fun AccountScreen(
 
         item {
             AnchorCard {
-                SectionLabel(if (owed) "You owe" else "Balance now")
-                Spacer(Modifier.height(6.dp))
-                RollingText(
-                    formatMoney(if (owed) -balance else balance),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = if (balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
+                if (embedded) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SectionLabel("Balance now") }
+                        if (account != null) TextButton(onClick = { editing = true }) { Text("Edit") }
+                    }
+                    RollingText(
+                        formatMoney(balance),
+                        style = MaterialTheme.typography.displayMedium,
+                        color = if (balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        MoneyStat(
+                            "Debt",
+                            formatMoney(accountDebt(balance)),
+                            Modifier.weight(1f),
+                            if (balance < 0) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified,
+                        )
+                        MoneyStat(
+                            "Type",
+                            account?.let { runCatching { AccountKind.valueOf(it.kind).label }.getOrDefault(it.kind) } ?: "Removed",
+                            Modifier.weight(1f),
+                        )
+                        MoneyStat("Opened at", formatMoney(opening), Modifier.weight(1f))
+                    }
+                } else {
+                    SectionLabel(if (owed) "You owe" else "Balance now")
+                    Spacer(Modifier.height(6.dp))
+                    RollingText(
+                        formatMoney(if (owed) -balance else balance),
+                        style = MaterialTheme.typography.displayMedium,
+                        color = if (balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
 
@@ -219,8 +253,8 @@ fun AccountScreen(
             taken = accounts.map { it.name }.filter { it != account.name },
             onDismiss = { editing = false },
             onRemove = { editing = false; onRemove(account) },
-        ) { newName, kind, openingMinor, percent ->
-            onSave(account, newName, kind, openingMinor, percent) { if (it) editing = false }
+        ) { newName, kind, openingMinor, percent, color ->
+            onSave(account, newName, kind, openingMinor, percent, color) { if (it) editing = false }
         }
     }
 }

@@ -79,8 +79,7 @@ import com.mesbesn.anchor.ui.screens.CalendarScreen
 import com.mesbesn.anchor.ui.screens.ShelfScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
 import com.mesbesn.anchor.ui.screens.AddHabitScreen
-import com.mesbesn.anchor.ui.screens.AccountScreen
-import com.mesbesn.anchor.ui.screens.AccountsScreen
+import com.mesbesn.anchor.ui.screens.AccountsPagerScreen
 import com.mesbesn.anchor.ui.screens.MoneyScreen
 import com.mesbesn.anchor.ui.screens.MoneyTabs
 import com.mesbesn.anchor.ui.screens.JarScreen
@@ -125,6 +124,8 @@ object Routes {
     const val MONEY = "money"
     /** A launch target only: Money, opened on the Jar. */
     const val JAR = "jar"
+    /** Only as a start destination: the morning summary opens the calendar page. */
+    const val CALENDAR = "calendar"
     /** A launch target only: the Books page of home. */
     const val BOOKS = "books"
     const val SHELF = "shelf"
@@ -307,6 +308,10 @@ fun AnchorApp(
                 nav.popBackStack(Routes.HOME, inclusive = false)
                 pager.scrollToPage(BOOKS_PAGE)
             }
+            Routes.CALENDAR -> {
+                nav.popBackStack(Routes.HOME, inclusive = false)
+                pager.scrollToPage(CALENDAR_PAGE)
+            }
             Routes.JAR -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
                 showJar = true
@@ -321,6 +326,23 @@ fun AnchorApp(
             }
         }
         if (startDestination != null) onStartHandled()
+    }
+
+    @Composable
+    fun AccountsRoute(startKey: String?) {
+        AccountsPagerScreen(
+            startKey = startKey,
+            accounts = accounts,
+            entries = moneyEntries,
+            onAdd = { name, kind, opening, percent, color, done -> viewModel.saveAccount(null, name, kind, opening, percent, color, done) },
+            onSave = { existing, name, kind, opening, percent, color, done -> viewModel.saveAccount(existing, name, kind, opening, percent, color, done) },
+            onRemove = { account ->
+                viewModel.removeAccount(account.id)
+                say("Removed ${account.name}", "Undo") { viewModel.restoreAccount(account.id) }
+            },
+            onEditEntry = { nav.navigate(Routes.editMoney(it)) },
+            onBack = { nav.popBackStack() },
+        )
     }
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -634,32 +656,14 @@ fun AnchorApp(
                     onBack = { nav.popBackStack() },
                 )
             }
-            composable(Routes.ACCOUNTS) {
-                AccountsScreen(
-                    accounts = accounts,
-                    entries = moneyEntries,
-                    onAdd = { name, kind, opening, percent, done -> viewModel.saveAccount(null, name, kind, opening, percent, done) },
-                    onOpen = { name -> nav.navigate(Routes.account(accounts.firstOrNull { it.name == name }?.syncId ?: name)) },
-                    onBack = { nav.popBackStack() },
-                )
-            }
+            // Accounts: a pager, one page per account under its colour card.
+            // Routes.ACCOUNT opens the same pager on one account.
+            composable(Routes.ACCOUNTS) { AccountsRoute(null) }
             composable(
                 Routes.ACCOUNT,
                 arguments = listOf(navArgument("key") { type = NavType.StringType }),
             ) { backStackEntry ->
-                AccountScreen(
-                    key = backStackEntry.arguments?.getString("key").orEmpty(),
-                    accounts = accounts,
-                    entries = moneyEntries,
-                    onSave = { existing, name, kind, opening, percent, done -> viewModel.saveAccount(existing, name, kind, opening, percent, done) },
-                    onRemove = { account ->
-                        viewModel.removeAccount(account.id)
-                        nav.popBackStack()
-                        say("Removed ${account.name}", "Undo") { viewModel.restoreAccount(account.id) }
-                    },
-                    onEditEntry = { nav.navigate(Routes.editMoney(it)) },
-                    onBack = { nav.popBackStack() },
-                )
+                AccountsRoute(backStackEntry.arguments?.getString("key"))
             }
             composable(Routes.ADD_HABIT) {
                 AddHabitScreen(
@@ -724,12 +728,18 @@ fun AnchorApp(
             composable(Routes.SETTINGS) {
                 val theme by viewModel.theme.collectAsStateWithLifecycle()
                 val hour by viewModel.reminderHour.collectAsStateWithLifecycle()
+                val morningOn by viewModel.morningSummary.collectAsStateWithLifecycle()
+                val morningMinute by viewModel.morningMinute.collectAsStateWithLifecycle()
                 SettingsScreen(
                     theme = theme,
                     reminderHour = hour,
                     onTheme = { viewModel.setTheme(it) },
                     onReminderHour = { viewModel.setReminderHour(it) },
                     onBack = { nav.popBackStack() },
+                    morningOn = morningOn,
+                    morningMinute = morningMinute,
+                    onMorningOn = { viewModel.setMorningSummary(it) },
+                    onMorningMinute = { viewModel.setMorningMinute(it) },
                 )
             }
             composable(Routes.GOALS) {

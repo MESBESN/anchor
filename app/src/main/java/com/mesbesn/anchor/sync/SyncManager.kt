@@ -491,6 +491,8 @@ class SyncManager private constructor(private val context: Context) {
                 // bigint arrives as a string from the server's driver; optLong reads either.
                 openingMinor = obj.optLong("opening_minor"),
                 cashbackPercent = obj.optDouble("cashback_percent", 0.0),
+                // A server without the column yet sends no key: keep this phone's colour.
+                color = if (obj.has("color")) obj.stringOrNull("color") else existing?.color,
                 syncId = syncId,
                 updatedAt = updatedAt,
                 deletedAt = deletedAt,
@@ -1138,6 +1140,7 @@ class SyncManager private constructor(private val context: Context) {
         put("kind", kind)
         put("openingMinor", openingMinor)
         put("cashbackPercent", cashbackPercent)
+        put("color", color ?: JSONObject.NULL)
         put("updatedAt", Instant.ofEpochMilli(updatedAt).toString())
         put("deletedAt", deletedAt?.let { Instant.ofEpochMilli(it).toString() })
     }

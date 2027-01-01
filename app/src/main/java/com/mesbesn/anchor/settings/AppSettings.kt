@@ -41,6 +41,36 @@ class AppSettings(private val context: Context) {
         val WEEKLY_BUDGET_AT = longPreferencesKey("money_weekly_budget_at")
         val WEEKLY_BUDGET_DIRTY = booleanPreferencesKey("money_weekly_budget_dirty")
         val JAR_START = stringPreferencesKey("jar_start")
+        val MORNING_SUMMARY = booleanPreferencesKey("calendar_morning_summary")
+        val MORNING_MINUTE = intPreferencesKey("calendar_morning_minute")
+        val MORNING_SENT_ON = stringPreferencesKey("calendar_morning_sent_on")
+    }
+
+    /** The calendar's morning summary: on unless turned off, at [morningMinute] (07:30 unless changed). */
+    val morningSummary: Flow<Boolean> = context.appDataStore.data.map { it[Keys.MORNING_SUMMARY] ?: true }
+
+    suspend fun morningSummaryNow(): Boolean = morningSummary.first()
+
+    suspend fun setMorningSummary(on: Boolean) {
+        context.appDataStore.edit { it[Keys.MORNING_SUMMARY] = on }
+    }
+
+    /** Minutes after midnight. */
+    val morningMinute: Flow<Int> = context.appDataStore.data.map {
+        (it[Keys.MORNING_MINUTE] ?: com.mesbesn.anchor.calendar.DEFAULT_MORNING_MINUTE).coerceIn(0, 24 * 60 - 1)
+    }
+
+    suspend fun morningMinuteNow(): Int = morningMinute.first()
+
+    suspend fun setMorningMinute(minute: Int) {
+        context.appDataStore.edit { it[Keys.MORNING_MINUTE] = minute.coerceIn(0, 24 * 60 - 1) }
+    }
+
+    /** The day (yyyy-mm-dd) the summary last went out, so a second wake-up stays quiet. */
+    suspend fun morningSentOnNow(): String? = context.appDataStore.data.first()[Keys.MORNING_SENT_ON]
+
+    suspend fun setMorningSentOn(day: String) {
+        context.appDataStore.edit { it[Keys.MORNING_SENT_ON] = day }
     }
 
     /**

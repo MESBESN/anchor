@@ -84,3 +84,29 @@ fun weekRoadmap(roadmaps: List<RoadmapView>, friday: String): WeekRoadmap {
             .sortedBy { it.date },
     )
 }
+
+// ---- the morning summary ---------------------------------------------------
+// One notification a morning with today's plan; nothing on a day with nothing
+// planned. The same text as morningSummary in the website's lib/calendar.ts.
+
+/** 07:30, as minutes after midnight. */
+const val DEFAULT_MORNING_MINUTE = 7 * 60 + 30
+
+data class MorningSummary(val title: String, val body: String, val count: Int)
+
+private fun shortPlan(plan: String): String {
+    val line = plan.trim().lineSequence().first().trim()
+    return if (line.length > 40) line.take(39).trimEnd() + "…" else line
+}
+
+/** "3 things today" and "09:00 Lecture · 14:00 Lesson · 19:00 Gym"; the day line last, without a time. */
+fun morningSummary(slots: List<CalendarSlot>): MorningSummary? {
+    val planned = slots.filter { it.plan.isNotBlank() }
+    val items = planned.filter { it.hour != null }.sortedBy { it.hour }.map { "${pad(it.hour!!)}:00 ${shortPlan(it.plan)}" } +
+        planned.filter { it.hour == null }.map { shortPlan(it.plan) }
+    if (items.isEmpty()) return null
+    val count = items.size
+    return MorningSummary(if (count == 1) "1 thing today" else "$count things today", items.joinToString(" · "), count)
+}
+
+fun formatMinute(minute: Int): String = "${pad(minute / 60)}:${pad(minute % 60)}"

@@ -187,7 +187,7 @@ fun MoneyScreen(
                     AccountBars(held, onOpenAccount)
                 }
                 Spacer(Modifier.height(12.dp))
-                GoldLink(if (accounts.isEmpty()) "Add accounts  ›" else "Accounts & cards  ›", onOpenAccounts)
+                GoldLink(if (accounts.isEmpty()) "Add accounts  ›" else "Accounts  ›", onOpenAccounts)
             }
         }
 
@@ -283,7 +283,7 @@ fun MoneyScreen(
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LinkTile("Subscriptions", onOpenCalendar, Modifier.weight(1f))
-                LinkTile("Accounts & cards", onOpenAccounts, Modifier.weight(1f))
+                LinkTile("Accounts", onOpenAccounts, Modifier.weight(1f))
             }
         }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.mesbesn.anchor.data.Account
 import com.mesbesn.anchor.data.AccountKind
 import com.mesbesn.anchor.data.MoneyEntry
+import com.mesbesn.anchor.money.accountColor
 import com.mesbesn.anchor.money.balances
 import com.mesbesn.anchor.money.cardSummaries
 import com.mesbesn.anchor.money.formatMoney
@@ -44,91 +45,8 @@ import com.mesbesn.anchor.money.parseSignedMinor
 import com.mesbesn.anchor.ui.SectionLabel
 import java.time.YearMonth
 
-/**
- * Where money sits: cash, each bank account, each card, with its balance now.
- *
- * A balance is the opening amount you give an account plus everything noted
- * against it since, so it is only as true as what you note. A card opens at
- * what you owe on it, as a minus; paying it off is a transfer from the bank.
- * Cards also show their cashback: what the percentage says you should have
- * earned this month, and the Cashback or Bonus income actually noted on it.
- * Tap one for its own screen, where it is also edited and removed.
- */
-@Composable
-fun AccountsScreen(
-    accounts: List<Account>,
-    entries: List<MoneyEntry>,
-    onAdd: (name: String, kind: AccountKind, openingMinor: Long, percent: Double, done: (Boolean) -> Unit) -> Unit,
-    onOpen: (name: String) -> Unit,
-    onBack: () -> Unit,
-) {
-    var adding by remember { mutableStateOf(false) }
-    val held = balances(accounts, entries).associateBy { it.name }
-    val cashback = cardSummaries(accounts, entries, YearMonth.now()).associateBy { it.card.name }
-
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-    ) {
-        MoneyHeader(back = "Back", onBack = onBack, action = "Add account", onAction = { adding = true })
-
-        Spacer(Modifier.height(4.dp))
-        Text("Accounts & cards", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "Give each one the balance it has today; everything you note from here moves it. Moving money between them (cash from the bank, paying a card off) is a Transfer.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(Modifier.height(24.dp))
-        if (accounts.isEmpty()) {
-            Text("No accounts yet. Tap Add account: Cash, Bank A, Bank B, a card.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            accounts.forEach { account ->
-                val balance = held[account.name]?.balance ?: account.openingMinor
-                AnchorCard(onClick = { onOpen(account.name) }, padding = 16.dp) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(account.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                (runCatching { AccountKind.valueOf(account.kind).label }.getOrDefault(account.kind)) +
-                                    "  ·  opened at ${formatMoney(account.openingMinor)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        RollingText(
-                            formatMoney(balance),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = if (balance < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    cashback[account.name]?.let { s ->
-                        Spacer(Modifier.height(12.dp))
-                        Row(Modifier.fillMaxWidth()) {
-                            MoneyStat("Spent this month", formatMoney(s.spent), Modifier.weight(1f))
-                            MoneyStat("Should earn ${account.cashbackPercent}%", formatMoney(s.expected), Modifier.weight(1f))
-                            MoneyStat("Received", formatMoney(s.received), Modifier.weight(1f), IncomeGreen)
-                        }
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(40.dp))
-    }
-
-    if (adding) {
-        AccountDialog(taken = accounts.map { it.name }, onDismiss = { adding = false }) { name, kind, opening, percent ->
-            onAdd(name, kind, opening, percent) { adding = !it }
-        }
-    }
-}
+// The accounts list became the accounts pager (AccountsPager.kt). What is
+// left here is shared by it and AccountScreen: the stat cell and the dialog.
 
 @Composable
 internal fun MoneyStat(label: String, value: String, modifier: Modifier, color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified) {
@@ -150,12 +68,13 @@ internal fun AccountDialog(
     taken: List<String>,
     onDismiss: () -> Unit,
     onRemove: (() -> Unit)? = null,
-    onSave: (name: String, kind: AccountKind, openingMinor: Long, percent: Double) -> Unit,
+    onSave: (name: String, kind: AccountKind, openingMinor: Long, percent: Double, color: String?) -> Unit,
 ) {
     var name by remember { mutableStateOf(account?.name ?: "") }
     var kind by remember { mutableStateOf(account?.let { runCatching { AccountKind.valueOf(it.kind) }.getOrNull() } ?: AccountKind.BANK) }
     var opening by remember { mutableStateOf(account?.let { minorToInput(it.openingMinor) } ?: "") }
     var percent by remember { mutableStateOf(account?.cashbackPercent?.takeIf { it > 0 }?.toString() ?: "") }
+    var color by remember { mutableStateOf(account?.color) }
     val openingMinor = if (opening.isBlank()) 0L else parseSignedMinor(opening)
     val p = if (percent.isBlank()) 0.0 else percent.trim().replace(',', '.').toDoubleOrNull()
     // Names are unique: entries point at an account by name.
@@ -165,7 +84,7 @@ internal fun AccountDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (account == null) "New account" else "Edit account") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLabel("Name")
                 MoneyField(name, { name = it })
                 SectionLabel("Kind")
@@ -174,6 +93,8 @@ internal fun AccountDialog(
                 }
                 SectionLabel(if (kind == AccountKind.CARD) "Owed today, as a minus (e.g. -1500)" else "Balance today")
                 MoneyField(opening, { opening = it }, keyboard = KeyboardType.Text)
+                SectionLabel("Card colour")
+                AccountColorPicker(color, fallback = accountColor(null, kind.name), onChange = { color = it })
                 if (kind == AccountKind.CARD) {
                     SectionLabel("Cashback % (0 if none)")
                     MoneyField(percent, { percent = it }, keyboard = KeyboardType.Decimal)
@@ -184,7 +105,7 @@ internal fun AccountDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = ok, onClick = { if (openingMinor != null && p != null) onSave(name, kind, openingMinor, p) }) {
+            TextButton(enabled = ok, onClick = { if (openingMinor != null && p != null) onSave(name, kind, openingMinor, p, color) }) {
                 Text(if (account == null) "Add" else "Save")
             }
         },

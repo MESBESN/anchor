@@ -66,6 +66,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".calendar.MorningSummaryReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".roadmap.MottoAlarmReceiver"
             android:exported="false" />
 

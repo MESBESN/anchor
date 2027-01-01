@@ -45,6 +45,7 @@ class AnchorApplication : Application() {
             runCatching { PersonReminderAlarm.scheduleNext(this@AnchorApplication) }
             runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(this@AnchorApplication) }
             runCatching { com.mesbesn.anchor.roadmap.MottoAlarm.scheduleNext(this@AnchorApplication) }
+            runCatching { com.mesbesn.anchor.calendar.MorningSummaryAlarm.scheduleNext(this@AnchorApplication) }
         }
     }
 }
@@ -130,6 +131,7 @@ class MainActivity : ComponentActivity() {
             Notifier.DESTINATION_MONEY -> Routes.MONEY
             Notifier.DESTINATION_BOOKS -> Routes.BOOKS
             Notifier.DESTINATION_JAR -> Routes.JAR
+            Notifier.DESTINATION_CALENDAR -> Routes.CALENDAR
             Notifier.DESTINATION_MONEY_INCOME -> Routes.MONEY_INCOME
             Notifier.DESTINATION_MONEY_SPEND -> Routes.MONEY_SPEND
             else -> null

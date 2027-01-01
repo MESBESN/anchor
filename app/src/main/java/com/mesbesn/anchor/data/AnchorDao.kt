@@ -522,8 +522,8 @@ interface AnchorDao {
     @Insert
     suspend fun insert(account: Account): Long
 
-    @Query("UPDATE money_accounts SET name = :name, kind = :kind, openingMinor = :openingMinor, cashbackPercent = :percent, updatedAt = :at, dirty = 1 WHERE id = :id")
-    suspend fun updateAccount(id: Long, name: String, kind: String, openingMinor: Long, percent: Double, at: Long)
+    @Query("UPDATE money_accounts SET name = :name, kind = :kind, openingMinor = :openingMinor, cashbackPercent = :percent, color = :color, updatedAt = :at, dirty = 1 WHERE id = :id")
+    suspend fun updateAccount(id: Long, name: String, kind: String, openingMinor: Long, percent: Double, color: String?, at: Long)
 
     /** Entries (both ends of a transfer) and subscriptions name their account as text; a rename has to carry them along, as real edits. */
     @Query("UPDATE money_entries SET account = CASE WHEN account = :from THEN :to ELSE account END, toAccount = CASE WHEN toAccount = :from THEN :to ELSE toAccount END, updatedAt = :at, dirty = 1 WHERE (account = :from OR toAccount = :from) AND deletedAt IS NULL")
