@@ -11,6 +11,7 @@ import { EmptyState } from "./EmptyState";
 import { SearchField } from "./SearchField";
 import { SegmentedControl } from "./SegmentedControl";
 import { CheckIcon } from "./icons";
+import { StreakBadge } from "./StreakFlame";
 import { doneDays, goalStatus, nudge as goalNudge, progressLine, type GoalLogs } from "@/lib/habitGoal";
 import { AmountEditor, EMPTY_GOAL, FinishedShelf, FinishPanel, GoalBar, GoalFields, goalFromDraft, type GoalDraft } from "./HabitGoal";
 
@@ -303,8 +304,8 @@ export function HabitsBrowser({
                       </span>
                     ) : (
                       streak > 0 && !habit.archived && (
-                        <span className="habit-head-streak" aria-label={`${streak} day streak`}>
-                          {streak} <span aria-hidden="true">🔥</span>
+                        <span className="habit-head-streak">
+                          <StreakBadge streak={streak} lit={done} />
                         </span>
                       )
                     )}

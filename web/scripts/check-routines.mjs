@@ -2,7 +2,7 @@
 // numbers asserted in RoutineMathTest.kt.
 import assert from "node:assert/strict";
 import {
-  flameTier, isDone, isMilestone, leaves, leftLabel, reminderText, routineStreak, stepsLeft, streak, wouldCycle,
+  flameTier, isDone, isDue, localClock, isMilestone, leaves, leftLabel, reminderText, routineStreak, stepsLeft, streak, wouldCycle,
 } from "../lib/routines.ts";
 
 const step = (id) => ({ id, kind: "step" });
@@ -67,5 +67,14 @@ assert.equal(reminderText([]), "All done.");
 assert.equal(reminderText(["Water"]), "1 step left · Water");
 assert.equal(reminderText(["Water", "Stretch"]), "2 steps left · Water, Stretch");
 assert.equal(reminderText(["a", "b", "c", "d", "e"]), "5 steps left · a, b, c +2");
+
+// The website's reminder clock (no Kotlin twin: the phone uses its own alarm).
+assert.deepEqual(localClock(new Date("2026-12-10T06:05:00Z"), "Europe/Berlin"), { date: "2026-12-10", time: "07:05" });
+assert.deepEqual(localClock(new Date("2026-12-10T23:30:00Z"), "Asia/Tokyo"), { date: "2026-12-11", time: "08:30" });
+assert.deepEqual(localClock(new Date("2026-12-10T06:05:00Z"), "Not/AZone"), { date: "2026-12-10", time: "06:05" });
+assert.equal(isDue("07:00", "07:05"), true);
+assert.equal(isDue("07:00", "06:59"), false);
+assert.equal(isDue("07:00", "08:30"), true);
+assert.equal(isDue("07:00", "08:31"), false);
 
 console.log("routines: ok");

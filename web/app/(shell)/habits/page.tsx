@@ -4,6 +4,8 @@ import { listEntries, listHabitCompletions, listHabitVersions, listHabits } from
 import { buildHabitViews, byTimeThenCreated, toIsoDay } from "@/lib/habits";
 import { PageHeader } from "@/components/PageHeader";
 import { HabitsBrowser } from "@/components/HabitsBrowser";
+import { RoutinesSection } from "@/components/RoutinesSection";
+import { listRoutineChecks, listRoutineItems, listRoutines } from "@/lib/routinesDb";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +21,14 @@ export default async function HabitsPage() {
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
-  const [habits, versions, completions, entries] = await Promise.all([
+  const [habits, versions, completions, entries, routines, routineItems, routineChecks] = await Promise.all([
     listHabits(userId),
     listHabitVersions(userId),
     listHabitCompletions(userId),
     listEntries(userId),
+    listRoutines(userId),
+    listRoutineItems(userId),
+    listRoutineChecks(userId),
   ]);
 
   const views = buildHabitViews({ habits, versions, completions: [] }).sort(byTimeThenCreated);
@@ -48,6 +53,14 @@ export default async function HabitsPage() {
       <PageHeader
         title="Habits"
         description="Every day, no exceptions. What a lesson turns into once you stop needing the reminder."
+      />
+      <RoutinesSection
+        routines={routines}
+        items={routineItems}
+        checks={routineChecks}
+        habits={views.map((v) => ({ clientId: v.clientId, title: v.title, archived: v.archived, goal: v.goal }))}
+        completionDates={completionDates}
+        completionLogs={completionLogs}
       />
       <HabitsBrowser
         habits={views}

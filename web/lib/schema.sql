@@ -1705,3 +1705,60 @@ CREATE TABLE IF NOT EXISTS mcp_keys (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS mcp_keys_hash_idx ON mcp_keys (key_hash);
 CREATE INDEX IF NOT EXISTS mcp_keys_user_idx ON mcp_keys (user_id, created_at DESC);
+
+-- ---- routines (habits page) ------------------------------------------------
+-- Also created on first use by ensureRoutineTables() in lib/routinesDb.ts.
+-- A routine's lines are steps, habits or other routines; routine_checks holds a
+-- step ticked or a routine done, one row per (target, day), tombstoned on undo.
+
+CREATE TABLE IF NOT EXISTS routines (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    time_of_day TEXT NOT NULL DEFAULT 'any',
+    remind_at TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    archived_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+ALTER TABLE routines ADD COLUMN IF NOT EXISTS tz TEXT;
+ALTER TABLE routines ADD COLUMN IF NOT EXISTS last_reminded_on DATE;
+CREATE UNIQUE INDEX IF NOT EXISTS routines_user_client_idx ON routines (user_id, client_id);
+CREATE INDEX IF NOT EXISTS routines_user_seq_idx ON routines (user_id, seq);
+
+CREATE TABLE IF NOT EXISTS routine_items (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    routine_client_id TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL,
+    title TEXT,
+    habit_client_id TEXT,
+    child_routine_client_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS routine_items_user_client_idx ON routine_items (user_id, client_id);
+CREATE INDEX IF NOT EXISTS routine_items_user_seq_idx ON routine_items (user_id, seq);
+
+CREATE TABLE IF NOT EXISTS routine_checks (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    target_client_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    local_date DATE NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX IF NOT EXISTS routine_checks_user_target_day_idx ON routine_checks (user_id, target_client_id, local_date);
+CREATE INDEX IF NOT EXISTS routine_checks_user_seq_idx ON routine_checks (user_id, seq);

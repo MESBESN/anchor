@@ -163,3 +163,40 @@ export function reminderText(leftTitles: string[]): string {
 export function timeLabel(time: RoutineTime): string {
   return time === "morning" ? "Morning" : time === "night" ? "Night" : "Any time";
 }
+
+/** The wall clock in a time zone: "yyyy-mm-dd" and "HH:MM". Falls back to UTC for an unknown zone. */
+export function localClock(now: Date, timeZone: string | null): { date: string; time: string } {
+  const read = (zone: string) => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(now);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+    return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
+  };
+  try {
+    return read(timeZone ?? "UTC");
+  } catch {
+    return read("UTC");
+  }
+}
+
+function minutesOf(hm: string): number {
+  const [h, m] = hm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/**
+ * True when a reminder at [remindAt] is due at local [time]: the time has
+ * come, and not more than [windowMinutes] ago (a late scheduler still
+ * catches it; a routine made at 23:00 for 07:00 does not ring at once).
+ */
+export function isDue(remindAt: string, time: string, windowMinutes = 90): boolean {
+  const gap = minutesOf(time) - minutesOf(remindAt);
+  return gap >= 0 && gap <= windowMinutes;
+}

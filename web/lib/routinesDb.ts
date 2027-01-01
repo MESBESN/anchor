@@ -1,7 +1,7 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { completionsForDate, listHabitVersions, listHabits } from "@/lib/db";
 import { buildHabitViews, toIsoDay } from "@/lib/habits";
-import { isDone, isRoutineItemKind, isRoutineTime, type RoutineItemKind, type RoutineTime, type RoutineWorld } from "@/lib/routines";
+import { isDone, isRoutineItemKind, leafDone, leaves, isRoutineTime, type RoutineItemKind, type RoutineTime, type RoutineWorld } from "@/lib/routines";
 
 // Routines, their lines, and per-day checks (a step ticked, a routine done).
 // Synced with the phone like habits: client_id is the shared identity, seq is
@@ -338,7 +338,13 @@ export async function routineWorld(userId: number, date: string, data?: {
   routines: Routine[];
   items: RoutineItem[];
   checks: RoutineCheck[];
-}): Promise<{ world: RoutineWorld; routines: Routine[]; items: RoutineItem[]; checks: RoutineCheck[] }> {
+}): Promise<{
+  world: RoutineWorld;
+  routines: Routine[];
+  items: RoutineItem[];
+  checks: RoutineCheck[];
+  habitTitles: Record<string, string>;
+}> {
   const [routines, items, checks, habits, versions, completions] = await Promise.all([
     data?.routines ?? listRoutines(userId),
     data?.items ?? listRoutineItems(userId),
@@ -367,7 +373,8 @@ export async function routineWorld(userId: number, date: string, data?: {
     habitDays: Object.fromEntries(views.filter((v) => v.done).map((v) => [v.clientId, [date]])),
     activeHabits: views.filter((v) => !v.archived).map((v) => v.clientId),
   };
-  return { world, routines, items, checks };
+  const habitTitles = Object.fromEntries(views.map((v) => [v.clientId, v.title]));
+  return { world, routines, items, checks, habitTitles };
 }
 
 /**
@@ -415,4 +422,24 @@ export async function markRoutineReminded(userId: number, clientId: string, date
   await getSql()`
     UPDATE routines SET last_reminded_on = ${date} WHERE user_id = ${userId} AND client_id = ${clientId}
   `;
+}
+
+/** Per routine, on [date]: done, how many things in all, and the titles still to tick. */
+export async function routineProgress(userId: number, date: string) {
+  const { world, routines, items, habitTitles } = await routineWorld(userId, date);
+  const stepTitle = new Map(items.map((i) => [i.client_id, i.title ?? ""]));
+  return new Map(
+    routines.map((r) => {
+      const all = leaves(world, r.client_id);
+      const left = all.filter((l) => !leafDone(world, l, date));
+      return [
+        r.client_id,
+        {
+          done: all.length > 0 && left.length === 0,
+          total: all.length,
+          leftTitles: left.map((l) => (l.kind === "habit" ? habitTitles[l.id] ?? "" : stepTitle.get(l.id) ?? "")),
+        },
+      ];
+    }),
+  );
 }
