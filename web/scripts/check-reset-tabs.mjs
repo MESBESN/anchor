@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { TABS, pickTabs, planQueries, summarize, tablesOf } from "./reset-tabs-plan.mjs";
+import { SPECIAL, TABS, TOMBSTONE, pickTabs, planQueries, summarize, tablesOf } from "./reset-tabs-plan.mjs";
 
 const ALL = Object.keys(TABS);
 
@@ -50,16 +50,19 @@ for (const p of plan) {
   assert.doesNotMatch(p.text, /\bDROP\b|TRUNCATE/i);
 }
 const touched = (verb, table) => plan.some((p) => p.text.trimStart().startsWith(verb) && p.text.includes(` ${table} `));
-for (const [tab, { sync, tables }] of Object.entries(TABS)) {
-  for (const t of tables) {
-    if (["money_settings", "jar_settings", "jar_weeks"].includes(t)) continue; // special-cased below
-    if (sync === "cursor") {
-      assert.ok(touched("UPDATE", t), `${tab}: ${t} is not tombstoned`);
-      assert.ok(!touched("DELETE", t), `${tab}: ${t} is deleted, but the phone holds a copy`);
-    } else {
-      assert.ok(touched("DELETE", t), `${tab}: ${t} is not deleted`);
-    }
+for (const t of everyTable) {
+  if (SPECIAL.has(t)) continue; // checked below
+  if (t in TOMBSTONE) {
+    assert.ok(touched("UPDATE", t), `${t} is not tombstoned`);
+    assert.ok(!touched("DELETE", t), `${t} is deleted, but a phone may hold a copy`);
+  } else {
+    assert.ok(touched("DELETE", t), `${t} is not deleted`);
   }
+}
+// Every table a phone pulls by cursor (SyncManager.pull) must be tombstoned.
+for (const t of ["money_entries", "money_subscriptions", "money_accounts", "roadmaps", "roadmap_categories",
+  "roadmap_nodes", "roadmap_timer_sessions", "projects", "work_goals", "work_notes"]) {
+  assert.ok(t in TOMBSTONE, `${t} is pulled by the phone but would be deleted`);
 }
 assert.ok(!plan.some((p) => p.text.includes("jar_settings")), "the Jar's start day stays");
 // Three closed weeks between the 6th and the 27th, each written at 0.
@@ -68,6 +71,7 @@ assert.equal(plan.filter((p) => p.text.includes("INSERT INTO jar_weeks")).length
 // Only the named tabs, and only tables that exist.
 const workOnly = planQueries({ rows: fixture, userId: 7, tabs: ["Work"], today: "2026-11-27" });
 assert.equal(workOnly.length, 3);
+assert.ok(workOnly.every((p) => /projects|work_goals|work_notes/.test(p.text)));
 const noBooks = { ...fixture };
 delete noBooks.book_exam_attempts;
 assert.ok(!planQueries({ rows: noBooks, userId: 7, tabs: ["Books"], today: "2026-11-27" }).some((p) => p.text.includes("book_exam_attempts")));
@@ -158,9 +162,8 @@ for (const t of seeded) {
     assert.deepEqual(after1, before[t][u1], `${t}: outside the wipe, but touched`);
     continue;
   }
-  const tab = ALL.find((name) => TABS[name].tables.includes(t));
-  if (["jar_settings", "jar_weeks", "money_settings"].includes(t)) continue;
-  if (TABS[tab].sync === "cursor") {
+  if (SPECIAL.has(t)) continue;
+  if (t in TOMBSTONE) {
     assert.equal(after1.n, before[t][u1].n, `${t}: rows the phone holds were deleted, not tombstoned`);
     assert.equal(after1.dead, after1.n, `${t}: not every row is tombstoned`);
     assert.ok(after1.seq > before[t][u1].seq, `${t}: seq not bumped, the phone would never hear`);

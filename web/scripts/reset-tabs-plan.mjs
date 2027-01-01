@@ -7,43 +7,60 @@
 import { closedWeeks } from "../lib/jar.ts";
 import { DEFAULT_WEEKLY_BUDGET } from "../lib/money.ts";
 
-/**
- * Every table each tab owns. `sync` says how the phone holds the tab:
- *   cursor  - the phone keeps copies pulled by seq, so rows are tombstoned
- *             (emptied, deleted_at set, seq bumped) and the phone drops them;
- *   live    - the phone fetches the tab whole each time (Books, Ideas, the
- *             old Goals ladders), so a missing row is simply gone there too
- *             and the rows are deleted outright.
- */
+/** Every table each tab owns, in the order they are cleared. */
 export const TABS = {
-  Money: {
-    sync: "cursor",
-    tables: ["money_entries", "money_subscriptions", "money_accounts", "money_settings", "jar_goals", "jar_weeks", "jar_settings"],
-  },
-  Goals: {
-    sync: "cursor",
-    tables: ["roadmaps", "roadmap_categories", "roadmap_nodes", "roadmap_timer_sessions"],
-  },
-  Books: {
-    sync: "live",
-    tables: [
-      "books", "book_sections", "book_questions", "book_sessions", "book_answers", "book_commits",
-      "book_completions", "book_exams", "book_exam_answers", "book_exam_attempts",
-    ],
-  },
-  Ideas: {
-    sync: "live",
-    tables: ["ideas", "idea_videos", "idea_video_watches", "idea_questions", "idea_reviews", "idea_answers", "idea_attempts"],
-  },
-  Work: {
-    sync: "cursor",
-    tables: ["projects", "work_goals", "work_notes"],
-  },
-  Ladders: {
-    sync: "live",
-    tables: ["goals", "goal_steps", "goal_criteria", "goal_starred", "goal_sources"],
-  },
+  Money: ["money_entries", "money_subscriptions", "money_accounts", "money_settings", "jar_goals", "jar_weeks", "jar_settings"],
+  Goals: [
+    "roadmaps", "roadmap_categories", "roadmap_nodes", "roadmap_timer_sessions",
+    // Themes (the rework's Goals merge): a roadmap's books, videos, tests.
+    "theme_items", "theme_questions", "theme_tests", "theme_test_answers", "theme_test_attempts",
+  ],
+  Books: [
+    "books", "book_sections", "book_questions", "book_sessions", "book_answers", "book_commits",
+    "book_completions", "book_exams", "book_exam_answers", "book_exam_attempts",
+  ],
+  Ideas: ["ideas", "idea_videos", "idea_video_watches", "idea_questions", "idea_reviews", "idea_answers", "idea_attempts"],
+  Work: ["projects", "work_goals", "work_notes"],
+  Ladders: ["goals", "goal_steps", "goal_criteria", "goal_starred", "goal_sources"],
 };
+
+/**
+ * Tables that are tombstoned rather than deleted, with what is emptied in
+ * each row. These are the ones a phone keeps copies of, pulled by seq
+ * (SyncManager.pull: Money, roadmaps, Work), plus the theme tables, which
+ * carry seq and deleted_at for the same purpose. A deleted row would stay on
+ * the phone for good; a tombstone with a fresh seq comes down and is dropped.
+ *
+ * Everything else is deleted: Books, Ideas and the old ladders are fetched
+ * whole by the phone each time (a missing row is gone there too), and the
+ * answer/attempt logs have no seq at all.
+ */
+export const TOMBSTONE = {
+  money_entries: "amount_minor = 0, category = '', account = '', to_account = NULL, note = NULL",
+  money_subscriptions: "name = '', amount_minor = 0, account = ''",
+  money_accounts: "name = '', opening_minor = 0, cashback_percent = 0",
+  jar_goals: `name = '', price_minor = 0, link = NULL, photo_url = NULL, current_price_minor = NULL,
+       notified_price_minor = NULL, price_error = NULL, claimed_at = NULL, claimed_price_minor = NULL`,
+  roadmaps: "",
+  roadmap_categories: "",
+  // Progress goes too, or seeding the same plan again would bring it back.
+  roadmap_nodes: "started_at = NULL, done_at = NULL, done_on = NULL, done_log_line = NULL, state_updated_at = now()",
+  roadmap_timer_sessions: "ended_at = COALESCE(ended_at, now())",
+  theme_items: "done_at = NULL, done_on = NULL",
+  theme_questions: "",
+  theme_tests: "",
+  // The phone drops a deleted project's goals and notes with it, but a goal
+  // or note can outlive its project on the server, so each is marked too.
+  projects: "name = ''",
+  work_goals: "title = ''",
+  work_notes: "body = ''",
+};
+
+/** Tombstoned tables without an updated_at column. */
+const NO_UPDATED_AT = new Set(["theme_tests"]);
+
+/** Written specially (see planQueries), neither tombstoned nor deleted. */
+export const SPECIAL = new Set(["money_settings", "jar_weeks", "jar_settings"]);
 
 export const USAGE = `Usage (from web/, with .env.local pulled):
   npm run reset-tabs -- --user <email> --all              shows what would go
@@ -63,7 +80,7 @@ export function pickTabs(argv) {
   return { tabs };
 }
 
-export const tablesOf = (tabs) => tabs.flatMap((t) => TABS[t].tables);
+export const tablesOf = (tabs) => tabs.flatMap((t) => TABS[t]);
 
 /** Blob URLs a confirmed run deletes after the rows. */
 export function blobsOf(rows) {
@@ -86,7 +103,8 @@ export function summarize(rows, tabs) {
         ${live("jar_goals").length} Jar goals, ${blobsOf(rows).length} photos; budget back to the default ${DEFAULT_WEEKLY_BUDGET / 100} a week`);
         break;
       case "Goals":
-        lines.push(`Goals   ${live("roadmaps").length} plans${titles("roadmaps")}, ${live("roadmap_categories").length} levels/groups, ${live("roadmap_nodes").length} steps, ${live("roadmap_timer_sessions").length} timer sessions`);
+        lines.push(`Goals   ${live("roadmaps").length} plans${titles("roadmaps")}, ${live("roadmap_categories").length} levels/groups, ${live("roadmap_nodes").length} steps, ${live("roadmap_timer_sessions").length} timer sessions
+        themes: ${live("theme_items").length} books/videos, ${live("theme_questions").length} questions, ${all("theme_tests").length} tests`);
         break;
       case "Books":
         lines.push(`Books   ${live("books").length} books${titles("books")}, ${live("book_sections").length} chapters, ${live("book_questions").length} questions
@@ -120,11 +138,12 @@ export function planQueries({ rows, userId, tabs, today }) {
   const q = (text, params = []) => queries.push({ text, params: [userId, ...params] });
 
   /** Empties a table's rows and marks them deleted, newer than any copy the phone holds. */
-  const tombstone = (table, clear = "") => {
+  const tombstone = (table) => {
     if (!has(table)) return;
+    const clear = TOMBSTONE[table];
     q(`UPDATE ${table} SET ${clear ? `${clear}, ` : ""}
-         deleted_at = COALESCE(deleted_at, now()),
-         updated_at = GREATEST(now(), updated_at + interval '1 second'),
+         deleted_at = COALESCE(deleted_at, now()),${NO_UPDATED_AT.has(table) ? "" : `
+         updated_at = GREATEST(now(), updated_at + interval '1 second'),`}
          seq = nextval(pg_get_serial_sequence('${table}', 'seq'))
        WHERE user_id = $1`);
   };
@@ -132,15 +151,15 @@ export function planQueries({ rows, userId, tabs, today }) {
     if (has(table)) q(`DELETE FROM ${table} WHERE user_id = $1`);
   };
 
+  for (const tab of tabs) {
+    for (const table of TABS[tab]) {
+      if (SPECIAL.has(table)) continue;
+      if (table in TOMBSTONE) tombstone(table);
+      else remove(table);
+    }
+  }
+
   if (tabs.includes("Money")) {
-    tombstone("money_entries", "amount_minor = 0, category = '', account = '', to_account = NULL, note = NULL");
-    tombstone("money_subscriptions", "name = '', amount_minor = 0, account = ''");
-    tombstone("money_accounts", "name = '', opening_minor = 0, cashback_percent = 0");
-    tombstone(
-      "jar_goals",
-      `name = '', price_minor = 0, link = NULL, photo_url = NULL, current_price_minor = NULL,
-       notified_price_minor = NULL, price_error = NULL, claimed_at = NULL, claimed_price_minor = NULL`,
-    );
     if (has("money_settings")) {
       q(
         `INSERT INTO money_settings (user_id, weekly_budget_minor, monthly_budget_minor, updated_at)
@@ -171,28 +190,6 @@ export function planQueries({ rows, userId, tabs, today }) {
         );
       }
     }
-  }
-
-  if (tabs.includes("Goals")) {
-    // Every plan. Progress goes too, or seeding the same plan again would bring it back.
-    tombstone("roadmaps");
-    tombstone("roadmap_categories");
-    tombstone("roadmap_nodes", "started_at = NULL, done_at = NULL, done_on = NULL, done_log_line = NULL, state_updated_at = now()");
-    tombstone("roadmap_timer_sessions", "ended_at = COALESCE(ended_at, now())");
-  }
-
-  // The phone fetches these whole each time it shows them, so a row that is
-  // gone here is gone there at the next look: they can simply be deleted.
-  for (const tab of ["Books", "Ideas", "Ladders"]) {
-    if (tabs.includes(tab)) TABS[tab].tables.forEach(remove);
-  }
-
-  if (tabs.includes("Work")) {
-    // The phone drops a deleted project's goals and notes with it, but a goal
-    // or note can outlive its project on the server, so each is marked too.
-    tombstone("projects", "name = ''");
-    tombstone("work_goals", "title = ''");
-    tombstone("work_notes", "body = ''");
   }
 
   return queries;

@@ -9,8 +9,9 @@
 //
 //   Money:   entries, subscriptions, accounts, the budget (back to the default)
 //            and the Jar, with its goals and photos.
-//   Goals:   every roadmap/plan, its levels and groups, steps, progress and
-//            timer sessions.
+//   Goals:   every roadmap/plan/theme, its levels and groups, steps,
+//            progress, timer sessions, and the themes' books, videos,
+//            questions and tests.
 //   Books:   everything: books, chapters, questions, reading sessions,
 //            answers, commitments, completions, exams and their attempts.
 //   Ideas:   everything: ideas, videos, watches, questions, tests, answers
@@ -18,10 +19,12 @@
 //   Work:    projects, work goals and daily work notes.
 //   Ladders: the older goal ladders (goals, steps, criteria, stars, links).
 //
-// Rows the phone keeps a copy of (pulled by cursor: Money, Goals, Work) are
-// not deleted but emptied and marked as deleted: a row that merely vanished
-// here would stay on the phone for good. Books, Ideas and Ladders are fetched
-// whole by the phone each time, so those rows are deleted outright.
+// Rows a phone keeps a copy of (pulled by cursor: Money, roadmaps, themes,
+// Work) are not deleted but emptied and marked as deleted, with a fresh seq:
+// a row that merely vanished here would stay on the phone for good. Books,
+// Ideas and Ladders are fetched whole by the phone each time, so those rows
+// (and the answer/attempt logs) are deleted outright. See TOMBSTONE in
+// reset-tabs-plan.mjs.
 //
 // The statements themselves are in reset-tabs-plan.mjs, where
 // `npm run check-reset-tabs` exercises them without a real database.
