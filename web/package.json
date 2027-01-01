@@ -26,7 +26,8 @@
     "seed-books": "node --env-file=.env.local scripts/seed-books.mjs",
     "seed-roadmap": "node --env-file=.env.local scripts/seed-roadmap.mjs",
     "reset-tabs": "node --env-file=.env.local --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/reset-tabs.mjs",
-    "check-banks": "node scripts/check-idea-banks.mjs"
+    "check-banks": "node scripts/check-idea-banks.mjs",
+    "check-mcp": "node --experimental-strip-types --import ./scripts/alias-loader.mjs scripts/check-mcp.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

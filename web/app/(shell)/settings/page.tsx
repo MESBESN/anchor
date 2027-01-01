@@ -7,6 +7,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
 import { ThemeSetting } from "@/components/ThemeSetting";
+import { ClaudeAccess } from "@/components/ClaudeAccess";
 import { getCurrentUserId } from "@/lib/currentUser";
 import { getUserById } from "@/lib/db";
 
@@ -40,6 +41,13 @@ export default async function SettingsPage() {
         <div className="settings-section-body">
           <NotificationSetting vapidPublicKey={process.env.VAPID_PUBLIC_KEY} />
           <MorningSummarySetting />
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="text-section-heading">Claude</div>
+        <div className="settings-section-body">
+          <ClaudeAccess />
         </div>
       </section>
 
