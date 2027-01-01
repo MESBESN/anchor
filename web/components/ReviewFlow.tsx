@@ -6,6 +6,8 @@ import { Button } from "./Button";
 import { formatDate } from "./formatDate";
 import { Confetti } from "./money/JarSection";
 import { MAX_APPEARANCES } from "@/lib/schedule";
+import { PhotoQuote } from "./PhotoQuote";
+import { PhotoAsk } from "./PhotoAsk";
 
 type Props = {
   entryClientId: string;
@@ -22,6 +24,9 @@ type Props = {
   response: string | null;
   /** Has this lesson ever reported firing? Only changes the wording. */
   everFired: boolean;
+  /** The lesson's photo, if it has one. Without one, the review asks for it. */
+  photoPath?: string | null;
+  photoPalette?: string | null;
 };
 
 const RATINGS = [
@@ -135,8 +140,18 @@ export function ReviewFlow(props: Props) {
         Written {props.writtenOn ?? formatDate(props.createdAt)}
       </p>
 
-      <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
-      {props.author && <p className="entry-card-author">— {props.author}</p>}
+      {props.photoPath ? (
+        <PhotoQuote entry={{ photo_path: props.photoPath, photo_palette: props.photoPalette }}>
+          <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
+          {props.author && <p className="entry-card-author">— {props.author}</p>}
+        </PhotoQuote>
+      ) : (
+        <>
+          <PhotoAsk clientId={props.entryClientId} />
+          <p className="entry-card-quote">&ldquo;{props.quote}&rdquo;</p>
+          {props.author && <p className="entry-card-author">— {props.author}</p>}
+        </>
+      )}
 
       {!revealed ? (
         <>

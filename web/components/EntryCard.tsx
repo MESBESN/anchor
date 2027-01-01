@@ -1,6 +1,8 @@
 import type { EntryRow } from "@/lib/db";
 import { formatDate } from "./formatDate";
 import { ChevronDownIcon } from "./icons";
+import { PhotoQuote, PhotoThumb } from "./PhotoQuote";
+import { PhotoAsk } from "./PhotoAsk";
 
 /** One entry. quoteFirst picks which half is shown and which sits behind the disclosure. */
 export function EntryCard({ entry, quoteFirst }: { entry: EntryRow; quoteFirst: boolean }) {
@@ -8,14 +10,17 @@ export function EntryCard({ entry, quoteFirst }: { entry: EntryRow; quoteFirst: 
 
   return (
     <article className="entry-card">
-      {quoteFirst ? (
-        <>
-          <p className="entry-card-quote">&ldquo;{entry.quote}&rdquo;</p>
-          {entry.author && <p className="entry-card-author">— {entry.author}</p>}
-        </>
-      ) : (
-        <p className="entry-card-lesson">{entry.lesson}</p>
-      )}
+      <div className="entry-card-row">
+        {quoteFirst ? (
+          <div>
+            <p className="entry-card-quote">&ldquo;{entry.quote}&rdquo;</p>
+            {entry.author && <p className="entry-card-author">— {entry.author}</p>}
+          </div>
+        ) : (
+          <p className="entry-card-lesson">{entry.lesson}</p>
+        )}
+        <PhotoThumb path={entry.photo_thumb_path} />
+      </div>
 
       <div className="entry-card-meta">
         <span>{formatDate(entry.created_at)}</span>
@@ -33,6 +38,18 @@ export function EntryCard({ entry, quoteFirst }: { entry: EntryRow; quoteFirst: 
           <ChevronDownIcon size={13} />
         </summary>
         <div className="entry-card-disclosure-body">
+          {entry.photo_path ? (
+            <PhotoQuote entry={entry}>
+              <p className="entry-card-quote">&ldquo;{entry.quote}&rdquo;</p>
+              {entry.author && <p className="entry-card-author">— {entry.author}</p>}
+            </PhotoQuote>
+          ) : (
+            <PhotoAsk
+              clientId={entry.client_id}
+              title="Add a photo"
+              body="The quote will sit on it, in its colours."
+            />
+          )}
           {quoteFirst ? (
             <p className="text-body">{entry.lesson}</p>
           ) : (

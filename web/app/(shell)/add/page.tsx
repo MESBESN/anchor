@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/Button";
 import { ArrowLeftIcon } from "@/components/icons";
 import { useBanner } from "@/components/Banner";
+import { PhotoFileButton } from "@/components/PhotoAsk";
+import { uploadEntryPhoto } from "@/lib/photoResize";
 
 type Source = "lived" | "witnessed" | "learned";
 
@@ -55,6 +57,17 @@ export default function AddPage() {
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [leftovers, setLeftovers] = useState("");
+  // The lesson's photo. Skippable, but saving without one asks once first,
+  // and Review keeps asking until it has one.
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [askedPhoto, setAskedPhoto] = useState(false);
+
+  function pickPhoto(file: File) {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+    setPhoto(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  }
 
   const borrowed = source !== "lived";
   const canSave = Boolean(lesson.trim() && quote.trim());
@@ -62,6 +75,10 @@ export default function AddPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!photo && !askedPhoto) {
+      setAskedPhoto(true);
+      return;
+    }
     setSaving(true);
     setError(null);
     const res = await fetch("/api/entries", {
@@ -80,13 +97,24 @@ export default function AddPage() {
         response,
       }),
     });
-    setSaving(false);
     if (res.ok) {
       const body = await res.json().catch(() => null);
-      say("Kept. It will find its way back to you");
+      let photoFailed = false;
+      if (photo && body?.entry?.client_id) {
+        await uploadEntryPhoto(body.entry.client_id, photo).catch(() => {
+          photoFailed = true;
+        });
+      }
+      setSaving(false);
+      say(
+        photoFailed
+          ? "Kept, but the photo didn't attach. Review will ask for it again"
+          : "Kept. It will find its way back to you",
+      );
       router.push("/lessons");
       router.refresh();
     } else {
+      setSaving(false);
       setError("Couldn't save. Try again.");
     }
   }
@@ -281,6 +309,30 @@ export default function AddPage() {
           </div>
         )}
 
+        <div className="field">
+          <label>A photo for it</label>
+          {photoPreview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="photo-pick-preview" src={photoPreview} alt="" />
+          )}
+          <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
+            <PhotoFileButton onFile={pickPhoto} label={photo ? "Choose another" : "Choose a photo"} />
+          </div>
+          <p className="field-hint">
+            A Pinterest save or one of your own. The quote will sit on it, in its colours.
+          </p>
+          {askedPhoto && !photo && (
+            <div className="photo-ask" role="alert">
+              <div>
+                <p className="photo-ask-title">No photo yet</p>
+                <p className="text-description">
+                  Choose one above, or keep it without — Review will ask again.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
         {error && (
           <p className="field-error" role="alert">
             {error}
@@ -289,7 +341,7 @@ export default function AddPage() {
 
         <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-2)" }}>
           <Button type="submit" variant="primary" disabled={!canSave || saving}>
-            {saving ? "Keeping…" : "Keep this"}
+            {saving ? "Keeping…" : askedPhoto && !photo ? "Keep without a photo" : "Keep this"}
           </Button>
           <Link href="/lessons">
             <Button type="button" variant="ghost">

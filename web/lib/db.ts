@@ -155,6 +155,15 @@ export type EntryRow = {
   committed_at: string | null;
   created_at: string;
   user_id: number;
+  // The photo, once one is attached (see ensureEntryPhotoColumns). Absent on a
+  // database the columns have not reached yet, hence optional.
+  photo_path?: string | null;
+  photo_thumb_path?: string | null;
+  photo_width?: number | null;
+  photo_height?: number | null;
+  /** JSON array of "#rrggbb": dominant, vibrant, muted, dark, light. */
+  photo_palette?: string | null;
+  photo_updated_at?: string | null;
 };
 
 export type ReviewRow = {
@@ -184,6 +193,7 @@ export type ReviewRow = {
  * candidates too, because the phone has to hear about them.
  */
 export async function listEntries(userId: number): Promise<EntryRow[]> {
+  await ensureEntryPhotoColumns().catch(() => undefined);
   const rows = await sql`
     SELECT * FROM entries
     WHERE user_id = ${userId} AND committed_at IS NOT NULL
@@ -379,6 +389,68 @@ export async function hasFired(userId: number, clientId: string): Promise<boolea
   return rows.length > 0;
 }
 
+// ---- entry photos --------------------------------------------------------
+
+/**
+ * The photo columns on entries, added from code so the live site never
+ * depends on init-db having been re-run (the same as ensureHabitGoalColumns).
+ */
+let entryPhotoColumns: Promise<void> | null = null;
+
+export function ensureEntryPhotoColumns(): Promise<void> {
+  entryPhotoColumns ??= (async () => {
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_path TEXT`;
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_thumb_path TEXT`;
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_width INTEGER`;
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_height INTEGER`;
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_palette TEXT`;
+    await sql`ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_updated_at TIMESTAMPTZ`;
+  })().catch((e) => {
+    entryPhotoColumns = null;
+    throw e;
+  });
+  return entryPhotoColumns;
+}
+
+/**
+ * Attach (or replace) an entry's photo. The photo is the one part of an entry
+ * that is edited after writing, from either side, so the newer photo wins by
+ * photo_updated_at and the row is re-issued a seq for the other side to hear.
+ * Returns the row when this photo won, null when a newer one was already there.
+ */
+export async function setEntryPhoto(params: {
+  userId: number;
+  clientId: string;
+  path: string;
+  thumbPath: string;
+  width: number | null;
+  height: number | null;
+  palette: string;
+  updatedAt: string;
+}): Promise<EntryRow | null> {
+  await ensureEntryPhotoColumns();
+  const rows = await sql`
+    UPDATE entries
+    SET photo_path = ${params.path},
+        photo_thumb_path = ${params.thumbPath},
+        photo_width = ${params.width},
+        photo_height = ${params.height},
+        photo_palette = ${params.palette},
+        photo_updated_at = ${params.updatedAt},
+        seq = nextval(pg_get_serial_sequence('entries', 'seq'))
+    WHERE user_id = ${params.userId} AND client_id = ${params.clientId}
+      AND (photo_updated_at IS NULL OR photo_updated_at < ${params.updatedAt})
+    RETURNING *
+  `;
+  return (rows[0] as EntryRow) ?? null;
+}
+
+export async function getEntry(userId: number, clientId: string): Promise<EntryRow | null> {
+  await ensureEntryPhotoColumns().catch(() => undefined);
+  const rows = await sql`SELECT * FROM entries WHERE user_id = ${userId} AND client_id = ${clientId}`;
+  return (rows[0] as EntryRow) ?? null;
+}
+
 /** Does this entry belong to this account? Replaces the dropped foreign key. */
 export async function entryExists(userId: number, clientId: string): Promise<boolean> {
   const rows = await sql`
@@ -409,6 +481,7 @@ export async function entriesAfterSeq(
   seq: number,
   includeCandidates = false,
 ): Promise<EntryRow[]> {
+  await ensureEntryPhotoColumns().catch(() => undefined);
   const rows = includeCandidates
     ? await sql`
         SELECT * FROM entries

@@ -222,6 +222,15 @@ ALTER TABLE reviews ADD COLUMN IF NOT EXISTS fired BOOLEAN;
 
 CREATE INDEX IF NOT EXISTS entries_committed_idx ON entries (user_id, committed_at);
 
+-- A photo per lesson (private blob paths, size, palette as a JSON array of
+-- hex colours). Also added from code by ensureEntryPhotoColumns.
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_path TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_thumb_path TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_width INTEGER;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_height INTEGER;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_palette TEXT;
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS photo_updated_at TIMESTAMPTZ;
+
 -- The reviews -> entries foreign key was on the globally-unique client_id and
 -- cannot survive that column losing its unique constraint. Ownership is
 -- checked in the route handlers instead, which is where the user_id is known.

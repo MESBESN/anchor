@@ -71,6 +71,8 @@ export default async function ReviewPage() {
           cue={entry.cue}
           response={entry.response}
           everFired={everFired}
+          photoPath={entry.photo_path ?? null}
+          photoPalette={entry.photo_palette ?? null}
         />
       )}
     </>

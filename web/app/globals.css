@@ -7376,3 +7376,108 @@ button.ladder-title:not(:disabled) {
   line-height: 1.6;
   color: var(--color-text-primary);
 }
+
+/* ---- Lesson photos ---------------------------------------------------------
+   The quote sits on a blurred copy of its photo, in colours taken from it
+   (photoTheme in lib/entryPhoto.ts guarantees the contrast). */
+.photo-quote {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+  background: var(--photo-card);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.photo-quote.is-loaded {
+  opacity: 1;
+  transform: none;
+}
+.photo-quote-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.15);
+  transform: scale(1.2);
+  z-index: -1;
+}
+.photo-quote-image {
+  display: block;
+  width: calc(100% - 2 * var(--space-4));
+  max-height: 280px;
+  margin: var(--space-4) var(--space-4) 0;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.photo-quote-panel {
+  margin: var(--space-4);
+  padding: 20px var(--space-6);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--photo-card) 82%, transparent);
+  color: var(--photo-text);
+}
+.photo-quote-panel .entry-card-quote,
+.photo-quote-panel .entry-card-lesson {
+  color: var(--photo-text);
+}
+.photo-quote-panel .entry-card-author,
+.photo-quote-panel .text-meta {
+  color: var(--photo-subtle);
+}
+.photo-thumb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-border-subtle);
+}
+.entry-card-row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+.entry-card-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.photo-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) 20px;
+  margin-bottom: var(--space-4);
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  animation: photo-ask-in 0.3s ease both;
+}
+.photo-ask-title {
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+.photo-ask-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.photo-pick-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-top: var(--space-2);
+}
+@keyframes photo-ask-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-quote { transition: none; transform: none; }
+  .photo-ask { animation: none; }
+}

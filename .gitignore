@@ -14,6 +14,7 @@
 .claude/
 web/backups/
 web/.wardrobe-local/
+web/.entry-photos-local/
 # The Play upload key and its passwords: never committed.
 keystore.properties
 *.jks

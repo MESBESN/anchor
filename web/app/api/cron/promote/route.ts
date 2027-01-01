@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
 
     // The reminder deliberately carries only the date. Seeing the quote in a
     // notification would spend the recall that the review is for.
-    await notifyReviewReady(userId, writtenOn).catch(() => {});
+    await notifyReviewReady(userId, writtenOn, derived.entry.photo_path ?? null).catch(() => {});
     promoted.push({ userId, entryClientId: derived.entry.client_id });
   }
 

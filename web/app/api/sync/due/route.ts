@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { clearPendingReview, getPendingReview, setPendingReview } from "@/lib/db";
+import { clearPendingReview, getEntry, getPendingReview, setPendingReview } from "@/lib/db";
 import { notifyReviewReady } from "@/lib/push";
 
 // The phone calls this when its queue promotes an entry, and again when that
@@ -53,7 +53,8 @@ export async function POST(request: NextRequest) {
   // bookkeeping calls — the whole point of the queue is that you are told
   // once, about one thing.
   if (delivering) {
-    await notifyReviewReady(userId, writtenOn);
+    const entry = await getEntry(userId, entryClientId).catch(() => null);
+    await notifyReviewReady(userId, writtenOn, entry?.photo_path ?? null);
   }
 
   return NextResponse.json({ ok: true, pending: true });

@@ -1,5 +1,6 @@
 import webpush from "web-push";
 import { pushSubscriptionsForUser, recordStatus, removePushSubscriptionById } from "@/lib/db";
+import { signedEntryPhotoUrl } from "@/lib/entryPhotoSign";
 
 function configure() {
   const publicKey = process.env.VAPID_PUBLIC_KEY;
@@ -11,12 +12,20 @@ function configure() {
   webpush.setVapidDetails(subject, publicKey, privateKey);
 }
 
-/** Mirrors the phone app's review notification: no quote, just the date it was written. */
-export async function notifyReviewReady(userId: number, writtenOn: string) {
+/**
+ * Mirrors the phone app's review notification: no quote, just the date it was
+ * written — and the lesson's photo when it has one, which cues the moment
+ * without giving the words away. The image goes by a short-lived signed link
+ * because the browser fetches it outside any page, without the session cookie.
+ */
+export async function notifyReviewReady(userId: number, writtenOn: string, photoPath?: string | null) {
   configure();
+  const image = photoPath ? await signedEntryPhotoUrl(photoPath).catch(() => null) : null;
   const payload = JSON.stringify({
     title: "A lesson is ready",
     body: `Written ${writtenOn}. Open Anchor when you're ready to sit with it.`,
+    url: "/review",
+    ...(image ? { image } : {}),
   });
 
   const subs = await pushSubscriptionsForUser(userId);
