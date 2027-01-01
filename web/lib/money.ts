@@ -509,9 +509,37 @@ export type AccountInput = {
   kind: AccountKind;
   openingMinor: number;
   cashbackPercent: number;
+  /** "#rrggbb", null for the default, undefined when the sender does not know colours (kept as stored). */
+  color?: string | null;
   updatedAt: string;
   deletedAt: string | null;
 };
+
+/** The card palette, the same ten on the phone (AccountColors.kt). Any other "#rrggbb" is a custom pick. */
+export const ACCOUNT_COLORS: string[] = [
+  "#2f6fde", "#1f9d8b", "#3f9d4a", "#c9a227", "#e07b39",
+  "#d64545", "#c2417e", "#7b4fd6", "#4b5563", "#1f2937",
+];
+
+/** The colour a card wears when none was picked: blue, or gold for a credit card. */
+export function accountColor(account: { color?: string | null; kind: string }): string {
+  return account.color ?? (account.kind === "CARD" ? "#c9a227" : "#2f6fde");
+}
+
+export function readColor(raw: unknown): string | null | undefined | false {
+  if (raw === undefined) return undefined;
+  if (raw === null || raw === "") return null;
+  if (typeof raw === "string" && /^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toLowerCase();
+  return false;
+}
+
+/**
+ * What a page of the accounts pager says about debt: a credit card below zero
+ * owes that much, and so does any other account that has gone negative.
+ */
+export function accountDebt(balance: number): number {
+  return balance < 0 ? -balance : 0;
+}
 
 export function readAccount(raw: Raw, now?: string): AccountInput | null {
   const updatedAt = now ?? isoOrNull(raw.updatedAt);
@@ -525,7 +553,18 @@ export function readAccount(raw: Raw, now?: string): AccountInput | null {
   if (typeof percent !== "number" || !(percent >= 0 && percent <= 100)) return null;
   // Signed: a card that starts in debt opens below zero.
   if (!Number.isInteger(opening) || Math.abs(opening as number) > 99_999_999_999) return null;
-  return { clientId, name, kind: raw.kind as AccountKind, openingMinor: opening as number, cashbackPercent: percent, updatedAt, deletedAt };
+  const color = readColor(raw.color);
+  if (color === false) return null;
+  return {
+    clientId,
+    name,
+    kind: raw.kind as AccountKind,
+    openingMinor: opening as number,
+    cashbackPercent: percent,
+    ...(color === undefined ? {} : { color }),
+    updatedAt,
+    deletedAt,
+  };
 }
 
 export type BudgetInput = { weeklyBudgetMinor: number; monthlyBudgetMinor: number; updatedAt: string };

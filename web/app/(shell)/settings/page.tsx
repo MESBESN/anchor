@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { NotificationSetting } from "@/components/NotificationSetting";
+import { MorningSummarySetting } from "@/components/MorningSummarySetting";
 import { LogoutButton } from "@/components/LogoutButton";
 import { DeleteAccount } from "@/components/DeleteAccount";
 import { ProfilePictureUpload } from "@/components/ProfilePictureUpload";
@@ -38,6 +39,7 @@ export default async function SettingsPage() {
         <div className="text-section-heading">Notifications</div>
         <div className="settings-section-body">
           <NotificationSetting vapidPublicKey={process.env.VAPID_PUBLIC_KEY} />
+          <MorningSummarySetting />
         </div>
       </section>
 

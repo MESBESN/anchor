@@ -62,3 +62,22 @@ export async function notifyPriceDrop(userId: number, title: string, body: strin
     }),
   );
 }
+
+/** The calendar's morning summary: today's planned hours in one line. Opens the calendar. */
+export async function notifyMorningSummary(userId: number, title: string, body: string): Promise<number> {
+  configure();
+  const payload = JSON.stringify({ title, body, url: "/calendar" });
+  const subs = await pushSubscriptionsForUser(userId);
+  let sent = 0;
+  await Promise.all(
+    subs.map(async (sub) => {
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload);
+        sent++;
+      } catch (err: any) {
+        if (err?.statusCode === 404 || err?.statusCode === 410) await removePushSubscriptionById(sub.id);
+      }
+    }),
+  );
+  return sent;
+}

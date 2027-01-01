@@ -124,4 +124,40 @@ assert.equal(habitHour("00:15"), null);
   });
 }
 
+
+// ---- the morning summary (CalendarMathTest.kt asserts the same text) -------
+{
+  const { morningSummary, morningDue, localNow, formatMinute, DEFAULT_MORNING_MINUTE } = await import("../lib/calendar.ts");
+  assert.equal(morningSummary([]), null);
+  assert.equal(morningSummary([{ hour: 9, plan: "  " }]), null);
+  assert.deepEqual(
+    morningSummary([
+      { hour: 19, plan: "Gym" },
+      { hour: 9, plan: "Lecture\nroom 4" },
+      { hour: 14, plan: "Lesson" },
+      { hour: 10, plan: "" },
+    ]),
+    { title: "3 things today", body: "09:00 Lecture · 14:00 Lesson · 19:00 Gym", count: 3 },
+  );
+  assert.deepEqual(morningSummary([{ hour: null, plan: "Pack" }, { hour: 11, plan: "Call" }]), {
+    title: "2 things today",
+    body: "11:00 Call · Pack",
+    count: 2,
+  });
+  assert.equal(morningSummary([{ hour: 9, plan: "x".repeat(60) }]).body, `09:00 ${"x".repeat(39)}…`);
+  assert.equal(morningSummary([{ hour: 9, plan: "Run" }]).title, "1 thing today");
+
+  assert.equal(DEFAULT_MORNING_MINUTE, 450);
+  assert.equal(formatMinute(450), "07:30");
+  assert.deepEqual(localNow(new Date("2027-01-01T06:30:00Z"), "UTC"), { date: "2027-01-01", minute: 390 });
+  assert.deepEqual(localNow(new Date("2027-01-01T23:30:00Z"), "Europe/Berlin"), { date: "2027-01-02", minute: 30 });
+
+  const on = { enabled: true, minute: 450, lastSentOn: null };
+  assert.equal(morningDue(on, { date: "2027-01-01", minute: 450 }), true);
+  assert.equal(morningDue(on, { date: "2027-01-01", minute: 390 }), true); // an hour early
+  assert.equal(morningDue(on, { date: "2027-01-01", minute: 389 }), false);
+  assert.equal(morningDue(on, { date: "2027-01-01", minute: 750 }), false); // past noon-ish
+  assert.equal(morningDue({ ...on, lastSentOn: "2027-01-01" }, { date: "2027-01-01", minute: 450 }), false);
+  assert.equal(morningDue({ ...on, enabled: false }, { date: "2027-01-01", minute: 450 }), false);
+}
 console.log("calendar: ok");

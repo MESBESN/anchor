@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveUserId } from "@/lib/currentUser";
-import { calendarSlotsBetween, listProjects, listWorkGoals, loadRoadmaps, timedHabits, upsertCalendarSlot } from "@/lib/db";
-import { readSlot, weekDays, weekGoals, weekRoadmap, weekStart } from "@/lib/calendar";
+import { calendarSlotsBetween, listProjects, noteCalendarTimeZone, listWorkGoals, loadRoadmaps, timedHabits, upsertCalendarSlot } from "@/lib/db";
+import { isTimeZone, readSlot, weekDays, weekGoals, weekRoadmap, weekStart } from "@/lib/calendar";
 import { buildRoadmapViews } from "@/lib/roadmap";
 import { isValidLocalDate } from "@/lib/work";
 
@@ -21,6 +21,9 @@ export async function GET(request: NextRequest) {
   if (!isValidLocalDate(today)) {
     return NextResponse.json({ error: "today must be a YYYY-MM-DD date" }, { status: 400 });
   }
+  // The morning summary goes out in the browser's timezone; noted here so it is right without a visit to Settings.
+  const tz = params.get("tz");
+  if (isTimeZone(tz)) await noteCalendarTimeZone(userId, tz).catch(() => {});
   const week = params.get("week");
   const friday = weekStart(isValidLocalDate(week) ? week : today);
   const days = weekDays(friday);

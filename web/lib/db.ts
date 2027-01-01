@@ -3139,9 +3139,27 @@ export type MoneyAccountRow = {
   kind: string;
   opening_minor: number;
   cashback_percent: number;
+  /** The card's colour, "#rrggbb", or null for the default. Added 2027-01 (see ensureMoneyAccountColor). */
+  color: string | null;
   updated_at: string;
   deleted_at: string | null;
 };
+
+/**
+ * The colour column (2027-01), added on first use so accounts keep saving on a
+ * database init-db has not been re-run on since.
+ */
+let moneyAccountColor: Promise<void> | null = null;
+
+export function ensureMoneyAccountColor(): Promise<void> {
+  moneyAccountColor ??= (async () => {
+    await sql`ALTER TABLE money_accounts ADD COLUMN IF NOT EXISTS color TEXT`;
+  })().catch((e) => {
+    moneyAccountColor = null;
+    throw e;
+  });
+  return moneyAccountColor;
+}
 
 export type MoneySettingsRow = { weekly_budget_minor: number; monthly_budget_minor: number; updated_at: string };
 
@@ -3230,21 +3248,26 @@ export async function upsertMoneyAccount(a: {
   kind: string;
   openingMinor: number;
   cashbackPercent: number;
+  /** Undefined from an older phone that does not know colours: the stored one is kept. */
+  color?: string | null;
   updatedAt: string;
   deletedAt: string | null;
 }): Promise<void> {
+  await ensureMoneyAccountColor();
+  const keepColor = a.color === undefined;
   await sql`
     INSERT INTO money_accounts
-      (user_id, client_id, name, kind, opening_minor, cashback_percent, updated_at, deleted_at)
+      (user_id, client_id, name, kind, opening_minor, cashback_percent, color, updated_at, deleted_at)
     VALUES (
       ${a.userId}, ${a.clientId}, ${a.name}, ${a.kind}, ${a.openingMinor}, ${a.cashbackPercent},
-      ${a.updatedAt}, ${a.deletedAt}
+      ${a.color ?? null}, ${a.updatedAt}, ${a.deletedAt}
     )
     ON CONFLICT (user_id, client_id) DO UPDATE SET
       name = EXCLUDED.name,
       kind = EXCLUDED.kind,
       opening_minor = EXCLUDED.opening_minor,
       cashback_percent = EXCLUDED.cashback_percent,
+      color = CASE WHEN ${keepColor} THEN money_accounts.color ELSE EXCLUDED.color END,
       updated_at = EXCLUDED.updated_at,
       deleted_at = EXCLUDED.deleted_at,
       seq = nextval(pg_get_serial_sequence('money_accounts', 'seq'))
@@ -3303,6 +3326,7 @@ export async function listMoneySubscriptions(userId: number): Promise<MoneySubsc
 }
 
 export async function listMoneyAccounts(userId: number): Promise<MoneyAccountRow[]> {
+  await ensureMoneyAccountColor();
   const rows = await sql`
     SELECT * FROM money_accounts WHERE user_id = ${userId} AND deleted_at IS NULL ORDER BY id ASC
   `;
@@ -3320,6 +3344,7 @@ export async function moneySubscriptionsAfterSeq(userId: number, seq: number): P
 }
 
 export async function moneyAccountsAfterSeq(userId: number, seq: number): Promise<MoneyAccountRow[]> {
+  await ensureMoneyAccountColor();
   const rows = await sql`SELECT * FROM money_accounts WHERE user_id = ${userId} AND seq > ${seq} ORDER BY seq ASC`;
   return rows.map((r) => asMoney(r as MoneyAccountRow));
 }
@@ -3466,6 +3491,98 @@ export async function upsertCalendarSlot(s: {
       seq = nextval(pg_get_serial_sequence('calendar_slots', 'seq'))
     WHERE EXCLUDED.updated_at > calendar_slots.updated_at
   `;
+}
+
+// ---- calendar morning summary ----------------------------------------------
+// One row per account: whether the morning summary is on, at what local
+// minute, in which timezone (the browser's, noted when the calendar opens or
+// the setting is saved), and the local day it last went out, so a cron that
+// runs more than once a day still sends once.
+
+export type CalendarMorningRow = {
+  user_id: number;
+  enabled: boolean;
+  minute: number;
+  time_zone: string;
+  last_sent_on: string | null;
+};
+
+let calendarMorningTable: Promise<void> | null = null;
+
+/** Created on first use, like ensureHabitGoalColumns, so the live site never waits on init-db. */
+export function ensureCalendarMorningTable(): Promise<void> {
+  calendarMorningTable ??= (async () => {
+    await sql`
+      CREATE TABLE IF NOT EXISTS calendar_morning (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id),
+        enabled BOOLEAN NOT NULL DEFAULT TRUE,
+        minute INTEGER NOT NULL DEFAULT 450,
+        time_zone TEXT NOT NULL DEFAULT 'UTC',
+        last_sent_on TEXT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `;
+  })().catch((e) => {
+    calendarMorningTable = null;
+    throw e;
+  });
+  return calendarMorningTable;
+}
+
+/** Every account, with the defaults (on, 07:30, UTC) for one that never chose. */
+export async function listCalendarMorning(): Promise<CalendarMorningRow[]> {
+  await ensureCalendarMorningTable();
+  const rows = await sql`
+    SELECT u.id AS user_id,
+           COALESCE(m.enabled, TRUE) AS enabled,
+           COALESCE(m.minute, 450) AS minute,
+           COALESCE(m.time_zone, 'UTC') AS time_zone,
+           m.last_sent_on
+    FROM users u LEFT JOIN calendar_morning m ON m.user_id = u.id
+    ORDER BY u.id
+  `;
+  return rows as CalendarMorningRow[];
+}
+
+export async function getCalendarMorning(userId: number): Promise<CalendarMorningRow> {
+  await ensureCalendarMorningTable();
+  const rows = await sql`SELECT user_id, enabled, minute, time_zone, last_sent_on FROM calendar_morning WHERE user_id = ${userId}`;
+  return (rows[0] as CalendarMorningRow | undefined) ?? { user_id: userId, enabled: true, minute: 450, time_zone: "UTC", last_sent_on: null };
+}
+
+export async function saveCalendarMorning(userId: number, s: { enabled: boolean; minute: number; timeZone: string }): Promise<void> {
+  await ensureCalendarMorningTable();
+  await sql`
+    INSERT INTO calendar_morning (user_id, enabled, minute, time_zone, updated_at)
+    VALUES (${userId}, ${s.enabled}, ${s.minute}, ${s.timeZone}, now())
+    ON CONFLICT (user_id) DO UPDATE SET
+      enabled = EXCLUDED.enabled, minute = EXCLUDED.minute, time_zone = EXCLUDED.time_zone, updated_at = now()
+  `;
+}
+
+/** The browser's zone, written only when it changed. */
+export async function noteCalendarTimeZone(userId: number, timeZone: string): Promise<void> {
+  await ensureCalendarMorningTable();
+  await sql`
+    INSERT INTO calendar_morning (user_id, time_zone) VALUES (${userId}, ${timeZone})
+    ON CONFLICT (user_id) DO UPDATE SET time_zone = EXCLUDED.time_zone, updated_at = now()
+    WHERE calendar_morning.time_zone IS DISTINCT FROM EXCLUDED.time_zone
+  `;
+}
+
+/**
+ * Claims today's summary before it is sent: true only for the run that moved
+ * last_sent_on, so two overlapping runs cannot both send.
+ */
+export async function claimCalendarMorning(userId: number, localDate: string): Promise<boolean> {
+  await ensureCalendarMorningTable();
+  const rows = await sql`
+    INSERT INTO calendar_morning (user_id, last_sent_on) VALUES (${userId}, ${localDate})
+    ON CONFLICT (user_id) DO UPDATE SET last_sent_on = EXCLUDED.last_sent_on
+    WHERE calendar_morning.last_sent_on IS DISTINCT FROM EXCLUDED.last_sent_on
+    RETURNING user_id
+  `;
+  return rows.length > 0;
 }
 
 // ---- book exams ------------------------------------------------------------

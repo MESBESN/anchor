@@ -126,3 +126,72 @@ export function weekRoadmap(roadmaps: RoadmapView[], friday: string): { active: 
       .sort((a, b) => a.date.localeCompare(b.date)),
   };
 }
+
+// ---- the morning summary ---------------------------------------------------
+// One notification a morning: what today's plan holds, hour by hour. No hourly
+// reminders; a day with nothing planned sends nothing. The phone's
+// CalendarMath.morningSummary mirrors this (check-calendar.mjs and
+// CalendarMathTest.kt assert the same text).
+
+/** 07:30, as minutes after midnight. */
+export const DEFAULT_MORNING_MINUTE = 7 * 60 + 30;
+
+/** A plan's first line, short enough for one notification line. */
+function shortPlan(plan: string): string {
+  const line = plan.trim().split("\n")[0].trim();
+  return line.length > 40 ? `${line.slice(0, 39).trimEnd()}…` : line;
+}
+
+/**
+ * "3 things today" and "09:00 Lecture · 14:00 Lesson · 19:00 Gym". The line
+ * for the whole day comes last, without a time. Null when nothing is planned.
+ */
+export function morningSummary(slots: { hour: number | null; plan: string }[]): { title: string; body: string; count: number } | null {
+  const planned = slots.filter((s) => s.plan.trim() !== "");
+  const hours = planned.filter((s) => s.hour !== null).sort((a, b) => (a.hour as number) - (b.hour as number));
+  const day = planned.filter((s) => s.hour === null);
+  const items = [...hours.map((s) => `${pad(s.hour as number)}:00 ${shortPlan(s.plan)}`), ...day.map((s) => shortPlan(s.plan))];
+  if (items.length === 0) return null;
+  const count = items.length;
+  return { title: count === 1 ? "1 thing today" : `${count} things today`, body: items.join(" · "), count };
+}
+
+export function formatMinute(minute: number): string {
+  return `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`;
+}
+
+export function isMorningMinute(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 0 && (value as number) < 24 * 60;
+}
+
+/** A browser's IANA zone, if this runtime knows it. */
+export function isTimeZone(value: unknown): value is string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The date (YYYY-MM-DD) and minute of the day at [at] in [timeZone]. */
+export function localNow(at: Date, timeZone: string): { date: string; minute: number } {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(at)
+      .map((p) => [p.type, p.value]),
+  );
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, minute: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+
+/**
+ * Whether the summary goes out on this run. The cron may run once a day
+ * (Vercel Hobby) or more often; either way it sends at most once per local
+ * day, from an hour before the chosen time until five hours after it. Early
+ * rather than never: a once-a-day cron rarely lands on the minute.
+ */
+export function morningDue(s: { enabled: boolean; minute: number; lastSentOn: string | null }, local: { date: string; minute: number }): boolean {
+  if (!s.enabled || s.lastSentOn === local.date) return false;
+  return local.minute >= s.minute - 60 && local.minute < s.minute + 300;
+}

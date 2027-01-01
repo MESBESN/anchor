@@ -48,7 +48,7 @@ export function CalendarSection() {
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(`/api/calendar?today=${today}&week=${friday}`, { cache: "no-store" });
+      const res = await fetch(`/api/calendar?today=${today}&week=${friday}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, { cache: "no-store" });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in again." : "Could not load the calendar.");
       setData(await res.json());
       setError(null);

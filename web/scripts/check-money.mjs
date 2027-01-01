@@ -3,6 +3,9 @@
 // does not, "left today" would read differently on the phone and the website.
 import assert from "node:assert/strict";
 import {
+  ACCOUNT_COLORS,
+  accountColor,
+  accountDebt,
   accountByDay,
   accountMoves,
   balances,
@@ -338,7 +341,18 @@ for (const n of [-150_000, -5, 0, 1250]) assert.equal(parseSignedMinor(minorToIn
   const account = { clientId: "a", name: "Card", kind: "CARD", openingMinor: -150_000, cashbackPercent: 2, updatedAt: at };
   assert.equal(readAccount(account)?.openingMinor, -150_000);
   assert.equal(readAccount({ clientId: "a", name: "Cash", kind: "CASH", updatedAt: at })?.openingMinor, 0);
-  for (const bad of [{ kind: "SAVINGS" }, { cashbackPercent: 101 }, { openingMinor: 1.5 }, { name: "" }]) {
+  // colour: kept when unsent, cleared by null or "", any #rrggbb, nothing else
+  assert.equal("color" in readAccount(account), false);
+  assert.equal(readAccount({ ...account, color: null }).color, null);
+  assert.equal(readAccount({ ...account, color: "" }).color, null);
+  assert.equal(readAccount({ ...account, color: "#1F9D8B" }).color, "#1f9d8b");
+  assert.equal(ACCOUNT_COLORS.length, 10);
+  assert.equal(accountColor({ kind: "CARD", color: null }), "#c9a227");
+  assert.equal(accountColor({ kind: "BANK" }), "#2f6fde");
+  assert.equal(accountColor({ kind: "BANK", color: "#123456" }), "#123456");
+  assert.equal(accountDebt(-1500), 1500);
+  assert.equal(accountDebt(200), 0);
+  for (const bad of [{ kind: "SAVINGS" }, { cashbackPercent: 101 }, { openingMinor: 1.5 }, { name: "" }, { color: "red" }, { color: "#12345" }]) {
     assert.equal(readAccount({ ...account, ...bad }), null, JSON.stringify(bad));
   }
   // budgets: weekly always, monthly optional (0 is none)

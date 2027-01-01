@@ -1554,3 +1554,21 @@ CREATE TABLE IF NOT EXISTS thought_notes (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS thought_notes_user_client_idx ON thought_notes (user_id, client_id);
 CREATE INDEX IF NOT EXISTS thought_notes_user_updated_idx ON thought_notes (user_id, updated_at DESC);
+
+-- ---- rework: calendar morning summary and account colours (2027-01) -------
+-- Also applied on first use by ensureCalendarMorningTable and
+-- ensureMoneyAccountColor in lib/db.ts.
+
+-- The card colour on the accounts pager, "#rrggbb"; NULL is the default.
+ALTER TABLE money_accounts ADD COLUMN IF NOT EXISTS color TEXT;
+
+-- One row per account: the morning summary on or off, its local minute, the
+-- browser's timezone, and the local day it last went out.
+CREATE TABLE IF NOT EXISTS calendar_morning (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    minute INTEGER NOT NULL DEFAULT 450,
+    time_zone TEXT NOT NULL DEFAULT 'UTC',
+    last_sent_on TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
