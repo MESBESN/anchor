@@ -213,4 +213,101 @@ const step = (number, over = {}) => ({
   assert.deepEqual(set.map((s) => s.client_id), ["never", "tried"]);
 }
 
+// ---- themes: the Goals tab ------------------------------------------------
+
+{
+  const { readFileSync } = await import("node:fs");
+  const { buildRoadmapViews } = await import("../lib/roadmap.ts");
+  const themes = await import("../lib/themes.ts");
+  const ideas = await import("../lib/ideas.ts");
+  const { rowsOf } = await import("./fixtures/roadmap-rows.mjs");
+  const { checkRoadmapDoc, planQuestions, answerIndex, MAX_ACTIVE_THEMES } = await import("./roadmap-doc.mjs");
+
+  assert.equal(themes.MAX_ACTIVE_THEMES, 3);
+  assert.equal(MAX_ACTIVE_THEMES, themes.MAX_ACTIVE_THEMES, "the plan check and the app agree on the limit");
+
+  // the engine on a short bank: all of it, up to ten, and eight in ten rounded up
+  assert.deepEqual([1, 3, 5, 10, 30].map(ideas.testSize), [1, 3, 5, 10, 10]);
+  assert.deepEqual([1, 3, 5, 9, 10].map(ideas.passScoreFor), [1, 3, 4, 8, 8]);
+
+  // the themes block the seed and the site apply is the one in schema.sql
+  const { THEME_DDL } = await import("../lib/themesDb.ts").catch(() => ({ THEME_DDL: null }));
+  const schema = readFileSync(new URL("../lib/schema.sql", import.meta.url), "utf8");
+  const start = schema.indexOf("-- ---- themes (the Goals tab)");
+  const block = schema.slice(start, schema.indexOf("-- ---- end of themes", start));
+  const statements = block.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").split(";")
+    .map((x) => x.trim().replace(/\n\s*/g, " ")).filter(Boolean);
+  assert.ok(statements.length >= 10);
+  assert.ok(statements.every((x) => /^(CREATE (UNIQUE )?(TABLE|INDEX) IF NOT EXISTS|ALTER TABLE \w+ ADD COLUMN IF NOT EXISTS)/.test(x)), "additive only");
+  if (THEME_DDL) assert.deepEqual(THEME_DDL, statements, "lib/themesDb.ts THEME_DDL matches schema.sql");
+
+  // the limit
+  const row = (id, status, at) => ({ client_id: id, theme_status: status, created_at: at });
+  const rows = [row("a", null, "1"), row("b", "active", "2"), row("c", "active", "3"), row("d", "retired", "4")];
+  assert.equal(themes.activeCount(rows), 3);
+  assert.equal(themes.activateProblem(rows, "d"), themes.FULL_MESSAGE);
+  assert.equal(themes.activateProblem(rows, "a"), null, "an active one is already fine");
+  assert.equal(themes.activateProblem(rows.slice(1), "d"), null);
+
+  // the view, from the public example
+  const doc = JSON.parse(readFileSync(new URL("../../content/roadmaps/example-theme.json", import.meta.url), "utf8"));
+  checkRoadmapDoc(doc);
+  const today = "2027-01-20";
+  const roadmaps = buildRoadmapViews(rowsOf([doc], { "sketch-contour": { done: "2027-01-10T10:00:00Z" } }), today);
+  const items = [];
+  doc.books.forEach((b) => {
+    items.push({ ...b, kind: "book", parent: null });
+    b.chapters.forEach((c) => items.push({ ...c, kind: "chapter", parent: b.id }));
+  });
+  doc.videos.forEach((v) => items.push({ ...v, kind: "video", parent: null }));
+  const itemRows = items.map((i, position) => ({
+    client_id: i.id, roadmap_client_id: doc.id, kind: i.kind, parent_client_id: i.parent, title: i.title,
+    author: i.author ?? null, url: i.url ?? null, minutes: i.minutes ?? null, week: i.week ?? null,
+    level_id: i.level ?? null, step_client_id: i.step ?? null, position,
+    done_at: i.id === "sketch-book-seeing-1" ? "2027-01-05T00:00:00Z" : null,
+    done_on: i.id === "sketch-book-seeing-1" ? "2027-01-05" : null, deleted_at: null,
+  }));
+  const questionRows = planQuestions(doc).map((q) => ({
+    client_id: q.id, roadmap_client_id: doc.id, target_kind: q.kind, target_client_id: q.target,
+    position: q.position, stem: q.stem, options: q.options, answer_index: answerIndex(q), why: q.why ?? null, deleted_at: null,
+  }));
+  const now = Date.parse("2027-01-20T12:00:00Z");
+  const tests = [{
+    client_id: "t1", target_kind: "chapter", target_client_id: "sketch-book-seeing-1", test_index: 1,
+    score: 2, question_count: 2, completed_at: "2027-01-19T12:00:00Z",
+  }];
+  const [view] = themes.buildThemeViews({
+    rows: [{ client_id: doc.id, theme_status: null, theme_color: "#4f7cac", created_at: "2027-01-01" }],
+    roadmaps, items: itemRows, questions: questionRows, tests, today, now,
+  });
+  assert.equal(view.status, "active");
+  assert.equal(view.color, "#4f7cac");
+  assert.equal(view.blockTitle, "Block 1: Lines");
+  assert.equal(view.books.length, 1);
+  assert.equal(view.books[0].chapters.length, 2);
+  assert.equal(view.books[0].chaptersDone, 1);
+  assert.equal(view.videos[0].weekStarts, "2027-03-08", "week 10 starts nine weeks after the start");
+  // steps 1 of 2, chapters 1 of 2, video 0 of 1
+  assert.equal(view.progress, 2 / 5);
+  assert.ok(view.stepTests["sketch-contour"]);
+  const chapterTest = view.books[0].chapters[0].test;
+  assert.equal(chapterTest.state, "waiting", "passed yesterday, so it comes back on the gap");
+  assert.equal(chapterTest.rung, 2);
+  assert.equal(chapterTest.passScore, 2, "two questions: both to pass");
+  assert.equal(view.books[0].chapters[1].test, null, "no questions, no test");
+  assert.equal(view.videos[0].test.state, "ready");
+
+  // the fourth active theme waits for a place
+  const many = ["w", "x", "y", "z"].map((id, i) => ({ client_id: id, theme_status: "active", created_at: String(i) }));
+  const manyViews = themes.buildThemeViews({
+    rows: many, roadmaps: many.map((r) => ({ ...roadmaps[0], clientId: r.client_id })),
+    items: [], questions: [], tests: [], today, now,
+  });
+  assert.deepEqual(manyViews.map((v) => v.waiting), [false, false, false, true]);
+
+  // the next sitting: never-seen questions first, then the most overdue
+  const picked = themes.pickQuestions(questionRows.filter((q) => q.target_client_id === "sketch-book-seeing-1"), [], 0);
+  assert.equal(picked.length, 2);
+}
+
 console.log("goals: all checks passed");
