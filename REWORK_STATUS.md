@@ -146,3 +146,72 @@ Each session appends its notes under its own heading.
 - Waiting on: Room 24 (photos, phone), 26 (Goals, phone), 27 (accounts, phone).
   The chain test (`MigrationChainTest`) is ready and goes in once the gap at
   23→24 is closed (committed now it would turn the suite red on purpose).
+## 3 · Routines & streaks
+
+**Done**
+- Data: Room **migration 25** (`MIGRATION_24_25`, `version = 25`) adds
+  `routines`, `routine_items` (kind `step | habit | routine`) and
+  `routine_checks` (a step ticked or a routine done, one row per target and
+  day, tombstoned on undo). Its own `RoutineDao` (`data/Routine.kt`), so
+  `AnchorDao` is untouched. `app/schemas/.../25.json` is generated; migration 24
+  was not on the branch yet, so the chain has the planned gap.
+- Postgres: the same three tables, created on first use by
+  `ensureRoutineTables()` (`web/lib/routinesDb.ts`) and mirrored at the end of
+  `schema.sql`. Additive only. `routines.tz` and `routines.last_reminded_on` are
+  server-only columns for the web reminder.
+- Sync: `habits/RoutineSync.kt` ↔ `POST /api/routines/sync`, run at the end of
+  every sync next to Jar/Notes. Dirty rows go up (last write wins on
+  `updated_at`, every accepted change gets a new `seq`), then the rows past the
+  phone's three cursors come down, tombstones included (cursors in the
+  `routine_sync` shared prefs). Checks match on (target, day), not on id.
+- Shared rules: `habits/RoutineMath.kt` and `web/lib/routines.ts`, the same
+  numbers in `RoutineMathTest.kt` and `npm run check-routines`. Done = every
+  line done (nested routines flattened, each habit/step counted once, stopped
+  or missing habits left out, an empty routine never done), steps left, no
+  cycles (`wouldCycle` refuses the line; the walk also skips a loop that
+  slipped in), step streaks, routine streak, milestones (7 / 30 / 100, then
+  every 100), flame tiers.
+- Ticking a habit line ticks the real habit (phone: `HabitRepository.setDone`;
+  web: `/api/habits/[id]/completion`). Every tick, on either side, rewrites the
+  day's routine checks (`recompute` / `recomputeRoutineChecks`), so a routine's
+  streak keeps what was true on each day even after lines are added later.
+- UI: a **Routines** section at the top of Habits on both sides. One row per
+  routine (flame + streak, name, time, steps left); stopped routines sit under
+  Stopped. Phone: tap opens a full-screen checklist (nested routines open in
+  place), Edit turns it into the editor (name, Morning/Any/Night, reminder
+  HH:MM, add step / pick a habit / pick a routine, rename, reorder with arrows,
+  remove, stop, delete). Web: the row expands inline with the same checklist and
+  editor. Every line shows its own small streak. Actions go through one
+  endpoint, `POST /api/routines { op }` (helpers in `web/lib/routineActions.ts`,
+  also used by the MCP).
+- Streak flame: an original flame (teardrop with a paler heart, a lick on the
+  left) — Compose Canvas on the phone (golds, `StreakFlame.kt`), SVG + CSS on
+  the web (blues, `StreakFlame.tsx`). Sways while lit, dims when today is not
+  done, a cold ember at 0, grows by tier, flares on tick with a count-up of the
+  number; sparks at milestones (plus confetti in the phone checklist and a
+  firmer haptic; a banner on the web). Replaces the 🔥 emoji on habit rows too.
+  Reduced motion: no sway, flare, sparks or count-up (phone "Remove animations",
+  web `prefers-reduced-motion`).
+- Reminders: phone `habits/RoutineAlarm.kt` (HabitAlarm pattern, request code
+  125, armed wherever habits are re-armed) — one notification per routine at
+  its time with the steps left, skipped when done. Web: `/api/cron/routines`
+  sends one browser push per routine per day in the routine's time zone.
+
+**Decisions made while the owner was away**
+- Routine "done" is also written down per day (routine_checks) rather than
+  only derived, so adding a step today does not rewrite past streaks.
+- A nested routine line is not tickable; it opens that routine.
+- The web reminder needs a scheduler every ~15 minutes, which Vercel Hobby
+  cron cannot do, so `.github/workflows/routine-reminders.yml` calls it. If the
+  phone and a browser both have notifications on, both ring.
+
+**Owner, by hand**
+- For the web reminder: add repository secrets `SITE_URL` and `CRON_SECRET`
+  (same value as the site's `CRON_SECRET`); the workflow only runs on `main`.
+- On the phone: make a routine with a reminder a few minutes ahead and check
+  it rings and is silent once done; tick a habit inside a routine and check the
+  habit row ticks too.
+
+**Not done**
+- No drag-to-reorder for routines themselves (they keep creation order; lines
+  reorder with arrows). Routines are not in the phone's Today/other screens.
