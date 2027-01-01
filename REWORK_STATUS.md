@@ -15,6 +15,10 @@ Each session appends its notes under its own heading.
   "Authorization: Bearer <key>"` command from Settings, then `/mcp` to check it.
 - [ ] Smoke test once deployed: ask Claude "what habits are left today?", "plan gym
   Tuesday 18:00", "I spent 120 lira on food". Revoke the key in Settings if it leaks.
+- [ ] Run the Wardrobe Colab notebook: open `wardrobe/research/colab/twin_and_jeans.ipynb`
+  in Colab (GitHub tab, branch `claude/anchor-rework`, T4 GPU), fill the 🟡 cells
+  (measurements, jeans fit/colour, optional photos), Run all, about 10 min. Keep the zip
+  private; send back `metrics.json` + `turntable.mp4` if you want the body tuned.
 
 ## 8. Product roadmap
 
@@ -104,3 +108,21 @@ Each session appends its notes under its own heading.
   `recomputeRoutineChecks`, as the website's habit tick now does.
 - Not done: no tools to create/edit routines, themes or roadmaps (only reads and
   ticks), by design for v1. Seeding a private theme plan stays `npm run seed-roadmap`.
+
+## 7. Wardrobe research
+
+- Done (no app code changed): `wardrobe/research/REPORT.md`. It covers the recommended
+  pipeline (a mesh twin next to the existing splat, template garments from barcode +
+  photos, one shared skeleton, GLB + Draco, three.js / SceneView), tools and licences,
+  honest limits, privacy, the Colab budget, a size budget, a phased plan with effort,
+  and how it plugs into `wardrobe_jobs` (new job types, additive columns, routes).
+- Done: `wardrobe/research/colab/twin_and_jeans.ipynb`, built from `twin_and_jeans.py`
+  by `build_notebook.py`. Body from measurements, parametric jeans, cloth drape, rig,
+  2 s clip, turntable, compressed GLB, 3D viewer, optional token check against the
+  worker API (it claims no jobs).
+- Tested here with Blender 4.2 (PyPI `bpy`, CPU): girths within 0.1 cm on 4 bodies;
+  GLB 1.29 MB → 243 KB Draco; loads and animates in three.js. Not run on Colab itself.
+- Found for Phase 1 (not fixed; outside this session's area): the worker upload
+  refuses `.glb`/`.mp4`; claimed jobs whose Colab session died are never requeued;
+  new blob path columns must join `listAllWardrobeBlobPaths`.
+- Owner: run the notebook (checklist above).
