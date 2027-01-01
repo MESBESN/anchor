@@ -36,8 +36,20 @@
 //
 // Usage: npm run seed-roadmap -- --user <email> [--file math-2026.json] [--dry]
 
+import { readFileSync } from "node:fs";
 import { neon } from "@neondatabase/serverless";
-import { checkRoadmapDoc, findRoadmapFile, placeLevels, planWarnings, plusDays, readRoadmapFile, stepHours } from "./roadmap-doc.mjs";
+import {
+  answerIndex,
+  checkRoadmapDoc,
+  findRoadmapFile,
+  MAX_ACTIVE_THEMES,
+  placeLevels,
+  planQuestions,
+  planWarnings,
+  plusDays,
+  readRoadmapFile,
+  stepHours,
+} from "./roadmap-doc.mjs";
 
 const argv = process.argv.slice(2);
 const dry = argv.includes("--dry");
@@ -67,6 +79,13 @@ console.log(
     `${hours.toFixed(1)} h at x${doc.speedFactor} (${(hours / doc.weeklyHours).toFixed(1)} weeks at ${doc.weeklyHours} h/week).`,
 );
 for (const warning of planWarnings(doc)) console.warn(`Warning: ${warning}`);
+if (doc.theme) {
+  const chapters = (doc.books ?? []).reduce((sum, b) => sum + (b.chapters ?? []).length, 0);
+  console.log(
+    `Theme: ${(doc.books ?? []).length} books (${chapters} chapters), ${(doc.videos ?? []).length} videos, ` +
+      `${planQuestions(doc).length} questions.`,
+  );
+}
 if (dry) process.exit(0);
 if (doc.sample) {
   console.error("This file is a made-up sample for the tests. It is never written to a database.");
@@ -90,7 +109,39 @@ if (users.length === 0) {
 }
 const userId = users[0].id;
 
+// The themes block of schema.sql, so a seed never waits on init-db for it.
+{
+  const schema = readFileSync(new URL("../lib/schema.sql", import.meta.url), "utf8");
+  const start = schema.indexOf("-- ---- themes (the Goals tab)");
+  const block = schema.slice(start, schema.indexOf("-- ---- end of themes", start));
+  const statements = block
+    .split("\n")
+    .filter((line) => !line.trim().startsWith("--"))
+    .join("\n")
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  for (const statement of statements) await sql(statement);
+}
+
 const [there] = await sql`SELECT * FROM roadmaps WHERE user_id = ${userId} AND client_id = ${doc.id}`;
+
+// The status is the app's once the theme exists (the Retire button owns it),
+// and a fourth active theme is refused rather than quietly written.
+const status = there ? null : (doc.theme?.status ?? "active");
+if (status === "active") {
+  const [{ count }] = await sql`
+    SELECT count(*)::int AS count FROM roadmaps
+    WHERE user_id = ${userId} AND deleted_at IS NULL AND COALESCE(theme_status, 'active') = 'active'
+  `;
+  if (count >= MAX_ACTIVE_THEMES) {
+    console.error(
+      `${count} themes are already active, and ${MAX_ACTIVE_THEMES} is the most. Retire one in the app first, ` +
+        `or give this file "theme": { "status": "retired" }.`,
+    );
+    process.exit(1);
+  }
+}
 const categoriesThere = await sql`
   SELECT client_id, deadline - original_deadline AS delay FROM roadmap_categories
   WHERE user_id = ${userId} AND roadmap_client_id = ${doc.id}
@@ -127,6 +178,13 @@ const queries = [
       deleted_at = NULL,
       updated_at = now(),
       seq = nextval(pg_get_serial_sequence('roadmaps', 'seq'))
+  `,
+  sql`
+    UPDATE roadmaps SET
+      theme_status = COALESCE(theme_status, ${status}),
+      retired_at = CASE WHEN COALESCE(theme_status, ${status}) = 'retired' THEN COALESCE(retired_at, now()) ELSE retired_at END,
+      theme_color = COALESCE(${doc.theme?.color ?? null}, theme_color)
+    WHERE user_id = ${userId} AND client_id = ${doc.id}
   `,
 ];
 
@@ -197,6 +255,75 @@ queries.push(sql`
       seq = nextval(pg_get_serial_sequence('roadmap_nodes', 'seq'))
   WHERE user_id = ${userId} AND roadmap_client_id = ${doc.id}
     AND deleted_at IS NULL AND NOT (client_id = ANY(${nodeIds}))
+`);
+
+// ---- the theme: books, chapters, videos and their questions ----------------
+
+const items = [];
+(doc.books ?? []).forEach((b) => {
+  items.push({ kind: "book", parent: null, ...b });
+  for (const c of b.chapters ?? []) items.push({ kind: "chapter", parent: b.id, level: b.level, step: b.step, ...c });
+});
+for (const v of doc.videos ?? []) items.push({ kind: "video", parent: null, ...v });
+items.forEach((item, position) => {
+  queries.push(sql`
+    INSERT INTO theme_items (
+      user_id, client_id, roadmap_client_id, kind, parent_client_id, title, author, url, minutes, week,
+      level_id, step_client_id, position
+    )
+    VALUES (
+      ${userId}, ${item.id}, ${doc.id}, ${item.kind}, ${item.parent}, ${item.title}, ${item.author ?? null},
+      ${item.url ?? null}, ${item.minutes ?? null}, ${item.week ?? null}, ${item.level ?? null}, ${item.step ?? null},
+      ${position}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      roadmap_client_id = EXCLUDED.roadmap_client_id,
+      kind = EXCLUDED.kind,
+      parent_client_id = EXCLUDED.parent_client_id,
+      title = EXCLUDED.title,
+      author = EXCLUDED.author,
+      url = EXCLUDED.url,
+      minutes = EXCLUDED.minutes,
+      week = EXCLUDED.week,
+      level_id = EXCLUDED.level_id,
+      step_client_id = EXCLUDED.step_client_id,
+      position = EXCLUDED.position,
+      deleted_at = NULL,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('theme_items', 'seq'))
+  `);
+});
+queries.push(sql`
+  UPDATE theme_items
+  SET deleted_at = now(), updated_at = now(), seq = nextval(pg_get_serial_sequence('theme_items', 'seq'))
+  WHERE user_id = ${userId} AND roadmap_client_id = ${doc.id}
+    AND deleted_at IS NULL AND NOT (client_id = ANY(${items.map((i) => i.id)}))
+`);
+
+// A question is immutable once seeded: answers point at it. Only where it sits
+// follows the file; a reworded question is a new id.
+const questions = planQuestions(doc);
+for (const q of questions) {
+  queries.push(sql`
+    INSERT INTO theme_questions (
+      user_id, client_id, roadmap_client_id, target_kind, target_client_id, position, stem, options, answer_index, why
+    )
+    VALUES (
+      ${userId}, ${q.id}, ${doc.id}, ${q.kind}, ${q.target}, ${q.position}, ${q.stem}, ${q.options},
+      ${answerIndex(q)}, ${q.why ?? null}
+    )
+    ON CONFLICT (user_id, client_id) DO UPDATE SET
+      position = EXCLUDED.position,
+      deleted_at = NULL,
+      updated_at = now(),
+      seq = nextval(pg_get_serial_sequence('theme_questions', 'seq'))
+  `);
+}
+queries.push(sql`
+  UPDATE theme_questions
+  SET deleted_at = now(), updated_at = now(), seq = nextval(pg_get_serial_sequence('theme_questions', 'seq'))
+  WHERE user_id = ${userId} AND roadmap_client_id = ${doc.id}
+    AND deleted_at IS NULL AND NOT (client_id = ANY(${questions.map((q) => q.id)}))
 `);
 
 await sql.transaction(queries);

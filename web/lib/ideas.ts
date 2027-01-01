@@ -68,6 +68,15 @@ export type IdeaTest = {
 export const passed = (test: IdeaTest): boolean => test.score >= PASS_SCORE;
 
 /**
+ * The same engine for a short bank. A theme's chapter, video or step may have
+ * only a handful of questions, so a sitting asks all of them up to ten, and
+ * the bar is the same eight in ten, rounded up: 3 of 3, 4 of 5, 8 of 10.
+ */
+export const testSize = (bankSize: number): number => Math.min(QUESTIONS_PER_TEST, Math.max(0, bankSize));
+export const passScoreFor = (count: number): number =>
+  count >= QUESTIONS_PER_TEST ? PASS_SCORE : Math.ceil((count * PASS_SCORE) / QUESTIONS_PER_TEST);
+
+/**
  * How far up the ladder the idea has climbed.
  *
  * One rung per passing test, and a failing one leaves you where you were.

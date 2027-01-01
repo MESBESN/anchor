@@ -1572,3 +1572,109 @@ CREATE TABLE IF NOT EXISTS calendar_morning (
     last_sent_on TEXT,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- ---- themes (the Goals tab) ----------------------------------------------------
+-- A theme is a roadmap with a colour, a status and the books and videos it is
+-- walked with. Null status is active. At most three are active (lib/themes.ts).
+-- Also applied by ensureThemeTables() in lib/themesDb.ts.
+ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS theme_status TEXT;
+ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS theme_color TEXT;
+ALTER TABLE roadmaps ADD COLUMN IF NOT EXISTS retired_at TIMESTAMPTZ;
+
+-- Books, their chapters and videos, in one synced table: kind says which, and
+-- a chapter names its book in parent_client_id. Seeded from the plan file;
+-- done_at is the only thing the app writes.
+CREATE TABLE IF NOT EXISTS theme_items (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    roadmap_client_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    parent_client_id TEXT,
+    title TEXT NOT NULL,
+    author TEXT,
+    url TEXT,
+    minutes NUMERIC,
+    week INTEGER,
+    level_id TEXT,
+    step_client_id TEXT,
+    position INTEGER NOT NULL DEFAULT 0,
+    done_at TIMESTAMPTZ,
+    done_on DATE,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_items_user_client_idx ON theme_items (user_id, client_id);
+CREATE INDEX IF NOT EXISTS theme_items_seq_idx ON theme_items (user_id, seq);
+
+-- The questions a step, book, chapter or video is tested with. Immutable once
+-- seeded, like idea_questions: answers point here by client_id.
+CREATE TABLE IF NOT EXISTS theme_questions (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    roadmap_client_id TEXT NOT NULL,
+    target_kind TEXT NOT NULL,
+    target_client_id TEXT NOT NULL,
+    position INTEGER NOT NULL DEFAULT 0,
+    stem TEXT NOT NULL,
+    options TEXT[] NOT NULL,
+    answer_index INTEGER NOT NULL,
+    why TEXT,
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_questions_user_client_idx ON theme_questions (user_id, client_id);
+CREATE INDEX IF NOT EXISTS theme_questions_seq_idx ON theme_questions (user_id, seq);
+
+-- One row per sitting, and one per answer in it. An answer is marked the
+-- moment it is given (theme_test_attempts); the sitting is filed from those.
+-- An abandoned sitting's attempts are simply never read again.
+CREATE TABLE IF NOT EXISTS theme_tests (
+    id SERIAL PRIMARY KEY,
+    seq BIGSERIAL,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    client_id TEXT NOT NULL,
+    roadmap_client_id TEXT NOT NULL,
+    target_kind TEXT NOT NULL,
+    target_client_id TEXT NOT NULL,
+    test_index INTEGER NOT NULL,
+    score INTEGER NOT NULL,
+    question_count INTEGER NOT NULL,
+    completed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_tests_user_client_idx ON theme_tests (user_id, client_id);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_tests_target_index_idx ON theme_tests (user_id, target_kind, target_client_id, test_index);
+CREATE INDEX IF NOT EXISTS theme_tests_seq_idx ON theme_tests (user_id, seq);
+
+CREATE TABLE IF NOT EXISTS theme_test_answers (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    test_client_id TEXT NOT NULL,
+    target_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    test_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_test_answers_idx ON theme_test_answers (user_id, test_client_id, question_client_id);
+
+CREATE TABLE IF NOT EXISTS theme_test_attempts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    review_client_id TEXT NOT NULL,
+    target_kind TEXT NOT NULL,
+    target_client_id TEXT NOT NULL,
+    question_client_id TEXT NOT NULL,
+    chosen_index INTEGER NOT NULL,
+    correct BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS theme_test_attempts_idx ON theme_test_attempts (user_id, review_client_id, question_client_id);
+-- ---- end of themes
