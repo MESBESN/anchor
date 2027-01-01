@@ -1,9 +1,9 @@
-import { redirect } from "next/navigation";
+import { ThemeDetail } from "@/components/goals/ThemesSection";
 
-// /goals is the roadmap page and has nothing beneath it. The ladders that used
-// to live at /goals/<slug> are at /ladders/<slug> now, so an old link or
-// bookmark such as /goals/mathematics goes on to the ladder it meant.
-export default function GoalsSubpath({ params }: { params: { slug: string[] } }) {
-  const slug = params.slug?.[0];
-  redirect(slug ? `/ladders/${encodeURIComponent(slug)}` : "/goals");
+export const metadata = { title: "Goals — Anchor" };
+
+// One theme: /goals/<roadmap id>. Its roadmap (list or map), books, videos
+// and tests. An old ladder link lands here too and offers the way back.
+export default function ThemePage({ params }: { params: { slug: string[] } }) {
+  return <ThemeDetail clientId={decodeURIComponent(params.slug[0])} />;
 }

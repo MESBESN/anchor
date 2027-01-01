@@ -1,9 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/Button";
-import { EmptyState } from "@/components/EmptyState";
-import { TargetIcon } from "@/components/icons";
 import { LevelComplete, useLevelFinish } from "@/components/goals/LevelComplete";
 import { LevelPath, LevelSummary } from "@/components/goals/LevelPath";
 import { readChoice, storeChoice } from "@/components/goals/remember";
@@ -34,7 +32,6 @@ import {
   type RoadmapView,
 } from "@/lib/roadmap";
 import { currentLevel } from "@/lib/roadmapLevels";
-import { localDateString } from "@/lib/work";
 
 function StepRow({
   node,
@@ -359,7 +356,6 @@ function Roadmap({
   );
 }
 
-const SELECTED_KEY = "anchor-roadmap";
 const layoutKey = (roadmapId: string) => `anchor-roadmap-layout:${roadmapId}`;
 
 /** The layout picked for this roadmap, or the one its file asks for. */
@@ -368,64 +364,27 @@ function layoutOf(view: RoadmapView): RoadmapLayout {
   return stored === "list" || stored === "map" ? stored : view.layout;
 }
 
-export function GoalsSection() {
-  const [today] = useState(() => localDateString());
-  const [roadmaps, setRoadmaps] = useState<RoadmapView[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(() =>
-    typeof window === "undefined" ? null : readChoice(SELECTED_KEY),
-  );
+/**
+ * One theme's roadmap, as a list or a map. The Goals tab (ThemesSection) picks
+ * the theme; this is what it opens on.
+ */
+export function RoadmapPanel({
+  view,
+  today,
+  reload,
+  readOnly = false,
+}: {
+  view: RoadmapView;
+  today: string;
+  reload: () => Promise<void>;
+  readOnly?: boolean;
+}) {
   // Only what was picked since the page opened; layoutOf reads the rest.
-  const [layouts, setLayouts] = useState<Record<string, RoadmapLayout>>({});
-
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/roadmap?today=${today}`, { cache: "no-store" });
-    if (!res.ok) {
-      setError("Could not load your goals.");
-      return;
-    }
-    setRoadmaps((await res.json()).roadmaps);
-  }, [today]);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  if (error) return <p className="book-error">{error}</p>;
-  if (roadmaps === null) return <p className="text-meta">Loading…</p>;
-  if (roadmaps.length === 0) {
-    return (
-      <EmptyState
-        icon={<TargetIcon size={22} />}
-        title="No roadmap yet"
-        body="Roadmaps are built ahead of time. Run npm run seed-roadmap -- --user <email> to load one."
-      />
-    );
-  }
-
-  const view = roadmaps.find((r) => r.clientId === selected) ?? roadmaps[0];
-  const layout = layouts[view.clientId] ?? layoutOf(view);
-
+  const [picked, setPicked] = useState<RoadmapLayout | null>(null);
+  const layout = picked ?? layoutOf(view);
   return (
-    <div className="roadmap-list">
+    <div className={`roadmap-list${readOnly ? " roadmap-readonly" : ""}`}>
       <div className="roadmap-choices">
-        {roadmaps.length > 1 && (
-          <select
-            className="roadmap-picker"
-            aria-label="Roadmap"
-            value={view.clientId}
-            onChange={(e) => {
-              setSelected(e.target.value);
-              storeChoice(SELECTED_KEY, e.target.value);
-            }}
-          >
-            {roadmaps.map((r) => (
-              <option key={r.clientId} value={r.clientId}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-        )}
         <SegmentedControl
           label="Show as"
           options={[
@@ -434,12 +393,12 @@ export function GoalsSection() {
           ]}
           value={layout}
           onChange={(next) => {
-            setLayouts((prev) => ({ ...prev, [view.clientId]: next }));
+            setPicked(next);
             storeChoice(layoutKey(view.clientId), next);
           }}
         />
       </div>
-      <Roadmap key={view.clientId} view={view} layout={layout} today={today} reload={load} />
+      <Roadmap key={view.clientId} view={view} layout={layout} today={today} reload={reload} />
     </div>
   );
 }

@@ -1,18 +1,18 @@
 import { PageHeader } from "@/components/PageHeader";
-import { GoalsSection } from "@/components/goals/GoalsSection";
+import { ThemesSection } from "@/components/goals/ThemesSection";
 
 export const metadata = { title: "Goals — Anchor" };
 
-// Fetched in the browser, like Work: whether a deadline has passed and how far
-// along the straight line you should be are questions about your own today.
+// Fetched in the browser: whether a deadline has passed and how far along
+// the straight line you should be are questions about your own today.
 export default function GoalsPage() {
   return (
     <>
       <PageHeader
         title="Goals"
-        description="The long road, written out ahead of time. Pick an unlocked step, do it, mark it done."
+        description="Up to three themes at a time: each a roadmap, with the books and videos it is walked with."
       />
-      <GoalsSection />
+      <ThemesSection />
     </>
   );
 }
