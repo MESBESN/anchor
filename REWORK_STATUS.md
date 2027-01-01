@@ -77,15 +77,17 @@ Each session appends its notes under its own heading.
   connector URL) and revokes keys; `/api/claude-keys` accepts the browser session
   only. A missing or malformed key is a plain 401 without an OAuth challenge, and
   never reaches the database.
-- Tools (16): lessons (`search_lessons`, `random_quote`, `add_lesson`), habits
+- Tools (18): lessons (`search_lessons`, `random_quote`, `add_lesson`), habits
   (`list_habits` with today's status and goal progress, `log_habit` with optional
   amount), money (`add_money`, `money_summary` week/month against the budget),
   calendar (`get_calendar` day/week, `plan_calendar` several slots by weekday or
   date, `mark_calendar_done`), `add_work_note` (today only, appends),
   `add_person_note` (reminder line by default), goals (`list_goals`,
   `mark_step_done` via `applyNodeAction`, so the work-note line is written too),
-  themes (`list_themes`, `mark_theme_item_done`). All writes use the existing
-  `lib/db.ts` / `themesDb.ts` helpers, so seq is bumped and the phone syncs. No
+  themes (`list_themes`, `mark_theme_item_done`), routines (`list_routines` with
+  steps left and streaks, `tick_routine_step`; a habit inside a routine is ticked
+  as that habit). All writes use the existing `lib/db.ts` / `themesDb.ts` /
+  `routineActions.ts` helpers, so seq is bumped and the phone syncs. No
   delete, account or Wardrobe tools. Arguments are never logged (a failing tool
   logs only its name). Dates default to Europe/Istanbul; `localDate`/`timeZone`
   on every dated tool. Names match loosely (case/accents ignored); an ambiguous
@@ -97,8 +99,8 @@ Each session appends its notes under its own heading.
   in-process initialize → tools/list → refused call → 401 against the real
   handler). `tsc` and `next build` pass. Not tested against a real database here
   (none available); Inspector/curl steps are in `web/README.md` → "Claude (MCP)".
-- Also fixed two braces lost in `globals.css` merges that broke `next build`.
-- Not done / TODO: **routine tools** (list routines, tick a routine step): the
-  Routines feature had not landed on the branch when this finished. When it does,
-  add them in `web/lib/mcp/tools.ts` (marked TODO) reusing its db helpers, and add
-  the names to the tools list in `scripts/check-mcp.mjs`.
+- Also restored the accounts pager reduced-motion block lost in a `globals.css` merge (it broke `next build`).
+- `log_habit` (and a habit ticked through a routine) also runs
+  `recomputeRoutineChecks`, as the website's habit tick now does.
+- Not done: no tools to create/edit routines, themes or roadmaps (only reads and
+  ticks), by design for v1. Seeding a private theme plan stays `npm run seed-roadmap`.

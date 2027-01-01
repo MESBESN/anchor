@@ -46,6 +46,9 @@ import { applyNodeAction } from "@/lib/roadmapActions";
 import { loadThemeViews } from "@/lib/themeState";
 import { setThemeItemDone } from "@/lib/themesDb";
 import type { ThemeView } from "@/lib/themes";
+import { isDone, leafDone, leaves, routineStreak, stepsLeft, timeLabel } from "@/lib/routines";
+import { recomputeRoutineChecks, routineWorld } from "@/lib/routinesDb";
+import { tickStep } from "@/lib/routineActions";
 import { addDays, parseHour, resolveDay, resolveToday, shortDay } from "@/lib/mcp/dates";
 import { findOne, listNames } from "@/lib/mcp/match";
 import * as S from "@/lib/mcp/schemas";
@@ -185,39 +188,7 @@ export function registerAnchorTools(server: McpServer, userId: number): void {
       const match = findOne(views, habit, (h) => h.title);
       if (match.kind === "none") return fail(`No habit matches "${habit}". Habits: ${listNames(views.map((h) => h.title), 8)}.`);
       if (match.kind === "many") return fail(`"${habit}" matches ${listNames(match.items.map((h) => h.title))}. Which one?`);
-      const h = match.item;
-
-      // The same rules as the website's tick (app/api/habits/[clientId]/completion).
-      const versions = (await listHabitVersions(userId)).filter((v) => v.habit_client_id === h.clientId);
-      const version = currentVersion(versions);
-      const goal = goalOfVersion(version, toIsoDay);
-      let value: number | null = null;
-      let isDone = done;
-      if (goal) {
-        const existing = await completionFor(userId, h.clientId, today);
-        const logged = existing && existing.deleted_at === null ? (existing.amount ?? goal.daily) : 0;
-        if (amount !== undefined) {
-          value = amount > 0 ? amount : null;
-          isDone = value !== null;
-        } else {
-          value = done ? Math.max(logged, goal.daily) : null;
-        }
-      }
-      await upsertHabitCompletion({
-        userId,
-        clientId: crypto.randomUUID(),
-        habitClientId: h.clientId,
-        versionClientId: version?.client_id ?? null,
-        localDate: today,
-        deletedAt: isDone ? null : new Date().toISOString(),
-        amount: value,
-      });
-
-      const day = shortDay(today);
-      if (!isDone) return ok(`${h.title}: taken back for ${day}.`);
-      if (!goal) return ok(`${h.title}: done for ${day}.`);
-      const status = goalStatus(goal, await goalLogs(userId, h.clientId), today);
-      return ok(`${h.title}: ${value} ${goal.unit} logged for ${day}. ${progressLine(goal, status)}.`);
+      return ok(await tickHabit(userId, match.item, today, done, amount));
     }),
   );
 
@@ -653,8 +624,82 @@ export function registerAnchorTools(server: McpServer, userId: number): void {
     }),
   );
 
-  // TODO(rework): routine tools (list routines, tick a routine step) once the
-  // Routines feature lands on the branch. See REWORK_STATUS.md.
+  // ---- routines ------------------------------------------------------------------
+
+  server.registerTool(
+    "list_routines",
+    {
+      title: "List routines",
+      description: "The owner's routines (Morning, Night, any time) with steps left today and streaks; name one for its steps.",
+      inputSchema: S.listRoutinesInput,
+      annotations: READ,
+    },
+    guard("list_routines", async ({ routine, localDate, timeZone }) => {
+      const today = resolveToday(localDate, timeZone);
+      const r = await routineState(userId, today);
+      const live = r.routines.filter((x) => x.archived_at === null);
+      if (live.length === 0) return ok("No routines yet.");
+      const line = (x: (typeof live)[number]) => {
+        const total = leaves(r.world, x.client_id).length;
+        const left = stepsLeft(r.world, x.client_id, today);
+        const days = r.checks.filter((c) => c.target_client_id === x.client_id && c.kind === "routine").map((c) => toIsoDay(c.local_date));
+        const streak = routineStreak(days, isDone(r.world, x.client_id, today), today);
+        const state = total === 0 ? "empty" : left === 0 ? "done" : `${left} of ${total} left`;
+        return `${x.name} (${timeLabel(x.time_of_day)}): ${state}${streak ? ` · ${streak}-day streak` : ""}`;
+      };
+      if (!routine) return ok(live.map(line).join("\n"));
+      const match = findOne(live, routine, (x) => x.name);
+      if (match.kind === "none") return fail(`No routine matches "${routine}". Routines: ${listNames(live.map((x) => x.name))}.`);
+      if (match.kind === "many") return fail(`"${routine}" matches ${listNames(match.items.map((x) => x.name))}. Which one?`);
+      const steps = leaves(r.world, match.item.client_id).map(
+        (leaf) => `${leafDone(r.world, leaf, today) ? "✓" : "○"} ${r.titleOf(leaf)}`,
+      );
+      return ok([line(match.item), ...steps].join("\n"));
+    }),
+  );
+
+  server.registerTool(
+    "tick_routine_step",
+    {
+      title: "Tick routine step",
+      description: "Tick a step inside a routine for a day (a habit inside a routine is ticked as that habit). done=false takes it back.",
+      inputSchema: S.tickRoutineStepInput,
+      annotations: WRITE,
+    },
+    guard("tick_routine_step", async ({ step, routine, done, localDate, timeZone }) => {
+      const today = resolveToday(localDate, timeZone);
+      const r = await routineState(userId, today);
+      let scope = r.routines.filter((x) => x.archived_at === null);
+      if (routine) {
+        const match = findOne(scope, routine, (x) => x.name);
+        if (match.kind === "none") return fail(`No routine matches "${routine}".`);
+        if (match.kind === "many") return fail(`"${routine}" matches ${listNames(match.items.map((x) => x.name))}. Which one?`);
+        scope = [match.item];
+      }
+      const seen = new Map<string, ReturnType<typeof leaves>[number]>();
+      for (const x of scope) for (const leaf of leaves(r.world, x.client_id)) seen.set(leaf.key, leaf);
+      const all = [...seen.values()];
+      const match = findOne(all, step, r.titleOf);
+      if (match.kind === "none") return fail(`No routine step matches "${step}".`);
+      if (match.kind === "many") return fail(`"${step}" matches ${listNames(match.items.map(r.titleOf))}. Which one?`);
+      const leaf = match.item;
+      let reply: string;
+      if (leaf.kind === "habit") {
+        reply = await tickHabit(userId, { clientId: leaf.id, title: r.titleOf(leaf) }, today, done);
+      } else {
+        if (!(await tickStep(userId, leaf.id, today, done))) return fail(`Could not find "${r.titleOf(leaf)}" any more.`);
+        reply = `${r.titleOf(leaf)}: ${done ? "done" : "taken back"} for ${shortDay(today)}.`;
+      }
+      // Say what the routine(s) holding it now look like.
+      const after = await routineState(userId, today);
+      const holders = scope.filter((x) => leaves(after.world, x.client_id).some((l) => l.key === leaf.key));
+      const status = holders.map((x) => {
+        const left = stepsLeft(after.world, x.client_id, today);
+        return left === 0 ? `${x.name} is done.` : `${x.name}: ${left} left.`;
+      });
+      return ok([reply, ...status].join(" "));
+    }),
+  );
 }
 
 // ---- helpers ------------------------------------------------------------------------
@@ -687,6 +732,66 @@ async function habitViews(userId: number, today: string) {
   return buildHabitViews({ habits, versions, completions })
     .filter((h) => !h.archived)
     .sort(byTimeThenCreated);
+}
+
+/**
+ * Ticks (or records an amount for) one habit on a day, by the same rules as
+ * the website's tick (app/api/habits/[clientId]/completion), including the
+ * routines that hold the habit. Returns the reply line.
+ */
+async function tickHabit(
+  userId: number,
+  h: { clientId: string; title: string },
+  today: string,
+  done: boolean,
+  amount?: number,
+): Promise<string> {
+  const versions = (await listHabitVersions(userId)).filter((v) => v.habit_client_id === h.clientId);
+  const version = currentVersion(versions);
+  const goal = goalOfVersion(version, toIsoDay);
+  let value: number | null = null;
+  let ticked = done;
+  if (goal) {
+    const existing = await completionFor(userId, h.clientId, today);
+    const logged = existing && existing.deleted_at === null ? (existing.amount ?? goal.daily) : 0;
+    if (amount !== undefined) {
+      value = amount > 0 ? amount : null;
+      ticked = value !== null;
+    } else {
+      value = done ? Math.max(logged, goal.daily) : null;
+    }
+  }
+  await upsertHabitCompletion({
+    userId,
+    clientId: crypto.randomUUID(),
+    habitClientId: h.clientId,
+    versionClientId: version?.client_id ?? null,
+    localDate: today,
+    deletedAt: ticked ? null : new Date().toISOString(),
+    amount: value,
+  });
+
+  // A routine holding this habit may have just become done, or undone.
+  await recomputeRoutineChecks(userId, today).catch(() => undefined);
+
+  const day = shortDay(today);
+  if (!ticked) return `${h.title}: taken back for ${day}.`;
+  if (!goal) return `${h.title}: done for ${day}.`;
+  const status = goalStatus(goal, await goalLogs(userId, h.clientId), today);
+  return `${h.title}: ${value} ${goal.unit} logged for ${day}. ${progressLine(goal, status)}.`;
+}
+
+/** The routines' world for a day, plus a title for any leaf (a step's text or its habit's title). */
+async function routineState(userId: number, today: string) {
+  const [{ world, routines, items, checks }, habits] = await Promise.all([
+    routineWorld(userId, today),
+    habitViews(userId, today),
+  ]);
+  const stepTitle = new Map(items.map((i) => [i.client_id, i.title ?? ""]));
+  const habitTitle = new Map(habits.map((h) => [h.clientId, h.title]));
+  const titleOf = (leaf: { kind: string; id: string }) =>
+    (leaf.kind === "habit" ? habitTitle.get(leaf.id) : stepTitle.get(leaf.id)) || "(untitled)";
+  return { world, routines, items, checks, titleOf };
 }
 
 async function goalLogs(userId: number, habitClientId: string): Promise<GoalLogs> {

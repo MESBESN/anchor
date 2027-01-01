@@ -133,7 +133,8 @@ app (custom connector, text or voice) can read and add to it.
   `search_lessons`, `random_quote`, `add_lesson`, `list_habits`, `log_habit`,
   `add_money`, `money_summary`, `get_calendar`, `plan_calendar`,
   `mark_calendar_done`, `add_work_note`, `add_person_note`, `list_goals`,
-  `mark_step_done`, `list_themes`, `mark_theme_item_done`. Every write goes
+  `mark_step_done`, `list_themes`, `mark_theme_item_done`, `list_routines`,
+  `tick_routine_step`. Every write goes
   through the `lib/db.ts` helpers, so seq is bumped and the phone syncs it.
   Dates default to today in Europe/Istanbul; each tool takes `localDate` /
   `timeZone`.

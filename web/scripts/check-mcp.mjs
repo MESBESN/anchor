@@ -54,6 +54,9 @@ assert.equal(S.addPersonNoteInput.parse({ person: "A", text: "Ask about the trip
 assert.ok(okParse(S.markStepDoneInput, { step: "Chapter 3", roadmap: "University" }));
 assert.ok(!okParse(S.markStepDoneInput, {}));
 assert.ok(okParse(S.listThemesInput, {}));
+assert.ok(okParse(S.listRoutinesInput, {}));
+assert.equal(S.tickRoutineStepInput.parse({ step: "Stretch" }).done, true);
+assert.ok(!okParse(S.tickRoutineStepInput, { step: "" }));
 assert.ok(okParse(S.markThemeItemDoneInput, { item: "Chapter 2", theme: "Communication" }));
 assert.ok(!okParse(S.markThemeItemDoneInput, { item: " " }));
 assert.equal(S.searchLessonsInput.parse({}).limit, 5);
@@ -191,6 +194,7 @@ assert.deepEqual(names, [
   "get_calendar",
   "list_goals",
   "list_habits",
+  "list_routines",
   "list_themes",
   "log_habit",
   "mark_calendar_done",
@@ -200,6 +204,7 @@ assert.deepEqual(names, [
   "plan_calendar",
   "random_quote",
   "search_lessons",
+  "tick_routine_step",
 ]);
 for (const t of list.result.tools) {
   assert.ok(t.description && t.description.length > 10, `${t.name} has a description`);

@@ -154,3 +154,17 @@ export const markThemeItemDoneInput = z.object({
   theme: z.string().trim().max(200).optional().describe("Narrows the match to one theme."),
   ...when,
 });
+
+// ---- routines -------------------------------------------------------------------
+
+export const listRoutinesInput = z.object({
+  routine: z.string().trim().max(200).optional().describe("Show one routine's steps with today's ticks. Omit for all routines."),
+  ...when,
+});
+
+export const tickRoutineStepInput = z.object({
+  step: shortText(300).describe("The step (or habit) inside a routine, or enough of its title to match one."),
+  routine: z.string().trim().max(200).optional().describe("Narrows the match to one routine."),
+  done: z.boolean().default(true).describe("false takes the tick back."),
+  ...when,
+});
