@@ -35,6 +35,7 @@ object AccountDeletion {
             File(context.filesDir, "jar").deleteRecursively()
         }
         SyncSettings(context).clear()
+        com.mesbesn.anchor.habits.RoutineSync.forgetCursors(context)
         AppSettings(context).clearJarStart()
         auth.signOut()
     }

@@ -3,6 +3,7 @@ import { del } from "@vercel/blob";
 import { SESSION_COOKIE_NAME } from "@/lib/auth";
 import { resolveUserId } from "@/lib/currentUser";
 import { deleteUserAndData, getUserById } from "@/lib/db";
+import { deleteEntryPhotosOf } from "@/lib/entryPhotoBlob";
 import { deleteWardrobeAssets } from "@/lib/wardrobeBlob";
 import { listAllWardrobeBlobPaths } from "@/lib/wardrobeDb";
 
@@ -28,6 +29,7 @@ export async function DELETE(request: NextRequest) {
   // The account is already gone; a file that will not delete is not a reason to say otherwise.
   if (files.length > 0) await del(files).catch(() => undefined);
   if (wardrobePaths.length > 0) await deleteWardrobeAssets(wardrobePaths).catch(() => undefined);
+  await deleteEntryPhotosOf(userId).catch(() => undefined);
 
   const response = NextResponse.json({ ok: true });
   response.cookies.set(SESSION_COOKIE_NAME, "", { maxAge: 0, path: "/" });

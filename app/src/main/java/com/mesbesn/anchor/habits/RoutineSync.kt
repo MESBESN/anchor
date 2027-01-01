@@ -22,7 +22,7 @@ import org.json.JSONObject
 class RoutineSync(context: Context, private val api: SyncApi) {
 
     private val dao = AnchorDatabase.get(context).routineDao()
-    private val prefs = context.getSharedPreferences("routine_sync", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     suspend fun run() {
         val routines = dao.dirtyRoutines()
@@ -185,9 +185,19 @@ class RoutineSync(context: Context, private val api: SyncApi) {
     }
 
     companion object {
+        private const val PREFS = "routine_sync"
         private const val K_ROUTINES = "routines_seq"
         private const val K_ITEMS = "items_seq"
         private const val K_CHECKS = "checks_seq"
+
+        /**
+         * Forgets this phone's routine cursors, with the rest of the sync
+         * positions (see AccountDeletion): the next account to sign in must
+         * start from seq 0, or it would never receive its older routines.
+         */
+        fun forgetCursors(context: Context) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        }
 
         private fun iso(ms: Long) = Instant.ofEpochMilli(ms).toString()
         private fun instant(s: String?): Long? = s?.let {

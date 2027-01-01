@@ -1,5 +1,5 @@
-import { get, put } from "@vercel/blob";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { del, get, list, put } from "@vercel/blob";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 // Private storage for lesson photos, the same way wardrobeBlob.ts stores
@@ -76,4 +76,25 @@ export async function getEntryPhoto(
   } catch {
     return null;
   }
+}
+
+/**
+ * Every photo an account ever stored (current and replaced ones alike), for
+ * account deletion. Best effort: the account is gone either way.
+ */
+export async function deleteEntryPhotosOf(userId: number): Promise<void> {
+  const prefix = `entries/${userId}/`;
+  const mode = entryPhotoStorageMode();
+  if (mode === "unconfigured") return;
+  if (mode === "local-dev") {
+    await rm(path.dirname(localFile(prefix + "x")), { recursive: true, force: true }).catch(() => undefined);
+    return;
+  }
+  const token = privateToken()!;
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, cursor, token, limit: 1000 });
+    if (page.blobs.length) await del(page.blobs.map((b) => b.url), { token });
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
 }
