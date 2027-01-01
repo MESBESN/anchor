@@ -106,13 +106,31 @@ fun HabitsScreen(
         }
     }
 
-    if (active.isEmpty() && archived.isEmpty()) {
-        EmptyState(
-            title = "Nothing yet",
-            body = "A habit is a lesson you stopped needing to be reminded of. Add one with the plus below.",
-            modifier = Modifier.padding(contentPadding),
+    // Routines sit at the top: one row each, the checklist full screen on tap.
+    val routines = rememberRoutines()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val routineScope = androidx.compose.runtime.rememberCoroutineScope()
+    var openRoutine by remember { mutableStateOf<String?>(null) }
+    var editNewRoutine by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf(false) }
+    if (naming) {
+        NewRoutineDialog(onDismiss = { naming = false }) { name, time ->
+            naming = false
+            routineScope.launch {
+                val id = com.mesbesn.anchor.habits.RoutineRepository.get(context).create(name, time, null)
+                editNewRoutine = true
+                openRoutine = id
+            }
+        }
+    }
+    openRoutine?.let { id ->
+        RoutineSheet(
+            startId = id,
+            routines = routines,
+            habits = habits,
+            startEditing = editNewRoutine,
+            onClose = { openRoutine = null; editNewRoutine = false },
         )
-        return
     }
 
     LazyColumn(
@@ -125,6 +143,24 @@ fun HabitsScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item(key = "routines-head") { RoutinesHeader(onNew = { naming = true }, modifier = Modifier.animateItem()) }
+        items(routines.filter { !it.archived }, key = { "routine-" + it.syncId }) { routine ->
+            RoutineRow(routine, onOpen = { editNewRoutine = false; openRoutine = routine.syncId }, modifier = Modifier.animateItem())
+        }
+        item(key = "habits-head") {
+            Column(Modifier.animateItem()) {
+                Spacer(Modifier.height(10.dp))
+                SectionLabel("Habits")
+            }
+        }
+        if (active.isEmpty() && archived.isEmpty()) {
+            item(key = "empty") {
+                EmptyState(
+                    title = "Nothing yet",
+                    body = "A habit is a lesson you stopped needing to be reminded of. Add one with the plus below.",
+                )
+            }
+        }
         itemsIndexed(active, key = { _, habit -> habit.syncId }) { index, habit ->
             HabitRow(
                 habit = habit,
@@ -163,12 +199,15 @@ fun HabitsScreen(
             }
         }
 
-        if (archived.isNotEmpty()) {
+        if (archived.isNotEmpty() || routines.any { it.archived }) {
             item(key = "stopped") {
                 Column(Modifier.animateItem()) {
                     Spacer(Modifier.height(18.dp))
                     SectionLabel("Stopped")
                 }
+            }
+            items(routines.filter { it.archived }, key = { "routine-" + it.syncId }) { routine ->
+                RoutineRow(routine, onOpen = { editNewRoutine = false; openRoutine = routine.syncId }, modifier = Modifier.animateItem())
             }
             items(archived, key = { it.syncId }) { habit ->
                 HabitRow(
@@ -250,8 +289,9 @@ private fun HabitRow(
                     maxLines = 1,
                 )
             } else if (streak > 0 && !dimmed) {
-                RollingText(
-                    "$streak \uD83D\uDD25",
+                StreakBadge(
+                    streak,
+                    lit = done,
                     style = MaterialTheme.typography.labelMedium,
                     color = if (done) Gold else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
