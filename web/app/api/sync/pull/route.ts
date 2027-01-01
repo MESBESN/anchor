@@ -21,6 +21,7 @@ import {
   workGoalsAfterSeq,
   workNotesAfterSeq,
 } from "@/lib/db";
+import { themeItemsAfterSeq } from "@/lib/themesDb";
 
 // The phone sends the highest seq it has seen per table and gets back
 // everything newer. seq is assigned by the database on insert and never
@@ -50,6 +51,10 @@ export async function GET(request: NextRequest) {
     roadmapNodesAfterSeq(userId, cursor("roadmapNodesSeq")),
     roadmapTimerSessionsAfterSeq(userId, cursor("roadmapTimerSessionsSeq")),
   ]);
+
+  // A theme's books, chapters and videos (the Goals tab) travel down only;
+  // marking one done is an API call.
+  const themeItems = await themeItemsAfterSeq(userId, cursor("themeItemsSeq"));
 
   // Money is the exception to "the website writes, the phone shows": both edit
   // it and the newer edit wins, so tombstones come down like any other row and
@@ -112,6 +117,7 @@ export async function GET(request: NextRequest) {
     roadmapCategories,
     roadmapNodes,
     roadmapTimerSessions,
+    themeItems,
     people,
     personNotes,
     moneyEntries,
@@ -128,6 +134,7 @@ export async function GET(request: NextRequest) {
       roadmapCategoriesSeq: maxSeq(roadmapCategories, cursor("roadmapCategoriesSeq")),
       roadmapNodesSeq: maxSeq(roadmapNodes, cursor("roadmapNodesSeq")),
       roadmapTimerSessionsSeq: maxSeq(roadmapTimerSessions, cursor("roadmapTimerSessionsSeq")),
+      themeItemsSeq: maxSeq(themeItems, cursor("themeItemsSeq")),
       entriesSeq: maxSeq(entries, cursor("entriesSeq")),
       reviewsSeq: maxSeq(reviews, cursor("reviewsSeq")),
       habitsSeq: maxSeq(habits, cursor("habitsSeq")),
