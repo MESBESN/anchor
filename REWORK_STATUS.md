@@ -6,6 +6,15 @@ Each session appends its notes under its own heading.
 
 - [ ] Run the wipe right before merging (never earlier). Preview: `cd web && npm run reset-tabs -- --user <your email> --all`, then for real: `cd web && npm run reset-tabs -- --user <your email> --all --confirm`. Then open the app on your phone and let it sync.
 - [ ] Local test on the Android emulator and on your phone (notifications)
+- [ ] Claude access: on the website open **Settings → Claude → Create key** and copy
+  the two lines it shows (the key is shown once).
+- [ ] Claude app (phone/desktop, works with voice): Settings → Connectors → **Add
+  custom connector**, name "Anchor", paste the connector URL
+  (`https://<site>/api/mcp/k/<key>/mcp`). Enable it in a chat's tools menu.
+- [ ] Claude Code: run the `claude mcp add --transport http anchor … --header
+  "Authorization: Bearer <key>"` command from Settings, then `/mcp` to check it.
+- [ ] Smoke test once deployed: ask Claude "what habits are left today?", "plan gym
+  Tuesday 18:00", "I spent 120 lira on food". Revoke the key in Settings if it leaks.
 
 ## 8. Product roadmap
 
@@ -51,3 +60,45 @@ Each session appends its notes under its own heading.
 - Phone: `IdeaRepository.refresh` never pruned when the server had **zero**
   ideas, so after the wipe the phone would have kept (and notified about) the
   old ideas. Now it clears them.
+
+## 5. Claude MCP
+
+- Done: remote MCP server in the Next.js app, stateless Streamable HTTP.
+  `web/app/api/mcp/[transport]/route.ts` (Bearer) and
+  `web/app/api/mcp/k/[key]/[transport]/route.ts` (key in the URL for the Claude
+  app's connector), shared `web/lib/mcp/handler.ts`. Endpoint `<origin>/api/mcp/mcp`.
+- Packages: the current `mcp-handler` (2.6) requires the MCP SDK **v2** split
+  package `@modelcontextprotocol/server` (not `@modelcontextprotocol/sdk` 1.x) and
+  `zod` 4, so those are what is installed. Decision: stay on the current major.
+- Auth: personal key `anc_mcp_…` (32 random bytes, base64url). Only its SHA-256 is
+  stored, in a new `mcp_keys` table (`ensureMcpKeyTable()` in `web/lib/mcpKeysDb.ts`,
+  also in `schema.sql`; additive, revoke = `revoked_at`, never deleted). Settings →
+  Claude access creates (shown once with the ready `claude mcp add` command and the
+  connector URL) and revokes keys; `/api/claude-keys` accepts the browser session
+  only. A missing or malformed key is a plain 401 without an OAuth challenge, and
+  never reaches the database.
+- Tools (16): lessons (`search_lessons`, `random_quote`, `add_lesson`), habits
+  (`list_habits` with today's status and goal progress, `log_habit` with optional
+  amount), money (`add_money`, `money_summary` week/month against the budget),
+  calendar (`get_calendar` day/week, `plan_calendar` several slots by weekday or
+  date, `mark_calendar_done`), `add_work_note` (today only, appends),
+  `add_person_note` (reminder line by default), goals (`list_goals`,
+  `mark_step_done` via `applyNodeAction`, so the work-note line is written too),
+  themes (`list_themes`, `mark_theme_item_done`). All writes use the existing
+  `lib/db.ts` / `themesDb.ts` helpers, so seq is bumped and the phone syncs. No
+  delete, account or Wardrobe tools. Arguments are never logged (a failing tool
+  logs only its name). Dates default to Europe/Istanbul; `localDate`/`timeZone`
+  on every dated tool. Names match loosely (case/accents ignored); an ambiguous
+  name is asked back, never guessed.
+- Decisions: calendar times outside 09:00–23:00 (or no time) go on the day line,
+  prefixed with the time; `plan_calendar` adds beside an existing plan unless
+  `replace: true`. Lessons added by Claude have `origin = 'claude'`.
+- Tests: `npm run check-mcp` (schemas, date words, matching, key auth, and an
+  in-process initialize → tools/list → refused call → 401 against the real
+  handler). `tsc` and `next build` pass. Not tested against a real database here
+  (none available); Inspector/curl steps are in `web/README.md` → "Claude (MCP)".
+- Also fixed two braces lost in `globals.css` merges that broke `next build`.
+- Not done / TODO: **routine tools** (list routines, tick a routine step): the
+  Routines feature had not landed on the branch when this finished. When it does,
+  add them in `web/lib/mcp/tools.ts` (marked TODO) reusing its db helpers, and add
+  the names to the tools list in `scripts/check-mcp.mjs`.

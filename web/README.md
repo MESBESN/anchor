@@ -116,6 +116,62 @@ vercel env pull .env.local
 npm run dev
 ```
 
+## Claude (MCP)
+
+Anchor runs a remote MCP server inside this app, so Claude Code and the Claude
+app (custom connector, text or voice) can read and add to it.
+
+- Code: `app/api/mcp/[transport]/route.ts` (Bearer key) and
+  `app/api/mcp/k/[key]/[transport]/route.ts` (key in the URL, for the Claude
+  app, which cannot send headers). Both call `lib/mcp/handler.ts`;
+  tools are in `lib/mcp/tools.ts`, input schemas in `lib/mcp/schemas.ts`.
+- Stateless Streamable HTTP via `mcp-handler` 2.x (`@modelcontextprotocol/server`
+  v2 + `zod` 4). Endpoint: `<origin>/api/mcp/mcp`.
+- Auth: a personal key made in **Settings → Claude access** (shown once; only its
+  SHA-256 is stored in `mcp_keys`, created on first use). Revoke it there.
+- Tools (reads and safe writes, nothing deletes; no account or Wardrobe):
+  `search_lessons`, `random_quote`, `add_lesson`, `list_habits`, `log_habit`,
+  `add_money`, `money_summary`, `get_calendar`, `plan_calendar`,
+  `mark_calendar_done`, `add_work_note`, `add_person_note`, `list_goals`,
+  `mark_step_done`, `list_themes`, `mark_theme_item_done`. Every write goes
+  through the `lib/db.ts` helpers, so seq is bumped and the phone syncs it.
+  Dates default to today in Europe/Istanbul; each tool takes `localDate` /
+  `timeZone`.
+- Tests without a database: `npm run check-mcp` (schemas, date words, matching,
+  key auth, and an in-process initialize / tools/list / refused call / 401).
+
+Connect:
+
+```sh
+# Claude Code
+claude mcp add --transport http anchor https://<your-site>/api/mcp/mcp \
+  --header "Authorization: Bearer anc_mcp_..."
+
+# Claude app: Settings → Connectors → Add custom connector, URL:
+https://<your-site>/api/mcp/k/anc_mcp_.../mcp
+```
+
+Try it by hand with the MCP Inspector (against `npm run dev` with a real
+`.env.local`, or against the deployed site):
+
+```sh
+npx @modelcontextprotocol/inspector
+# Transport: Streamable HTTP
+# URL: http://localhost:3000/api/mcp/mcp
+# Authentication → Bearer token: anc_mcp_...   (or use the /api/mcp/k/<key>/mcp URL)
+# Connect → Tools → List Tools → run list_habits, then plan_calendar etc.
+```
+
+Or with curl:
+
+```sh
+curl -s http://localhost:3000/api/mcp/mcp \
+  -H "Authorization: Bearer anc_mcp_..." \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -H "MCP-Protocol-Version: 2025-06-18" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
 ## API surface used by the Android app
 
 - `POST /api/auth/request-code` — `{ email }`, no auth required. Emails a

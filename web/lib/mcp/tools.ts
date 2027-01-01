@@ -43,6 +43,9 @@ import {
 } from "@/lib/money";
 import { buildRoadmapViews, dueNext } from "@/lib/roadmap";
 import { applyNodeAction } from "@/lib/roadmapActions";
+import { loadThemeViews } from "@/lib/themeState";
+import { setThemeItemDone } from "@/lib/themesDb";
+import type { ThemeView } from "@/lib/themes";
 import { addDays, parseHour, resolveDay, resolveToday, shortDay } from "@/lib/mcp/dates";
 import { findOne, listNames } from "@/lib/mcp/match";
 import * as S from "@/lib/mcp/schemas";
@@ -575,7 +578,83 @@ export function registerAnchorTools(server: McpServer, userId: number): void {
     }),
   );
 
-  // TODO(rework): routines and theme tools, once those features land on the branch.
+  // ---- themes ------------------------------------------------------------------
+  // A theme is a roadmap (same client id) with its books and videos, so its
+  // steps are marked with mark_step_done; these cover the rest.
+
+  server.registerTool(
+    "list_themes",
+    {
+      title: "List themes",
+      description: "The owner's themes (at most 3 active; e.g. University) with progress, the current block, and, for one named theme, its next steps, books and videos.",
+      inputSchema: S.listThemesInput,
+      annotations: READ,
+    },
+    guard("list_themes", async ({ theme, localDate, timeZone }) => {
+      const today = resolveToday(localDate, timeZone);
+      const themes = await loadThemeViews(userId, today);
+      if (themes.length === 0) return ok("No themes yet.");
+      if (!theme) return ok(themes.map(themeLine).join("\n"));
+      const match = findOne(themes, theme, (t) => t.title);
+      if (match.kind === "none") return fail(`No theme matches "${theme}". Themes: ${listNames(themes.map((t) => t.title))}.`);
+      if (match.kind === "many") return fail(`"${theme}" matches ${listNames(match.items.map((t) => t.title))}. Which one?`);
+      const t = match.item;
+      const steps = [
+        ...t.roadmap.nodes.filter((n) => n.state === "active").map((n) => `▶ ${n.title}`),
+        ...dueNext(t.roadmap.nodes)
+          .filter((n) => n.state !== "active")
+          .slice(0, 3)
+          .map((n) => `○ ${n.title}${n.due ? ` (due ${shortDay(n.due)})` : ""}`),
+      ];
+      const books = t.books
+        .filter((b) => !b.done)
+        .slice(0, 3)
+        .map((b) => `Book: ${b.title}${b.chapters.length ? ` (${b.chaptersDone}/${b.chapters.length} chapters)` : ""}`);
+      const videos = t.videos.filter((v) => !v.done).slice(0, 3).map((v) => `Video: ${v.title}`);
+      return ok([themeLine(t), ...steps, ...books, ...videos].join("\n"));
+    }),
+  );
+
+  server.registerTool(
+    "mark_theme_item_done",
+    {
+      title: "Mark book, chapter or video done",
+      description: "Mark a theme's book, chapter or video done for today. (Roadmap steps use mark_step_done.)",
+      inputSchema: S.markThemeItemDoneInput,
+      annotations: WRITE,
+    },
+    guard("mark_theme_item_done", async ({ item, theme, localDate, timeZone }) => {
+      const today = resolveToday(localDate, timeZone);
+      let themes = await loadThemeViews(userId, today);
+      if (theme) {
+        const match = findOne(themes, theme, (t) => t.title);
+        if (match.kind === "none") return fail(`No theme matches "${theme}".`);
+        if (match.kind === "many") return fail(`"${theme}" matches ${listNames(match.items.map((t) => t.title))}. Which one?`);
+        themes = [match.item];
+      }
+      const all = themes.flatMap((t) => [
+        ...t.books.flatMap((b) => [{ ...b, theme: t.title }, ...b.chapters.map((c) => ({ ...c, title: `${b.title}: ${c.title}`, theme: t.title }))]),
+        ...t.videos.map((v) => ({ ...v, theme: t.title })),
+      ]);
+      // A chapter is found by its own title as well as "Book: Chapter".
+      const title = (i: (typeof all)[number]) => i.title;
+      const open = all.filter((i) => !i.done);
+      let match = findOne(open, item, title);
+      if (match.kind === "none") match = findOne(open, item, (i) => i.title.split(": ").pop() ?? i.title);
+      if (match.kind === "none") {
+        const done = findOne(all, item, title);
+        if (done.kind === "one") return ok(`"${done.item.title}" is already done.`);
+        return fail(`No open book, chapter or video matches "${item}".`);
+      }
+      if (match.kind === "many") return fail(`"${item}" matches ${listNames(match.items.map((i) => i.title))}. Which one?`);
+      const saved = await setThemeItemDone(userId, match.item.clientId, today);
+      if (!saved) return fail(`Could not find "${match.item.title}" any more.`);
+      return ok(`Done: ${match.item.title} (${match.item.theme}).`);
+    }),
+  );
+
+  // TODO(rework): routine tools (list routines, tick a routine step) once the
+  // Routines feature lands on the branch. See REWORK_STATUS.md.
 }
 
 // ---- helpers ------------------------------------------------------------------------
@@ -584,6 +663,12 @@ function lessonLine(e: EntryRow): string {
   const by = e.author ? ` — ${e.author}` : "";
   const retired = e.retired ? " (retired)" : "";
   return `"${clip(e.quote)}"${by} · ${clip(e.lesson, 120)}${retired}`;
+}
+
+function themeLine(t: ThemeView): string {
+  const state = t.status === "retired" ? " (retired)" : t.waiting ? " (waiting for a place)" : "";
+  const block = t.blockTitle ? ` · now: ${t.blockTitle}` : "";
+  return `${t.title}${state}: ${Math.round(t.progress * 100)}% · ${t.summary}${block}`;
 }
 
 function slotLine(s: CalendarSlotRow): string {

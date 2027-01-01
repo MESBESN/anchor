@@ -53,6 +53,9 @@ assert.ok(!okParse(S.addWorkNoteInput, { text: "" }));
 assert.equal(S.addPersonNoteInput.parse({ person: "A", text: "Ask about the trip" }).reminder, true);
 assert.ok(okParse(S.markStepDoneInput, { step: "Chapter 3", roadmap: "University" }));
 assert.ok(!okParse(S.markStepDoneInput, {}));
+assert.ok(okParse(S.listThemesInput, {}));
+assert.ok(okParse(S.markThemeItemDoneInput, { item: "Chapter 2", theme: "Communication" }));
+assert.ok(!okParse(S.markThemeItemDoneInput, { item: " " }));
 assert.equal(S.searchLessonsInput.parse({}).limit, 5);
 assert.ok(!okParse(S.searchLessonsInput, { limit: 50 }));
 
@@ -188,9 +191,11 @@ assert.deepEqual(names, [
   "get_calendar",
   "list_goals",
   "list_habits",
+  "list_themes",
   "log_habit",
   "mark_calendar_done",
   "mark_step_done",
+  "mark_theme_item_done",
   "money_summary",
   "plan_calendar",
   "random_quote",

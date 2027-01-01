@@ -141,3 +141,16 @@ export const markStepDoneInput = z.object({
   roadmap: z.string().trim().max(200).optional().describe("Narrows the match to one roadmap."),
   ...when,
 });
+
+// ---- themes (a theme is a roadmap with its books and videos) -------------------
+
+export const listThemesInput = z.object({
+  theme: z.string().trim().max(200).optional().describe("Show one theme in detail: next steps, books and videos. Omit for all themes."),
+  ...when,
+});
+
+export const markThemeItemDoneInput = z.object({
+  item: shortText(300).describe("The book, chapter or video title, or enough of it to match one."),
+  theme: z.string().trim().max(200).optional().describe("Narrows the match to one theme."),
+  ...when,
+});
