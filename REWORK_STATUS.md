@@ -397,3 +397,28 @@ Not done / for the owner
 - Checks: `./gradlew :app:testDebugUnitTest :app:assembleDebug` (PhotoPaletteTest 6/6),
   web `tsc`, `next build`, `npm run check-entry-photo` pass. Not tested on a device or
   against a real database/Blob store here.
+
+**Part 2 — migration chain & phone-side sync (all feature sessions landed)**
+- Room chain 1→27 is complete and ordered: every step has a migration, all are
+  registered in `addMigrations`, `version = 27` is the highest target, `27.json`
+  is current (a fresh build left it unchanged). New JVM test
+  `MigrationChainTest` asserts exactly that, from the source (no device needed).
+- Each rework migration checked against its entities by replaying the SQL of
+  23→24→25→26→27 on SQLite over the exported `23.json` and comparing with
+  `27.json`, Room-style (columns, affinity, not-null, pk, defaults, indices,
+  foreign keys): identical. (The replay tool is local, not committed; a Room
+  `MigrationTestHelper` test would need Robolectric or a device, not added.)
+- `24.json` is not generated: Room only exports the current version, and a
+  faithful 24 needs the entity set of that moment (photos only, no routines/
+  themes/colour). `25.json`/`26.json` were exported by sessions built before
+  the photo columns were added, so they lack those; harmless, since nothing reads
+  intermediate snapshots (no MigrationTestHelper), and 27 is right.
+- Phone sync reviewed: photos (server bumps entry seq on every photo write;
+  phone takes the newer photo, keeps an unsent newer local one, uploads after
+  entries), themes (items pulled by their own cursor from 0, tombstones delete,
+  theme screen reads live `/api/themes`), account colour (pushed with every
+  dirty account, last write wins, a server without the column keeps the
+  phone's colour). No gaps found.
+- Checks: `./gradlew :app:testDebugUnitTest :app:assembleDebug` green with the
+  new test; web `tsc` green. The wipe still covers every Goals/Books/Ideas/
+  Work/Ladders/Money table on the branch.
