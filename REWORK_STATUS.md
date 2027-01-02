@@ -215,3 +215,52 @@ Each session appends its notes under its own heading.
 **Not done**
 - No drag-to-reorder for routines themselves (they keep creation order; lines
   reorder with arrows). Routines are not in the phone's Today/other screens.
+
+## 6 · Calendar & Accounts
+
+**Done**
+- Morning summary, phone: `calendar/MorningSummaryAlarm.kt` (AlarmManager,
+  request code 104, armed on launch, after firing, after reboot and when the
+  setting changes). One notification a day, "3 things today" / "09:00 Lecture ·
+  14:00 Lesson · 19:00 Gym" (day line last, no time), silent on a day with
+  nothing planned, never twice a day. Settings: on/off switch and time in
+  15-minute steps (default 07:30). Opens the Calendar page. Own channel
+  "Morning summary".
+- Morning summary, web: `/api/cron/morning` + `lib/push.ts notifyMorningSummary`,
+  table `calendar_morning` (ensured in code). Settings → Notifications has an
+  on/off and a time. Sent in the browser's timezone (noted when the calendar
+  page loads or the setting is saved), at most once a local day, only if
+  something is planned.
+- Accounts: `color` on `money_accounts` (Room MIGRATION_26_27, version 27;
+  Postgres `ensureMoneyAccountColor`; synced both ways, an old phone that sends
+  no colour keeps the stored one). Palette of 10 + custom (web colour input,
+  phone hue/depth sliders); null = default (blue, gold for credit cards).
+- Accounts pager: phone `AccountsPagerScreen` (HorizontalPager, card leans and
+  shrinks with the swipe, animated dots; the Money page's "Accounts" link and an
+  account bar both open it). Web `AccountsPager.tsx` (scroll-snap, arrow keys,
+  dots, the address follows the page; "Accounts" link in "Where it is"). Each
+  page: colour card (name, type, decorative dots only), balance now, debt, type,
+  the month's movements and cashback as before.
+- Checks: `check-money`, `check-calendar` extended (shared answers with
+  `CalendarMathTest`, new `AccountColorsTest`); tsc, next build,
+  `:app:testDebugUnitTest :app:assembleDebug` pass.
+
+**Decisions made while the owner was away**
+- Debt = minus the balance whenever it is below zero (any kind). There is no
+  loan account kind; adding one was left out to keep Money unchanged.
+- Web summary defaults to on. If both the phone and a browser have
+  notifications on, both ring (separate switches).
+- Vercel Hobby runs crons once a day, so `/api/cron/morning` runs at 06:30 UTC
+  and sends from an hour before to five hours after your chosen time. That fits
+  UTC to about UTC+5. For an exact time, call the route every 15 min from a
+  scheduler (same `CRON_SECRET` Bearer), e.g. extend
+  `.github/workflows/routine-reminders.yml`.
+- The old accounts list screen is replaced by the pager.
+- `app/schemas/27.json` not committed: the integrator regenerates it.
+
+**Owner, by hand**
+- Phone: plan something for tomorrow, set the summary a few minutes ahead,
+  check it rings once; swipe the accounts pager and pick a colour.
+
+**Not done**
+- The phone pager was not looked at on an emulator (web pager was screenshotted).
