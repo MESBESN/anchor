@@ -292,8 +292,8 @@ if UPLOAD_TEST_FILES and TEST_JOB_ID > 0 and r.status_code == 403:
             res = s.post(f"{base}/api/wardrobe/worker/upload", data={"jobId": str(TEST_JOB_ID), "name": name},
                          files={"file": (name, f)}, timeout=120)
         print(name, "->", res.status_code, res.text[:160])
-    # Expected today: the .json and .png upload; the .glb is refused ("Unsupported worker artifact extension")
-    # until the server adds "glb" to ALLOWED_WORKER_EXTS (REPORT.md, Phase 1).
+    # All three should upload (GLB up to 40 MB is accepted since the Phase-1 fixes). On an older
+    # deployment the .glb is refused with "Unsupported worker artifact extension".
 """, form=True)
 
 md("""

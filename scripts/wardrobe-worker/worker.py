@@ -23,6 +23,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.parse
 from pathlib import Path
@@ -48,7 +49,45 @@ def _infer_content_type(name: str) -> str:
         return "image/png"
     if ext == ".webp":
         return "image/webp"
+    if ext == ".glb":
+        return "model/gltf-binary"
+    if ext == ".mp4":
+        return "video/mp4"
+    if ext == ".webm":
+        return "video/webm"
     return "application/octet-stream"
+
+
+class Heartbeat:
+    """Pings the job every minute while a long step (COLMAP, training) runs without
+    progress updates. Anchor requeues a claimed job whose heartbeat is over 10 minutes old."""
+
+    def __init__(self, client: "AnchorWorkerClient", job_id: int, every_seconds: int = 60) -> None:
+        self._client, self._job_id, self._every = client, job_id, every_seconds
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self) -> None:
+        import requests
+
+        while not self._stop.wait(self._every):
+            try:
+                # An empty PATCH changes nothing but the heartbeat. Own request: Session is not thread-safe.
+                requests.patch(
+                    f"{self._client.base_url}/api/wardrobe/worker/jobs/{self._job_id}",
+                    json={},
+                    headers={"Authorization": self._client.session.headers["Authorization"]},
+                    timeout=30,
+                )
+            except Exception as exc:  # a missed beat is not fatal
+                print(f"Heartbeat failed: {exc}", file=sys.stderr, flush=True)
+
+    def __enter__(self) -> "Heartbeat":
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._stop.set()
 
 
 class AnchorWorkerClient:
@@ -1180,7 +1219,8 @@ def main() -> int:
             print(f"Claimed job #{job_id} ({job_type})", flush=True)
 
             if job_type == "build_avatar":
-                process_build_avatar(client, claimed)
+                with Heartbeat(client, job_id):
+                    process_build_avatar(client, claimed)
             else:
                 client.update_job(
                     job_id,

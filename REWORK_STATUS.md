@@ -126,9 +126,23 @@ Each session appends its notes under its own heading.
   worker API (it claims no jobs).
 - Tested here with Blender 4.2 (PyPI `bpy`, CPU): girths within 0.1 cm on 4 bodies;
   GLB 1.29 MB → 243 KB Draco; loads and animates in three.js. Not run on Colab itself.
-- Found for Phase 1 (not fixed; outside this session's area): the worker upload
-  refuses `.glb`/`.mp4`; claimed jobs whose Colab session died are never requeued;
-  new blob path columns must join `listAllWardrobeBlobPaths`.
+- Phase-1 backend fixes (the planner asked for them, since nobody else owns the wardrobe backend):
+  - The worker upload now accepts `.glb` (`model/gltf-binary`, 40 MB) and
+    `.mp4`/`.webm` (25 MB), with a limit per file type. Outputs go to `avatars/`,
+    `garments/` or `outfits/` by job type.
+  - A claimed/running job with no heartbeat for 10 min is requeued, then failed after
+    3 claims (a `build_avatar` job also fails its avatar). The sweep runs before each
+    claim and on the jobs list. `worker.py` now sends a heartbeat every minute.
+  - New columns, added additively in `schema.sql` and in `ensureWardrobeColumns()`:
+    `wardrobe_jobs.attempts`, `wardrobe_jobs.uploaded_paths_json`,
+    `wardrobe_avatars.twin_glb_path`, `wardrobe_garments.glb_path`/`preview_path`,
+    `wardrobe_outfits.baked_glb_path`.
+  - `listAllWardrobeBlobPaths` now reads all of those columns, plus paths inside job
+    results and every path a worker was allowed to upload. It keeps only the
+    user's own paths. Avatar and garment deletion also remove the new files.
+  - Checks: `npm run check-wardrobe` (extended), `tsc` and `next build` pass. I ran
+    the sweep and append SQL on a throwaway local Postgres 16 with `schema.sql`.
+    They have not run against the live database.
 - Owner: run the notebook (checklist above).
 
 **Part 2 — sync review so far** (verified on the branch as it stood)

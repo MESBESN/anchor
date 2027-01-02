@@ -1545,6 +1545,17 @@ CREATE INDEX IF NOT EXISTS wardrobe_outfits_user_idx ON wardrobe_outfits (user_i
 CREATE INDEX IF NOT EXISTS wardrobe_jobs_user_status_idx ON wardrobe_jobs (user_id, status, created_at ASC);
 CREATE UNIQUE INDEX IF NOT EXISTS wardrobe_worker_tokens_hash_idx ON wardrobe_worker_tokens (token_hash);
 
+-- Added later (also applied from ensureWardrobeColumns() in wardrobeDb.ts):
+-- claim counter for the stale-job requeue, every path a worker was allowed to
+-- write (so account deletion also finds unlinked outputs), and the GLB/preview
+-- paths of the mesh twin, garments and baked outfits.
+ALTER TABLE wardrobe_jobs ADD COLUMN IF NOT EXISTS attempts SMALLINT NOT NULL DEFAULT 0;
+ALTER TABLE wardrobe_jobs ADD COLUMN IF NOT EXISTS uploaded_paths_json JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE wardrobe_avatars ADD COLUMN IF NOT EXISTS twin_glb_path TEXT;
+ALTER TABLE wardrobe_garments ADD COLUMN IF NOT EXISTS glb_path TEXT;
+ALTER TABLE wardrobe_garments ADD COLUMN IF NOT EXISTS preview_path TEXT;
+ALTER TABLE wardrobe_outfits ADD COLUMN IF NOT EXISTS baked_glb_path TEXT;
+
 -- ---- thought notes ---------------------------------------------------------
 -- Personal field notes and their AI-generated 3-perspective topic breakdowns.
 

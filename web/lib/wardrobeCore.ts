@@ -44,6 +44,8 @@ export type WardrobeAvatar = {
   canonical_renders_json: Record<string, string>;
   height_scale_factor: number | null;
   error_message: string | null;
+  /** Rigged mesh twin (Wardrobe research Phase 1); null until built. */
+  twin_glb_path?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -62,6 +64,9 @@ export type WardrobeGarment = {
   fabric_note: string | null;
   source_url: string | null;
   jar_goal_client_id: string | null;
+  /** 3D garment skinned to the twin's skeleton, and its short try-on preview; null until built. */
+  glb_path?: string | null;
+  preview_path?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -92,6 +97,8 @@ export type WardrobeJob = {
   result_json: Record<string, unknown>;
   error_message: string | null;
   heartbeat_at: string | null;
+  /** How many times a worker has claimed this job. */
+  attempts?: number;
   created_at: string;
   updated_at: string;
 };
@@ -295,6 +302,7 @@ const MIME_BY_EXT: Record<string, string> = {
   jpeg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
+  glb: "model/gltf-binary",
 };
 
 export function inferContentType(pathname: string): string {
@@ -321,3 +329,80 @@ export function isValidJobTransition(from: JobStatus, to: JobStatus): boolean {
 export function assetUrlForPath(pathname: string): string {
   return `/api/wardrobe/asset?path=${encodeURIComponent(pathname)}`;
 }
+
+// ---- Worker artifacts ---------------------------------------------------------
+
+const MB = 1024 * 1024;
+
+/**
+ * What a GPU worker may upload, and how big each kind may be. Splats and point
+ * clouds are big; a compressed GLB twin or garment is well under 1 MB, so 40 MB
+ * leaves room for an uncompressed debug export; preview clips are a few seconds.
+ */
+export const WORKER_UPLOAD_LIMITS: Readonly<Record<string, number>> = {
+  spz: 80 * MB,
+  splat: 80 * MB,
+  ply: 80 * MB,
+  glb: 40 * MB,
+  mp4: 25 * MB,
+  webm: 25 * MB,
+  json: 5 * MB,
+  png: 15 * MB,
+  jpg: 15 * MB,
+  jpeg: 15 * MB,
+  webp: 15 * MB,
+};
+
+export const MAX_WORKER_UPLOAD_BYTES = Math.max(...Object.values(WORKER_UPLOAD_LIMITS));
+
+export function fileExtension(name: string): string {
+  const idx = name.lastIndexOf(".");
+  return idx >= 0 ? name.slice(idx + 1).toLowerCase() : "";
+}
+
+/** Byte limit for a worker artifact with this file name, or null when the type is not allowed. */
+export function workerUploadLimit(name: string): number | null {
+  return WORKER_UPLOAD_LIMITS[fileExtension(name)] ?? null;
+}
+
+/** Storage folder for a job's outputs: wardrobe/<uid>/<folder>/job-<id>-... */
+export function workerArtifactFolder(jobType: string): "avatars" | "garments" | "outfits" {
+  if (jobType === "build_garment") return "garments";
+  if (jobType === "bake_outfit_3d" || jobType === "tryon_preview") return "outfits";
+  return "avatars";
+}
+
+// ---- Stale jobs -----------------------------------------------------------------
+
+/** A claimed/running job with no heartbeat for this long is treated as abandoned (Colab disconnected). */
+export const STALE_JOB_MINUTES = 10;
+/** A job is handed to a worker at most this many times; after that an abandoned job fails. */
+export const MAX_JOB_ATTEMPTS = 3;
+
+export function staleJobAction(attempts: number): "requeue" | "fail" {
+  return attempts >= MAX_JOB_ATTEMPTS ? "fail" : "requeue";
+}
+
+export function isJobStale(
+  job: { status: JobStatus; heartbeat_at: string | null; updated_at: string },
+  now: Date = new Date(),
+): boolean {
+  if (job.status !== "claimed" && job.status !== "running") return false;
+  const last = Date.parse(job.heartbeat_at ?? job.updated_at);
+  return Number.isFinite(last) && now.getTime() - last > STALE_JOB_MINUTES * 60 * 1000;
+}
+
+// ---- Account deletion -------------------------------------------------------------
+
+/** Every string anywhere inside `value` (JSON from a column) that is one of this user's wardrobe paths. */
+export function collectOwnedWardrobePaths(userId: number, value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") {
+    if (isOwnedWardrobePath(userId, value)) out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const v of value) collectOwnedWardrobePaths(userId, v, out);
+  } else if (value && typeof value === "object") {
+    for (const v of Object.values(value)) collectOwnedWardrobePaths(userId, v, out);
+  }
+  return out;
+}
+

@@ -65,20 +65,22 @@ From `web/lib/wardrobe*.ts`, `web/app/api/wardrobe/*`, the wardrobe block of
 - **Worker**: `scripts/wardrobe-worker/worker.py` and a Colab/Kaggle notebook. It
   claims jobs, downloads, runs COLMAP + gsplat, and uploads.
 
-Gaps found while reading, all small and all for Phase 1:
+Gaps found while reading. Points 1–3 and 5 are **fixed** (see REWORK_STATUS.md,
+section 7); point 4 belongs with the new job types:
 
-1. `worker/upload` refuses `.glb` and `.mp4`. Add `glb` (`model/gltf-binary`) and
-   `mp4`/`webm` to `ALLOWED_WORKER_EXTS` and to `MIME_BY_EXT` in `wardrobeCore.ts`.
-2. Worker outputs always go under `wardrobe/<uid>/avatars/`. Choose the folder by
-   job type (`avatars/`, `garments/`, `outfits/`).
-3. **Stuck jobs:** a job claimed by a Colab session that then disconnects stays
-   `claimed` forever, because `claimNextWardrobeJob` only picks up `queued` jobs.
-   Requeue any `claimed`/`running` job whose `heartbeat_at` is older than about
-   15 min, at claim time, in the same UPDATE.
+1. ~~`worker/upload` refuses `.glb` and `.mp4`.~~ Fixed: `glb` (40 MB), `mp4`/`webm`
+   (25 MB), with a limit per file type (`WORKER_UPLOAD_LIMITS` in `wardrobeCore.ts`).
+2. ~~Worker outputs always go under `wardrobe/<uid>/avatars/`.~~ Fixed: the folder
+   follows the job type (`avatars/`, `garments/`, `outfits/`).
+3. ~~Stuck jobs stay `claimed` forever.~~ Fixed: a `claimed`/`running` job with no
+   heartbeat for 10 min is requeued, and failed after 3 claims (its avatar too). The
+   sweep runs before each claim and whenever the jobs list is read. `worker.py`
+   now sends a heartbeat every minute during long steps.
 4. The `PATCH` handler only has completion logic for `build_avatar`. The new job
    types need their own branches, each validating the paths it is given.
-5. `listAllWardrobeBlobPaths` must also collect the new path columns, so that
-   deleting an account still deletes every file.
+5. ~~`listAllWardrobeBlobPaths` misses new columns.~~ Fixed: it also reads the new
+   GLB/preview columns, paths inside job results, and every path a worker was
+   allowed to upload (`wardrobe_jobs.uploaded_paths_json`).
 
 ## 3. Recommended pipeline
 
