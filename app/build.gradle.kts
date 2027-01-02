@@ -146,4 +146,6 @@ dependencies {
     // pure functions of the review log, so they need no device and no Room.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    // The real org.json for unit tests (android.jar only has stubs): the Goals parser test.
+    testImplementation("org.json:json:20240303")
 }

@@ -264,3 +264,62 @@ Each session appends its notes under its own heading.
 
 **Not done**
 - The phone pager was not looked at on an emulator (web pager was screenshotted).
+## 4 · Goals merge (themes)
+
+Done
+- **Theme plan format** (pushed first): a roadmap file plus `theme` (`color`,
+  `status`), `books` (chapters, per-chapter `questions`), `videos` (`title`,
+  `url`, `minutes`, `week`), and `questions` on any step. Letters for answers
+  (`"answer": "B"`). Checked by `roadmap-doc.mjs`, documented in the README
+  ("Themes: books, videos and tests"), public example
+  `content/roadmaps/example-theme.json`. Question ids are global and immutable.
+- **Period blocks are levels.** A 2-month block is a level with an end date;
+  extending = putting the next block before the direction and seeding again
+  (the existing level-at-a-time seeding). No separate block table.
+- **Data (Postgres, additive):** `roadmaps.theme_status / theme_color /
+  retired_at`; `theme_items` (books, chapters, videos in one synced table),
+  `theme_questions`, `theme_tests`, `theme_test_answers`, `theme_test_attempts`.
+  Block in `schema.sql` between `-- ---- themes (the Goals tab)` and
+  `-- ---- end of themes`; applied by `ensureThemeTables()` (`lib/themesDb.ts`)
+  and by `seed-roadmap`. `check-goals` asserts the two copies match and that
+  the block is additive only. Null status = active.
+- **One test engine:** theme tests use the ideas' engine (`lib/ideas.ts`
+  `foldAnswers`/`selectQuestions`/gap ladder) with two new helpers for short
+  banks (`testSize`, `passScoreFor`: all questions up to ten, 8-in-10 rounded
+  up). Same three-call API shape (`/api/themes/tests/[kind]/[target]`, `/answer`),
+  so the web `IdeaTest` component and the phone `IdeaTestFlow` run them unchanged.
+  Abandoned sittings are never filed (no DELETE).
+- **Max 3 active** enforced on the server (`activateProblem`), in the seed
+  (refuses a fourth), and in the UI with a friendly message. A fourth that was
+  already active (old data) shows as "Waiting for a place".
+- **Website:** `/goals` is the themes page (active first with progress rings,
+  waiting, Retired shelf); `/goals/<id>` is a theme: Roadmap (the existing list/map,
+  levels, motto — reused as `RoadmapPanel`), Books (chapters tick, tests),
+  Videos, Tests; Retire with a calm ~3 s animation (reduced motion: still card);
+  retired themes read-only with Bring back. Sidebar: Review, Lessons, Habits,
+  Goals, Calendar, People, Money, Wardrobe (+ Profile/Settings). `/ideas`,
+  `/books`, `/work`, `/ladders` (and subpaths) redirect to `/goals`
+  (temporary redirects). Pages and data are not deleted.
+- **Phone:** Room **26** (theme columns on `roadmaps`, `theme_items`), pulled by
+  cursor (`themeItemsSeq`). The pager's Books page is now **Goals**
+  (`ThemesScreen.kt`: cards with rings, shelf, theme screen with
+  Steps/Books/Videos/Tests, retire overlay animation), fetched from
+  `/api/themes` like Books was, cached for offline. + on Goals opens the
+  roadmap/timer. Profile drops the Work, Ideas and Ladders cards. The motto
+  skips retired themes. Old notification launch targets still work.
+
+Decisions made without the owner
+- **Notes** is not in the owner's nav list, so it left the sidebar; `/notes`
+  still works (no redirect) and keeps its place on the phone's Profile.
+- Checking a book/chapter/video is a plain tick (no reading workout); the old
+  Books workout/lessons flow is not carried over.
+- The Ideas page and its content banks are not ported into themes; a theme
+  attaches tests only where its plan file declares questions.
+
+Not done / for the owner
+- Android: `:app:testDebugUnitTest :app:assembleDebug` pass here (with the
+  planner's local Maven mirror; Maven Central returned 429). Room 26 schema
+  committed (`app/schemas/.../26.json`); the 23→24 gap is left for photos.
+  Not tried on a device or emulator.
+- Seed each private theme plan: `npm run seed-roadmap -- --user <you> --file <plan>.json`
+  (at most three active; set `"status": "retired"` in a file to seed it onto the shelf).

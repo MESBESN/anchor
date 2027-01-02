@@ -73,8 +73,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mesbesn.anchor.ui.screens.AddMoneyScreen
-import com.mesbesn.anchor.ui.screens.BookActions
-import com.mesbesn.anchor.ui.screens.BooksScreen
+import com.mesbesn.anchor.ui.screens.GoalsPage
+import com.mesbesn.anchor.ui.screens.ThemeActions
+import com.mesbesn.anchor.ui.screens.ThemeScreen
 import com.mesbesn.anchor.ui.screens.CalendarScreen
 import com.mesbesn.anchor.ui.screens.ShelfScreen
 import com.mesbesn.anchor.ui.screens.AddScreen
@@ -126,8 +127,13 @@ object Routes {
     const val JAR = "jar"
     /** Only as a start destination: the morning summary opens the calendar page. */
     const val CALENDAR = "calendar"
-    /** A launch target only: the Books page of home. */
+    /** A launch target only: the Goals page of home (Books lived there before the Goals merge). */
     const val BOOKS = "books"
+    /** One theme of the Goals page, and a test attached to something in it. */
+    const val THEME = "theme/{clientId}"
+    fun theme(clientId: String) = "theme/${android.net.Uri.encode(clientId)}"
+    const val THEME_TEST = "theme-test/{kind}/{target}"
+    fun themeTest(kind: String, target: String) = "theme-test/$kind/${android.net.Uri.encode(target)}"
     const val SHELF = "shelf"
     const val BOOK_EXAM = "book-exam/{slug}"
     fun bookExam(slug: String) = "book-exam/$slug"
@@ -187,7 +193,7 @@ private const val QUOTES_PAGE = 0
 private const val HABITS_PAGE = 1
 private const val MONEY_PAGE = 2
 private const val CALENDAR_PAGE = 3
-private const val BOOKS_PAGE = 4
+private const val GOALS_PAGE = 4
 
 /** Days in a row worth a burst of paper. Rare on purpose. */
 private val MILESTONES = setOf(7, 30, 100, 365)
@@ -224,6 +230,8 @@ fun AnchorApp(
     val calendar by viewModel.calendar.collectAsStateWithLifecycle()
     val books by viewModel.books.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val themeRepo = remember(context) { com.mesbesn.anchor.themes.ThemeRepository.get(context) }
+    val themes by themeRepo.state.collectAsStateWithLifecycle()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val exportMoney = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
@@ -248,7 +256,6 @@ fun AnchorApp(
     val pager = rememberPagerState(initialPage = HABITS_PAGE) { 5 }
     // Presses of the plus while on the calendar: the screen opens the hour you are in.
     var calendarAdds by rememberSaveable { mutableIntStateOf(0) }
-    var bookAdds by rememberSaveable { mutableIntStateOf(0) }
     val banner = remember { SnackbarHostState() }
     var confetti by remember { mutableIntStateOf(0) }
     fun say(message: String, action: String? = null, onAction: () -> Unit = {}) {
@@ -262,32 +269,6 @@ fun AnchorApp(
             say(failure ?: line)
             done(failure == null)
         }, action)
-    val bookActions = BookActions(
-        refresh = { viewModel.refreshBooks() },
-        openShelf = { nav.navigate(Routes.SHELF) },
-        openExam = { nav.navigate(Routes.bookExam(it.slug)) },
-        start = { slug, done -> bookCall("Reading ${books.shelf.firstOrNull { it.slug == slug }?.title ?: "it"}", done) { start(slug) } },
-        markRead = { slug, ordinal, done -> bookCall("Marked read", done) { markRead(slug, ordinal) } },
-        saveLesson = { slug, ordinal, lesson, quote, done ->
-            bookCall("Lesson saved · it joins your review queue", done) { saveLesson(slug, ordinal, lesson, quote) }
-        },
-        makeHabit = { slug, ordinal, cue, response, done ->
-            bookCall("It's a habit now", done) { makeHabit(slug, ordinal, cue, response) }
-        },
-        finish = { slug, note, done ->
-            val title = books.open?.book?.title ?: "the book"
-            viewModel.finishBook(slug, note) { next, failure ->
-                if (failure != null) {
-                    say(failure)
-                    done(null)
-                } else {
-                    confetti++
-                    say("Finished $title")
-                    done(next)
-                }
-            }
-        },
-    )
 
     LaunchedEffect(startDestination) {
         when (startDestination) {
@@ -306,7 +287,7 @@ fun AnchorApp(
             }
             Routes.BOOKS -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
-                pager.scrollToPage(BOOKS_PAGE)
+                pager.scrollToPage(GOALS_PAGE)
             }
             Routes.CALENDAR -> {
                 nav.popBackStack(Routes.HOME, inclusive = false)
@@ -411,11 +392,11 @@ fun AnchorApp(
                                     say(if (next == null) "Finished · ${habit.title}" else "On to the next one")
                                 },
                             )
-                            BOOKS_PAGE -> BooksScreen(
-                                state = books,
+                            GOALS_PAGE -> GoalsPage(
+                                state = themes,
                                 contentPadding = PaddingValues(0.dp),
-                                addRequests = bookAdds,
-                                actions = bookActions,
+                                onRefresh = { scope.launch { themeRepo.refresh() } },
+                                onOpen = { nav.navigate(Routes.theme(it.clientId)) },
                             )
                             CALENDAR_PAGE -> CalendarScreen(
                                 week = calendar,
@@ -501,8 +482,10 @@ fun AnchorApp(
                         onAdd = {
                             if (pager.currentPage == CALENDAR_PAGE) {
                                 calendarAdds++
-                            } else if (pager.currentPage == BOOKS_PAGE) {
-                                bookAdds++
+                            } else if (pager.currentPage == GOALS_PAGE) {
+                                // The + on Goals opens the roadmap and its timer: the
+                                // way to work a step.
+                                nav.navigate(Routes.ROADMAP)
                             } else {
                                 nav.navigate(
                                     when (pager.currentPage) {
@@ -516,6 +499,53 @@ fun AnchorApp(
                     )
                 }
             }
+            composable(Routes.THEME, arguments = listOf(navArgument("clientId") { type = NavType.StringType })) { entry ->
+                val clientId = entry.arguments?.getString("clientId") ?: return@composable
+                fun themeCall(line: String?, done: (Boolean) -> Unit = {}, action: suspend com.mesbesn.anchor.themes.ThemeRepository.() -> Unit) {
+                    scope.launch {
+                        val failure = try {
+                            themeRepo.action()
+                            null
+                        } catch (e: com.mesbesn.anchor.sync.SyncApiException) {
+                            e.message ?: "That did not save."
+                        }
+                        if (failure != null) say(failure) else if (line != null) say(line)
+                        done(failure == null)
+                    }
+                }
+                val theme = themes.themes.firstOrNull { it.clientId == clientId }
+                ThemeScreen(
+                    theme = theme,
+                    full = themes.full,
+                    actions = ThemeActions(
+                        back = { nav.popBackStack() },
+                        openRoadmap = { nav.navigate(Routes.ROADMAP) },
+                        toggle = { item, done -> themeCall(null) { setDone(item, done) } },
+                        test = { test, _ -> nav.navigate(Routes.themeTest(test.kind, test.target)) },
+                        retire = { done -> themeCall("${theme?.title ?: "Theme"} is on the shelf", done) { retire(clientId) } },
+                        bringBack = { themeCall("${theme?.title ?: "Theme"} is active again") { bringBack(clientId) } },
+                    ),
+                )
+            }
+            composable(
+                Routes.THEME_TEST,
+                arguments = listOf(
+                    navArgument("kind") { type = NavType.StringType },
+                    navArgument("target") { type = NavType.StringType },
+                ),
+            ) { entry ->
+                val kind = entry.arguments?.getString("kind") ?: return@composable
+                val target = entry.arguments?.getString("target") ?: return@composable
+                IdeaTestFlow(
+                    source = remember(kind, target) { themeRepo.testSource(kind, target) },
+                    key = "theme:$kind:$target",
+                    title = "Test",
+                    onFinished = {
+                        scope.launch { themeRepo.refresh() }
+                        nav.popBackStack()
+                    },
+                )
+            }
             composable(Routes.SHELF) {
                 ShelfScreen(
                     shelf = books.shelf,
@@ -524,7 +554,7 @@ fun AnchorApp(
                         bookCall("Reading ${book.title}", { ok ->
                             if (ok) {
                                 nav.popBackStack(Routes.HOME, inclusive = false)
-                                scope.launch { pager.scrollToPage(BOOKS_PAGE) }
+                                scope.launch { pager.scrollToPage(GOALS_PAGE) }
                             }
                         }) { start(book.slug) }
                     },
@@ -945,7 +975,7 @@ private fun pageName(page: Int, quoteFirst: Boolean) = when (page) {
     HABITS_PAGE -> "Habits"
     MONEY_PAGE -> "Money"
     CALENDAR_PAGE -> "Calendar"
-    else -> "Books"
+    else -> "Goals"
 }
 
 /** The page's name, big, and the way to Profile. The name rolls as you swipe. */
@@ -1055,7 +1085,7 @@ private fun PlusBar(
         )
         PlusButton(onAdd)
         SideLabel(
-            target = (page + 1).takeIf { it <= BOOKS_PAGE },
+            target = (page + 1).takeIf { it <= GOALS_PAGE },
             quoteFirst = quoteFirst,
             leading = false,
             onPage = onPage,

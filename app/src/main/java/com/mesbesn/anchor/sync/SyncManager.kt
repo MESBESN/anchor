@@ -918,6 +918,38 @@ class SyncManager private constructor(private val context: Context) {
                     weeklyHours = obj.optString("weekly_hours").toDoubleOrNull() ?: 0.0,
                     speedFactor = obj.optString("speed_factor").toDoubleOrNull() ?: 1.0,
                     levels = obj.optJSONArray("levels")?.toString() ?: "[]",
+                    themeStatus = obj.stringOrNull("theme_status"),
+                    themeColor = obj.stringOrNull("theme_color"),
+                    retiredAt = obj.stringOrNull("retired_at")?.let { parseInstant(it) },
+                ),
+            )
+        }
+
+        // A theme's books, chapters and videos: the website's, simply replaced.
+        val themeItems = response.array("themeItems")
+        for (i in 0 until themeItems.length()) {
+            val obj = themeItems.getJSONObject(i)
+            val clientId = obj.stringOrNull("client_id") ?: continue
+            if (obj.stringOrNull("deleted_at") != null) {
+                dao.deleteThemeItem(clientId)
+                continue
+            }
+            dao.putThemeItem(
+                com.mesbesn.anchor.data.ThemeItem(
+                    id = dao.themeItemByClientId(clientId)?.id ?: 0,
+                    clientId = clientId,
+                    roadmapClientId = obj.stringOrNull("roadmap_client_id") ?: continue,
+                    kind = obj.optString("kind"),
+                    parentClientId = obj.stringOrNull("parent_client_id"),
+                    title = obj.optString("title"),
+                    author = obj.stringOrNull("author"),
+                    url = obj.stringOrNull("url"),
+                    minutes = obj.stringOrNull("minutes")?.toDoubleOrNull(),
+                    week = if (obj.isNull("week")) null else obj.optInt("week"),
+                    levelId = obj.stringOrNull("level_id"),
+                    stepClientId = obj.stringOrNull("step_client_id"),
+                    position = obj.optInt("position"),
+                    doneOn = obj.stringOrNull("done_on")?.take(10),
                 ),
             )
         }
@@ -1190,6 +1222,7 @@ class SyncManager private constructor(private val context: Context) {
             roadmapCategories = c.optLong("roadmapCategoriesSeq"),
             roadmapNodes = c.optLong("roadmapNodesSeq"),
             roadmapTimerSessions = c.optLong("roadmapTimerSessionsSeq"),
+            themeItems = c.optLong("themeItemsSeq"),
             people = c.optLong("peopleSeq"),
             personNotes = c.optLong("personNotesSeq"),
             moneyEntries = c.optLong("moneyEntriesSeq"),

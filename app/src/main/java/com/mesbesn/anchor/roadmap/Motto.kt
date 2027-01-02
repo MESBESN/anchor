@@ -66,7 +66,7 @@ object MottoAlarm {
 
     /** The first level's motto on any roadmap here, or null when none has one. */
     suspend fun current(context: Context): Motto? =
-        AnchorDatabase.get(context).dao().roadmapsNow().firstNotNullOfOrNull { roadmap ->
+        AnchorDatabase.get(context).dao().roadmapsNow().filter { !it.retired }.firstNotNullOfOrNull { roadmap ->
             runCatching {
                 val first = JSONArray(roadmap.levels ?: "[]").optJSONObject(0) ?: return@runCatching null
                 fun text(key: String) = if (first.isNull(key)) null else first.optString(key).ifBlank { null }

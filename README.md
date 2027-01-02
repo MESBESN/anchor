@@ -398,8 +398,9 @@ worked through with the books open.
 
 ### Roadmaps
 
-The fifty-step ladders above are at `/ladders`. What `/goals` opens on is a
-**roadmap**: one big goal with an end, written out in full beforehand. Steps sit
+The fifty-step ladders above are retired from the navigation (`/ladders`
+redirects to `/goals`). What `/goals` opens on is the list of **themes**, and
+each theme is a **roadmap**: one big goal with an end, written out in full beforehand. Steps sit
 in categories, unlock through prerequisites, and up to five can be in progress
 at once. Deadlines belong to the categories, and pace compares what is done with
 a straight line from the start date to the deadline.

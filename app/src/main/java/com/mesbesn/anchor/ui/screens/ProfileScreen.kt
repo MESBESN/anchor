@@ -156,19 +156,12 @@ fun ProfileScreen(
         }
 
         item {
-            // Above the account, because it is the thing you came here for on
-            // a working day. The profile picture keeps its own tap — that
-            // opens the picker — so Work needs a card of its own rather than
-            // borrowing the avatar.
-            WorkCard(work, onOpenWork)
-            Spacer(Modifier.height(12.dp))
+            // Work, Ideas and the ladders were folded into the Goals page of
+            // the pager (the Goals merge), so their cards are gone from here.
+            // The roadmap keeps its card: it is where the timer is.
             RoadmapCard(roadmaps, onOpenRoadmap)
             Spacer(Modifier.height(12.dp))
-            IdeasCard(ideas, now, onOpenIdeas)
-            Spacer(Modifier.height(12.dp))
             PeopleCard(people, onOpenPeople)
-            Spacer(Modifier.height(12.dp))
-            GoalsCard(goals, onOpenGoals)
             Spacer(Modifier.height(12.dp))
             NotesCard(notes, onOpenNotes)
             Spacer(Modifier.height(28.dp))

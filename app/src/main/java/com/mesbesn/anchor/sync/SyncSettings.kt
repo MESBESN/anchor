@@ -40,6 +40,7 @@ class SyncSettings(private val context: Context) {
         val ROADMAP_CATEGORIES_SEQ = longPreferencesKey("roadmap_categories_seq")
         val ROADMAP_NODES_SEQ = longPreferencesKey("roadmap_nodes_seq")
         val ROADMAP_TIMER_SESSIONS_SEQ = longPreferencesKey("roadmap_timer_sessions_seq")
+        val THEME_ITEMS_SEQ = longPreferencesKey("theme_items_seq")
         val PEOPLE_SEQ = longPreferencesKey("people_seq")
         val PERSON_NOTES_SEQ = longPreferencesKey("person_notes_seq")
         val MONEY_ENTRIES_SEQ = longPreferencesKey("money_entries_seq")
@@ -75,6 +76,7 @@ class SyncSettings(private val context: Context) {
                 roadmapCategories = prefs[Keys.ROADMAP_CATEGORIES_SEQ] ?: 0L,
                 roadmapNodes = prefs[Keys.ROADMAP_NODES_SEQ] ?: 0L,
                 roadmapTimerSessions = prefs[Keys.ROADMAP_TIMER_SESSIONS_SEQ] ?: 0L,
+                themeItems = prefs[Keys.THEME_ITEMS_SEQ] ?: 0L,
                 people = prefs[Keys.PEOPLE_SEQ] ?: 0L,
                 personNotes = prefs[Keys.PERSON_NOTES_SEQ] ?: 0L,
                 moneyEntries = prefs[Keys.MONEY_ENTRIES_SEQ] ?: 0L,
@@ -116,6 +118,7 @@ class SyncSettings(private val context: Context) {
             it[Keys.ROADMAP_CATEGORIES_SEQ] = cursors.roadmapCategories
             it[Keys.ROADMAP_NODES_SEQ] = cursors.roadmapNodes
             it[Keys.ROADMAP_TIMER_SESSIONS_SEQ] = cursors.roadmapTimerSessions
+            it[Keys.THEME_ITEMS_SEQ] = cursors.themeItems
             it[Keys.PEOPLE_SEQ] = cursors.people
             it[Keys.PERSON_NOTES_SEQ] = cursors.personNotes
             it[Keys.MONEY_ENTRIES_SEQ] = cursors.moneyEntries
@@ -151,6 +154,7 @@ class SyncSettings(private val context: Context) {
         val roadmapCategories: Long = 0,
         val roadmapNodes: Long = 0,
         val roadmapTimerSessions: Long = 0,
+        val themeItems: Long = 0,
         // People's map is pulled and never pushed, on the same terms as Work.
         // The delivered log goes the other way and needs no cursor: the phone
         // knows which of its own rows it has not sent.

@@ -345,6 +345,20 @@ interface AnchorDao {
     @Query("DELETE FROM roadmaps WHERE clientId = :clientId")
     suspend fun deleteRoadmap(clientId: String)
 
+    // ---- themes (Goals tab, migration 26) -------------------------------
+
+    @androidx.room.Upsert
+    suspend fun putThemeItem(item: ThemeItem)
+
+    @Query("SELECT * FROM theme_items WHERE clientId = :clientId")
+    suspend fun themeItemByClientId(clientId: String): ThemeItem?
+
+    @Query("DELETE FROM theme_items WHERE clientId = :clientId")
+    suspend fun deleteThemeItem(clientId: String)
+
+    @Query("SELECT * FROM theme_items ORDER BY position ASC")
+    fun allThemeItems(): Flow<List<ThemeItem>>
+
     @Query("DELETE FROM roadmap_categories WHERE clientId = :clientId")
     suspend fun deleteRoadmapCategory(clientId: String)
 

@@ -90,6 +90,7 @@ class SyncApi(private val baseUrl: String, private val token: String) {
             "roadmapCategoriesSeq" to cursors.roadmapCategories,
             "roadmapNodesSeq" to cursors.roadmapNodes,
             "roadmapTimerSessionsSeq" to cursors.roadmapTimerSessions,
+            "themeItemsSeq" to cursors.themeItems,
             "peopleSeq" to cursors.people,
             "personNotesSeq" to cursors.personNotes,
             "moneyEntriesSeq" to cursors.moneyEntries,
@@ -290,6 +291,25 @@ class SyncApi(private val baseUrl: String, private val token: String) {
     suspend fun makeChapterHabit(slug: String, ordinal: Int, cue: String, response: String) {
         val body = JSONObject().put("cue", cue).put("response", response)
         request("$baseUrl/api/books/$slug/sections/$ordinal/commit", "POST", body)
+    }
+
+    // ---- themes (the Goals tab) ----------------------------------------------
+    // Fetched whole when the Goals page opens, like Books: the limit of three
+    // and when a test opens are the website's rules.
+
+    /** @throws SyncApiException on any failure. */
+    suspend fun themes(today: String): JSONObject =
+        request("$baseUrl/api/themes?today=$today", "GET", null) ?: throw SyncApiException("Server returned an empty response.")
+
+    /** retire or activate. @throws SyncApiException with the server's reason, e.g. three are active. */
+    suspend fun setThemeStatus(clientId: String, action: String) {
+        request("$baseUrl/api/themes/${java.net.URLEncoder.encode(clientId, "UTF-8")}", "POST", JSONObject().put("action", action))
+    }
+
+    /** A book, chapter or video done on [localDate], or undone when it is null. */
+    suspend fun setThemeItemDone(clientId: String, localDate: String?) {
+        val body = JSONObject().put("done", localDate != null).put("localDate", localDate ?: JSONObject.NULL)
+        request("$baseUrl/api/themes/items/${java.net.URLEncoder.encode(clientId, "UTF-8")}", "POST", body)
     }
 
     /** Closes the open book; the reply suggests what to read next. @throws SyncApiException on any failure. */

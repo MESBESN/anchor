@@ -26,6 +26,39 @@ data class Roadmap(
     val speedFactor: Double,
     /** Its levels as the website's JSON, "[]" without any. Null is a copy pulled before they were kept. */
     val levels: String? = null,
+    /** The Goals tab: "active" or "retired". Null is active (migration 26). */
+    val themeStatus: String? = null,
+    /** "#rrggbb", or null for the palette's. */
+    val themeColor: String? = null,
+    /** Epoch millis it was retired, or null. */
+    val retiredAt: Long? = null,
+) {
+    val retired: Boolean get() = themeStatus == "retired"
+}
+
+/**
+ * A theme's book, chapter or video (migration 26). Seeded on the website and
+ * only pulled here; marking one done goes through the API and comes back on
+ * the next pull. A chapter names its book in [parentClientId].
+ */
+@Entity(tableName = "theme_items", indices = [Index("clientId", unique = true), Index("roadmapClientId")])
+data class ThemeItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val clientId: String,
+    val roadmapClientId: String,
+    /** "book", "chapter" or "video". */
+    val kind: String,
+    val parentClientId: String?,
+    val title: String,
+    val author: String?,
+    val url: String?,
+    val minutes: Double?,
+    val week: Int?,
+    val levelId: String?,
+    val stepClientId: String?,
+    val position: Int,
+    /** yyyy-MM-dd it was done on, or null. */
+    val doneOn: String?,
 )
 
 /** Deadlines live here, not on steps, because steps are taken in any order. */
