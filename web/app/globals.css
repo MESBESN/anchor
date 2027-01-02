@@ -8042,18 +8042,20 @@ button.theme-row-main {
 
 /* ---- Routines & streak flame (habits page) ------------------------------- */
 
+/* Fire reads as fire: warm on both themes, even on the blue site (a blue
+   flame reads as a water drop). The heart is the pale-gold core. */
 :root {
-  --flame-top: #d8e9f3;
-  --flame-body: #93bdd6;
-  --flame-base: #3d6f8e;
-  --flame-heart: #f6fbfe;
+  --flame-top: #ffb020;
+  --flame-body: #ff7a1a;
+  --flame-base: #e4480f;
+  --flame-heart: #ffe27a;
 }
 
 :root[data-theme="dark"] {
-  --flame-top: #e3f0f7;
-  --flame-body: #9cc3da;
-  --flame-base: #5a8eae;
-  --flame-heart: #ffffff;
+  --flame-top: #ffc043;
+  --flame-body: #ff8a2a;
+  --flame-base: #f0561a;
+  --flame-heart: #fff0a8;
 }
 
 .flame {
