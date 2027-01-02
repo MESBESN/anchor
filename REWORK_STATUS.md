@@ -19,6 +19,17 @@ Each session appends its notes under its own heading.
   "Authorization: Bearer <key>"` command from Settings, then `/mcp` to check it.
 - [ ] Smoke test once deployed: ask Claude "what habits are left today?", "plan gym
   Tuesday 18:00", "I spent 120 lira on food". Revoke the key in Settings if it leaks.
+- [ ] Routine reminders on the web: in GitHub → Settings → Secrets → Actions add
+  `SITE_URL` (the site's address) and `CRON_SECRET` (same value as in Vercel). The
+  15-minute workflow only runs once the branch is on `main`.
+- [ ] Your private theme plan: the JSON and a readable copy were sent to you as files
+  (not in the repo). Save the JSON in `content/roadmaps/private/`, then after the wipe
+  run `cd web && npm run seed-roadmap -- --user <your email> --file ../content/roadmaps/private/<file>.json`.
+  The video links are unchecked (a few are searches) and the chapter tests were
+  written from the books' outlines: skim them once.
+- [ ] Note on the Claude app connector: its URL holds the key, so it shows in Vercel
+  request logs. Claude Code uses the header key instead. Revoke and re-create if
+  the URL is ever shared.
 - [ ] Run the Wardrobe Colab notebook: open `wardrobe/research/colab/twin_and_jeans.ipynb`
   in Colab (GitHub tab, branch `claude/anchor-rework`, T4 GPU), fill the 🟡 cells
   (measurements, jeans fit/colour, optional photos), Run all, about 10 min. Keep the zip
