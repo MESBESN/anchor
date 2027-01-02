@@ -397,8 +397,19 @@ class AnchorViewModel(app: Application) : AndroidViewModel(app) {
         author: String?,
         whatHappened: String?,
         whatIFelt: String?,
+        photo: android.net.Uri? = null,
     ) = viewModelScope.launch {
-        engine.addEntry(lesson, quote, author, whatHappened, whatIFelt)
+        val id = engine.addEntry(lesson, quote, author, whatHappened, whatIFelt)
+        if (photo != null) attachPhotoNow(id, photo)
+    }
+
+    /** A photo for a lesson, picked in Review or on its detail page. */
+    fun attachPhoto(entryId: Long, uri: android.net.Uri) = viewModelScope.launch { attachPhotoNow(entryId, uri) }
+
+    private suspend fun attachPhotoNow(entryId: Long, uri: android.net.Uri) {
+        if (com.mesbesn.anchor.photos.EntryPhotos(getApplication()).attach(entryId, uri)) {
+            SyncManager.get(getApplication()).syncNowAsync()
+        }
     }
 
     fun rate(entryId: Long, rating: Int) = viewModelScope.launch {

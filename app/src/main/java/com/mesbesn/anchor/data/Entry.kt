@@ -84,4 +84,24 @@ data class Entry(
      * agreed to learn.
      */
     @ColumnInfo(defaultValue = "0") val committedAt: Long? = 0,
-)
+
+    // ---- the photo (migration 24) ------------------------------------------
+    // The one part of an entry that changes after writing, from either side:
+    // the newer photo wins by [photoUpdatedAt]. See photos/EntryPhotos.kt.
+
+    /** Private blob path of the full photo on the server; null until uploaded. */
+    val photoPath: String? = null,
+    val photoThumbPath: String? = null,
+    val photoWidth: Int? = null,
+    val photoHeight: Int? = null,
+    /** JSON array of "#rrggbb": dominant, vibrant, muted, dark, light. */
+    val photoPalette: String? = null,
+    val photoUpdatedAt: Long? = null,
+    /** The photo on this phone's disk (the cache, or the file picked here). */
+    val photoLocal: String? = null,
+    val photoThumbLocal: String? = null,
+    /** Picked here and not uploaded yet. */
+    @ColumnInfo(defaultValue = "0") val photoDirty: Boolean = false,
+) {
+    val hasPhoto: Boolean get() = photoLocal != null || photoPath != null
+}

@@ -727,8 +727,8 @@ fun AnchorApp(
             }
             composable(Routes.ADD) {
                 AddScreen(
-                    onSave = { lesson, quote, author, happened, felt ->
-                        viewModel.add(lesson, quote, author, happened, felt)
+                    onSave = { lesson, quote, author, happened, felt, photo ->
+                        viewModel.add(lesson, quote, author, happened, felt, photo)
                         nav.popBackStack()
                         say("Kept. It will find its way back to you")
                     },
@@ -930,6 +930,7 @@ fun AnchorApp(
                         nav.popBackStack()
                     },
                     onBack = { nav.popBackStack() },
+                    onPickPhoto = { id, uri -> viewModel.attachPhoto(id, uri) },
                 )
             }
             composable(Routes.RETIREMENT) {
@@ -947,6 +948,7 @@ fun AnchorApp(
                 EntryDetailScreen(
                     entry = ui.entries.firstOrNull { it.id == id },
                     onBack = { nav.popBackStack() },
+                    onPickPhoto = { uri -> id?.let { viewModel.attachPhoto(it, uri) } },
                 )
             }
         }

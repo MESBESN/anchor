@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 25,
-    "identityHash": "a753cd08266c500b0821a5438c5f9da6",
+    "identityHash": "0c7fbeb3fefd4dcea9b365f15608930b",
     "entities": [
       {
         "tableName": "entries",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `lesson` TEXT NOT NULL, `quote` TEXT NOT NULL, `quoteAuthor` TEXT, `whatHappened` TEXT, `whatIFelt` TEXT, `createdAt` INTEGER NOT NULL, `appearances` INTEGER NOT NULL DEFAULT 0, `dueAtCount` INTEGER NOT NULL, `scoreSum` INTEGER NOT NULL DEFAULT 0, `retired` INTEGER NOT NULL DEFAULT 0, `retiredAt` INTEGER, `retirementNote` TEXT, `syncId` TEXT, `remote` INTEGER NOT NULL DEFAULT 0, `committedAt` INTEGER DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `lesson` TEXT NOT NULL, `quote` TEXT NOT NULL, `quoteAuthor` TEXT, `whatHappened` TEXT, `whatIFelt` TEXT, `createdAt` INTEGER NOT NULL, `appearances` INTEGER NOT NULL DEFAULT 0, `dueAtCount` INTEGER NOT NULL, `scoreSum` INTEGER NOT NULL DEFAULT 0, `retired` INTEGER NOT NULL DEFAULT 0, `retiredAt` INTEGER, `retirementNote` TEXT, `syncId` TEXT, `remote` INTEGER NOT NULL DEFAULT 0, `committedAt` INTEGER DEFAULT 0, `photoPath` TEXT, `photoThumbPath` TEXT, `photoWidth` INTEGER, `photoHeight` INTEGER, `photoPalette` TEXT, `photoUpdatedAt` INTEGER, `photoLocal` TEXT, `photoThumbLocal` TEXT, `photoDirty` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "id",
@@ -107,6 +107,61 @@
             "columnName": "committedAt",
             "affinity": "INTEGER",
             "notNull": false,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "photoPath",
+            "columnName": "photoPath",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoThumbPath",
+            "columnName": "photoThumbPath",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoWidth",
+            "columnName": "photoWidth",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoHeight",
+            "columnName": "photoHeight",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoPalette",
+            "columnName": "photoPalette",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoUpdatedAt",
+            "columnName": "photoUpdatedAt",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoLocal",
+            "columnName": "photoLocal",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoThumbLocal",
+            "columnName": "photoThumbLocal",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "photoDirty",
+            "columnName": "photoDirty",
+            "affinity": "INTEGER",
+            "notNull": true,
             "defaultValue": "0"
           }
         ],
@@ -2787,7 +2842,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a753cd08266c500b0821a5438c5f9da6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0c7fbeb3fefd4dcea9b365f15608930b')"
     ]
   }
 }

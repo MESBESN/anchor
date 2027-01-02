@@ -6,6 +6,10 @@ Each session appends its notes under its own heading.
 
 - [ ] Run the wipe right before merging (never earlier). Preview: `cd web && npm run reset-tabs -- --user <your email> --all`, then for real: `cd web && npm run reset-tabs -- --user <your email> --all --confirm`. Then open the app on your phone and let it sync.
 - [ ] Local test on the Android emulator and on your phone (notifications)
+- [ ] Lesson photos: in Vercel → Storage create a **private** Blob store and set
+  `ENTRY_PHOTO_BLOB_READ_WRITE_TOKEN` to its read-write token (Production and
+  Preview). If unset, the wardrobe's `WARDROBE_BLOB_READ_WRITE_TOKEN` is used; with
+  neither, photo upload answers 503 and lessons stay photo-less.
 - [ ] Claude access: on the website open **Settings → Claude → Create key** and copy
   the two lines it shows (the key is shown once).
 - [ ] Claude app (phone/desktop, works with voice): Settings → Connectors → **Add
@@ -323,3 +327,59 @@ Not done / for the owner
   Not tried on a device or emulator.
 - Seed each private theme plan: `npm run seed-roadmap -- --user <you> --file <plan>.json`
   (at most three active; set `"status": "retired"` in a file to seed it onto the shelf).
+## 2 · Lessons photos
+
+**Done**
+- Data: photo fields on entries. Room **migration 24** (`MIGRATION_23_24`, chained before 25–27) (`photoPath`,
+  `photoThumbPath`, `photoWidth`, `photoHeight`, `photoPalette`,
+  `photoUpdatedAt`, plus phone-only `photoLocal`, `photoThumbLocal`,
+  `photoDirty`). Postgres: `photo_path`, `photo_thumb_path`, `photo_width`,
+  `photo_height`, `photo_palette` (JSON array of hex), `photo_updated_at` —
+  in `schema.sql` and `ensureEntryPhotoColumns()` (called before every entries
+  read/write that needs them). The photo is the one part of an entry edited
+  after writing, so the newer photo wins by `photo_updated_at`, and the server
+  bumps the row's `seq` so the other side pulls it.
+- Storage: `web/lib/entryPhotoBlob.ts`, a private Vercel Blob like the
+  wardrobe's (local `.entry-photos-local/` in dev). Paths
+  `entries/<user>/<entry>/<stamp>-full|thumb.webp`, never overwritten, never
+  deleted (a replaced photo's old files stay; the preview shares live data).
+- `POST /api/entries/photo` (cookie or phone Bearer): takes the resized photo,
+  a thumbnail, the palette and the size; checks ownership, type (magic bytes)
+  and size (3 MB / 400 KB). `GET /api/entries/photo?path=` serves to the owner
+  only (cache `immutable`), or to a short-lived HMAC-signed link (3 days) — the
+  web push image, which the browser loads without cookies.
+- Decision: **no sharp on the server.** Both clients resize before upload
+  (long edge 1600 px WebP ~80%, 400 px thumbnail; Safari falls back to JPEG)
+  and read the palette from a 64 px copy. Keeps the function fast and free of
+  native deps.
+- Palette + contrast: one algorithm in `web/lib/entryPhoto.ts` and its Kotlin
+  twin `photos/PhotoPalette.kt` (dominant, vibrant, muted, dark, light). The
+  theme pushes the panel away from the text until text and subtle text reach
+  4.5:1 and the accent 3:1 against the panel laid over pure white **and** pure
+  black, so whatever shows through the blur stays readable. Tests:
+  `npm run check-entry-photo` and `PhotoPaletteTest` assert the same cases,
+  including a sweep of the colour cube.
+- Phone: `photos/EntryPhotos.kt` resizes with `ImageDecoder`/`Bitmap` (EXIF
+  aware), saves to `filesDir/entry_photos` (the disk cache too), uploads after
+  the entries push, downloads missing photos through the auth route after the
+  pull; restore applies photo fields too. Coil draws from the cached files.
+- Flow: adding a lesson (web and phone) has a photo picker; keeping without one
+  asks once ("Keep without"). Review (web and phone) shows "This lesson has no
+  photo yet" every time such an entry comes up, until it has one ("Not now"
+  only hides it for that showing). Detail: "Add a photo" / "Change photo"
+  (phone); the web lessons list asks inside the entry's disclosure.
+- Look: detail and review show the photo, then the quote on a translucent
+  panel over a blurred copy, in the palette's colours; soft fade-in (off under
+  reduced motion). Thumbnails in the lists. Android < 12 has no blur: the photo
+  shows softly behind the panel (contrast still guaranteed).
+- Notifications: Android review and retirement notifications use
+  BigPictureStyle with the cached thumbnail; web push sends `image` (signed
+  link) and the service worker shows it. Still no quote in notifications.
+
+**Not done / notes**
+- Pulled photos appear on the phone after the sync that downloads them; a
+  photo not yet cached shows the plain quote.
+- Nothing deletes old photo files in Blob (by design for now).
+- Checks: `./gradlew :app:testDebugUnitTest :app:assembleDebug` (PhotoPaletteTest 6/6),
+  web `tsc`, `next build`, `npm run check-entry-photo` pass. Not tested on a device or
+  against a real database/Blob store here.

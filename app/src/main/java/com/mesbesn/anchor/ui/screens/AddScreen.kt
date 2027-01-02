@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -67,7 +68,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun AddScreen(
-    onSave: (lesson: String, quote: String, author: String?, happened: String?, felt: String?) -> Unit,
+    onSave: (lesson: String, quote: String, author: String?, happened: String?, felt: String?, photo: Uri?) -> Unit,
     onCancel: () -> Unit,
 ) {
     var lesson by remember { mutableStateOf("") }
@@ -86,6 +87,19 @@ fun AddScreen(
     var scanFailed by remember { mutableStateOf(false) }
     var showScanChooser by remember { mutableStateOf(false) }
     var pendingCaptureUri by remember { mutableStateOf<Uri?>(null) }
+    // The lesson's photo: skippable, but keeping without one asks first, and
+    // Review keeps asking until it has one.
+    var photo by remember { mutableStateOf<Uri?>(null) }
+    var askPhoto by remember { mutableStateOf(false) }
+    val pickPhoto = com.mesbesn.anchor.ui.rememberPhotoPicker { photo = it }
+    fun save() = onSave(
+        lesson,
+        quote,
+        author.ifBlank { null },
+        happened.ifBlank { null },
+        felt.ifBlank { null },
+        photo,
+    )
 
     fun runScan(uri: Uri) {
         scanning = true
@@ -201,19 +215,38 @@ fun AddScreen(
             minLines = 2,
         )
 
+        Spacer(Modifier.height(24.dp))
+        SectionLabel("A photo for it")
+        Spacer(Modifier.height(8.dp))
+        photo?.let {
+            coil.compose.AsyncImage(
+                model = it,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 220.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)),
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        LipButton(
+            if (photo == null) "Choose a photo" else "Choose another",
+            onClick = pickPhoto,
+            secondary = true,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "A Pinterest save or one of your own. The quote will sit on it, in its colours.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
         Spacer(Modifier.height(32.dp))
 
         LipButton(
             "Keep this",
-            onClick = {
-                onSave(
-                    lesson,
-                    quote,
-                    author.ifBlank { null },
-                    happened.ifBlank { null },
-                    felt.ifBlank { null },
-                )
-            },
+            onClick = { if (photo == null) askPhoto = true else save() },
             enabled = canSave,
             buzz = Buzz.Confirm,
             modifier = Modifier.fillMaxWidth(),
@@ -226,6 +259,32 @@ fun AddScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(32.dp))
+    }
+
+    if (askPhoto) {
+        AlertDialog(
+            onDismissRequest = { askPhoto = false },
+            title = { Text("Add a photo?") },
+            text = {
+                Text(
+                    "The quote sits on its photo when it comes back. You can skip it — Review will ask again.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    askPhoto = false
+                    pickPhoto()
+                }) { Text("Choose a photo") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    askPhoto = false
+                    save()
+                }) { Text("Keep without") }
+            },
+        )
     }
 
     if (showScanChooser) {

@@ -108,26 +108,34 @@ fun EntryCard(
 
         Spacer(Modifier.height(10.dp))
 
-        if (showQuote) {
-            Text(
-                text = "“${entry.quote}”",
-                style = QuoteStyleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            entry.quoteAuthor?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = "— $it",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                if (showQuote) {
+                    Text(
+                        text = "“${entry.quote}”",
+                        style = QuoteStyleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    entry.quoteAuthor?.let {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "— $it",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    Text(
+                        text = entry.lesson,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
-        } else {
-            Text(
-                text = entry.lesson,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            if (entry.hasCachedPhoto()) {
+                Spacer(Modifier.width(12.dp))
+                PhotoThumb(entry)
+            }
         }
 
         Spacer(Modifier.height(14.dp))

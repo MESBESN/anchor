@@ -161,6 +161,13 @@ class SyncManager private constructor(private val context: Context) {
                 .onFailure { Log.w(TAG, "notes sync failed", it) }
             runCatching { com.mesbesn.anchor.habits.RoutineSync(context, api).run() }
                 .onFailure { Log.w(TAG, "routine sync failed", it) }
+            // Lesson photos: up after the entries they belong to were pushed,
+            // down into the disk cache after the pull told us about them.
+            runCatching {
+                val photos = com.mesbesn.anchor.photos.EntryPhotos(context)
+                photos.upload(api)
+                photos.cache(api)
+            }.onFailure { Log.w(TAG, "entry photo sync failed", it) }
             runCatching { com.mesbesn.anchor.habits.HabitAlarm.scheduleNext(context) }
             // Best effort: the admin page reads this, but a failed report must
             // never fail the sync it rides on. After the habit re-arm, so the
@@ -228,6 +235,7 @@ class SyncManager private constructor(private val context: Context) {
         }
 
         val count = ReviewEngine.get(context).restore(restoredEntries, restoredReviews)
+        applyEntryPhotos(entries)
         applyHabits(response)
         applyWork(response)
         applyPeople(response)
@@ -242,6 +250,16 @@ class SyncManager private constructor(private val context: Context) {
         // it and the restored history is never uploaded back where it came
         // from.
         return SyncOutcome.Success(0, 0, pulledEntries = count, restoredEntries = count)
+    }
+
+    /** Photo fields of restored entries (the restore itself knows nothing of photos). */
+    private suspend fun applyEntryPhotos(entries: org.json.JSONArray) {
+        val photos = com.mesbesn.anchor.photos.EntryPhotos(context)
+        for (i in 0 until entries.length()) {
+            val obj = entries.getJSONObject(i)
+            val syncId = obj.stringOrNull("client_id") ?: continue
+            dao.entryBySyncId(syncId)?.let { photos.applyPulled(it, obj) }
+        }
     }
 
     // ---- push --------------------------------------------------------------
@@ -332,6 +350,7 @@ class SyncManager private constructor(private val context: Context) {
         val engine = ReviewEngine.get(context)
 
         val remoteEntries = response.array("entries")
+        val photos = com.mesbesn.anchor.photos.EntryPhotos(context)
         var addedEntries = 0
         for (i in 0 until remoteEntries.length()) {
             val obj = remoteEntries.getJSONObject(i)
@@ -363,9 +382,10 @@ class SyncManager private constructor(private val context: Context) {
                         ),
                     )
                 }
+                dao.entryBySyncId(syncId)?.let { photos.applyPulled(it, obj) }
                 continue
             }
-            engine.addSyncedEntry(
+            val newId = engine.addSyncedEntry(
                 syncId = syncId,
                 lesson = obj.optString("lesson"),
                 quote = obj.optString("quote"),
@@ -377,6 +397,7 @@ class SyncManager private constructor(private val context: Context) {
                 // the queue until the website says it was taken on.
                 committedAt = obj.stringOrNull("committed_at")?.let { parseInstant(it) },
             )
+            dao.entry(newId)?.let { photos.applyPulled(it, obj) }
             addedEntries++
         }
 

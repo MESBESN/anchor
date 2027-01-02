@@ -387,6 +387,84 @@ class SyncApi(private val baseUrl: String, private val token: String) {
         }
     }
 
+    /**
+     * Attaches a lesson photo (already resized here) to its entry on the
+     * server. Answers with the server's view of the photo. @throws SyncApiException
+     */
+    suspend fun uploadEntryPhoto(
+        clientId: String,
+        full: File,
+        thumb: File,
+        palette: String,
+        width: Int?,
+        height: Int?,
+        updatedAt: String,
+    ): JSONObject = withContext(Dispatchers.IO) {
+        val boundary = "anchor-${UUID.randomUUID()}"
+        val connection = (URL("$baseUrl/api/entries/photo").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+            connectTimeout = 10_000
+            readTimeout = 30_000
+            doOutput = true
+        }
+        fun type(f: File) = when (f.extension.lowercase()) {
+            "webp" -> "image/webp"
+            "png" -> "image/png"
+            else -> "image/jpeg"
+        }
+        try {
+            connection.outputStream.use { out ->
+                fun field(name: String, value: String) =
+                    out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n".toByteArray())
+                fun file(name: String, f: File) {
+                    out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$name\"; filename=\"${f.name}\"\r\nContent-Type: ${type(f)}\r\n\r\n".toByteArray())
+                    f.inputStream().use { it.copyTo(out) }
+                    out.write("\r\n".toByteArray())
+                }
+                field("clientId", clientId)
+                field("palette", palette)
+                width?.let { field("width", it.toString()) }
+                height?.let { field("height", it.toString()) }
+                field("updatedAt", updatedAt)
+                file("full", full)
+                file("thumb", thumb)
+                out.write("--$boundary--\r\n".toByteArray())
+            }
+            val code = connection.responseCode
+            val text = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }
+            if (code !in 200..299) throw SyncApiException("Photo upload failed ($code).")
+            JSONObject(text ?: "{}")
+        } catch (e: SyncApiException) {
+            throw e
+        } catch (e: Exception) {
+            throw SyncApiException("Couldn't upload the photo.")
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    /** A lesson photo from the private store, through the signed-in route. */
+    suspend fun downloadEntryPhoto(path: String, into: File): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val url = "$baseUrl/api/entries/photo?path=${URLEncoder.encode(path, "UTF-8")}"
+            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                setRequestProperty("Authorization", "Bearer $token")
+                connectTimeout = 10_000
+                readTimeout = 30_000
+            }
+            try {
+                if (connection.responseCode !in 200..299) return@runCatching false
+                val tmp = File(into.parentFile, into.name + ".part")
+                connection.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+                tmp.renameTo(into)
+            } finally {
+                connection.disconnect()
+            }
+        }.getOrDefault(false)
+    }
+
     /** A photo from blob storage, at most 8 MB. Public, so no token: it would only leak to the blob host. */
     suspend fun download(url: String, into: File): Boolean = withContext(Dispatchers.IO) {
         runCatching {

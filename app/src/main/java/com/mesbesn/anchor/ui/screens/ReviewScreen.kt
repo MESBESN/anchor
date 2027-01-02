@@ -1,5 +1,8 @@
 package com.mesbesn.anchor.ui.screens
 
+import com.mesbesn.anchor.ui.PhotoAskCard
+import com.mesbesn.anchor.ui.PhotoQuote
+import com.mesbesn.anchor.ui.rememberPhotoPicker
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.togetherWith
@@ -72,6 +75,7 @@ fun ReviewScreen(
     entry: Entry?,
     onRate: (Long, Int) -> Unit,
     onBack: () -> Unit,
+    onPickPhoto: (Long, android.net.Uri) -> Unit = { _, _ -> },
 ) {
     if (entry == null) {
         Column(
@@ -117,7 +121,16 @@ fun ReviewScreen(
         // bar reads: it steps forward as soon as you rate.
         AnchorBar((entry.appearances + if (rated != null) 1 else 0).toFloat() / Schedule.MAX_APPEARANCES, height = 12.dp)
 
-        Spacer(Modifier.height(48.dp))
+        // An entry without a photo asks for one every time it comes up,
+        // until it has one.
+        if (!entry.hasPhoto) {
+            val pickPhoto = rememberPhotoPicker { onPickPhoto(entry.id, it) }
+            Spacer(Modifier.height(20.dp))
+            PhotoAskCard(onPick = pickPhoto)
+            Spacer(Modifier.height(8.dp))
+        }
+
+        Spacer(Modifier.height(if (entry.hasPhoto) 28.dp else 20.dp))
 
         AnimatedContent(
             targetState = revealed,
@@ -153,20 +166,24 @@ private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            "\u201c${entry.quote}\u201d",
-            style = QuoteStyle,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        entry.quoteAuthor?.let {
-            Spacer(Modifier.height(12.dp))
+        PhotoQuote(entry) { colors ->
             Text(
-                "\u2014 $it",
-                style = MaterialTheme.typography.bodyMedium,
+                "\u201c${entry.quote}\u201d",
+                style = QuoteStyle,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.text,
+                modifier = Modifier.fillMaxWidth(),
             )
+            entry.quoteAuthor?.let {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "\u2014 $it",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = colors.subtle,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
         Spacer(Modifier.height(40.dp))
@@ -195,18 +212,20 @@ private fun RecallPrompt(entry: Entry, onReady: () -> Unit) {
 private fun Revealed(entry: Entry, rated: Int?, onRate: (Int) -> Unit) {
     run {
         Column(Modifier.fillMaxWidth()) {
-            Text(
-                "“${entry.quote}”",
-                style = QuoteStyle,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            entry.quoteAuthor?.let {
-                Spacer(Modifier.height(12.dp))
+            PhotoQuote(entry) { colors ->
                 Text(
-                    "— $it",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    "“${entry.quote}”",
+                    style = QuoteStyle,
+                    color = colors.text,
                 )
+                entry.quoteAuthor?.let {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "— $it",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.subtle,
+                    )
+                }
             }
 
             Spacer(Modifier.height(36.dp))

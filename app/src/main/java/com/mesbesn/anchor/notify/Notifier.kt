@@ -354,6 +354,9 @@ object Notifier {
                 text = "Do you remember it? Open when you are ready.",
                 destination = DESTINATION_REVIEW,
                 sticky = true,
+                // The lesson's photo cues the moment without giving the words
+                // away, so it is the one thing from the entry shown here.
+                picture = com.mesbesn.anchor.photos.EntryPhotos.thumbnail(entry),
             ),
         )
     }
@@ -368,6 +371,7 @@ object Notifier {
                 title = "A lesson has become part of you",
                 text = "You have carried this one 20 times. Open to close it.",
                 destination = DESTINATION_RETIREMENT,
+                picture = com.mesbesn.anchor.photos.EntryPhotos.thumbnail(entry),
             ),
         )
     }
@@ -448,6 +452,7 @@ object Notifier {
         text: String,
         destination: String,
         sticky: Boolean = false,
+        picture: android.graphics.Bitmap? = null,
     ): Notification {
         val pending = openIntent(context, destination)
         return NotificationCompat.Builder(context, channel)
@@ -461,6 +466,14 @@ object Notifier {
             .setAutoCancel(!sticky)
             .setOngoing(false)
             .apply {
+                if (picture != null) {
+                    setLargeIcon(picture)
+                    setStyle(
+                        NotificationCompat.BigPictureStyle()
+                            .bigPicture(picture)
+                            .bigLargeIcon(null as android.graphics.Bitmap?),
+                    )
+                }
                 if (sticky) {
                     setDeleteIntent(
                         PendingIntent.getBroadcast(

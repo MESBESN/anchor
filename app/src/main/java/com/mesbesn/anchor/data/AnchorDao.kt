@@ -83,6 +83,46 @@ interface AnchorDao {
     @Query("SELECT * FROM entries WHERE syncId = :syncId LIMIT 1")
     suspend fun entryBySyncId(syncId: String): Entry?
 
+    /** Photos picked here and not yet on the server. */
+    @Query("SELECT * FROM entries WHERE photoDirty = 1 AND photoLocal IS NOT NULL")
+    suspend fun entriesWithDirtyPhoto(): List<Entry>
+
+    /** Photos known to the server but not cached on this phone yet. */
+    @Query("SELECT * FROM entries WHERE photoPath IS NOT NULL AND (photoLocal IS NULL OR photoThumbLocal IS NULL)")
+    suspend fun entriesMissingPhotoCache(): List<Entry>
+
+    @Query(
+        """
+        UPDATE entries SET photoLocal = :local, photoThumbLocal = :thumbLocal, photoPalette = :palette,
+            photoWidth = :width, photoHeight = :height, photoUpdatedAt = :at, photoDirty = 1
+        WHERE id = :id
+        """,
+    )
+    suspend fun setLocalPhoto(id: Long, local: String, thumbLocal: String, palette: String, width: Int, height: Int, at: Long)
+
+    /** The server took the photo; clears dirty only if no newer one was picked meanwhile. */
+    @Query(
+        """
+        UPDATE entries SET photoPath = :path, photoThumbPath = :thumbPath,
+            photoDirty = CASE WHEN photoUpdatedAt = :at THEN 0 ELSE photoDirty END
+        WHERE id = :id
+        """,
+    )
+    suspend fun markPhotoUploaded(id: Long, path: String, thumbPath: String, at: Long)
+
+    @Query(
+        """
+        UPDATE entries SET photoPath = :path, photoThumbPath = :thumbPath, photoPalette = :palette,
+            photoWidth = :width, photoHeight = :height, photoUpdatedAt = :at,
+            photoLocal = NULL, photoThumbLocal = NULL, photoDirty = 0
+        WHERE id = :id
+        """,
+    )
+    suspend fun setRemotePhoto(id: Long, path: String, thumbPath: String, palette: String?, width: Int?, height: Int?, at: Long)
+
+    @Query("UPDATE entries SET photoLocal = :local, photoThumbLocal = :thumbLocal WHERE id = :id AND photoPath = :path")
+    suspend fun setPhotoCache(id: Long, path: String, local: String, thumbLocal: String)
+
     @Query("SELECT * FROM reviews WHERE entryId = :entryId AND appearanceIndex = :appearance LIMIT 1")
     suspend fun reviewForAppearance(entryId: Long, appearance: Int): Review?
 
