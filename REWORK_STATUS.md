@@ -24,7 +24,7 @@ Each session appends its notes under its own heading.
   15-minute workflow only runs once the branch is on `main`.
 - [ ] Your private theme plan: the JSON and a readable copy were sent to you as files
   (not in the repo). Save the JSON in `content/roadmaps/private/`, then after the wipe
-  run `cd web && npm run seed-roadmap -- --user <your email> --file ../content/roadmaps/private/<file>.json`.
+  run `cd web && npm run seed-roadmap -- --user <your email> --file <file>.json` (a bare name is looked up in that folder).
   The video links are unchecked (a few are searches) and the chapter tests were
   written from the books' outlines: skim them once.
 - [ ] Note on the Claude app connector: its URL holds the key, so it shows in Vercel
